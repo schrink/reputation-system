@@ -45,7 +45,7 @@ class CheckAndPrepareUtxos extends Command
         $largestUtxo = null;
         $largestUtxoAmount = 0;
         foreach ($lines as $line) {
-            if (strpos($line, 'lovelace + 100000000') !== false) {
+            if (strpos($line, '100000000 lovelace') !== false) {
                 $utxoCount++;
             }
             if (strpos($line, 'lovelace') !== false) {
@@ -70,7 +70,7 @@ class CheckAndPrepareUtxos extends Command
             $this->info('Less than 20 UTXOs available, creating new UTXOs...');
             $txOutAmount = 100000000; // 100 ADA in Lovelace
             $maxOutputsPerTx = 20;
-            $numOutputsNeeded = 50;
+            $numOutputsNeeded = 20;
             $numTxs = ceil($numOutputsNeeded / $maxOutputsPerTx);
 
             for ($txIndex = 0; $txIndex < $numTxs; $txIndex++) {
