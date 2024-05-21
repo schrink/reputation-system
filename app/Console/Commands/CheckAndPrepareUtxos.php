@@ -18,9 +18,7 @@ class CheckAndPrepareUtxos extends Command
 
     public function handle()
     {
-        $keysDir = base_path('keys');
         $paymentAddrPath = base_path('keys/payment.addr');
-        $paymentSkeyPath = base_path('keys/payment.skey');
         $address = trim(file_get_contents($paymentAddrPath));
 
         // Fetch UTXOs
@@ -127,7 +125,7 @@ class CheckAndPrepareUtxos extends Command
                 $this->info("Final transaction $txIndex built successfully.");
 
                 $this->info("Signing transaction $txIndex...");
-                $signCommand = "docker exec -i -v $keysDir:/keys prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --testnet-magic 1133 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
+                $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file payment.skey --testnet-magic 1133 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
                 $signProcess = Process::fromShellCommandline($signCommand);
                 $signProcess->run();
 
