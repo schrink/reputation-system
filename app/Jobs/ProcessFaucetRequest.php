@@ -54,7 +54,7 @@ class ProcessFaucetRequest implements ShouldQueue
         ];
         $metadataFilePath = base_path("keys/metadata_$uniqueId.json");
         $metadataDockerPath = "/keys/metadata_$uniqueId.json";
-        file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT));
+        file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         // Fetch UTXOs
         $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
