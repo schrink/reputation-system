@@ -5,3 +5,22 @@
 [x-cloak] {
     display: none;
 }
+
+
+.form-background {
+  background: linear-gradient(180deg, #052531 0%, rgba(5, 37, 49, 0) 100%);
+}
+
+.form-border {
+  border-width: 1px;
+  border-style: solid;
+  border-image: linear-gradient(to bottom, rgba(67, 95, 105, 0.999), rgba(67, 95, 105, 0)) 1 100;
+}
+
+
+.hero {
+    background-image: url(../assets/hero-image2.png), url(../assets/hero-image-glowing-board.png);
+    background-position: bottom left, left;
+    background-size: 10%, cover;
+    background-repeat: no-repeat;
+}

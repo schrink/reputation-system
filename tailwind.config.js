@@ -16,8 +16,18 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                primary: ['Montserrat'],
+                brand: ['Major Mono Display'],
+            },
+            colors: {
+                background: "#051d26",
+                primary: "#f27b50",
+                secondary: "#1ed926",
+                tertiary: "#FCCF47",
+
             },
         },
+
     },
 
     plugins: [forms, typography],
