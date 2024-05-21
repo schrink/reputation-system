@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('faucet_requests', function (Blueprint $table) {
             $table->id();
             $table->string('address');
-            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->nullable();
             $table->integer('amount');
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->timestamps();
