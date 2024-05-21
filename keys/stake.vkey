@@ -1,5 +1,0 @@
-{
-    "type": "StakeVerificationKeyShelley_ed25519",
-    "description": "Stake Verification Key",
-    "cborHex": "5820e869e1e4249a5dc1efeedba0218ba18d59ecd2d27ecfb315d1d86af222a4d73b"
-}
