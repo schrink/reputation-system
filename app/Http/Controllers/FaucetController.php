@@ -25,7 +25,7 @@ class FaucetController extends Controller
         ]);
 
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
-        ProcessFaucetRequest::dispatch($faucetRequest);
+        ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0);
 
         return back()->with('status', 'Request submitted successfully!');
     }
