@@ -59,8 +59,8 @@ class CheckAndPrepareUtxos extends Command
         if ($utxoCount < 20 && $txIn) {
             $this->info('Less than 20 UTXOs available, creating new UTXOs...');
             $txOutAmount = 100000000; // 100 ADA in Lovelace
-            $maxOutputsPerTx = 20;
-            $numOutputsNeeded = 100;
+            $maxOutputsPerTx = 10;
+            $numOutputsNeeded = 50;
             $numTxs = ceil($numOutputsNeeded / $maxOutputsPerTx);
 
             for ($txIndex = 0; $txIndex < $numTxs; $txIndex++) {
@@ -72,7 +72,7 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building raw transaction $txIndex with $outputsCount outputs...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 --socket-path /ipc/node.socket cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft ";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft --socket-path /ipc/node.socket";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
