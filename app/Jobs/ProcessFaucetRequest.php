@@ -46,8 +46,8 @@ class ProcessFaucetRequest implements ShouldQueue
         ]);
 
         // Create metadata JSON file
-        $metadata = [
-            0 => [
+        $metadata = (object)[
+            0 => (object)[
                 "source" => "Apex Fusion faucet",
                 "user_id" => $userId == 0 ? "anonymous" : (string)$userId
             ]
