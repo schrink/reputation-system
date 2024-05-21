@@ -13,12 +13,13 @@ class FaucetController extends Controller
     public function requestTokens(Request $request)
     {
         $request->validate([
-            'address' => 'required|string',
+            'address' => 'required|string|min:103|max:103',
         ]);
+
 
         $faucetRequest = FaucetRequest::create([
             'address' => $request->input('address'),
-            'user_id' => auth()->id(),
+            'user_id' => auth()->check() ? auth()->id() : 0,
             'amount' => 100 * 1000000, // 100 ADA
         ]);
 

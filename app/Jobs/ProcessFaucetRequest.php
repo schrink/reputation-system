@@ -46,7 +46,7 @@ class ProcessFaucetRequest implements ShouldQueue
         $txIn = null;
         $txInAmount = 0;
         foreach ($lines as $line) {
-            if (strpos($line, '100000000 lovelace') !== false) {
+            if (strpos($line, "$amount lovelace") !== false) {
                 $parts = preg_split('/\s+/', $line);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $txInAmount = (int)$parts[2];
