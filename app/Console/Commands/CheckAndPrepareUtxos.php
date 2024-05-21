@@ -72,7 +72,7 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building raw transaction $txIndex with $outputsCount outputs...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 --socket-path /ipc/node.socket cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft ";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
