@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->string('address');
             $table->foreignId('user_id')->nullable();
             $table->integer('amount');
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->enum('status', ['pending', 'submitted', 'finished'])->default('pending');
             $table->timestamps();
         });
     }

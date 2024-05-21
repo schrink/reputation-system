@@ -45,6 +45,7 @@ class ProcessFaucetRequest implements ShouldQueue
             'userId' => $userId
         ]);
 
+
         // Create metadata JSON file
         $metadata = (object)[
             0 => (object)[
@@ -189,6 +190,9 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Transaction submitted successfully');
 
+            // Update status to 'submitted'
+            $this->faucetRequest->update(['status' => 'submitted']);
+
             // Check transaction status
             $this->waitForTransaction($address, $txOutAmount, $uniqueId, "$keysDir/tx_$uniqueId.signed");
 
@@ -250,6 +254,7 @@ class ProcessFaucetRequest implements ShouldQueue
                                 'txIx' => $txIx,
                                 'uniqueId' => $uniqueId
                             ]);
+                            $this->faucetRequest->update(['status' => 'finished']);
                             return;
                         }
                     }
