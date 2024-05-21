@@ -51,7 +51,7 @@ class CheckAndPrepareUtxos extends Command
             $txOutAmount = 100000000; // 100 ADA in Lovelace
 
             $outputs = "";
-            for ($i = 0; $i < 20; $i++) {
+            for ($i = 0; $i < 100; $i++) {
                 $outputs .= " --tx-out $address+100000000";
             }
 
