@@ -158,10 +158,69 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Transaction $txIndex submitted successfully.");
+
+                // Update the largestUtxo to the new UTXO created from this transaction
+                $largestUtxo = $this->getLargestUtxoFromTransaction($address);
+                $largestUtxoAmount = $this->getLargestUtxoAmountFromTransaction($address);
             }
             $this->info('Created new UTXOs of 100 ADA each.');
         } else {
             $this->info('Sufficient UTXOs available.');
         }
+    }
+
+    private function getLargestUtxoFromTransaction($address)
+    {
+        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $process = Process::fromShellCommandline($checkUtxosCommand);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            throw new ProcessFailedException($process);
+        }
+
+        $output = $process->getOutput();
+        $lines = explode("\n", trim($output));
+        $largestUtxo = null;
+        $largestUtxoAmount = 0;
+        foreach ($lines as $line) {
+            if (strpos($line, 'lovelace') !== false) {
+                $parts = preg_split('/\s+/', $line);
+                $txIn = $parts[0] . "#" . $parts[1];
+                $amount = (int)$parts[2];
+                if ($amount > $largestUtxoAmount) {
+                    $largestUtxo = $txIn;
+                    $largestUtxoAmount = $amount;
+                }
+            }
+        }
+
+        return $largestUtxo;
+    }
+
+    private function getLargestUtxoAmountFromTransaction($address)
+    {
+        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $process = Process::fromShellCommandline($checkUtxosCommand);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            throw new ProcessFailedException($process);
+        }
+
+        $output = $process->getOutput();
+        $lines = explode("\n", trim($output));
+        $largestUtxoAmount = 0;
+        foreach ($lines as $line) {
+            if (strpos($line, 'lovelace') !== false) {
+                $parts = preg_split('/\s+/', $line);
+                $amount = (int)$parts[2];
+                if ($amount > $largestUtxoAmount) {
+                    $largestUtxoAmount = $amount;
+                }
+            }
+        }
+
+        return $largestUtxoAmount;
     }
 }
