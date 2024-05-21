@@ -14,7 +14,7 @@ class FaucetController extends Controller
     public function requestTokens(Request $request)
     {
         $request->validate([
-            'address' => 'required|string|min:108|max:108',
+            'address' => 'required|string',
         ]);
 
 
