@@ -51,7 +51,7 @@ class CheckAndPrepareUtxos extends Command
             $txOutAmount = 100000000; // 100 ADA in Lovelace
 
             $outputs = "";
-            for ($i = 0; $i < 100; $i++) {
+            for ($i = 0; $i < 20; $i++) {
                 $outputs .= " --tx-out $address+100000000";
             }
 
@@ -83,7 +83,7 @@ class CheckAndPrepareUtxos extends Command
             $feeParts = preg_split('/\s+/', trim($feeOutput));
             $fee = (int)$feeParts[0];
 
-            $remainingAmount = $txInAmount - ($txOutAmount * 100) - $fee;
+            $remainingAmount = $txInAmount - ($txOutAmount * 20) - $fee;
 
             $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
             $buildProcess = Process::fromShellCommandline($buildRawCommand);
