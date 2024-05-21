@@ -19,7 +19,7 @@ class CheckAndPrepareUtxos extends Command
     public function handle()
     {
         // Fetch UTXOs
-        $checkUtxosCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $(cat payment.addr) --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $(cat payment.addr) --testnet-magic 1133 --socket-path /ipc/node.socket";
         $process = new Process(explode(' ', $checkUtxosCommand));
         $process->run();
 
@@ -49,7 +49,7 @@ class CheckAndPrepareUtxos extends Command
             $txOutAmount = 100000000; // 100 ADA in Lovelace
             $changeAddress = trim(file_get_contents('payment.addr'));
 
-            $buildRawCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $changeAddress+100000000 --fee 0 --out-file tx.draft --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $changeAddress+100000000 --fee 0 --out-file tx.draft --testnet-magic 1133 --socket-path /ipc/node.socket";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
             $buildProcess->run();
 
@@ -57,7 +57,7 @@ class CheckAndPrepareUtxos extends Command
                 throw new ProcessFailedException($buildProcess);
             }
 
-            $protocolParamsCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json";
+            $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json";
             $protocolProcess = new Process(explode(' ', $protocolParamsCommand));
             $protocolProcess->run();
 
@@ -65,7 +65,7 @@ class CheckAndPrepareUtxos extends Command
                 throw new ProcessFailedException($protocolProcess);
             }
 
-            $calculateFeeCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file tx.draft --tx-in-count 1 --tx-out-count 1 --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
+            $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file tx.draft --tx-in-count 1 --tx-out-count 1 --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
             $feeProcess = new Process(explode(' ', $calculateFeeCommand));
             $feeProcess->run();
 
@@ -81,7 +81,7 @@ class CheckAndPrepareUtxos extends Command
             for ($i = 0; $i < 100; $i++) {
                 $remainingAmount = $txInAmount - $txOutAmount - $fee;
 
-                $buildRawCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $changeAddress+100000000 --tx-out $changeAddress+$remainingAmount --fee $fee --out-file tx$i.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $changeAddress+100000000 --tx-out $changeAddress+$remainingAmount --fee $fee --out-file tx$i.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $buildProcess = new Process(explode(' ', $buildRawCommand));
                 $buildProcess->run();
 
@@ -89,7 +89,7 @@ class CheckAndPrepareUtxos extends Command
                     throw new ProcessFailedException($buildProcess);
                 }
 
-                $signCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file payment.skey --testnet-magic 1133 --tx-body-file tx$i.raw --out-file tx$i.signed";
+                $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file payment.skey --testnet-magic 1133 --tx-body-file tx$i.raw --out-file tx$i.signed";
                 $signProcess = new Process(explode(' ', $signCommand));
                 $signProcess->run();
 
@@ -97,7 +97,7 @@ class CheckAndPrepareUtxos extends Command
                     throw new ProcessFailedException($signProcess);
                 }
 
-                $submitCommand = "docker exec -it prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file tx$i.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file tx$i.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $submitProcess = new Process(explode(' ', $submitCommand));
                 $submitProcess->run();
 
