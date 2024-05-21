@@ -20,7 +20,6 @@ class CheckAndPrepareUtxos extends Command
     {
         $keysDir = base_path('keys');
         $paymentAddrPath = "$keysDir/payment.addr";
-        $paymentSkeyPath = "$keysDir/payment.skey";
         $address = trim(file_get_contents($paymentAddrPath));
 
         // Fetch UTXOs
@@ -121,7 +120,7 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building final transaction $txIndex...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
