@@ -190,7 +190,7 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Transaction submitted successfully');
 
             // Check transaction status
-            $this->waitForTransaction($selectedTxIn, $paymentAddress);
+            $this->waitForTransaction($address, $uniqueId, $selectedTxIn);
 
             // Cleanup temporary files
             unlink($metadataFilePath);
@@ -203,33 +203,31 @@ class ProcessFaucetRequest implements ShouldQueue
         }
     }
 
-    private function waitForTransaction($txIn, $paymentAddress)
+    private function waitForTransaction($address, $uniqueId, $selectedTxIn)
     {
         $retries = 0;
-        $txIdParts = explode("#", $txIn);
-        $txId = $txIdParts[0];
 
         while ($retries < $this->maxRetries) {
             // Check UTXO again to see if the transaction output exists
-            $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --tx-in $txId --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
             $process = new Process(explode(' ', $checkUtxosCommand));
             $process->setWorkingDirectory(base_path());
             $process->run();
 
             if ($process->isSuccessful()) {
                 $output = $process->getOutput();
-                if (strpos($output, 'lovelace') === false) {
-                    Log::info('Transaction confirmed', ['txId' => $txId]);
+                if (strpos($output, $selectedTxIn) === false) {
+                    Log::info('Transaction confirmed', ['address' => $address, 'uniqueId' => $uniqueId, 'txIn' => $selectedTxIn]);
                     return;
                 }
             }
 
-            Log::info('Waiting for transaction confirmation', ['retries' => $retries]);
+            Log::info('Waiting for transaction confirmation', ['retries' => $retries, 'uniqueId' => $uniqueId]);
             sleep($this->retryInterval);
             $retries++;
         }
 
-        Log::error('Transaction confirmation timeout', ['txId' => $txId]);
+        Log::error('Transaction confirmation timeout', ['address' => $address, 'uniqueId' => $uniqueId]);
         throw new Exception('Transaction confirmation timeout');
     }
 }
