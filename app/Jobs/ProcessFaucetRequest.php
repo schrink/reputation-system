@@ -35,7 +35,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
         $paymentAddrPath = "$keysDir/payment.addr";
         $paymentSkeyPath = "$keysDir/payment.skey";
-        $paymentAddress = trim(file_get_contents($paymentAddrPath));
+        $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
 
         $uniqueId = uniqid(); // Generate a unique ID for file names
 
