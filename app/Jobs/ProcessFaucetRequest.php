@@ -41,6 +41,7 @@ class ProcessFaucetRequest implements ShouldQueue
         // Fetch UTXOs
         $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
         $process = new Process(explode(' ', $checkUtxosCommand));
+        $process->setWorkingDirectory(base_path());
         $process->run();
 
         if (!$process->isSuccessful()) {
@@ -73,6 +74,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file tx.draft";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
+            $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
 
             if (!$buildProcess->isSuccessful()) {
@@ -84,6 +86,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json";
             $protocolProcess = new Process(explode(' ', $protocolParamsCommand));
+            $protocolProcess->setWorkingDirectory(base_path());
             $protocolProcess->run();
 
             if (!$protocolProcess->isSuccessful()) {
@@ -95,6 +98,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file tx.draft --tx-in-count 1 --tx-out-count 2 --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
             $feeProcess = new Process(explode(' ', $calculateFeeCommand));
+            $feeProcess->setWorkingDirectory(base_path());
             $feeProcess->run();
 
             if (!$feeProcess->isSuccessful()) {
@@ -113,6 +117,7 @@ class ProcessFaucetRequest implements ShouldQueue
             // Build the final transaction
             $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file tx.raw";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
+            $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
 
             if (!$buildProcess->isSuccessful()) {
@@ -124,6 +129,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file payment.skey --testnet-magic 1133 --tx-body-file tx.raw --out-file tx.signed";
             $signProcess = new Process(explode(' ', $signCommand));
+            $signProcess->setWorkingDirectory(base_path());
             $signProcess->run();
 
             if (!$signProcess->isSuccessful()) {
@@ -135,6 +141,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file tx.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
             $submitProcess = new Process(explode(' ', $submitCommand));
+            $submitProcess->setWorkingDirectory(base_path());
             $submitProcess->run();
 
             if (!$submitProcess->isSuccessful()) {
