@@ -18,7 +18,9 @@ class CheckAndPrepareUtxos extends Command
 
     public function handle()
     {
-        $paymentAddrPath = base_path('keys/payment.addr');
+        $keysDir = base_path('keys');
+        $paymentAddrPath = "$keysDir/payment.addr";
+        $paymentSkeyPath = "$keysDir/payment.skey";
         $address = trim(file_get_contents($paymentAddrPath));
 
         // Fetch UTXOs
@@ -112,8 +114,14 @@ class CheckAndPrepareUtxos extends Command
 
                 $remainingAmount = $txInAmount - ($txOutAmount * $outputsCount) - $fee;
 
+                // Ensure remaining amount is non-negative
+                if ($remainingAmount < 0) {
+                    $this->error("Insufficient funds to cover fee and outputs.");
+                    return;
+                }
+
                 $this->info("Building final transaction $txIndex...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw ";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
