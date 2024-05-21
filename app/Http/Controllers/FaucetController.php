@@ -7,6 +7,7 @@ use App\Jobs\ProcessFaucetRequest;
 use App\Models\DelegationRequest;
 use App\Models\FaucetRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FaucetController extends Controller
 {
@@ -23,6 +24,7 @@ class FaucetController extends Controller
             'amount' => 100 * 1000000, // 100 ADA
         ]);
 
+        Log::info('Faucet request submitted', ['request' => $faucetRequest]);
         ProcessFaucetRequest::dispatch($faucetRequest);
 
         return back()->with('status', 'Request submitted successfully!');
