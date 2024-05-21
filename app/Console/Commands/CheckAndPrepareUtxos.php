@@ -36,27 +36,31 @@ class CheckAndPrepareUtxos extends Command
         $this->info('UTXOs fetched successfully.');
         $this->info('Output: ' . $process->getOutput());
 
-        // Parse the UTXO count and select a suitable UTXO
+        // Parse the UTXO count and select the largest UTXO for splitting
         $output = $process->getOutput();
         $lines = explode("\n", trim($output));
         $utxoCount = 0;
-        $txIn = null;
-        $txInAmount = 0;
+        $largestUtxo = null;
+        $largestUtxoAmount = 0;
         foreach ($lines as $line) {
             if (strpos($line, 'lovelace + 100000000') !== false) {
                 $utxoCount++;
             }
-            if (!$txIn && strpos($line, 'lovelace') !== false) {
+            if (strpos($line, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $line);
                 $txIn = $parts[0] . "#" . $parts[1];
-                $txInAmount = (int)$parts[2];
+                $amount = (int)$parts[2];
+                if ($amount > $largestUtxoAmount) {
+                    $largestUtxo = $txIn;
+                    $largestUtxoAmount = $amount;
+                }
             }
         }
 
         $this->info("Number of 100 ADA UTXOs: $utxoCount");
-        $this->info("Selected UTXO: $txIn with amount: $txInAmount");
+        $this->info("Selected UTXO for splitting: $largestUtxo with amount: $largestUtxoAmount");
 
-        if ($utxoCount < 20 && $txIn) {
+        if ($utxoCount < 20 && $largestUtxo) {
             $this->info('Less than 20 UTXOs available, creating new UTXOs...');
             $txOutAmount = 100000000; // 100 ADA in Lovelace
             $maxOutputsPerTx = 20;
@@ -72,7 +76,7 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building raw transaction $txIndex with $outputsCount outputs...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --fee 0 --out-file tx$txIndex.draft";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
@@ -111,7 +115,7 @@ class CheckAndPrepareUtxos extends Command
 
                 $this->info("Minimum fee for transaction $txIndex: $fee");
 
-                $remainingAmount = $txInAmount - ($txOutAmount * $outputsCount) - $fee;
+                $remainingAmount = $largestUtxoAmount - ($txOutAmount * $outputsCount) - $fee;
 
                 // Ensure remaining amount is non-negative
                 if ($remainingAmount < 0) {
@@ -120,7 +124,7 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building final transaction $txIndex...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
