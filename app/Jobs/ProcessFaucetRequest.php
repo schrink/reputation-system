@@ -56,20 +56,31 @@ class ProcessFaucetRequest implements ShouldQueue
         $lines = explode("\n", trim($output));
         $txIn = null;
         $txInAmount = 0;
+        $largestUtxo = null;
+        $largestUtxoAmount = 0;
         foreach ($lines as $line) {
-            if (strpos($line, "$amount lovelace") !== false) {
+            if (strpos($line, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $line);
                 $txIn = $parts[0] . "#" . $parts[1];
-                $txInAmount = (int)$parts[2];
-                break;
+                $amount = (int)$parts[2];
+                $utxos[] = [
+                    'txIn' => $txIn,
+                    'amount' => $amount
+                ];
+                if ($amount > $largestUtxoAmount) {
+                    $largestUtxo = $txIn;
+                    $largestUtxoAmount = $amount;
+                }
             }
         }
+
+        Log::info("Selected UTXO for splitting: $largestUtxo with amount: $largestUtxoAmount");
 
         if ($txIn) {
             Log::info('Selected UTXO', ['txIn' => $txIn, 'txInAmount' => $txInAmount]);
 
             // Calculate fee
-            $changeAddress = trim(file_get_contents($paymentAddrPath));
+            $changeAddress = $paymentAddress;
             $txOutAmount = $amount;
 
             $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file tx.draft";
@@ -113,6 +124,11 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Calculated minimum fee', ['fee' => $fee]);
 
             $remainingAmount = $txInAmount - $txOutAmount - $fee;
+
+            if ($remainingAmount < 0) {
+                Log::error('Insufficient funds to cover the fee', ['remainingAmount' => $remainingAmount]);
+                throw new \Exception('Insufficient funds to cover the fee');
+            }
 
             // Build the final transaction
             $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file tx.raw";
