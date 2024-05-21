@@ -84,7 +84,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Raw transaction built successfully');
 
-            $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json";
+            $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json --socket-path /ipc/node.socket";
             $protocolProcess = new Process(explode(' ', $protocolParamsCommand));
             $protocolProcess->setWorkingDirectory(base_path());
             $protocolProcess->run();
