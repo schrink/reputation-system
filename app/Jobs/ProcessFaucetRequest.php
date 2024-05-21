@@ -176,18 +176,18 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Transaction submitted successfully');
 
             // Check transaction status
-            $txIdParts = explode("#", $selectedTxIn);
-            $txId = $txIdParts[0];
-            $this->waitForTransaction($txId, $paymentAddress);
+            $this->waitForTransaction($selectedTxIn, $paymentAddress);
 
         } else {
             Log::error('No suitable UTXO found');
         }
     }
 
-    private function waitForTransaction($txId, $paymentAddress)
+    private function waitForTransaction($txIn, $paymentAddress)
     {
         $retries = 0;
+        $txIdParts = explode("#", $txIn);
+        $txId = $txIdParts[0];
 
         while ($retries < $this->maxRetries) {
             // Check UTXO again to see if the transaction output exists
