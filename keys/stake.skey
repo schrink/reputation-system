@@ -1,0 +1,5 @@
+{
+    "type": "StakeSigningKeyShelley_ed25519",
+    "description": "Stake Signing Key",
+    "cborHex": "5820df2a6a847ded09922dd8d3d8e3dd4ca0bdfddf055eaaf5e65efe1916fcd6e2fd"
+}
