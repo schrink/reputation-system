@@ -69,7 +69,7 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Selected UTXO', ['txIn' => $txIn, 'txInAmount' => $txInAmount]);
 
             // Calculate fee
-            $changeAddress = trim(file_get_contents('payment.addr'));
+            $changeAddress = trim(file_get_contents($paymentAddrPath));
             $txOutAmount = $amount;
 
             $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file tx.draft";
