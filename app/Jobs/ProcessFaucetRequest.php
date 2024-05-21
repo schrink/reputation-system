@@ -165,7 +165,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Final transaction built successfully');
 
-            $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed --testnet-magic 1133";
+            $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
             $signProcess = new Process(explode(' ', $signCommand));
             $signProcess->setWorkingDirectory(base_path());
             $signProcess->run();
