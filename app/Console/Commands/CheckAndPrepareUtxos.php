@@ -114,7 +114,7 @@ class CheckAndPrepareUtxos extends Command
                 $remainingAmount = $txInAmount - ($txOutAmount * $outputsCount) - $fee;
 
                 $this->info("Building final transaction $txIndex...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw ";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
