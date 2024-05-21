@@ -24,7 +24,7 @@ class CheckAndPrepareUtxos extends Command
 
         // Fetch UTXOs
         $this->info('Fetching UTXOs...');
-        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
         $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->run();
 
@@ -59,7 +59,7 @@ class CheckAndPrepareUtxos extends Command
         if ($utxoCount < 20 && $txIn) {
             $this->info('Less than 20 UTXOs available, creating new UTXOs...');
             $txOutAmount = 100000000; // 100 ADA in Lovelace
-            $maxOutputsPerTx = 10;
+            $maxOutputsPerTx = 20;
             $numOutputsNeeded = 50;
             $numTxs = ceil($numOutputsNeeded / $maxOutputsPerTx);
 
@@ -72,7 +72,7 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building raw transaction $txIndex with $outputsCount outputs...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
@@ -84,7 +84,7 @@ class CheckAndPrepareUtxos extends Command
                 $this->info("Raw transaction $txIndex built successfully.");
 
                 $this->info('Querying protocol parameters...');
-                $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley query protocol-parameters --testnet-magic 1133 --out-file protocol.json --socket-path /ipc/node.socket";
+                $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json --socket-path /ipc/node.socket";
                 $protocolProcess = Process::fromShellCommandline($protocolParamsCommand);
                 $protocolProcess->run();
 
@@ -96,7 +96,7 @@ class CheckAndPrepareUtxos extends Command
                 $this->info('Protocol parameters fetched successfully.');
 
                 $this->info("Calculating minimum fee for transaction $txIndex...");
-                $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction calculate-min-fee --tx-body-file tx$txIndex.draft --tx-in-count 1 --tx-out-count $outputsCount --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
+                $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file tx$txIndex.draft --tx-in-count 1 --tx-out-count $outputsCount --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
                 $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
                 $feeProcess->run();
 
@@ -114,7 +114,7 @@ class CheckAndPrepareUtxos extends Command
                 $remainingAmount = $txInAmount - ($txOutAmount * $outputsCount) - $fee;
 
                 $this->info("Building final transaction $txIndex...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
@@ -126,7 +126,7 @@ class CheckAndPrepareUtxos extends Command
                 $this->info("Final transaction $txIndex built successfully.");
 
                 $this->info("Signing transaction $txIndex...");
-                $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction sign --signing-key-file $paymentSkeyPath --testnet-magic 1133 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
+                $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --testnet-magic 1133 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
                 $signProcess = Process::fromShellCommandline($signCommand);
                 $signProcess->run();
 
@@ -138,7 +138,7 @@ class CheckAndPrepareUtxos extends Command
                 $this->info("Transaction $txIndex signed successfully.");
 
                 $this->info("Submitting transaction $txIndex...");
-                $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction submit --tx-file tx$txIndex.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file tx$txIndex.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $submitProcess = Process::fromShellCommandline($submitCommand);
                 $submitProcess->run();
 
