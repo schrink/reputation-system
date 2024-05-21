@@ -33,7 +33,6 @@ class ProcessFaucetRequest implements ShouldQueue
         $amount = $this->faucetRequest->amount;
         $userId = $this->faucetRequest->user_id;
 
-        $paymentAddrPath = "$keysDir/payment.addr";
         $paymentSkeyPath = "$keysDir/payment.skey";
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
 
@@ -53,7 +52,8 @@ class ProcessFaucetRequest implements ShouldQueue
                 "user_id" => $userId == 0 ? "anonymous" : $userId
             ]
         ];
-        $metadataFilePath = "$keysDir/metadata_$uniqueId.json";
+        $metadataFilePath = base_path("keys/metadata_$uniqueId.json");
+        $metadataDockerPath = "/keys/metadata_$uniqueId.json";
         file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT));
 
         // Fetch UTXOs
@@ -105,7 +105,7 @@ class ProcessFaucetRequest implements ShouldQueue
             $changeAddress = $paymentAddress;
             $txOutAmount = $amount;
 
-            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file $keysDir/tx_$uniqueId.draft --metadata-json-file $metadataFilePath";
+            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file $keysDir/tx_$uniqueId.draft --metadata-json-file $metadataDockerPath";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
@@ -153,7 +153,7 @@ class ProcessFaucetRequest implements ShouldQueue
             }
 
             // Build the final transaction
-            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw --metadata-json-file $metadataFilePath";
+            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw --metadata-json-file $metadataDockerPath";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
