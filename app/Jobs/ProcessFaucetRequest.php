@@ -11,12 +11,15 @@ use Illuminate\Queue\SerializesModels;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class ProcessFaucetRequest implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $faucetRequest;
+    protected $maxRetries = 60; // Max retries for checking transaction status
+    protected $retryInterval = 10; // Interval in seconds between retries
 
     public function __construct(FaucetRequest $faucetRequest)
     {
@@ -30,6 +33,7 @@ class ProcessFaucetRequest implements ShouldQueue
         $amount = $this->faucetRequest->amount;
 
         $paymentAddrPath = "$keysDir/payment.addr";
+        $paymentSkeyPath = "$keysDir/payment.skey";
         $paymentAddress = trim(file_get_contents($paymentAddrPath));
 
         Log::info('Starting ProcessFaucetRequest job', [
@@ -131,7 +135,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             if ($remainingAmount < 0) {
                 Log::error('Insufficient funds to cover the fee', ['remainingAmount' => $remainingAmount]);
-                throw new \Exception('Insufficient funds to cover the fee');
+                throw new Exception('Insufficient funds to cover the fee');
             }
 
             // Build the final transaction
@@ -170,8 +174,42 @@ class ProcessFaucetRequest implements ShouldQueue
             }
 
             Log::info('Transaction submitted successfully');
+
+            // Check transaction status
+            $txIdParts = explode("#", $selectedTxIn);
+            $txId = $txIdParts[0];
+            $this->waitForTransaction($txId, $paymentAddress);
+
         } else {
             Log::error('No suitable UTXO found');
         }
+    }
+
+    private function waitForTransaction($txId, $paymentAddress)
+    {
+        $retries = 0;
+
+        while ($retries < $this->maxRetries) {
+            // Check UTXO again to see if the transaction output exists
+            $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --tx-in $txId --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $process = new Process(explode(' ', $checkUtxosCommand));
+            $process->setWorkingDirectory(base_path());
+            $process->run();
+
+            if ($process->isSuccessful()) {
+                $output = $process->getOutput();
+                if (strpos($output, 'lovelace') === false) {
+                    Log::info('Transaction confirmed', ['txId' => $txId]);
+                    return;
+                }
+            }
+
+            Log::info('Waiting for transaction confirmation', ['retries' => $retries]);
+            sleep($this->retryInterval);
+            $retries++;
+        }
+
+        Log::error('Transaction confirmation timeout', ['txId' => $txId]);
+        throw new Exception('Transaction confirmation timeout');
     }
 }
