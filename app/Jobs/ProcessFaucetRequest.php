@@ -53,7 +53,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 "user_id" => $userId == 0 ? "anonymous" : $userId
             ]
         ];
-        file_put_contents(base_path("metadata_$uniqueId.json"), json_encode($metadata));
+        file_put_contents(base_path("keys/metadata_$uniqueId.json"), json_encode($metadata));
 
         // Fetch UTXOs
         $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
@@ -104,7 +104,7 @@ class ProcessFaucetRequest implements ShouldQueue
             $changeAddress = $paymentAddress;
             $txOutAmount = $amount;
 
-            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file tx_$uniqueId.draft --metadata-json-file /ipc/metadata_$uniqueId.json";
+            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file tx_$uniqueId.draft --metadata-json-file /keys/metadata_$uniqueId.json";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
