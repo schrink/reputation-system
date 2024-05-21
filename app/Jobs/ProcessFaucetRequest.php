@@ -190,7 +190,7 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Transaction submitted successfully');
 
             // Check transaction status
-            $this->waitForTransaction($address, $uniqueId, $selectedTxIn);
+            $this->waitForTransaction($address, $txOutAmount, $uniqueId, "$keysDir/tx_$uniqueId.signed");
 
             // Cleanup temporary files
             unlink($metadataFilePath);
@@ -203,12 +203,26 @@ class ProcessFaucetRequest implements ShouldQueue
         }
     }
 
-    private function waitForTransaction($address, $uniqueId, $selectedTxIn)
+    private function waitForTransaction($address, $txOutAmount, $uniqueId, $signedTxFile)
     {
         $retries = 0;
 
+        // Get the transaction ID
+        $getTxIdCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction txid --tx-file $signedTxFile";
+        $txIdProcess = new Process(explode(' ', $getTxIdCommand));
+        $txIdProcess->setWorkingDirectory(base_path());
+        $txIdProcess->run();
+
+        if (!$txIdProcess->isSuccessful()) {
+            Log::error('Failed to get transaction ID', ['output' => $txIdProcess->getErrorOutput()]);
+            throw new ProcessFailedException($txIdProcess);
+        }
+
+        $txId = trim($txIdProcess->getOutput());
+        Log::info('Transaction ID obtained', ['txId' => $txId]);
+
         while ($retries < $this->maxRetries) {
-            // Check UTXO again to see if the transaction output exists
+            // Check UTXO again to see if the transaction output exists at the destination address
             $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
             $process = new Process(explode(' ', $checkUtxosCommand));
             $process->setWorkingDirectory(base_path());
@@ -216,18 +230,47 @@ class ProcessFaucetRequest implements ShouldQueue
 
             if ($process->isSuccessful()) {
                 $output = $process->getOutput();
-                if (strpos($output, $selectedTxIn) === false) {
-                    Log::info('Transaction confirmed', ['address' => $address, 'uniqueId' => $uniqueId, 'txIn' => $selectedTxIn]);
-                    return;
+
+                // Split the output into lines and parse each line
+                $lines = explode("\n", trim($output));
+                foreach ($lines as $line) {
+                    if (strpos($line, 'lovelace') !== false) {
+                        $parts = preg_split('/\s+/', $line);
+                        $utxoTxId = $parts[0];
+                        $txIx = $parts[1];
+                        $amount = (int)$parts[2];
+
+                        // Check if the txId and amount matches the expected output
+                        if ($utxoTxId === $txId && $amount === $txOutAmount) {
+                            Log::info('Transaction confirmed', [
+                                'address' => $address,
+                                'amount' => $txOutAmount,
+                                'txId' => $utxoTxId,
+                                'txIx' => $txIx,
+                                'uniqueId' => $uniqueId
+                            ]);
+                            return;
+                        }
+                    }
                 }
             }
 
-            Log::info('Waiting for transaction confirmation', ['retries' => $retries, 'uniqueId' => $uniqueId]);
+            Log::info('Waiting for transaction confirmation', [
+                'retries' => $retries,
+                'address' => $address,
+                'amount' => $txOutAmount,
+                'uniqueId' => $uniqueId
+            ]);
             sleep($this->retryInterval);
             $retries++;
         }
 
-        Log::error('Transaction confirmation timeout', ['address' => $address, 'uniqueId' => $uniqueId]);
+        Log::error('Transaction confirmation timeout', [
+            'address' => $address,
+            'amount' => $txOutAmount,
+            'uniqueId' => $uniqueId
+        ]);
         throw new Exception('Transaction confirmation timeout');
     }
+
 }
