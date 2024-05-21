@@ -24,11 +24,12 @@ class CheckAndPrepareUtxos extends Command
 
         // Fetch UTXOs
         $this->info('Fetching UTXOs...');
-        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
         $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->run();
 
         if (!$process->isSuccessful()) {
+            $this->error('Failed to fetch UTXOs.');
             throw new ProcessFailedException($process);
         }
 
@@ -71,33 +72,36 @@ class CheckAndPrepareUtxos extends Command
                 }
 
                 $this->info("Building raw transaction $txIndex with $outputsCount outputs...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft --babbage-era --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction build-raw --tx-in $txIn $outputs --fee 0 --out-file tx$txIndex.draft --socket-path /ipc/node.socket";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
                 if (!$buildProcess->isSuccessful()) {
+                    $this->error("Failed to build raw transaction $txIndex.");
                     throw new ProcessFailedException($buildProcess);
                 }
 
                 $this->info("Raw transaction $txIndex built successfully.");
 
                 $this->info('Querying protocol parameters...');
-                $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file protocol.json --socket-path /ipc/node.socket";
+                $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley query protocol-parameters --testnet-magic 1133 --out-file protocol.json --socket-path /ipc/node.socket";
                 $protocolProcess = Process::fromShellCommandline($protocolParamsCommand);
                 $protocolProcess->run();
 
                 if (!$protocolProcess->isSuccessful()) {
+                    $this->error('Failed to fetch protocol parameters.');
                     throw new ProcessFailedException($protocolProcess);
                 }
 
                 $this->info('Protocol parameters fetched successfully.');
 
                 $this->info("Calculating minimum fee for transaction $txIndex...");
-                $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file tx$txIndex.draft --tx-in-count 1 --tx-out-count $outputsCount --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
+                $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction calculate-min-fee --tx-body-file tx$txIndex.draft --tx-in-count 1 --tx-out-count $outputsCount --witness-count 1 --testnet-magic 1133 --protocol-params-file protocol.json";
                 $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
                 $feeProcess->run();
 
                 if (!$feeProcess->isSuccessful()) {
+                    $this->error("Failed to calculate minimum fee for transaction $txIndex.");
                     throw new ProcessFailedException($feeProcess);
                 }
 
@@ -110,33 +114,36 @@ class CheckAndPrepareUtxos extends Command
                 $remainingAmount = $txInAmount - ($txOutAmount * $outputsCount) - $fee;
 
                 $this->info("Building final transaction $txIndex...");
-                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction build-raw --tx-in $txIn $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx$txIndex.raw --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $buildProcess = Process::fromShellCommandline($buildRawCommand);
                 $buildProcess->run();
 
                 if (!$buildProcess->isSuccessful()) {
+                    $this->error("Failed to build final transaction $txIndex.");
                     throw new ProcessFailedException($buildProcess);
                 }
 
                 $this->info("Final transaction $txIndex built successfully.");
 
                 $this->info("Signing transaction $txIndex...");
-                $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --testnet-magic 1133 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
+                $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction sign --signing-key-file $paymentSkeyPath --testnet-magic 1133 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
                 $signProcess = Process::fromShellCommandline($signCommand);
                 $signProcess->run();
 
                 if (!$signProcess->isSuccessful()) {
+                    $this->error("Failed to sign transaction $txIndex.");
                     throw new ProcessFailedException($signProcess);
                 }
 
                 $this->info("Transaction $txIndex signed successfully.");
 
                 $this->info("Submitting transaction $txIndex...");
-                $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file tx$txIndex.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
+                $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli shelley transaction submit --tx-file tx$txIndex.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
                 $submitProcess = Process::fromShellCommandline($submitCommand);
                 $submitProcess->run();
 
                 if (!$submitProcess->isSuccessful()) {
+                    $this->error("Failed to submit transaction $txIndex.");
                     throw new ProcessFailedException($submitProcess);
                 }
 
