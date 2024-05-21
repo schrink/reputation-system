@@ -194,9 +194,9 @@ class ProcessFaucetRequest implements ShouldQueue
 
             // Cleanup temporary files
             unlink($metadataFilePath);
-            unlink("keys/tx_$uniqueId.draft");
-            unlink("keys/tx_$uniqueId.raw");
-            unlink("keys/tx_$uniqueId.signed");
+            unlink(base_path("keys/tx_$uniqueId.draft"));
+            unlink(base_path("keys/tx_$uniqueId.raw"));
+            unlink(base_path("keys/tx_$uniqueId.signed"));
 
         } else {
             Log::error('No suitable UTXO found');
