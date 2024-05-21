@@ -20,6 +20,7 @@ class CheckAndPrepareUtxos extends Command
     {
         $keysDir = base_path('keys');
         $paymentAddrPath = "$keysDir/payment.addr";
+        $paymentSkeyPath = "$keysDir/payment.skey";
         $address = trim(file_get_contents($paymentAddrPath));
 
         // Fetch UTXOs
@@ -40,6 +41,7 @@ class CheckAndPrepareUtxos extends Command
         $output = $process->getOutput();
         $lines = explode("\n", trim($output));
         $utxoCount = 0;
+        $utxos = [];
         $largestUtxo = null;
         $largestUtxoAmount = 0;
         foreach ($lines as $line) {
@@ -50,6 +52,10 @@ class CheckAndPrepareUtxos extends Command
                 $parts = preg_split('/\s+/', $line);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amount = (int)$parts[2];
+                $utxos[] = [
+                    'txIn' => $txIn,
+                    'amount' => $amount
+                ];
                 if ($amount > $largestUtxoAmount) {
                     $largestUtxo = $txIn;
                     $largestUtxoAmount = $amount;
