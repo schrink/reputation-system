@@ -197,6 +197,7 @@ class ProcessFaucetRequest implements ShouldQueue
             unlink(base_path("keys/tx_$uniqueId.draft"));
             unlink(base_path("keys/tx_$uniqueId.raw"));
             unlink(base_path("keys/tx_$uniqueId.signed"));
+            unlink(base_path("keys/protocol_$uniqueId.json"));
 
         } else {
             Log::error('No suitable UTXO found');
