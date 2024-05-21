@@ -117,4 +117,3 @@ class CheckAndPrepareUtxos extends Command
         }
     }
 }
-
