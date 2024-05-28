@@ -17,6 +17,13 @@
   border-image: linear-gradient(to bottom, rgba(67, 95, 105, 0.999), rgba(67, 95, 105, 0)) 1 100;
 }
 
+.footer-border{
+    border-image: linear-gradient(to right, transparent, rgba(67, 95, 105, 0.999), transparent) 1 100;
+    border-width: 1px 0 0  0;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
 
 .hero {
     background-image: url(../assets/hero-image2.png), url(../assets/hero-image-glowing-board.png);
@@ -57,7 +64,7 @@
 
 
 .toc-sidebar {
-
+    width: 300px;
     padding: 1rem;
     overflow-y: auto;
     height: calc(100vh - 4.5rem);
@@ -71,5 +78,9 @@
 
 .toc-sidebar a:hover {
     text-decoration: underline;
+}
+
+.toc-sidebar ul ul {
+    margin-left: 1rem;
 }
 

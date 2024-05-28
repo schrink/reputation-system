@@ -2,7 +2,17 @@
 
 namespace App\Providers;
 
+use App\Nova\Dashboards\Main;
+use App\Nova\Documentation;
+use App\Nova\Tool;
+use App\Nova\ToolCategory;
+use App\Nova\ToolTag;
+use App\Nova\User;
+use App\Nova\Version;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Nova\Menu\MenuItem;
+use Laravel\Nova\Menu\MenuSection;
 use Laravel\Nova\Nova;
 use Laravel\Nova\NovaApplicationServiceProvider;
 
@@ -16,6 +26,35 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     public function boot()
     {
         parent::boot();
+
+        Nova::mainMenu(function (Request $request) {
+            return [
+                MenuSection::dashboard(Main::class)->icon('chart-bar'),
+
+
+                MenuSection::make('Tools', [
+                    MenuItem::resource(Tool::class),
+                    MenuItem::resource(ToolCategory::class),
+                    MenuItem::resource(ToolTag::class),
+                ])->icon('user')->collapsable(),
+
+                MenuSection::make('Content', [
+                    MenuItem::resource(Documentation::class),
+                    MenuItem::resource(Version::class),
+                    MenuItem::link('Sidebar', 'resources/nova-menus/2')
+                ])->icon('document-text')->collapsable(),
+
+                MenuSection::make('Settings', [
+                    MenuItem::link('Menus', 'menus')
+                ])->icon('cog')->collapsable(),
+
+                  MenuSection::make('Admin', [
+                    MenuItem::resource(User::class),
+                    MenuItem::link('Roles', 'resources/roles'),
+                    MenuItem::link('Permissions', 'resources/permissions')
+                ])->icon('adjustments')->collapsable(),
+            ];
+        });
     }
 
     /**
@@ -41,9 +80,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     protected function gate()
     {
         Gate::define('viewNova', function ($user) {
-            return in_array($user->email, [
-                //
-            ]);
+            return $user->isSuperAdmin() || $user->hasRole('admin');
         });
     }
 

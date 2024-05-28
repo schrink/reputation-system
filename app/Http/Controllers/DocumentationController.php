@@ -11,6 +11,7 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
+use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
 use Symfony\Component\DomCrawler\Crawler;
@@ -20,8 +21,12 @@ class DocumentationController extends Controller
     public function show($slug = null)
     {
         // Fetch the documentation content based on the slug
-        $doc = Documentation::where('slug', $slug)->firstOrFail();
 
+        if (!$slug) {
+            $doc = Documentation::where('slug', 'home')->firstOrFail();
+        } else {
+            $doc = Documentation::where('slug', $slug)->firstOrFail();
+        }
         // Fetch the menu structure (you may need to adjust this based on your Nova menu setup)
         $menu = nova_get_menu_by_slug('docs');
 
@@ -48,6 +53,14 @@ class DocumentationController extends Controller
                 'symbol' => " ",
                 'apply_id_to_heading' => true,
             ],
+            'external_link' => [
+                'internal_hosts' => 'developers.apexfusion.org', // TODO: Don't forget to set this!
+                'open_in_new_window' => true,
+                'html_class' => 'external-link',
+                'nofollow' => '',
+                'noopener' => 'external',
+                'noreferrer' => 'external',
+            ],
         ];
 
         // Create a new CommonMark environment
@@ -57,6 +70,7 @@ class DocumentationController extends Controller
         $environment->addExtension(new HeadingPermalinkExtension());
         $environment->addExtension(new TableOfContentsExtension());
         $environment->addExtension(new GithubFlavoredMarkdownExtension());
+        $environment->addExtension(new ExternalLinkExtension());
 
         // Create a new CommonMark converter with the GFM extension enabled
         $converter = new MarkdownConverter($environment);

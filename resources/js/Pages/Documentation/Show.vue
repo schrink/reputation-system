@@ -43,15 +43,15 @@ onMounted(async () => {
     <AppLayout title="Documentation">
         <div class="documentation-container">
             <aside class="sidebar sticky top-[4.5rem] w-64 pr-8 text-base lg:text-sm xl:w-72 xl:pr-16">
-                <ul class="-ml-0.5 h-[calc(100vh-4.5rem)] overflow-y-auto py-7 pl-2 space-y-8">
+                <ul class="-ml-0.5 h-[calc(100vh-4.5rem)] overflow-y-auto py-7 pl-2 space-y-8 mt-2">
                     <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
             </aside>
-            <main class="content bg-slate-50">
-                <div class="prose prose-stone pt-10" v-html="doc.content"></div>
+            <main class="content bg-white">
+                <div class="prose prose-stone pt-4" v-html="doc.content"></div>
             </main>
             <aside class="toc-sidebar text-sm">
-                <ul v-html="doc.toc" class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2"></ul>
+                <ul v-html="doc.toc" class="mt-3 grid grid-cols-1 gap-6 "></ul>
             </aside>
         </div>
     </AppLayout>

@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
+use App\Http\Controllers\ToolsController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
@@ -29,4 +30,5 @@ Route::get('/dashboard', function () {
 
 
 Route::get('/documentation/{slug?}', [DocumentationController::class, 'show'])->name('docs.show');
+Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 

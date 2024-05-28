@@ -58,7 +58,8 @@ const logout = () => {
                                              v-if="item.enabled && item.target === '_self'">
                                         {{ item.name }}
                                     </NavLink>
-                                    <a v-else-if="item.enabled && item.target === '_blank'" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
+                                    <a v-else-if="item.enabled && item.target === '_blank'"
+                                       class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
                                        :href="item.value" target="_blank">{{ item.name }}</a>
                                 </template>
 
@@ -196,7 +197,7 @@ const logout = () => {
                                             Login
                                         </Link>
 
-                                        <Link href="/login"
+                                        <Link href="/register"
                                               class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-primary bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none focus:bg-gray-50 dark:focus:bg-gray-700 active:bg-gray-50 dark:active:bg-gray-700 transition ease-in-out duration-150">
                                             Register
                                         </Link>
@@ -368,6 +369,14 @@ const logout = () => {
             <main>
                 <slot/>
             </main>
+
+            <footer class="flex text-sm justify-between max-w-7xl mx-auto footer-border">
+                <div class="justify-between flex gap-x-3 ">
+                    <a href="/privacy-policy" target="_blank" class="text-white hover:underline">Privacy policy</a>
+                    <a href="/terms-of-service" target="_blank" class="text-white hover:underline">Terms of service</a>
+                </div>
+                <div>{{new Date().getFullYear()}} Apex Fusion. All rights reserved.</div>
+            </footer>
         </div>
     </div>
 </template>

@@ -29,6 +29,13 @@ class Documentation extends Resource
      */
     public static $title = 'title';
 
+
+    public static function label()
+    {
+        return 'Documentation';
+    }
+
+
     /**
      * The columns that should be searched.
      *
