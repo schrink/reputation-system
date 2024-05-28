@@ -1,66 +1,78 @@
 <script setup>
-import { reactive } from 'vue'
-import { router } from '@inertiajs/vue3'
+import {reactive, computed} from 'vue'
+import {router, usePage} from '@inertiajs/vue3'
 
 // Form for sending funds to an address
 const sendForm = reactive({
-  address: ''
+    address: ''
 })
 
 // Form for delegating to a pool
 const delegateForm = reactive({
-  pool_id: '',
-  delegation_amount: ''
+    pool_id: '',
+    delegation_amount: ''
 })
 
+const { props } = usePage()
+const isUser = computed(() => props.auth.user !== null ? true : false);
+console.log(isUser.value);
+
 function submitSendForm() {
-  router.post('/faucet', { address: sendForm.address })
+    router.post('/faucet', {address: sendForm.address})
 }
 
 function submitDelegateForm() {
-  router.post('/delegate', delegateForm)
+    router.post('/delegate', delegateForm)
 }
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto flex space-x-8 mt-8">
-    <!-- Send Funds Form -->
-    <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md">
-      <h2 class="text-xl font-semibold mb-4 text-primary">Send Funds</h2>
-      <form @submit.prevent="submitSendForm">
-        <div class="mb-4">
-          <label for="address" class="block text-sm font-medium">Address:</label>
-          <input id="address" v-model="sendForm.address" placeholder="Enter address" autocomplete="off"
-                 class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
+    <div class="max-w-4xl mx-auto flex space-x-8 mt-8 justify-center">
+        <!-- Send Funds Form -->
+        <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md">
+            <h2 class="text-xl font-semibold mb-4 text-primary">Send Funds</h2>
+            <form @submit.prevent="submitSendForm">
+                <div class="mb-4">
+                    <label for="address" class="block text-sm font-medium">Address:</label>
+                    <input id="address" v-model="sendForm.address" placeholder="Enter testnet address (addr_test...)" autocomplete="off"
+                           class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
+                </div>
+                <div class="flex justify-center items-center mt-6">
+                    <button type="submit"
+                            class="px-4 py-2 bg-primary hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
+                        Send
+                    </button>
+                </div>
+            </form>
         </div>
-        <div class="flex justify-center items-center mt-6">
-          <button type="submit" class="px-4 py-2 bg-primary hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">Submit</button>
-        </div>
-      </form>
-    </div>
 
-    <!-- Delegate to Pool Form -->
-    <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md">
-      <h2 class="text-xl font-semibold mb-4 text-primary">Delegate to Pool</h2>
-      <form @submit.prevent="submitDelegateForm">
-        <div class="mb-4">
-          <label for="pool_id" class="block text-sm font-medium">Pool ID:</label>
-          <input id="pool_id" v-model="delegateForm.pool_id" placeholder="Enter pool ID" autocomplete="off" disabled
-                 class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
+        <!-- Delegate to Pool Form -->
+        <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md" v-if="isUser">
+            <h2 class="text-xl font-semibold mb-4 text-primary">Delegate to Pool</h2>
+            <form @submit.prevent="submitDelegateForm">
+                <div class="mb-4">
+
+                    <label for="pool_id" class="block text-sm font-medium">Pool ID:</label>
+                    <input id="pool_id" v-model="delegateForm.pool_id" placeholder="Enter pool ID" autocomplete="off"
+                           :disabled="!isUser"
+                           class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
+                </div>
+                <div class="mb-4">
+                    <label for="delegation_amount" class="block text-sm font-medium">Delegation Amount:</label>
+                    <select id="delegation_amount" v-model="delegateForm.delegation_amount" :disabled="!isUser"
+                            class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <option value="5000000" selected>Oversaturated (5 mil)</option>
+                        <option value="2000000">Saturated (2 mil)</option>
+                        <option value="1000000">Half Saturated (1 mil)</option>
+                    </select>
+                </div>
+                <div class="flex justify-center items-center mt-6">
+                    <button type="submit"
+                            class="px-4 py-2 bg-primary hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
+                        Delegate
+                    </button>
+                </div>
+            </form>
         </div>
-        <div class="mb-4">
-          <label for="delegation_amount" class="block text-sm font-medium">Delegation Amount:</label>
-          <select id="delegation_amount" v-model="delegateForm.delegation_amount" disabled
-                  class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-            <option value="5000000" selected>Oversaturated (5 mil)</option>
-            <option value="2000000">Saturated (2 mil)</option>
-            <option value="1000000">Half Saturated (1 mil)</option>
-          </select>
-        </div>
-        <div class="flex justify-center items-center mt-6">
-          <button type="submit" class="px-4 py-2 bg-primary hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">Register</button>
-        </div>
-      </form>
     </div>
-  </div>
 </template>

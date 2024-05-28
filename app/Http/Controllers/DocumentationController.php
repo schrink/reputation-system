@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Documentation;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use League\CommonMark\CommonMarkConverter;
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
+use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
+use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
+use League\CommonMark\Extension\Table\TableExtension;
+use League\CommonMark\MarkdownConverter;
+use Symfony\Component\DomCrawler\Crawler;
+
+class DocumentationController extends Controller
+{
+    public function show($slug = null)
+    {
+        // Fetch the documentation content based on the slug
+        $doc = Documentation::where('slug', $slug)->firstOrFail();
+
+        // Fetch the menu structure (you may need to adjust this based on your Nova menu setup)
+        $menu = nova_get_menu_by_slug('docs');
+
+        $config = [
+            'table' => [
+                'wrap' => [
+                    'enabled' => false,
+                    'tag' => 'div',
+                    'attributes' => [],
+                ],
+            ],
+            'table_of_contents' => [
+                'html_class' => 'toc',
+                'position' => 'top', // TOC will be added at the beginning of the document
+                'style' => 'bullet',
+                'min_heading_level' => 1,
+                'max_heading_level' => 6,
+            ],
+            'heading_permalink' => [
+                'html_class' => 'heading-permalink',
+                'id_prefix' => 'content',
+                'insert' => 'after',
+                'title' => 'Permalink',
+                'symbol' => " ",
+                'apply_id_to_heading' => true,
+            ],
+        ];
+
+        // Create a new CommonMark environment
+        $environment = new Environment($config);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+        $environment->addExtension(new TableOfContentsExtension());
+        $environment->addExtension(new GithubFlavoredMarkdownExtension());
+
+        // Create a new CommonMark converter with the GFM extension enabled
+        $converter = new MarkdownConverter($environment);
+
+        // Convert the markdown content to HTML
+        $htmlContent = $converter->convert($doc->content)->getContent();
+
+        // Extract the TOC from the HTML
+        $crawler = new Crawler($htmlContent);
+        $tocHtml = $crawler->filter('.toc')->html();
+
+        $crawler->filter('.toc')->each(function ($node) {
+            foreach ($node as $child) {
+                $child->parentNode->removeChild($child);
+            }
+        });
+
+        $doc->content = $crawler->html();
+        $doc->toc = $tocHtml;
+
+        return Inertia::render('Documentation/Show', [
+            'doc' => $doc,
+            'menu' => $menu,
+            'toc' => $doc->toc,
+        ]);
+    }
+}

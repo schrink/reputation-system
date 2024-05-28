@@ -4,10 +4,11 @@ use App\Http\Controllers\FaucetController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\DocumentationController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
-});
+})->name('home');
 
 
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
@@ -18,7 +19,14 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
+
 });
+
+Route::get('/dashboard', function () {
+    return Inertia::render('Dashboard');
+})->name('dashboard');
+
+
+
+Route::get('/documentation/{slug?}', [DocumentationController::class, 'show'])->name('docs.show');
+

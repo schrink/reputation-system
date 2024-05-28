@@ -24,3 +24,52 @@
     background-size: 10%, cover;
     background-repeat: no-repeat;
 }
+
+.heading-permalink {
+    margin-right: 10px;
+}
+
+
+
+.sidebar {
+    padding: 1rem;
+    overflow-y: auto;
+    /*height: calc(100vh - 4.5rem);*/
+    position: sticky;
+    top: 4.5rem;
+    background-color: #f8f9fa;
+}
+
+.sidebar ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.sidebar li {
+    margin-bottom: 0.5rem;
+}
+
+.sidebar a:hover {
+    text-decoration: underline;
+
+}
+
+
+
+.toc-sidebar {
+
+    padding: 1rem;
+    overflow-y: auto;
+    height: calc(100vh - 4.5rem);
+    position: sticky;
+    top: 4.5rem;
+}
+
+.toc-sidebar li {
+   line-height: 200%;
+}
+
+.toc-sidebar a:hover {
+    text-decoration: underline;
+}
+

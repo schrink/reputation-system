@@ -13,8 +13,10 @@ return new class extends Migration {
         Schema::create('delegation_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('pool_id');
+            $table->string('staking_address');
             $table->integer('amount');
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->enum('status', ['pending', 'submitted', 'finished'])->default('pending');
             $table->timestamps();
         });
     }
