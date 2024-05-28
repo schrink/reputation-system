@@ -46,7 +46,6 @@ async function submitDelegateForm() {
     delegateForm.delegation_amount = '' // Clear the form
     notyf.success('Your delegation have been sent successfully');
     await router.post('/faucet', {address: sendForm.address})
-    await router.post('/delegate', delegateForm)
 }
 </script>
 
