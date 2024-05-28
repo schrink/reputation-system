@@ -36,16 +36,16 @@ const modalContent = ref('')
 
 
 async function submitSendForm() {
+    await router.post('/faucet', {address: sendForm.address})
     sendForm.address = '' // Clear the form
     notyf.success('Your funds have been sent successfully');
-    await router.post('/faucet', {address: sendForm.address})
 }
 
 async function submitDelegateForm() {
+    await router.post('/delegate', delegateForm)
     delegateForm.pool_id = '' // Clear the form
     delegateForm.delegation_amount = '' // Clear the form
     notyf.success('Your delegation have been sent successfully');
-    await router.post('/faucet', {address: sendForm.address})
 }
 </script>
 
