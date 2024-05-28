@@ -50,9 +50,9 @@ class ProcessDelegationRequest implements ShouldQueue
         $newPaymentVkeyPath = "{$this->keysDir}/new_payment_$uniqueId.vkey";
         $newPaymentSkeyPath = "{$this->keysDir}/new_payment_$uniqueId.skey";
 
-        $this->runCommand("docker exec -i cardano-cli address key-gen --verification-key-file $newPaymentVkeyPath --signing-key-file $newPaymentSkeyPath");
-        $this->runCommand("docker exec -i cardano-cli stake-address key-gen --verification-key-file $stakeVkeyPath --signing-key-file $stakeSkeyPath");
-        $this->runCommand("docker exec -i cardano-cli address build --payment-verification-key-file $newPaymentVkeyPath --stake-verification-key-file $stakeVkeyPath --out-file $newPaymentAddrPath --testnet-magic 1133 --socket-path /ipc/node.socket");
+        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli address key-gen --verification-key-file $newPaymentVkeyPath --signing-key-file $newPaymentSkeyPath");
+        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address key-gen --verification-key-file $stakeVkeyPath --signing-key-file $stakeSkeyPath");
+        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli address build --payment-verification-key-file $newPaymentVkeyPath --stake-verification-key-file $stakeVkeyPath --out-file $newPaymentAddrPath --testnet-magic 1133 --socket-path /ipc/node.socket");
 
         $newPaymentAddress = trim(file_get_contents($newPaymentAddrPath));
 
