@@ -37,6 +37,7 @@ const logout = () => {
 
         <Banner/>
 
+
         <div class="min-h-screen bg-background ">
 
             <nav class="bg-white/5  backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 ">

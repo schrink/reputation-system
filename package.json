@@ -21,6 +21,8 @@
     "dependencies": {
         "highlight.js": "^11.9.0",
         "highlightjs-copy": "^1.0.5",
-        "highlightjs-line-numbers.js": "^2.8.0"
+        "highlightjs-line-numbers.js": "^2.8.0",
+        "momentum-modal": "^0.2.2",
+        "notyf": "^3.10.0"
     }
 }

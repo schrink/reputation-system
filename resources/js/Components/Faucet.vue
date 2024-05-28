@@ -1,6 +1,21 @@
 <script setup>
-import {reactive, computed} from 'vue'
+import {reactive, computed, ref} from 'vue'
 import {router, usePage} from '@inertiajs/vue3'
+import {Notyf} from 'notyf';
+import 'notyf/notyf.min.css'; // for React, Vue and Svelte
+
+// Create an instance of Notyf
+const notyf = new Notyf({
+    duration: 3000,
+    position: {
+        x: 'right',
+        y: 'top',
+    },
+    dismissible: true
+});
+
+// Display an error notification
+
 
 // Form for sending funds to an address
 const sendForm = reactive({
@@ -13,20 +28,33 @@ const delegateForm = reactive({
     delegation_amount: ''
 })
 
-const { props } = usePage()
+const {props} = usePage()
 const isUser = computed(() => props.auth.user !== null ? true : false);
-console.log(isUser.value);
+const showModal = ref(false)
+const modalTitle = ref('')
+const modalContent = ref('')
 
-function submitSendForm() {
-    router.post('/faucet', {address: sendForm.address})
+
+async function submitSendForm() {
+    sendForm.address = '' // Clear the form
+    notyf.success('Your funds have been sent successfully');
+    await router.post('/faucet', {address: sendForm.address})
 }
 
-function submitDelegateForm() {
-    router.post('/delegate', delegateForm)
+async function submitDelegateForm() {
+    delegateForm.pool_id = '' // Clear the form
+    delegateForm.delegation_amount = '' // Clear the form
+    notyf.success('Your delegation have been sent successfully');
+    await router.post('/faucet', {address: sendForm.address})
+    await router.post('/delegate', delegateForm)
 }
 </script>
 
 <template>
+
+    <!-- Modal -->
+
+
     <div class="max-w-4xl mx-auto flex space-x-8 mt-8 justify-center">
         <!-- Send Funds Form -->
         <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md">
@@ -34,7 +62,8 @@ function submitDelegateForm() {
             <form @submit.prevent="submitSendForm">
                 <div class="mb-4">
                     <label for="address" class="block text-sm font-medium">Address:</label>
-                    <input id="address" v-model="sendForm.address" placeholder="Enter testnet address (addr_test...)" autocomplete="off"
+                    <input id="address" v-model="sendForm.address" placeholder="Enter testnet address (addr_test...)"
+                           autocomplete="off"
                            class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
                 </div>
                 <div class="flex justify-center items-center mt-6">
@@ -75,4 +104,5 @@ function submitDelegateForm() {
             </form>
         </div>
     </div>
+
 </template>
