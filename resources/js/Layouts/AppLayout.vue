@@ -55,7 +55,8 @@ const logout = () => {
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <template v-for="item in menu.menuItems">
-                                    <NavLink :href="item.value" :active="'/' + route().current() === item.value"
+                                    <NavLink :href="item.value"
+                                             :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation')"
                                              v-if="item.enabled && item.target === '_self'">
                                         {{ item.name }}
                                     </NavLink>
@@ -64,33 +65,6 @@ const logout = () => {
                                        :href="item.value" target="_blank">{{ item.name }}</a>
                                 </template>
 
-                                <!--                                <NavLink :href="route('dashboard')">-->
-                                <!--                                    Documentation-->
-                                <!--                                </NavLink>-->
-
-                                <!--                                <NavLink :href="route('dashboard')" :active="route().current('dashboard')">-->
-                                <!--                                    Faucet-->
-                                <!--                                </NavLink>-->
-
-                                <!--                                <NavLink :href="route('dashboard')">-->
-                                <!--                                    Explorer-->
-                                <!--                                </NavLink>-->
-
-
-                                <!--                                <NavLink :href="route('dashboard')">-->
-                                <!--                                    Networks-->
-                                <!--                                </NavLink>-->
-
-                                <!--                                <NavLink :href="route('dashboard')">-->
-                                <!--                                    SPO Onboarding-->
-                                <!--                                </NavLink>-->
-
-                                <!--                                <a class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"-->
-                                <!--                                   href="http://168.119.240.190:3001/" target="_blank">Airdrop</a>-->
-
-                                <!--                                <NavLink :href="route('dashboard')">-->
-                                <!--                                    Community-->
-                                <!--                                </NavLink>-->
                             </div>
                         </div>
 
@@ -376,7 +350,7 @@ const logout = () => {
                     <a href="/privacy-policy" target="_blank" class="text-white hover:underline">Privacy policy</a>
                     <a href="/terms-of-service" target="_blank" class="text-white hover:underline">Terms of service</a>
                 </div>
-                <div>{{new Date().getFullYear()}} Apex Fusion. All rights reserved.</div>
+                <div>{{ new Date().getFullYear() }} Apex Fusion. All rights reserved.</div>
             </footer>
         </div>
     </div>
