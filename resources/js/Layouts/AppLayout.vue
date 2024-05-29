@@ -241,13 +241,20 @@ const logout = () => {
                 <div :class="{'block': showingNavigationDropdown, 'hidden': ! showingNavigationDropdown}"
                      class="sm:hidden">
                     <div class="pt-2 pb-3 space-y-1">
-                        <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                            Dashboard
-                        </ResponsiveNavLink>
+                        <template v-for="item in menu.menuItems">
+                            <ResponsiveNavLink :href="item.value"
+                                               :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation')"
+                                               v-if="item.enabled && item.target === '_self'">
+                                {{ item.name }}
+                            </ResponsiveNavLink>
+                            <a v-else-if="item.enabled && item.target === '_blank'"
+                               class="block px-4 py-2 text-sm font-medium text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition duration-150 ease-in-out"
+                               :href="item.value" target="_blank">{{ item.name }}</a>
+                        </template>
                     </div>
 
                     <!-- Responsive Settings Options -->
-                    <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
+                    <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600" v-if="$page.props.auth.user">
                         <div class="flex items-center px-4">
                             <div v-if="$page.props.jetstream.managesProfilePhotos" class="shrink-0 me-3">
                                 <img class="h-10 w-10 rounded-full object-cover"
@@ -329,6 +336,15 @@ const logout = () => {
                                 </template>
                             </template>
                         </div>
+                    </div>
+                    <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600" v-else>
+                        <ResponsiveNavLink :href="route('login')" :active="route().current('login')">
+                            Login
+                        </ResponsiveNavLink>
+
+                        <ResponsiveNavLink :href="route('register')" :active="route().current('register')">
+                            Register
+                        </ResponsiveNavLink>
                     </div>
                 </div>
             </nav>
