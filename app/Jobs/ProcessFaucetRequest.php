@@ -58,7 +58,7 @@ class ProcessFaucetRequest implements ShouldQueue
         file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         // Fetch UTXOs
-        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 3311 --socket-path /ipc/node.socket";
         $process = new Process(explode(' ', $checkUtxosCommand));
         $process->setWorkingDirectory(base_path());
         $process->run();
@@ -106,7 +106,7 @@ class ProcessFaucetRequest implements ShouldQueue
             $changeAddress = $paymentAddress;
             $txOutAmount = $amount;
 
-            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file $keysDir/tx_$uniqueId.draft --metadata-json-file $metadataDockerPath";
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file $keysDir/tx_$uniqueId.draft --metadata-json-file $metadataDockerPath";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
@@ -118,7 +118,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Raw transaction built successfully');
 
-            $protocolParamsCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file $keysDir/protocol_$uniqueId.json --socket-path /ipc/node.socket";
+            $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file $keysDir/protocol_$uniqueId.json --socket-path /ipc/node.socket";
             $protocolProcess = new Process(explode(' ', $protocolParamsCommand));
             $protocolProcess->setWorkingDirectory(base_path());
             $protocolProcess->run();
@@ -130,7 +130,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Protocol parameters fetched successfully');
 
-            $calculateFeeCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.draft --tx-in-count 2 --tx-out-count 2 --witness-count 2 --testnet-magic 1133 --protocol-params-file $keysDir/protocol_$uniqueId.json";
+            $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.draft --tx-in-count 2 --tx-out-count 2 --witness-count 2 --testnet-magic 3311 --protocol-params-file $keysDir/protocol_$uniqueId.json";
             $feeProcess = new Process(explode(' ', $calculateFeeCommand));
             $feeProcess->setWorkingDirectory(base_path());
             $feeProcess->run();
@@ -154,7 +154,7 @@ class ProcessFaucetRequest implements ShouldQueue
             }
 
             // Build the final transaction
-            $buildRawCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw --metadata-json-file $metadataDockerPath";
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw --metadata-json-file $metadataDockerPath";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
@@ -166,7 +166,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Final transaction built successfully');
 
-            $signCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
+            $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
             $signProcess = new Process(explode(' ', $signCommand));
             $signProcess->setWorkingDirectory(base_path());
             $signProcess->run();
@@ -178,7 +178,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Transaction signed successfully');
 
-            $submitCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311 --socket-path /ipc/node.socket";
             $submitProcess = new Process(explode(' ', $submitCommand));
             $submitProcess->setWorkingDirectory(base_path());
             $submitProcess->run();
@@ -213,7 +213,7 @@ class ProcessFaucetRequest implements ShouldQueue
         $retries = 0;
 
         // Get the transaction ID
-        $getTxIdCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction txid --tx-file $signedTxFile";
+        $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $signedTxFile";
         $txIdProcess = new Process(explode(' ', $getTxIdCommand));
         $txIdProcess->setWorkingDirectory(base_path());
         $txIdProcess->run();
@@ -228,7 +228,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
         while ($retries < $this->maxRetries) {
             // Check UTXO again to see if the transaction output exists at the destination address
-            $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 3311 --socket-path /ipc/node.socket";
             $process = new Process(explode(' ', $checkUtxosCommand));
             $process->setWorkingDirectory(base_path());
             $process->run();
