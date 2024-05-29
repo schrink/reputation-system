@@ -1,5 +1,5 @@
 <script setup>
-import {reactive, computed, ref} from 'vue'
+import {reactive, computed, ref, onMounted} from 'vue'
 import {router, usePage} from '@inertiajs/vue3'
 import {Notyf} from 'notyf';
 import 'notyf/notyf.min.css'; // for React, Vue and Svelte
@@ -16,6 +16,7 @@ const notyf = new Notyf({
 
 // Display an error notification
 
+const page = usePage()
 
 // Form for sending funds to an address
 const sendForm = reactive({
@@ -47,11 +48,11 @@ async function submitDelegateForm() {
 }
 
 onMounted(() => {
-    if (props.flash.status) {
-        notyf.success(props.flash.status);
+    if (page.props.flash.status) {
+        notyf.success(page.props.flash.status);
     }
-    if (props.flash.error) {
-        notyf.error(props.flash.error);
+    if (page.props.flash.error) {
+        notyf.error(page.props.flash.error);
     }
 });
 
@@ -97,9 +98,9 @@ onMounted(() => {
                     <label for="delegation_amount" class="block text-sm font-medium">Delegation Amount:</label>
                     <select id="delegation_amount" v-model="delegateForm.delegation_amount" :disabled="!isUser"
                             class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-<!--                        <option value="5000000" selected>Oversaturated (5 mil)</option>-->
                         <option value="2000000">Saturated (2 mil)</option>
                         <option value="1000000">Half Saturated (1 mil)</option>
+                        <option value="200000" selected>Minimal (200k)</option>
                     </select>
                 </div>
                 <div class="flex justify-center items-center mt-6">

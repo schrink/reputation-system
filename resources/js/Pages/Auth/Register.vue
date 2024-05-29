@@ -13,6 +13,14 @@ const form = useForm({
     email: '',
     password: '',
     password_confirmation: '',
+    affiliated_entity: '',
+    discord_username: '',
+    social_media_handles: '',
+    builder: false,
+    spo: false,
+    developer: false,
+    community: false,
+    running_project: '',
     terms: false,
 });
 
@@ -85,13 +93,86 @@ const submit = () => {
                 <InputError class="mt-2" :message="form.errors.password_confirmation" />
             </div>
 
+            <div class="mt-4">
+                <InputLabel for="affiliated_entity" value="Affiliated Entity (if applicable)" />
+                <TextInput
+                    id="affiliated_entity"
+                    v-model="form.affiliated_entity"
+                    type="text"
+                    class="mt-1 block w-full"
+                />
+                <InputError class="mt-2" :message="form.errors.affiliated_entity" />
+            </div>
+
+            <div class="mt-4">
+                <InputLabel for="discord_username" value="Discord Username (recommended)" />
+                <TextInput
+                    id="discord_username"
+                    v-model="form.discord_username"
+                    type="text"
+                    class="mt-1 block w-full"
+                />
+                <InputError class="mt-2" :message="form.errors.discord_username" />
+            </div>
+
+            <div class="mt-4">
+                <InputLabel for="social_media_handles" value="Other Social Media Handles (optional, e.g., Twitter, LinkedIn)" />
+                <TextInput
+                    id="social_media_handles"
+                    v-model="form.social_media_handles"
+                    type="text"
+                    class="mt-1 block w-full"
+                />
+                <InputError class="mt-2" :message="form.errors.social_media_handles" />
+            </div>
+
+            <div class="mt-4">
+                <InputLabel value="Your role" />
+                <div class="flex flex-wrap gap-4">
+                    <div>
+                        <Checkbox id="builder" v-model="form.builder" />
+                        <InputLabel for="builder" class="ml-2" value="Builder" />
+                    </div>
+                    <div>
+                        <Checkbox id="spo" v-model="form.spo" />
+                        <InputLabel for="spo" class="ml-2" value="SPO" />
+                    </div>
+                    <div>
+                        <Checkbox id="developer" v-model="form.developer" />
+                        <InputLabel for="developer" class="ml-2" value="Developer" />
+                    </div>
+                    <div>
+                        <Checkbox id="community" v-model="form.community" />
+                        <InputLabel for="community" class="ml-2" value="Community" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <InputLabel for="running_project" value="Do you have any running project?" />
+                <TextInput
+                    id="running_project"
+                    v-model="form.running_project"
+                    type="text"
+                    class="mt-1 block w-full"
+                />
+                <InputError class="mt-2" :message="form.errors.running_project" />
+            </div>
+
             <div v-if="$page.props.jetstream.hasTermsAndPrivacyPolicyFeature" class="mt-4">
                 <InputLabel for="terms">
                     <div class="flex items-center">
                         <Checkbox id="terms" v-model:checked="form.terms" name="terms" required />
 
-                        <div class="ms-2">
-                            I agree to the <a target="_blank" :href="route('terms.show')" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">Terms of Service</a> and <a target="_blank" :href="route('policy.show')" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">Privacy Policy</a>
+                        <div class="ml-2">
+                            I agree to the
+                            <a target="_blank" :href="route('terms.show')" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
+                                Terms of Service
+                            </a>
+                            and
+                            <a target="_blank" :href="route('policy.show')" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
+                                Privacy Policy
+                            </a>
                         </div>
                     </div>
                     <InputError class="mt-2" :message="form.errors.terms" />
@@ -103,7 +184,7 @@ const submit = () => {
                     Already registered?
                 </Link>
 
-                <PrimaryButton class="ms-4" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
+                <PrimaryButton class="ml-4" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
                     Register
                 </PrimaryButton>
             </div>

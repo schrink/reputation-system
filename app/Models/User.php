@@ -31,6 +31,14 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'affiliated_entity',
+        'discord_username',
+        'social_media_handles',
+        'builder',
+        'spo',
+        'developer',
+        'community',
+        'running_project',
     ];
 
     /**
