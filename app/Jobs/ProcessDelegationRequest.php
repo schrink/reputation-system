@@ -260,14 +260,29 @@ class ProcessDelegationRequest implements ShouldQueue
                 throw new Exception('Insufficient funds to cover the delegation and fee');
             }
 
-            // Build the final transaction with the calculated fee
+            // Initialize paths for raw and signed transactions
             $rawTxPath = "{$this->keysDir}/tx_$uniqueId.raw";
             $signedTxPath = "{$this->keysDir}/tx_$uniqueId.signed";
 
+            // Log the input, output, and fee details for debugging
+            Log::info('Transaction details', [
+                'selectedUtxoAmount' => $selectedUtxoAmount,
+                'remainingAmount' => $remainingAmount,
+                'fee' => $fee,
+                'delegateCertPath' => $delegateCertPath,
+                'rawTxPath' => $rawTxPath,
+                'signedTxPath' => $signedTxPath
+            ]);
+
+            // Build the final transaction with the calculated fee
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath");
 
             // Sign the transaction with both the payment and stake keys
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath");
+
+            // Verify the transaction before submitting
+            $verifyOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction view --tx-file $signedTxPath");
+            Log::info('Verified transaction', ['output' => $verifyOutput]);
 
             // Submit the transaction
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
