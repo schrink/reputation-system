@@ -63,7 +63,7 @@ class ProcessDelegationRequest implements ShouldQueue
 
         // Register the stake address and wait for confirmation
         $this->registerStakeAddress($newPaymentAddress, $stakeVkeyPath, $newPaymentSkeyPath, $uniqueId);
-        $this->waitForTransaction($newPaymentAddress, $amountToDelegate, $uniqueId, "{$this->keysDir}/tx_reg_{$uniqueId}.signed");
+        $this->waitForTransactionConfirmation($newPaymentAddress, $uniqueId, "{$this->keysDir}/tx_reg_{$uniqueId}.signed");
 
         // Step 3: Delegate from new payment address to pool
         $this->delegateToPool($newPaymentAddress, $newPaymentSkeyPath, $stakeSkeyPath, $stakeVkeyPath, $poolId, $uniqueId, $amountToDelegate);
@@ -198,7 +198,7 @@ class ProcessDelegationRequest implements ShouldQueue
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
 
             Log::info('Transfer transaction submitted successfully.');
-            $this->waitForTransaction($toAddress, $amount, $uniqueId, "{$this->keysDir}/tx_$uniqueId.signed");
+            $this->waitForTransactionConfirmation($toAddress, $uniqueId, "{$this->keysDir}/tx_$uniqueId.signed");
 
         } else {
             Log::error('No suitable UTXO found for transfer');
@@ -320,7 +320,7 @@ class ProcessDelegationRequest implements ShouldQueue
     }
 
 
-    private function waitForTransaction($address, $txOutAmount, $uniqueId, $signedTxFile)
+    private function waitForTransactionConfirmation($address, $uniqueId, $signedTxFile)
     {
         $retries = 0;
 
@@ -339,44 +339,27 @@ class ProcessDelegationRequest implements ShouldQueue
         Log::info('Transaction ID obtained', ['txId' => $txId]);
 
         while ($retries < $this->maxRetries) {
-            // Check UTXO again to see if the transaction output exists at the destination address
-            $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
-            $process = new Process(explode(' ', $checkUtxosCommand));
+            // Check if the transaction ID is in the blockchain
+            $checkTxCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $process = new Process(explode(' ', $checkTxCommand));
             $process->setWorkingDirectory(base_path());
             $process->run();
 
             if ($process->isSuccessful()) {
                 $output = $process->getOutput();
-
-                // Split the output into lines and parse each line
-                $lines = explode("\n", trim($output));
-                foreach ($lines as $line) {
-                    if (strpos($line, 'lovelace') !== false) {
-                        $parts = preg_split('/\s+/', $line);
-                        $utxoTxId = $parts[0];
-                        $txIx = $parts[1];
-                        $amount = (int)$parts[2];
-
-                        // Check if the txId and amount matches the expected output
-                        if ($utxoTxId === $txId && $amount === $txOutAmount) {
-                            Log::info('Transaction confirmed', [
-                                'address' => $address,
-                                'amount' => $txOutAmount,
-                                'txId' => $utxoTxId,
-                                'txIx' => $txIx,
-                                'uniqueId' => $uniqueId
-                            ]);
-                            // $this->delegationRequest->update(['status' => 'finished']);
-                            return;
-                        }
-                    }
+                if (strpos($output, $txId) !== false) {
+                    Log::info('Transaction confirmed', [
+                        'address' => $address,
+                        'txId' => $txId,
+                        'uniqueId' => $uniqueId
+                    ]);
+                    return;
                 }
             }
 
             Log::info('Waiting for transaction confirmation', [
                 'retries' => $retries,
                 'address' => $address,
-                'amount' => $txOutAmount,
                 'uniqueId' => $uniqueId
             ]);
             sleep($this->retryInterval);
@@ -385,7 +368,6 @@ class ProcessDelegationRequest implements ShouldQueue
 
         Log::error('Transaction confirmation timeout', [
             'address' => $address,
-            'amount' => $txOutAmount,
             'uniqueId' => $uniqueId
         ]);
         throw new Exception('Transaction confirmation timeout');
