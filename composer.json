@@ -20,6 +20,7 @@
         "laravel/tinker": "^2.9",
         "league/commonmark": "^2.4",
         "outl1ne/nova-menu-builder": "^7.1",
+        "sendgrid/sendgrid": "^8.1",
         "sereny/nova-permissions": "^1.6",
         "spatie/laravel-permission": "^6.7",
         "symfony/dom-crawler": "^7.0",
