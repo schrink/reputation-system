@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Nova\Dashboards\Main;
+use App\Nova\DelegationRequest;
 use App\Nova\Documentation;
+use App\Nova\FaucetRequest;
 use App\Nova\Tool;
 use App\Nova\ToolCategory;
 use App\Nova\ToolTag;
@@ -42,6 +44,11 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(Documentation::class),
                     MenuItem::resource(Version::class),
                     MenuItem::link('Sidebar', 'resources/nova-menus/2')
+                ])->icon('document-text')->collapsable(),
+
+                 MenuSection::make('Faucet', [
+                    MenuItem::resource(FaucetRequest::class),
+                    MenuItem::resource(DelegationRequest::class),
                 ])->icon('document-text')->collapsable(),
 
                 MenuSection::make('Settings', [
