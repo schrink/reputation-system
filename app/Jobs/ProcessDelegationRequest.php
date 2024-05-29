@@ -150,14 +150,16 @@ class ProcessDelegationRequest implements ShouldQueue
         $delegateCertPath = "{$this->keysDir}/delegate_$uniqueId.cert";
         $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address delegation-certificate --stake-verification-key-file {$this->keysDir}/stake.vkey --stake-pool-id $poolId --out-file $delegateCertPath");
 
-        // Fetch UTXOs for the new payment address
-        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
-        $output = $this->runCommand($checkUtxosCommand);
+
 
         // Wait for the transaction to be confirmed
         Log::info('Waiting for transaction confirmation');
 
         $this->waitForTransaction($paymentAddress, $amountToDelegate, $uniqueId, "{$this->keysDir}/tx_$uniqueId.signed");
+
+        // Fetch UTXOs for the new payment address
+        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $output = $this->runCommand($checkUtxosCommand);
         Log::info('Fetched UTXOs for new payment address', ['output' => $output]);
 
         // Parse the UTXO and select the largest one
