@@ -54,7 +54,9 @@ class ProcessDelegationRequest implements ShouldQueue
         $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address key-gen --verification-key-file $stakeVkeyPath --signing-key-file $stakeSkeyPath");
         $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli address build --payment-verification-key-file $newPaymentVkeyPath --stake-verification-key-file $stakeVkeyPath --out-file $newPaymentAddrPath --testnet-magic 1133");
 
-        $newPaymentAddress = trim(file_get_contents(base_path(substr($newPaymentAddrPath, 1))));
+        $newPaymentAddress = shell_exec("docker exec -i prime3-testnet-tools-v3-apex-relay-1 sh -c 'cat $newPaymentAddrPath'");
+
+        Log::info('Created new payment address', ['newPaymentAddress' => $newPaymentAddress]);
 
         // Step 2: Transfer exact amount from original address to new payment address
         $this->transferAmount($paymentAddress, $newPaymentAddress, $amountToDelegate, $uniqueId);
