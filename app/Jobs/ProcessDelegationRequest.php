@@ -133,7 +133,7 @@ class ProcessDelegationRequest implements ShouldQueue
             $rawTxPath = "{$this->keysDir}/tx_$uniqueId.raw";
             $signedTxPath = "{$this->keysDir}/tx_$uniqueId.signed";
 
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo --tx-out $toAddress+$amount --tx-out $fromAddress+$remainingAmount --fee $fee --out-file $rawTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo --tx-out $toAddress+$amount --tx-out $fromAddress+$remainingAmount --fee $fee --out-file $rawTxPath");
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file {$this->keysDir}/payment.skey --tx-body-file $rawTxPath --out-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
 
