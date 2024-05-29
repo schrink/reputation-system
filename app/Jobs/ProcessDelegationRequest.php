@@ -150,6 +150,7 @@ class ProcessDelegationRequest implements ShouldQueue
         $delegateCertPath = "{$this->keysDir}/delegate_$uniqueId.cert";
         $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address delegation-certificate --stake-verification-key-file {$this->keysDir}/stake.vkey --stake-pool-id $poolId --out-file $delegateCertPath");
 
+        Log::info('Created delegation certificate', ['delegateCertPath' => $delegateCertPath]);
 
 
         // Wait for the transaction to be confirmed
@@ -206,6 +207,9 @@ class ProcessDelegationRequest implements ShouldQueue
             // Build the final transaction
             $rawTxPath = "{$this->keysDir}/tx_$uniqueId.raw";
             $signedTxPath = "{$this->keysDir}/tx_$uniqueId.signed";
+
+            Log::info('Submitting delegation transaction');
+            Log::info('Delegate Cert Path: ' . $delegateCertPath);
 
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath");
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath");
