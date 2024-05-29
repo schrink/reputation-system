@@ -63,7 +63,7 @@ onMounted(() => {
     <!-- Modal -->
 
 
-    <div class="max-w-4xl mx-auto flex md:space-x-8 mt-8 justify-center flex-col md:flex-row md:justify-start md:items-start">
+    <div class="max-w-4xl mx-auto flex md:space-x-8 mt-8 justify-center flex-col md:flex-row " :class="(isUser) ? 'md:justify-start md:items-start' : 'md:justify-center md:items-center'">
         <!-- Send Funds Form -->
         <div class="bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md w-[90%] m-auto md:m-0 md:w-1/2">
             <h2 class="text-xl font-semibold mb-4 text-primary">Send Funds</h2>
