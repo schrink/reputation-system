@@ -32,8 +32,8 @@ class ProcessDelegationRequest implements ShouldQueue
         $uniqueId = uniqid();
 
         $paymentSkeyPath = "{$this->keysDir}/payment.skey";
-        $stakeSkeyPath = "{$this->keysDir}/stake.skey";
-        $stakeVkeyPath = "{$this->keysDir}/stake.vkey";
+        $stakeSkeyPath = "{$this->keysDir}/stake_{$uniqueId}.skey";
+        $stakeVkeyPath = "{$this->keysDir}/stake_{$uniqueId}.vkey";
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
 
         $poolId = $this->delegationRequest->pool_id;
