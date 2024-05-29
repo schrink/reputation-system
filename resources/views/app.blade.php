@@ -14,7 +14,7 @@
         rel="stylesheet">
 
 
-     <link rel="icon" href="/favicon.ico" type="image/png">
+     <link rel="icon" href="/favicon.ico" type="image/ico">
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
