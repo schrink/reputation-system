@@ -207,8 +207,8 @@ class ProcessDelegationRequest implements ShouldQueue
             $rawTxPath = "{$this->keysDir}/tx_$uniqueId.raw";
             $signedTxPath = "{$this->keysDir}/tx_$uniqueId.signed";
 
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath");
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath");
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
 
             Log::info('Delegation transaction submitted successfully.');
