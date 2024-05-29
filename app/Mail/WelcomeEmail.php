@@ -39,7 +39,7 @@ class WelcomeEmail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.welcome',
+            markdown: 'emails.welcome',
             with: ['user' => $this->user],
         );
     }
