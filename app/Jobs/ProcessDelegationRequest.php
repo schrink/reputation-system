@@ -58,11 +58,14 @@ class ProcessDelegationRequest implements ShouldQueue
 
         Log::info('Created new payment address', ['newPaymentAddress' => $newPaymentAddress]);
 
+        // Register the stake address
+        $this->registerStakeAddress($newPaymentAddress, $stakeVkeyPath, $paymentSkeyPath, $uniqueId);
+
         // Step 2: Transfer exact amount from original address to new payment address
         $this->transferAmount($paymentAddress, $newPaymentAddress, $amountToDelegate, $uniqueId);
 
         // Step 3: Delegate from new payment address to pool
-        $this->delegateToPool($newPaymentAddress, $newPaymentSkeyPath, $stakeSkeyPath, $poolId, $uniqueId, $amountToDelegate, $stakeVkeyPath);
+        $this->delegateToPool($newPaymentAddress, $newPaymentSkeyPath, $stakeSkeyPath, $stakeVkeyPath, $poolId, $uniqueId, $amountToDelegate);
 
         Log::info('Delegation process completed successfully.');
     }
@@ -78,6 +81,62 @@ class ProcessDelegationRequest implements ShouldQueue
         }
 
         return $process->getOutput();
+    }
+
+    private function registerStakeAddress($paymentAddress, $stakeVkeyPath, $paymentSkeyPath, $uniqueId)
+    {
+        $registrationCertPath = "{$this->keysDir}/stake_reg_{$uniqueId}.cert";
+        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address registration-certificate --stake-verification-key-file $stakeVkeyPath --out-file $registrationCertPath");
+
+        $draftTxPath = "{$this->keysDir}/tx_reg_{$uniqueId}.draft";
+        $rawTxPath = "{$this->keysDir}/tx_reg_{$uniqueId}.raw";
+        $signedTxPath = "{$this->keysDir}/tx_reg_{$uniqueId}.signed";
+        $protocolParamsPath = "{$this->keysDir}/protocol_{$uniqueId}.json";
+
+        // Fetch UTXOs for the payment address
+        $utxoOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket");
+        Log::info('Fetched UTXOs for stake registration', ['output' => $utxoOutput]);
+
+        // Parse the UTXO and select the largest one
+        $lines = explode("\n", trim($utxoOutput));
+        $largestUtxo = null;
+        $largestUtxoAmount = 0;
+
+        foreach ($lines as $line) {
+            if (strpos($line, 'lovelace') !== false) {
+                $parts = preg_split('/\s+/', $line);
+                $txIn = $parts[0] . "#" . $parts[1];
+                $utxoAmount = (int)$parts[2];
+
+                if ($utxoAmount > $largestUtxoAmount) {
+                    $largestUtxo = $txIn;
+                    $largestUtxoAmount = $utxoAmount;
+                }
+            }
+        }
+
+        Log::info("Selected UTXO for stake registration: $largestUtxo with amount: $largestUtxoAmount");
+
+        if ($largestUtxo) {
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file $protocolParamsPath --socket-path /ipc/node.socket");
+
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo --tx-out $paymentAddress+0 --fee 0 --certificate-file $registrationCertPath --out-file $draftTxPath");
+
+            $feeOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $draftTxPath --tx-in-count 1 --tx-out-count 1 --witness-count 1 --testnet-magic 1133 --protocol-params-file $protocolParamsPath");
+            $feeParts = preg_split('/\s+/', trim($feeOutput));
+            $fee = (int)$feeParts[0];
+
+            $remainingAmount = $largestUtxoAmount - $fee;
+
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo --tx-out $paymentAddress+{$remainingAmount} --fee $fee --certificate-file $registrationCertPath --out-file $rawTxPath");
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath");
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
+
+            Log::info('Stake address registered successfully.');
+        } else {
+            Log::error('No suitable UTXO found for stake registration');
+            throw new Exception('No suitable UTXO found for stake registration');
+        }
     }
 
     private function transferAmount($fromAddress, $toAddress, $amount, $uniqueId)
@@ -144,14 +203,13 @@ class ProcessDelegationRequest implements ShouldQueue
         }
     }
 
-    private function delegateToPool($paymentAddress, $paymentSkeyPath, $stakeSkeyPath, $poolId, $uniqueId, $amountToDelegate, $stakeVkeyPath)
+    private function delegateToPool($paymentAddress, $paymentSkeyPath, $stakeSkeyPath, $stakeVkeyPath, $poolId, $uniqueId, $amountToDelegate)
     {
         // Create delegation certificate
         $delegateCertPath = "{$this->keysDir}/delegate_$uniqueId.cert";
         $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address delegation-certificate --stake-verification-key-file $stakeVkeyPath --stake-pool-id $poolId --out-file $delegateCertPath");
 
         Log::info('Created delegation certificate', ['delegateCertPath' => $delegateCertPath]);
-
 
         // Wait for the transaction to be confirmed
         Log::info('Waiting for transaction confirmation');
@@ -221,7 +279,6 @@ class ProcessDelegationRequest implements ShouldQueue
             throw new Exception('No suitable UTXO found for delegation');
         }
     }
-
 
     private function waitForTransaction($address, $txOutAmount, $uniqueId, $signedTxFile)
     {
