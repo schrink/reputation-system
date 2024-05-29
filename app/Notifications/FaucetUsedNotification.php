@@ -6,7 +6,9 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Notifications\Messages\SlackMessage;
+use Illuminate\Notifications\Slack\SlackMessage;
+use Illuminate\Notifications\Slack\BlockKit\Blocks\ContextBlock;
+use Illuminate\Notifications\Slack\BlockKit\Blocks\SectionBlock;
 
 class FaucetUsedNotification extends Notification
 {
@@ -52,12 +54,23 @@ class FaucetUsedNotification extends Notification
      * @return SlackMessage
      */
 
-    public function toSlack($notifiable)
+    public function toSlack(object $notifiable): SlackMessage
     {
-        $message = "Faucet used: Address - {$this->address}, Amount - {$this->amount}";
 
         return (new SlackMessage)
-            ->content($message);
+            ->text('Faucet is used again!')
+            ->headerBlock('Address')
+            ->contextBlock(function (ContextBlock $block) {
+                $block->text($this->address);
+            })
+            ->sectionBlock(function (SectionBlock $block) {
+                $block->text('Amount');
+                $block->field($this->amount)->markdown();
+            })
+            ->dividerBlock()
+            ->sectionBlock(function (SectionBlock $block) {
+                $block->text('Congratulations!');
+            });
     }
 
     public function toArray(object $notifiable): array
