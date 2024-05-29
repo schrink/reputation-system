@@ -198,6 +198,8 @@ class ProcessDelegationRequest implements ShouldQueue
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
 
             Log::info('Transfer transaction submitted successfully.');
+            $this->waitForTransaction($toAddress, $amount, $uniqueId, "{$this->keysDir}/tx_$uniqueId.signed");
+
         } else {
             Log::error('No suitable UTXO found for transfer');
             throw new Exception('No suitable UTXO found for transfer');
