@@ -154,6 +154,9 @@ class ProcessDelegationRequest implements ShouldQueue
         $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
         $output = $this->runCommand($checkUtxosCommand);
 
+        // Wait for the transaction to be confirmed
+        Log::info('Waiting for transaction confirmation');
+
         $this->waitForTransaction($paymentAddress, $amountToDelegate, $uniqueId, "{$this->keysDir}/tx_$uniqueId.signed");
         Log::info('Fetched UTXOs for new payment address', ['output' => $output]);
 
