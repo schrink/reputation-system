@@ -46,6 +46,12 @@ class FaucetController extends Controller
 
     public function delegate(Request $request)
     {
+
+        if (!auth()->check()) {
+            return back()->with('error', 'You must be logged in to delegate!');
+        }
+
+
         $request->validate([
             'pool_id' => 'required|string',
             'delegation_amount' => 'required|in:1000000,2000000,200000',
