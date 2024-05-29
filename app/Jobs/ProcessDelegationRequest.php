@@ -236,7 +236,7 @@ class ProcessDelegationRequest implements ShouldQueue
             }
         }
 
-        Log::info("Selected UTXO for delegation: $selectedUtxo with amount: $selectedUtxoAmount");
+        Log::info("Selected UTXO for delegation", ['selectedUtxo' => $selectedUtxo, 'selectedUtxoAmount' => $selectedUtxoAmount]);
 
         if ($selectedUtxo) {
             // Calculate fee
