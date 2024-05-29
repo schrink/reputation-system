@@ -63,9 +63,9 @@ onMounted(() => {
     <!-- Modal -->
 
 
-    <div class="max-w-4xl mx-auto flex space-x-8 mt-8 justify-center">
+    <div class="max-w-4xl mx-auto flex md:space-x-8 mt-8 justify-center flex-col md:flex-row md:justify-start md:items-start">
         <!-- Send Funds Form -->
-        <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md">
+        <div class="bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md w-[90%] m-auto md:m-0 md:w-1/2">
             <h2 class="text-xl font-semibold mb-4 text-primary">Send Funds</h2>
             <form @submit.prevent="submitSendForm">
                 <div class="mb-4">
@@ -84,7 +84,7 @@ onMounted(() => {
         </div>
 
         <!-- Delegate to Pool Form -->
-        <div class="w-1/2 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md" v-if="isUser">
+        <div class="mt-16 md:mt-0 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md  w-[90%] m-auto md:w-1/2" v-if="isUser">
             <h2 class="text-xl font-semibold mb-4 text-primary">Delegate to Pool</h2>
             <form @submit.prevent="submitDelegateForm">
                 <div class="mb-4">

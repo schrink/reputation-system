@@ -26,7 +26,7 @@ import Faucet from '@/Components/Faucet.vue';
         </div>
 
         <div
-            class="prose dark:prose-invert max-w-4xl mx-auto sm:px-6 lg:px-8 mb-20 shadow-xl  rounded-lg form-border p-10">
+            class="prose dark:prose-invert max-w-4xl mx-auto sm:px-6 lg:px-8 mb-20 shadow-xl  rounded-lg form-border p-10 w-[90%] m-auto">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 FAQ
             </h2>
