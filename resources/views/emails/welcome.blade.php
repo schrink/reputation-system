@@ -22,7 +22,7 @@ If you have any questions or need support, feel free to join our Discord communi
 
 Once again, welcome aboard! We are excited to see what you will achieve on the Apex Fusion Network.
 
-<x-mail::button :url="$url">
+<x-mail::button :url="$discord">
 Join Discord Server
 </x-mail::button>
 
