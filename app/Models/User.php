@@ -71,4 +71,14 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasRole('super-admin');
     }
+
+    public function faucetRequests()
+    {
+        return $this->hasMany(FaucetRequest::class);
+    }
+
+    public function delegationRequests()
+    {
+        return $this->hasMany(DelegationRequest::class);
+    }
 }
