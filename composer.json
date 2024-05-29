@@ -11,7 +11,6 @@
         "php": "^8.2",
         "based/momentum-modal": "^0.3.0",
         "codezero/laravel-stagefront": "^2.7",
-        "digital-creative/collapsible-resource-manager": "^2.2",
         "inertiajs/inertia-laravel": "^1.0",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.24",
