@@ -89,7 +89,7 @@ async function submitDelegateForm() {
                     <label for="delegation_amount" class="block text-sm font-medium">Delegation Amount:</label>
                     <select id="delegation_amount" v-model="delegateForm.delegation_amount" :disabled="!isUser"
                             class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                        <option value="5000000" selected>Oversaturated (5 mil)</option>
+<!--                        <option value="5000000" selected>Oversaturated (5 mil)</option>-->
                         <option value="2000000">Saturated (2 mil)</option>
                         <option value="1000000">Half Saturated (1 mil)</option>
                     </select>
