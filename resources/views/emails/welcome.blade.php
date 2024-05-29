@@ -10,7 +10,7 @@ Your registration has been successfully completed, and you are now a step closer
 ## Next Steps:
 
 ### Delegate Additional Tokens:
-If you are a stake pool operator, after setting up your stake pool, the option to request additional tokens (200,000, 1,000,000, or 3,000,000) for delegation will become visible when you log in [here]({{$url . '/dashboard'}}).
+If you are a stake pool operator, after setting up your stake pool, the option to request additional tokens (200,000, 1,000,000, or 2,000,000) for delegation will become visible when you log in [here]({{$url . '/dashboard'}}).
 
 ## Resources:
 
