@@ -38,15 +38,23 @@ const modalContent = ref('')
 async function submitSendForm() {
     await router.post('/faucet', {address: sendForm.address})
     sendForm.address = '' // Clear the form
-    notyf.success('Your funds have been sent successfully');
 }
 
 async function submitDelegateForm() {
     await router.post('/delegate', delegateForm)
     delegateForm.pool_id = '' // Clear the form
     delegateForm.delegation_amount = '' // Clear the form
-    notyf.success('Your delegation have been sent successfully');
 }
+
+onMounted(() => {
+    if (props.flash.status) {
+        notyf.success(props.flash.status);
+    }
+    if (props.flash.error) {
+        notyf.error(props.flash.error);
+    }
+});
+
 </script>
 
 <template>

@@ -17,6 +17,20 @@ class FaucetController extends Controller
             'address' => 'required|string',
         ]);
 
+        // If the user is not authenticated
+        if (!auth()->check()) {
+            // Get the last faucet request from this user
+            $lastFaucetRequest = FaucetRequest::where('address', $request->input('address'))
+                ->whereDate('created_at', '>', now()->subDay())
+                ->where('status', '==', 'finished')
+                ->first();
+
+            // If the last faucet request was made less than 24 hours ago
+            if ($lastFaucetRequest) {
+                // Return a flash error message
+                return back()->with('error', 'Unregistered users can only make a faucet request once every 24 hours!');
+            }
+        }
 
         $faucetRequest = FaucetRequest::create([
             'address' => $request->input('address'),
@@ -30,16 +44,24 @@ class FaucetController extends Controller
         return back()->with('status', 'Request submitted successfully!');
     }
 
-     public function delegate(Request $request)
+    public function delegate(Request $request)
     {
         $request->validate([
             'pool_id' => 'required|string',
+            'delegation_amount' => 'required|in:1000000,2000000',
         ]);
+
+
+        // Check if the pool_id has already received a delegation
+        if (DelegationRequest::where('pool_id', $request->input('pool_id'))->exists()) {
+            // If it has, abort the operation and return a flash message
+            return back()->with('error', 'This pool has already received a delegation!');
+        }
 
         $delegationRequest = DelegationRequest::create([
             'user_id' => auth()->id(),
             'pool_id' => $request->input('pool_id'),
-            'amount' => 5 * 1000000, // 5 ADA for delegation
+            'amount' => $request->input('delegation_amount') * 1000000, // 5 ADA for delegation
         ]);
 
         ProcessDelegationRequest::dispatch($delegationRequest);
