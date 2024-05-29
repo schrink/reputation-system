@@ -213,11 +213,6 @@ class ProcessDelegationRequest implements ShouldQueue
 
         Log::info('Created delegation certificate', ['delegateCertPath' => $delegateCertPath]);
 
-        // Wait for the transaction to be confirmed
-        Log::info('Waiting for transaction confirmation');
-
-        $this->waitForTransaction($paymentAddress, $amountToDelegate, $uniqueId, "{$this->keysDir}/tx_$uniqueId.signed");
-
         // Fetch UTXOs for the new payment address
         $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
         $output = $this->runCommand($checkUtxosCommand);
@@ -248,6 +243,7 @@ class ProcessDelegationRequest implements ShouldQueue
             $draftTxPath = "{$this->keysDir}/tx_$uniqueId.draft";
             $protocolParamsPath = "{$this->keysDir}/protocol_$uniqueId.json";
 
+            // Build the raw transaction with a zero fee to calculate the minimum fee
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+0 --fee 0 --certificate-file $delegateCertPath --out-file $draftTxPath");
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file $protocolParamsPath --socket-path /ipc/node.socket");
 
@@ -264,15 +260,16 @@ class ProcessDelegationRequest implements ShouldQueue
                 throw new Exception('Insufficient funds to cover the delegation and fee');
             }
 
-            // Build the final transaction
+            // Build the final transaction with the calculated fee
             $rawTxPath = "{$this->keysDir}/tx_$uniqueId.raw";
             $signedTxPath = "{$this->keysDir}/tx_$uniqueId.signed";
 
-            Log::info('Submitting delegation transaction');
-            Log::info('Delegate Cert Path: ' . $delegateCertPath);
-
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath");
+
+            // Sign the transaction with both the payment and stake keys
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath");
+
+            // Submit the transaction
             $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
 
             Log::info('Delegation transaction submitted successfully.');
@@ -281,6 +278,7 @@ class ProcessDelegationRequest implements ShouldQueue
             throw new Exception('No suitable UTXO found for delegation');
         }
     }
+
 
     private function waitForTransaction($address, $txOutAmount, $uniqueId, $signedTxFile)
     {
@@ -328,7 +326,7 @@ class ProcessDelegationRequest implements ShouldQueue
                                 'txIx' => $txIx,
                                 'uniqueId' => $uniqueId
                             ]);
-                           // $this->delegationRequest->update(['status' => 'finished']);
+                            // $this->delegationRequest->update(['status' => 'finished']);
                             return;
                         }
                     }
