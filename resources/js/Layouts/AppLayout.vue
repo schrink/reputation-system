@@ -40,7 +40,7 @@ const logout = () => {
 
         <div class="min-h-screen bg-background ">
 
-            <nav class="bg-white/5  backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 ">
+            <nav class="bg-white/5  backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 relative z-10">
                 <!-- Primary Navigation Menu -->
                 <div class=" mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex justify-between h-16">
