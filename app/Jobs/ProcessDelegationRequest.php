@@ -61,8 +61,9 @@ class ProcessDelegationRequest implements ShouldQueue
         // Step 2: Transfer exact amount from original address to new payment address
         $this->transferAmount($paymentAddress, $newPaymentAddress, $amountToDelegate, $uniqueId);
 
-        // Register the stake address
+        // Register the stake address and wait for confirmation
         $this->registerStakeAddress($newPaymentAddress, $stakeVkeyPath, $newPaymentSkeyPath, $uniqueId);
+        $this->waitForTransaction($newPaymentAddress, $amountToDelegate, $uniqueId, "{$this->keysDir}/tx_reg_{$uniqueId}.signed");
 
         // Step 3: Delegate from new payment address to pool
         $this->delegateToPool($newPaymentAddress, $newPaymentSkeyPath, $stakeSkeyPath, $stakeVkeyPath, $poolId, $uniqueId, $amountToDelegate);
