@@ -12,6 +12,7 @@ use App\Nova\ToolTag;
 use App\Nova\User;
 use App\Nova\Version;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Nova\Menu\MenuItem;
 use Laravel\Nova\Menu\MenuSection;
@@ -28,6 +29,14 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     public function boot()
     {
         parent::boot();
+
+        Nova::footer(function ($request) {
+            return Blade::render('
+            @env(\'prod\')
+              ApexFusion Admin Panel
+            @endenv
+        ');
+        });
 
         Nova::mainMenu(function (Request $request) {
             return [
@@ -46,7 +55,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::link('Sidebar', 'resources/nova-menus/2')
                 ])->icon('document-text')->collapsable(),
 
-                 MenuSection::make('Faucet', [
+                MenuSection::make('Faucet', [
                     MenuItem::resource(FaucetRequest::class),
                     MenuItem::resource(DelegationRequest::class),
                 ])->icon('document-text')->collapsable(),
@@ -55,7 +64,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::link('Menus', 'menus')
                 ])->icon('cog')->collapsable(),
 
-                  MenuSection::make('Admin', [
+                MenuSection::make('Admin', [
                     MenuItem::resource(User::class),
                     MenuItem::link('Roles', 'resources/roles'),
                     MenuItem::link('Permissions', 'resources/permissions')
