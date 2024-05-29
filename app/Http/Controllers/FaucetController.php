@@ -48,7 +48,7 @@ class FaucetController extends Controller
     {
         $request->validate([
             'pool_id' => 'required|string',
-            'delegation_amount' => 'required|in:1000000,2000000',
+            'delegation_amount' => 'required|in:1000000,2000000,200000',
         ]);
 
 
