@@ -60,7 +60,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::link('Roles', 'resources/roles'),
                     MenuItem::link('Permissions', 'resources/permissions')
                 ])->icon('adjustments')->collapsable()->canSee(function ($request) {
-                    return $request->user()->hasRole('admin');
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 })
             ];
         });
