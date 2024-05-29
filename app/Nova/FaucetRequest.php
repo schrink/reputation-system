@@ -49,7 +49,7 @@ class FaucetRequest extends Resource
             Text::make('Address'),
             Text::make('Status'),
             Number::make('Amount')->displayUsing(function ($amount) {
-                return $amount / 1000000;
+                return $amount / 1000000 . ' APEX';
             }),
             DateTime::make('Created At'),
             BelongsTo::make('User'),
