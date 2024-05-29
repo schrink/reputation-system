@@ -11,6 +11,7 @@ use Laravel\Nova\Fields\MorphToMany;
 use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Fields\DateTime;
 
 class User extends Resource
 {
@@ -73,6 +74,7 @@ class User extends Resource
             Boolean::make('Developer'),
             Boolean::make('Community'),
             Text::make('Running Project'),
+            DateTime::make('Email Verified At')->onlyOnDetail(),
 
             MorphToMany::make('Roles', 'roles', \Sereny\NovaPermissions\Nova\Role::class),
             MorphToMany::make('Permissions', 'permissions', \Sereny\NovaPermissions\Nova\Permission::class),
