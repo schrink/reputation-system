@@ -120,7 +120,7 @@ const submit = () => {
 
                     <div class="mt-4">
                         <InputLabel for="social_media_handles"
-                                    value="Other Social Media Handles (optional, e.g., Twitter, LinkedIn)"/>
+                                    value="Other Social Media Handles (optional)"/>
                         <TextInput
                             id="social_media_handles"
                             v-model="form.social_media_handles"
