@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::table('users', function (Blueprint $table) {
             $table->string('affiliated_entity')->nullable();
             $table->string('discord_username')->nullable();
-            $table->json('social_media_handles')->nullable();
+            $table->string('social_media_handles')->nullable();
             $table->boolean('builder')->default(false);
             $table->boolean('spo')->default(false);
             $table->boolean('developer')->default(false);
