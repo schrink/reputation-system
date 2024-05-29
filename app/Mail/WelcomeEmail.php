@@ -42,7 +42,8 @@ class WelcomeEmail extends Mailable
             markdown: 'emails.welcome',
             with: [
                 'user' => $this->user,
-                'url' => env('APP_URL')
+                'url' => env('APP_URL'),
+                'discord' => 'https://discord.gg/stnqQPmyFP',
             ],
         );
     }
