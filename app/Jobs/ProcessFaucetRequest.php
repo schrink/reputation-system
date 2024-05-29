@@ -3,11 +3,13 @@
 namespace App\Jobs;
 
 use App\Models\FaucetRequest;
+use App\Notifications\FaucetUsedNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Illuminate\Support\Facades\Log;
@@ -202,6 +204,13 @@ class ProcessFaucetRequest implements ShouldQueue
             unlink(base_path("keys/tx_$uniqueId.raw"));
             unlink(base_path("keys/tx_$uniqueId.signed"));
             unlink(base_path("keys/protocol_$uniqueId.json"));
+            try {
+            Notification::route('slack', '#developer-notifications')
+                ->notify(new FaucetUsedNotification($address, $amount));
+            } catch (Exception $e) {
+                Log::error('Failed to send Slack notification', ['error' => $e->getMessage()]);
+            }
+
 
         } else {
             Log::error('No suitable UTXO found');
