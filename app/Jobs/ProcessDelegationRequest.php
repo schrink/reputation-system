@@ -207,16 +207,20 @@ class ProcessDelegationRequest implements ShouldQueue
 
     private function delegateToPool($paymentAddress, $paymentSkeyPath, $stakeSkeyPath, $stakeVkeyPath, $poolId, $uniqueId, $amountToDelegate)
     {
+        $commandsExecuted = [];
+
         // Create delegation certificate
         $delegateCertPath = "{$this->keysDir}/delegate_$uniqueId.cert";
-        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address delegation-certificate --stake-verification-key-file $stakeVkeyPath --stake-pool-id $poolId --out-file $delegateCertPath");
-
-        Log::info('Created delegation certificate', ['delegateCertPath' => $delegateCertPath]);
+        $createDelegateCertCmd = "cardano-cli stake-address delegation-certificate --stake-verification-key-file $stakeVkeyPath --stake-pool-id $poolId --out-file $delegateCertPath";
+        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $createDelegateCertCmd");
+        Log::info('Created delegation certificate', ['command' => $createDelegateCertCmd, 'delegateCertPath' => $delegateCertPath]);
+        $commandsExecuted[] = $createDelegateCertCmd;
 
         // Fetch UTXOs for the new payment address
-        $checkUtxosCommand = "docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
-        $output = $this->runCommand($checkUtxosCommand);
-        Log::info('Fetched UTXOs for new payment address', ['output' => $output]);
+        $checkUtxosCommand = "cardano-cli query utxo --address $paymentAddress --testnet-magic 1133 --socket-path /ipc/node.socket";
+        $output = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $checkUtxosCommand");
+        Log::info('Fetched UTXOs for new payment address', ['command' => $checkUtxosCommand, 'output' => $output]);
+        $commandsExecuted[] = $checkUtxosCommand;
 
         // Parse the UTXO and select the largest one
         $lines = explode("\n", trim($output));
@@ -244,14 +248,22 @@ class ProcessDelegationRequest implements ShouldQueue
             $protocolParamsPath = "{$this->keysDir}/protocol_$uniqueId.json";
 
             // Build the raw transaction with a zero fee to calculate the minimum fee
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+0 --fee 0 --certificate-file $delegateCertPath --out-file $draftTxPath");
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 1133 --out-file $protocolParamsPath --socket-path /ipc/node.socket");
+            $buildDraftTxCmd = "cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+0 --fee 0 --certificate-file $delegateCertPath --out-file $draftTxPath";
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $buildDraftTxCmd");
+            Log::info('Built draft transaction', ['command' => $buildDraftTxCmd]);
+            $commandsExecuted[] = $buildDraftTxCmd;
 
-            $feeOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $draftTxPath --tx-in-count 1 --tx-out-count 1 --witness-count 2 --testnet-magic 1133 --protocol-params-file $protocolParamsPath");
+            $queryProtocolParamsCmd = "cardano-cli query protocol-parameters --testnet-magic 1133 --out-file $protocolParamsPath --socket-path /ipc/node.socket";
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $queryProtocolParamsCmd");
+            Log::info('Queried protocol parameters', ['command' => $queryProtocolParamsCmd]);
+            $commandsExecuted[] = $queryProtocolParamsCmd;
+
+            $calculateFeeCmd = "cardano-cli transaction calculate-min-fee --tx-body-file $draftTxPath --tx-in-count 1 --tx-out-count 1 --witness-count 2 --testnet-magic 1133 --protocol-params-file $protocolParamsPath";
+            $feeOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $calculateFeeCmd");
             $feeParts = preg_split('/\s+/', trim($feeOutput));
             $fee = (int)$feeParts[0];
-
-            Log::info('Calculated minimum fee', ['fee' => $fee]);
+            Log::info('Calculated minimum fee', ['command' => $calculateFeeCmd, 'fee' => $fee]);
+            $commandsExecuted[] = $calculateFeeCmd;
 
             $remainingAmount = $selectedUtxoAmount - $fee;
 
@@ -275,18 +287,30 @@ class ProcessDelegationRequest implements ShouldQueue
             ]);
 
             // Build the final transaction with the calculated fee
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath");
+            $buildFinalTxCmd = "cardano-cli transaction build-raw --tx-in $selectedUtxo --tx-out $paymentAddress+$remainingAmount --fee $fee --certificate-file $delegateCertPath --out-file $rawTxPath";
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $buildFinalTxCmd");
+            Log::info('Built final transaction', ['command' => $buildFinalTxCmd]);
+            $commandsExecuted[] = $buildFinalTxCmd;
 
             // Sign the transaction with both the payment and stake keys
-            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath");
+            $signTxCmd = "cardano-cli transaction sign --signing-key-file $paymentSkeyPath --signing-key-file $stakeSkeyPath --tx-body-file $rawTxPath --out-file $signedTxPath";
+            $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $signTxCmd");
+            Log::info('Signed transaction', ['command' => $signTxCmd]);
+            $commandsExecuted[] = $signTxCmd;
 
             // Verify the transaction before submitting
-            $verifyOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction view --tx-file $signedTxPath");
-            Log::info('Verified transaction', ['output' => $verifyOutput]);
+            $viewTxCmd = "cardano-cli transaction view --tx-file $signedTxPath";
+            $verifyOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $viewTxCmd");
+            Log::info('Verified transaction', ['command' => $viewTxCmd, 'output' => $verifyOutput]);
+            $commandsExecuted[] = $viewTxCmd;
+
+            // Log all commands before submission
+            Log::info('Commands executed before submission', ['commandsExecuted' => $commandsExecuted]);
 
             // Submit the transaction
-            $submitOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket");
-            Log::info('Delegation transaction submitted successfully', ['output' => $submitOutput]);
+            $submitTxCmd = "cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 1133 --socket-path /ipc/node.socket";
+            $submitOutput = $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 $submitTxCmd");
+            Log::info('Delegation transaction submitted successfully', ['command' => $submitTxCmd, 'output' => $submitOutput]);
 
         } else {
             Log::error('No suitable UTXO found for delegation');
