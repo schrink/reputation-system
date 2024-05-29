@@ -263,7 +263,7 @@ class ProcessDelegationRequest implements ShouldQueue
                                 'txIx' => $txIx,
                                 'uniqueId' => $uniqueId
                             ]);
-                            $this->faucetRequest->update(['status' => 'finished']);
+                           // $this->delegationRequest->update(['status' => 'finished']);
                             return;
                         }
                     }
