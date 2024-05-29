@@ -62,7 +62,7 @@ class ProcessDelegationRequest implements ShouldQueue
         $this->transferAmount($paymentAddress, $newPaymentAddress, $amountToDelegate, $uniqueId);
 
         // Step 3: Delegate from new payment address to pool
-        $this->delegateToPool($newPaymentAddress, $newPaymentSkeyPath, $stakeSkeyPath, $poolId, $uniqueId, $amountToDelegate);
+        $this->delegateToPool($newPaymentAddress, $newPaymentSkeyPath, $stakeSkeyPath, $poolId, $uniqueId, $amountToDelegate, $stakeVkeyPath);
 
         Log::info('Delegation process completed successfully.');
     }
@@ -144,11 +144,11 @@ class ProcessDelegationRequest implements ShouldQueue
         }
     }
 
-    private function delegateToPool($paymentAddress, $paymentSkeyPath, $stakeSkeyPath, $poolId, $uniqueId, $amountToDelegate)
+    private function delegateToPool($paymentAddress, $paymentSkeyPath, $stakeSkeyPath, $poolId, $uniqueId, $amountToDelegate, $stakeVkeyPath)
     {
         // Create delegation certificate
         $delegateCertPath = "{$this->keysDir}/delegate_$uniqueId.cert";
-        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address delegation-certificate --stake-verification-key-file {$this->keysDir}/stake.vkey --stake-pool-id $poolId --out-file $delegateCertPath");
+        $this->runCommand("docker exec -i prime3-testnet-tools-v3-apex-relay-1 cardano-cli stake-address delegation-certificate --stake-verification-key-file $stakeVkeyPath --stake-pool-id $poolId --out-file $delegateCertPath");
 
         Log::info('Created delegation certificate', ['delegateCertPath' => $delegateCertPath]);
 
