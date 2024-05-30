@@ -9,7 +9,7 @@ import 'notyf/notyf.min.css'; // for React, Vue and Svelte
 const notyf = new Notyf({
     duration: 3000,
     position: {
-        x: 'right',
+        x: 'center',
         y: 'top',
     },
     dismissible: true
