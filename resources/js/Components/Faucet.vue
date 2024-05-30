@@ -81,7 +81,7 @@ onMounted(() => {
             <form @submit.prevent="submitSendForm">
                 <div class="mb-4">
                     <label for="address" class="block text-sm font-medium">Address:</label>
-                    <input id="address" v-model="sendForm.address" placeholder="Enter testnet address (addr_test...)"
+                    <input id="address" v-model="sendForm.address" placeholder="Prime testnet address (addr_test...)"
                            autocomplete="off"
                            class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
                 </div>
