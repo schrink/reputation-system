@@ -47,7 +47,9 @@ class DelegationRequest extends Resource
             ID::make()->sortable(),
             Text::make('Pool ID'),
             Text::make('Staking Address'),
-            Number::make('Amount'),
+            Number::make('Amount')->displayUsing(function ($amount) {
+                return number_format($amount / 1000000, 2, '.', ',') . ' APEX';
+            }),
             Text::make('Status'),
             BelongsTo::make('User')
 
