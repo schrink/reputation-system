@@ -205,8 +205,8 @@ class ProcessFaucetRequest implements ShouldQueue
             unlink(base_path("keys/tx_$uniqueId.signed"));
             unlink(base_path("keys/protocol_$uniqueId.json"));
             try {
-            Notification::route('slack', '#developer-notifications')
-                ->notify(new FaucetUsedNotification($address, $amount));
+                Notification::route('slack', '#developer-notifications')
+                    ->notify(new FaucetUsedNotification($address, $amount));
             } catch (Exception $e) {
                 Log::error('Failed to send Slack notification', ['error' => $e->getMessage()]);
             }
@@ -286,6 +286,15 @@ class ProcessFaucetRequest implements ShouldQueue
             'uniqueId' => $uniqueId
         ]);
         throw new Exception('Transaction confirmation timeout');
+    }
+
+    public function failed(Exception $exception)
+    {
+        // Send user notification of failure, etc...
+        Log::error('Job ProcessFaucetRequest failed', ['error' => $exception->getMessage()]);
+
+        $this->faucetRequest->update(['status' => 'failed']);
+        // You can also send an email, SMS, or notify the user in any other way.
     }
 
 }
