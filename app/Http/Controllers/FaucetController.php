@@ -19,7 +19,7 @@ class FaucetController extends Controller
 
 
         if (substr($request->input('address'), 0, 9) != 'addr_test') {
-            return back()->with('error', 'Please enter a valid address!');
+            return back()->with('error', 'This is not a valid Apex Prime testnet address. Please enter a valid address!');
         }
 
         // If the user is not authenticated
