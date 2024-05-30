@@ -9,4 +9,4 @@ use Illuminate\Support\Facades\Schedule;
 //})->purpose('Display an inspiring quote')->hourly();
 
 
-Schedule::command('utxos:check-and-prepare')->everyFiveMinutes();
+Schedule::command('utxos:check-and-prepare')->hourly();
