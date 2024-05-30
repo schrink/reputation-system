@@ -9,7 +9,7 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 class CheckAndPrepareUtxos extends Command
 {
     protected $signature = 'utxos:check-and-prepare';
-    protected $description = 'Check if there are less than 20 prepared UTXOs of 100 ADA and create more if needed';
+    protected $description = 'Check if there are less than 50 prepared UTXOs of 100 ADA and create more if needed';
 
     public function __construct()
     {
@@ -66,11 +66,11 @@ class CheckAndPrepareUtxos extends Command
         $this->info("Number of 100 ADA UTXOs: $utxoCount");
         $this->info("Selected UTXO for splitting: $largestUtxo with amount: $largestUtxoAmount");
 
-        if ($utxoCount < 20 && $largestUtxo) {
-            $this->info('Less than 20 UTXOs available, creating new UTXOs...');
+        if ($utxoCount < 50 && $largestUtxo) {
+            $this->info('Less than 50 UTXOs available, creating new UTXOs...');
             $txOutAmount = 100000000; // 100 ADA in Lovelace
-            $maxOutputsPerTx = 20;
-            $numOutputsNeeded = 20;
+            $maxOutputsPerTx = 50;
+            $numOutputsNeeded = 50;
             $numTxs = ceil($numOutputsNeeded / $maxOutputsPerTx);
 
             for ($txIndex = 0; $txIndex < $numTxs; $txIndex++) {
