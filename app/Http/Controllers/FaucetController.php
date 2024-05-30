@@ -27,7 +27,6 @@ class FaucetController extends Controller
             // Get the last faucet request from this user
             $lastFaucetRequest = FaucetRequest::where('address', $request->input('address'))
                 ->whereDate('created_at', '>', now()->subDay())
-                ->where('status', '==', 'finished')
                 ->first();
 
             // If the last faucet request was made less than 24 hours ago
