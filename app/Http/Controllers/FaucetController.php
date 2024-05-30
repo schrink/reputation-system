@@ -46,7 +46,7 @@ class FaucetController extends Controller
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
         ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0);
 
-        return back()->with('status', 'Request submitted successfully!');
+        return back()->with('status', 'Request submitted successfully! Transaction takes couple of minutes to complete.');
     }
 
     public function delegate(Request $request)
@@ -77,7 +77,7 @@ class FaucetController extends Controller
 
         ProcessDelegationRequest::dispatch($delegationRequest);
 
-        return back()->with('status', 'Delegation request submitted successfully!');
+        return back()->with('status', 'Delegation request submitted successfully! Transaction takes couple of minutes to complete.');
     }
 
 }
