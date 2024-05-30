@@ -1,6 +1,7 @@
 <script setup>
-import {reactive, computed, ref, onMounted} from 'vue'
+import {reactive, computed, ref, onMounted, watch} from 'vue'
 import {router, usePage} from '@inertiajs/vue3'
+
 import {Notyf} from 'notyf';
 import 'notyf/notyf.min.css'; // for React, Vue and Svelte
 
@@ -47,12 +48,22 @@ async function submitDelegateForm() {
     delegateForm.delegation_amount = '' // Clear the form
 }
 
-onMounted(() => {
-    if (page.props.flash.status) {
-        notyf.success(page.props.flash.status);
+
+watch(() => page.props.flash, (newFlash) => {
+    if (newFlash.status) {
+        notyf.success(newFlash.status);
     }
-    if (page.props.flash.error) {
-        notyf.error(page.props.flash.error);
+    if (newFlash.error) {
+        notyf.error(newFlash.error);
+    }
+}, { deep: true });
+
+onMounted(() => {
+    if (props.flash.status) {
+        notyf.success(props.flash.status);
+    }
+    if (props.flash.error) {
+        notyf.error(props.flash.error);
     }
 });
 
