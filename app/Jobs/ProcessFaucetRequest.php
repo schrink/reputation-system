@@ -47,6 +47,7 @@ class ProcessFaucetRequest implements ShouldQueue
             'userId' => $userId
         ]);
 
+
         // Create metadata JSON file
         $metadata = (object)[
             0 => (object)[
@@ -147,7 +148,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Calculated minimum fee', ['fee' => $fee]);
 
-            $remainingAmount = $largestUtxoAmount - $txOutAmount - $fee;
+            $remainingAmount = $largestUtxoAmount - $fee;
 
             if ($remainingAmount < 0) {
                 Log::error('Insufficient funds to cover the fee', ['remainingAmount' => $remainingAmount]);
@@ -209,6 +210,8 @@ class ProcessFaucetRequest implements ShouldQueue
             } catch (Exception $e) {
                 Log::error('Failed to send Slack notification', ['error' => $e->getMessage()]);
             }
+
+
         } else {
             Log::error('No suitable UTXO found');
         }
