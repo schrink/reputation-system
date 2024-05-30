@@ -47,7 +47,6 @@ class ProcessFaucetRequest implements ShouldQueue
             'userId' => $userId
         ]);
 
-
         // Create metadata JSON file
         $metadata = (object)[
             0 => (object)[
@@ -155,6 +154,17 @@ class ProcessFaucetRequest implements ShouldQueue
                 throw new Exception('Insufficient funds to cover the fee');
             }
 
+            // Log detailed UTXO amounts and calculations
+            Log::info("Transaction details: ", [
+                'selectedTxIn' => $selectedTxIn,
+                'selectedTxInAmount' => $selectedTxInAmount,
+                'largestUtxo' => $largestUtxo,
+                'largestUtxoAmount' => $largestUtxoAmount,
+                'fee' => $fee,
+                'remainingAmount' => $remainingAmount,
+                'txOutAmount' => $txOutAmount
+            ]);
+
             // Build the final transaction
             $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+$remainingAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw --metadata-json-file $metadataDockerPath";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
@@ -210,8 +220,6 @@ class ProcessFaucetRequest implements ShouldQueue
             } catch (Exception $e) {
                 Log::error('Failed to send Slack notification', ['error' => $e->getMessage()]);
             }
-
-
         } else {
             Log::error('No suitable UTXO found');
         }
