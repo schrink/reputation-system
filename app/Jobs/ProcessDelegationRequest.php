@@ -376,4 +376,13 @@ class ProcessDelegationRequest implements ShouldQueue
         ]);
         throw new Exception('Transaction confirmation timeout');
     }
+
+    public function failed(Exception $exception)
+    {
+        // Send user notification of failure, etc...
+        Log::error('Job ProcessDelegationRequest failed', ['error' => $exception->getMessage()]);
+
+        $this->delegationRequest->update(['status' => 'failed']);
+        // You can also send an email, SMS, or notify the user in any other way.
+    }
 }
