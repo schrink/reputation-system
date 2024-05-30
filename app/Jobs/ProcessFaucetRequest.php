@@ -216,7 +216,7 @@ class ProcessFaucetRequest implements ShouldQueue
             unlink(base_path("keys/protocol_$uniqueId.json"));
             try {
                 Notification::route('slack', '#developer-notifications')
-                    ->notify(new FaucetUsedNotification($address, $amount));
+                    ->notify(new FaucetUsedNotification($address, $txOutAmount));
             } catch (Exception $e) {
                 Log::error('Failed to send Slack notification', ['error' => $e->getMessage()]);
             }
