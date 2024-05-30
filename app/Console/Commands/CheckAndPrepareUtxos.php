@@ -142,7 +142,7 @@ class CheckAndPrepareUtxos extends Command
                 $this->info("Final transaction $txIndex built successfully.");
 
                 $this->info("Signing transaction $txIndex...");
-                $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file payment.skey --testnet-magic 3311 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
+                $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file /keys/payment.skey --testnet-magic 3311 --tx-body-file tx$txIndex.raw --out-file tx$txIndex.signed";
                 $signProcess = Process::fromShellCommandline($signCommand);
                 $signProcess->run();
 
