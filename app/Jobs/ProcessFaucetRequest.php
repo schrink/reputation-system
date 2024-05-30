@@ -105,7 +105,7 @@ class ProcessFaucetRequest implements ShouldQueue
         if ($selectedTxIn && $largestUtxo) {
             // Calculate fee
             $changeAddress = $paymentAddress;
-            $txOutAmount = $amount;
+            $txOutAmount = $selectedTxInAmount;
 
             $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $selectedTxIn --tx-in $largestUtxo --tx-out $address+$txOutAmount --tx-out $changeAddress+0 --fee 0 --out-file $keysDir/tx_$uniqueId.draft --metadata-json-file $metadataDockerPath";
             $buildProcess = new Process(explode(' ', $buildRawCommand));
