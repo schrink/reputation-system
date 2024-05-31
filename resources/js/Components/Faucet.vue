@@ -97,10 +97,12 @@ onMounted(() => {
         <!-- Delegate to Pool Form -->
         <div class="mt-16 md:mt-0 bg-gray-800 text-white p-6 rounded-lg form-background form-border shadow-md  w-[90%] m-auto md:w-1/2" v-if="isUser">
             <h2 class="text-xl font-semibold mb-4 text-primary">Delegate to Pool</h2>
+
             <form @submit.prevent="submitDelegateForm">
                 <div class="mb-4">
 
                     <label for="pool_id" class="block text-sm font-medium">Pool ID:</label>
+                    <small class="text-tertiary">Enter actual stake pool id, not alias</small>
                     <input id="pool_id" v-model="delegateForm.pool_id" placeholder="Enter pool ID" autocomplete="off"
                            :disabled="!isUser"
                            class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
