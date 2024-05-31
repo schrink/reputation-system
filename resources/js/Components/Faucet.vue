@@ -102,7 +102,7 @@ onMounted(() => {
                 <div class="mb-4">
 
                     <label for="pool_id" class="block text-sm font-medium">Pool ID:</label>
-                    <small class="text-tertiary">Enter actual stake pool id, not alias</small>
+                    <small class="text-tertiary">Enter actual stake pool id, not alias/ticker)</small>
                     <input id="pool_id" v-model="delegateForm.pool_id" placeholder="Enter pool ID" autocomplete="off"
                            :disabled="!isUser"
                            class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
