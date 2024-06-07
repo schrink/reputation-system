@@ -6,6 +6,8 @@ use App\Jobs\ProcessDelegationRequest;
 use App\Jobs\ProcessFaucetRequest;
 use App\Models\DelegationRequest;
 use App\Models\FaucetRequest;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -20,6 +22,16 @@ class FaucetController extends Controller
 
         if (substr($request->input('address'), 0, 9) != 'addr_test') {
             return back()->with('error', 'This is not a valid Apex Prime testnet address. Please enter a valid address!');
+        }
+
+        $client = new Client();
+
+        try {
+            $response = $client->get('http://localhost:3033/addresses/' . $request->input('address'));
+        } catch (RequestException $e) {
+            if ($e->getResponse()->getStatusCode() == 400) {
+                return back()->with('error', 'Invalid address for this network or malformed address format.');
+            }
         }
 
         // If the user is not authenticated
