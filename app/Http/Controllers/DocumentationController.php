@@ -97,4 +97,25 @@ class DocumentationController extends Controller
             'toc' => $doc->toc,
         ]);
     }
+
+    private function filterEnabledItems($items)
+    {
+        $filteredItems = [];
+
+        foreach ($items as $item) {
+            // Check if the item is an array and if it is enabled
+            if (is_array($item) && isset($item['enabled']) && !$item['enabled']) {
+                continue;
+            }
+
+            // If the item is an array and has children that are also an array, filter the children as well
+            if (is_array($item) && isset($item['children']) && is_array($item['children']) && count($item['children']) > 0) {
+                $item['children'] = $this->filterEnabledItems($item['children']);
+            }
+
+            $filteredItems[] = $item;
+        }
+
+        return $filteredItems;
+    }
 }
