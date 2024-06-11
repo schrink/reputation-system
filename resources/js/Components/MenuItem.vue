@@ -15,7 +15,7 @@ const isSelected = computed(() => window.location.pathname === props.item.value)
 </script>
 
 <template>
-    <li :class="`ml-${depth * 2}  mt-3 space-y-2`">
+    <li :class="`ml-${depth * 2}  mt-3 space-y-2`" v-if="item.enabled">
         <a v-if="item.value" :href="item.value" :class="{ 'font-semibold': isSelected }"
            class="text-slate-900 hover:text-slate-800 m-0 p-0">{{ item.name }}</a>
         <span v-else class="font-semibold tracking-tight text-slate-900">{{ item.name }}</span>
