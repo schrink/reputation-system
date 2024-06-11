@@ -47,22 +47,30 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(Tool::class),
                     MenuItem::resource(ToolCategory::class),
                     MenuItem::resource(ToolTag::class),
-                ])->icon('user')->collapsable(),
+                ])->icon('user')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+                }),
 
                 MenuSection::make('Content', [
                     MenuItem::resource(Documentation::class),
                     MenuItem::resource(Version::class),
                     MenuItem::link('Sidebar', 'resources/nova-menus/2')
-                ])->icon('document-text')->collapsable(),
+                ])->icon('document-text')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin() || $request->user()->hasRole('docs-editor');
+                }),
 
                 MenuSection::make('Faucet', [
                     MenuItem::resource(FaucetRequest::class),
                     MenuItem::resource(DelegationRequest::class),
-                ])->icon('document-text')->collapsable(),
+                ])->icon('document-text')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+                }),
 
                 MenuSection::make('Settings', [
                     MenuItem::link('Menus', 'menus')
-                ])->icon('cog')->collapsable(),
+                ])->icon('cog')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+                }),
 
                 MenuSection::make('Admin', [
                     MenuItem::resource(User::class),
@@ -98,7 +106,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     protected function gate()
     {
         Gate::define('viewNova', function ($user) {
-            return $user->isSuperAdmin() || $user->hasRole('admin');
+            return $user->isSuperAdmin() || $user->hasRole('admin') || $user->hasRole('docs-editor');
         });
     }
 
