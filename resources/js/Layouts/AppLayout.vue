@@ -59,7 +59,7 @@ const logout = () => {
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <template v-for="item in menu.menuItems">
                                     <NavLink :href="item.value"
-                                             :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation') || (currentRoute === item.value)"
+                                             :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation') || (currentRoute === item.value) || (currentRoute.startsWith(item.value + '/'))"
                                              v-if="item.enabled && item.target === '_self'">
                                         {{ item.name }}
                                     </NavLink>
