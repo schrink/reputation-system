@@ -13,43 +13,37 @@ use Illuminate\Support\Facades\Log;
 
 class FaucetController extends Controller
 {
-    public function requestTokens(Request $request)
+    private function processRequestTokens($address, $isApi = false)
     {
-        $request->validate([
-            'address' => 'required|string',
-        ]);
-
-
-        if (substr($request->input('address'), 0, 9) != 'addr_test') {
-            return back()->with('error', 'This is not a valid Apex Prime testnet address. Please enter a valid address!');
+        if (substr($address, 0, 9) != 'addr_test') {
+            $error = 'This is not a valid Apex Prime testnet address. Please enter a valid address!';
+            return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
         }
 
         $client = new Client();
 
         try {
-            $response = $client->get('http://localhost:3033/addresses/' . $request->input('address'));
+            $response = $client->get('http://localhost:3033/addresses/' . $address);
         } catch (RequestException $e) {
             if ($e->getResponse()->getStatusCode() == 400) {
-                return back()->with('error', 'Invalid address for this network or malformed address format.');
+                $error = 'Invalid address for this network or malformed address format.';
+                return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
             }
         }
 
-        // If the user is not authenticated
         if (!auth()->check()) {
-            // Get the last faucet request from this user
-            $lastFaucetRequest = FaucetRequest::where('address', $request->input('address'))
+            $lastFaucetRequest = FaucetRequest::where('address', $address)
                 ->whereDate('created_at', '>', now()->subDay())
                 ->first();
 
-            // If the last faucet request was made less than 24 hours ago
             if ($lastFaucetRequest) {
-                // Return a flash error message
-                return back()->with('error', 'Unregistered users can only make a faucet request once every 24 hours!');
+                $error = 'Unregistered users can only make a faucet request once every 24 hours!';
+                return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
             }
         }
 
         $faucetRequest = FaucetRequest::create([
-            'address' => $request->input('address'),
+            'address' => $address,
             'user_id' => auth()->check() ? auth()->id() : 0,
             'amount' => 100 * 1000000, // 100 ADA
         ]);
@@ -57,7 +51,26 @@ class FaucetController extends Controller
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
         ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0);
 
-        return back()->with('status', 'Request submitted successfully! Transaction takes couple of minutes to complete.');
+        $status = 'Request submitted successfully! Transaction takes couple of minutes to complete.';
+        return $isApi ? response()->json(['status' => $status]) : back()->with('status', $status);
+    }
+
+    public function requestTokens(Request $request)
+    {
+        $request->validate([
+            'address' => 'required|string',
+        ]);
+
+        return $this->processRequestTokens($request->input('address'), false);
+    }
+
+    public function requestTokensApi(Request $request)
+    {
+        $request->validate([
+            'address' => 'required|string',
+        ]);
+
+        return $this->processRequestTokens($request->input('address'), true);
     }
 
     public function delegate(Request $request)

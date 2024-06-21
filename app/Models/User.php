@@ -89,4 +89,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(DelegationRequest::class);
     }
+
+    public function spos()
+    {
+        return $this->hasMany(Spo::class);
+    }
 }
