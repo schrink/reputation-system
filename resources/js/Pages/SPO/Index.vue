@@ -43,7 +43,7 @@ const deleteSpo = (spo) => {
     <AppLayout title="Stake Pools Metadata">
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                Stake Pools Metadata
+                Stake Pools Metadata Generator
             </h2>
         </template>
 
