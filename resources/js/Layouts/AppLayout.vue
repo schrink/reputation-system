@@ -364,7 +364,7 @@ const logout = () => {
                 <slot/>
             </main>
 
-            <footer class="max-w-7xl mx-auto footer-border">
+            <footer class="max-w-7xl mx-auto footer-border px-6 lg:px-8">
 
                 <!-- socials -->
                 <ul class="flex justify-center text-white font-medium text-xl gap-4 mt-6 z-50 relative">
