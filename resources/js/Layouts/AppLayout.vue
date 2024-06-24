@@ -364,12 +364,59 @@ const logout = () => {
                 <slot/>
             </main>
 
-            <footer class="flex text-sm justify-between max-w-7xl mx-auto footer-border">
-                <div class="justify-between flex gap-x-3 ">
-                    <a href="/privacy-policy" target="_blank" class="text-white hover:underline">Privacy policy</a>
-                    <a href="/terms-of-service" target="_blank" class="text-white hover:underline">Terms of service</a>
+            <footer class="max-w-7xl mx-auto footer-border">
+
+                <!-- socials -->
+                <ul class="flex justify-center text-white font-medium text-xl gap-4 mt-6 z-50 relative">
+                    <li>
+                        <a href="https://twitter.com/apexfusion" target="_blank" class="w-16 h-10 text-white rounded-lg flex justify-center items-center hover:contrast-50 transition-all">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g clip-path="url(#clip0_2465_17164)">
+                                    <path
+                                        d="M9.48938 6.775L15.3176 0H13.9364L8.87588 5.8825L4.83388 0H0.171875L6.28413 8.8955L0.171875 16H1.55313L6.89738 9.78788L11.1659 16H15.8279L9.489 6.775H9.48938ZM7.59763 8.97375L6.97825 8.088L2.05075 1.03975H4.17225L8.14863 6.728L8.76788 7.61375L13.937 15.0075H11.8158L7.59763 8.97412V8.97375Z"
+                                        fill="currentColor"/>
+                                </g>
+                                <defs>
+                                    <clipPath id="clip0_2465_17164">
+                                        <rect width="16" height="16" fill="white"/>
+                                    </clipPath>
+                                </defs>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.linkedin.com/company/apexfusioncore" target="_blank" class="w-16 h-10 text-white rounded-lg flex justify-center items-center hover:contrast-50 transition-all">
+                            <svg width="28" height="28" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M17.4167 2.75C17.9029 2.75 18.3692 2.94315 18.713 3.28697C19.0568 3.63079 19.25 4.0971 19.25 4.58333V17.4167C19.25 17.9029 19.0568 18.3692 18.713 18.713C18.3692 19.0568 17.9029 19.25 17.4167 19.25H4.58333C4.0971 19.25 3.63079 19.0568 3.28697 18.713C2.94315 18.3692 2.75 17.9029 2.75 17.4167V4.58333C2.75 4.0971 2.94315 3.63079 3.28697 3.28697C3.63079 2.94315 4.0971 2.75 4.58333 2.75H17.4167ZM16.9583 16.9583V12.1C16.9583 11.3074 16.6435 10.5474 16.0831 9.98693C15.5227 9.42651 14.7626 9.11167 13.97 9.11167C13.1908 9.11167 12.2833 9.58833 11.8433 10.3033V9.28583H9.28583V16.9583H11.8433V12.4392C11.8433 11.7333 12.4117 11.1558 13.1175 11.1558C13.4579 11.1558 13.7843 11.291 14.025 11.5317C14.2656 11.7724 14.4008 12.0988 14.4008 12.4392V16.9583H16.9583ZM6.30667 7.84667C6.7151 7.84667 7.10681 7.68442 7.39561 7.39561C7.68442 7.10681 7.84667 6.7151 7.84667 6.30667C7.84667 5.45417 7.15917 4.7575 6.30667 4.7575C5.8958 4.7575 5.50177 4.92072 5.21124 5.21124C4.92072 5.50177 4.7575 5.8958 4.7575 6.30667C4.7575 7.15917 5.45417 7.84667 6.30667 7.84667ZM7.58083 16.9583V9.28583H5.04167V16.9583H7.58083Z"
+                                    fill="currentColor"/>
+                            </svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://t.me/apexfusion" target="_blank" class="w-16 h-10 text-white rounded-lg flex justify-center items-center hover:contrast-50 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 22 22">
+                                <g clip-path="url(#clip0_2465_17157)">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M18.1297 4.0608C18.3563 3.96546 18.6042 3.93258 18.8478 3.96558C19.0913 3.99857 19.3215 4.09625 19.5145 4.24843C19.7075 4.40061 19.8562 4.60174 19.9451 4.83088C20.034 5.06002 20.0598 5.30879 20.0199 5.5513L17.9409 18.1619C17.7392 19.3783 16.4046 20.0759 15.289 19.47C14.3558 18.9631 12.9698 18.1821 11.7232 17.3671C11.0998 16.9592 9.19041 15.653 9.42507 14.7235C9.62674 13.9287 12.8351 10.9422 14.6684 9.16664C15.388 8.46905 15.0598 8.06664 14.2101 8.7083C12.0999 10.3015 8.71191 12.7242 7.59174 13.4062C6.60357 14.0076 6.08841 14.1102 5.47241 14.0076C4.34857 13.8206 3.30632 13.5309 2.45566 13.178C1.30616 12.7013 1.36207 11.121 2.45474 10.6608L18.1297 4.0608Z" fill="currentColor"/>
+                                </g>
+                                <defs>
+                                    <clipPath id="clip0_2465_17157">
+                                    <rect width="22" height="22" fill="white"/>
+                                    </clipPath>
+                                </defs>
+                            </svg>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- other footer elements -->
+                <div class="flex text-sm justify-between">
+                    <div class="justify-between flex gap-x-3 ">
+                        <a href="/privacy-policy" target="_blank" class="text-white hover:underline">Privacy policy</a>
+                        <a href="/terms-of-service" target="_blank" class="text-white hover:underline">Terms of service</a>
+                    </div>
+                    <div>{{ new Date().getFullYear() }} Apex Fusion. All rights reserved.</div>
                 </div>
-                <div>{{ new Date().getFullYear() }} Apex Fusion. All rights reserved.</div>
             </footer>
         </div>
     </div>
