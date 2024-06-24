@@ -246,13 +246,11 @@ const logout = () => {
                     <div class="pt-2 pb-3 space-y-1">
                         <template v-for="item in menu.menuItems">
                             <ResponsiveNavLink :href="item.value"
+                                               :target="item.target"
                                                :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation')"
-                                               v-if="item.enabled && item.target === '_self'">
+                                               v-if="item.enabled">
                                 {{ item.name }}
                             </ResponsiveNavLink>
-                            <a v-else-if="item.enabled && item.target === '_blank'"
-                               class="block px-4 py-2 text-sm font-medium text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition duration-150 ease-in-out"
-                               :href="item.value" target="_blank">{{ item.name }}</a>
                         </template>
                     </div>
 
