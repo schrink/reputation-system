@@ -7,6 +7,7 @@ import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
+import NavButton from '@/Components/NavButton.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 
 defineProps({
@@ -31,6 +32,25 @@ const logout = () => {
     router.post(route('logout'));
 };
 
+const showMegaMenu = ref(true);
+const firstLevelMegaMenu = ref([]);
+const secondLevelMegaMenu = ref([]);
+
+const openMegaMenu = (item)=>{
+    
+    showMegaMenu.value = true;
+    firstLevelMegaMenu.value = item.children
+}
+
+const closeMegaMenu = ()=>{
+    if(showMegaMenu === false) return
+    showMegaMenu.value = false;
+    secondLevelMegaMenu.value = []
+}
+
+const setSecondLevelMegaMenu = (subItem) =>{
+    secondLevelMegaMenu.value = subItem.children
+}
 
 </script>
 
@@ -41,37 +61,79 @@ const logout = () => {
         <Banner/>
 
 
-        <div class="min-h-screen bg-background ">
+        <div class="min-h-screen bg-background relative">
 
             <nav class="bg-white/5  backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 relative z-10">
                 <!-- Primary Navigation Menu -->
-                <div class=" mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex justify-between h-16">
                         <div class="flex">
                             <!-- Logo -->
                             <div class="shrink-0 flex items-center">
-                                <Link :href="route('home')">
+                                <Link 
+                                    :href="route('home')"
+                                    @mouseenter="closeMegaMenu"
+                                    >
                                     <ApplicationMark class="block h-9 w-auto text-primary"/>
                                 </Link>
                             </div>
 
+                            <!-- Mega menu - shown when hovering over button -->
+                             <!-- TODO - style this and sort out components -->
+                            <div class="mx-auto px-4 sm:px-6 lg:px-8 absolute top-[60px] left-0 bg-background h-[410px] w-full border-b border-gray-100 dark:border-gray-700 hidden xl:flex"
+                                @mouseleave="closeMegaMenu"
+                                v-if="showMegaMenu === true && firstLevelMegaMenu.length > 0">
+                                <ul class="bg-blue-500 h-min w-1/3">
+                                    <template v-for="subitem1 in firstLevelMegaMenu">
+                                        <li>
+                                            <NavButton 
+                                                @mouseenter="setSecondLevelMegaMenu(subitem1)"
+                                                v-if="subitem1.enabled && subitem1.type === 'text'">
+                                                {{subitem1.name}}
+                                            </NavButton>
+                                        </li>
+                                    </template>
+                                </ul>
+                                <ul class="bg-blue-900 h-min w-1/3"
+                                    v-if="secondLevelMegaMenu.length > 0">
+                                    <template v-for="subitem2 in secondLevelMegaMenu">
+                                        <li>
+                                            <NavButton 
+                                                v-if="subitem2.enabled && subitem2.type === 'text'">
+                                                {{subitem2.name}}
+                                            </NavButton>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 xl:-my-px xl:ms-10 xl:flex">
+
+
                                 <template v-for="item in menu.menuItems">
+                                    <NavButton 
+                                        @mouseenter="()=> openMegaMenu(item)"
+                                        v-if="item.enabled && item.type === 'text'">
+                                        {{item.name}}
+                                    </NavButton>
                                     <NavLink :href="item.value"
                                              :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation') || (currentRoute === item.value) || (currentRoute.startsWith(item.value + '/'))"
-                                             v-if="item.enabled && item.target === '_self'">
+                                             @mouseenter="closeMegaMenu"
+                                             v-else-if="item.enabled && item.target === '_self'">
                                         {{ item.name }}
                                     </NavLink>
                                     <a v-else-if="item.enabled && item.target === '_blank'"
                                        class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
+                                       @mouseenter="closeMegaMenu"
                                        :href="item.value" target="_blank">{{ item.name }}</a>
                                 </template>
 
                             </div>
                         </div>
 
-                        <div class="hidden xl:flex xl:items-center xl:ms-6">
+                        <div class="hidden xl:flex xl:items-center xl:ms-6" 
+                            @mouseenter="closeMegaMenu">
                             <div class="ms-3 relative">
                                 <!-- Teams Dropdown -->
                                 <Dropdown v-if="$page.props.jetstream.hasTeamFeatures" align="right" width="60">
@@ -243,7 +305,8 @@ const logout = () => {
                 <!-- Responsive Navigation Menu -->
                 <div :class="{'block': showingNavigationDropdown, 'hidden': ! showingNavigationDropdown}"
                      class="xl:hidden">
-                    <div class="pt-2 pb-3 space-y-1">
+                     <!-- TODO AF - uncomment code underneath -->
+                    <!-- <div class="pt-2 pb-3 space-y-1">
                         <template v-for="item in menu.menuItems">
                             <ResponsiveNavLink :href="item.value"
                                                :target="item.target"
@@ -252,7 +315,7 @@ const logout = () => {
                                 {{ item.name }}
                             </ResponsiveNavLink>
                         </template>
-                    </div>
+                    </div> -->
 
                     <!-- Responsive Settings Options -->
                     <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600" v-if="$page.props.auth.user">
