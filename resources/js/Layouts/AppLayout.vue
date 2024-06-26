@@ -45,7 +45,8 @@ const openMegaMenu = (item) => {
 const closeMegaMenu = () => {
     if (showMegaMenu === false) return
     showMegaMenu.value = false;
-    secondLevelMegaMenu.value = []
+    clearSecondLevelMegaMenu()
+    clearThirdLevelMegaMenu()
 }
 
 const setSecondLevelMegaMenu = (subItem) => {
@@ -56,8 +57,13 @@ const setThirdLevelMegaMenu = (subItem) => {
     thirdLevelMegaMenu.value = subItem.children
 }
 
+const clearSecondLevelMegaMenu = () => {
+    if (secondLevelMegaMenu.value.length <= 0) return
+    secondLevelMegaMenu.value = []
+}
+
 const clearThirdLevelMegaMenu = () => {
-    console.log('clear third level')
+    if (thirdLevelMegaMenu.value.length <= 0) return
     thirdLevelMegaMenu.value = []
 }
 
@@ -113,7 +119,7 @@ const clearThirdLevelMegaMenu = () => {
                                     </template>
                                 </ul>
 
-                                <!-- submenu 2 of mega menu. These are children menu items for item in submenu 1 from above -->
+                                <!-- submenu 2 of mega menu. These are children menu items for items in submenu 1 from above -->
                                 <ul class="bg-blue-900 h-min w-1/3" v-if="secondLevelMegaMenu.length > 0">
                                     <template v-for="subitem2 in secondLevelMegaMenu">
                                         <li v-if="subitem2.enabled">
@@ -136,6 +142,7 @@ const clearThirdLevelMegaMenu = () => {
                                     </template>
                                 </ul>
 
+                                <!-- submenu 3 of mega menu. These are children menu items for items in submenu 2 from above -->
                                 <ul class="bg-blue-900 h-min w-1/3" v-if="thirdLevelMegaMenu.length > 0"
                                     @mouseleave="clearThirdLevelMegaMenu">
                                     <template v-for="subitem3 in thirdLevelMegaMenu">
