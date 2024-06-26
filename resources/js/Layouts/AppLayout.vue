@@ -137,7 +137,6 @@ const clearThirdLevelMegaMenu = () => {
                                                 :href="subitem2.value" target="_blank">
                                                 {{ subitem2.name }}
                                             </a>
-
                                         </li>
                                     </template>
                                 </ul>
@@ -149,7 +148,7 @@ const clearThirdLevelMegaMenu = () => {
                                         <li v-if="subitem3.enabled">
                                             <!-- TODO - remove this -->
                                             <NavButton v-if="subitem3.type === 'text'">
-                                                {{ subitem3.name }} >
+                                                {{ subitem3.name }}
                                             </NavButton>
                                             <NavLink :href="subitem3.value"
                                                 :active="('/' + route().current() === subitem3.value) || (route().current() === 'docs.show' && subitem3.value === '/documentation') || (currentRoute === subitem3.value) || (currentRoute.startsWith(subitem3.value + '/'))"
@@ -350,17 +349,16 @@ const clearThirdLevelMegaMenu = () => {
                 <!-- Responsive Navigation Menu -->
                 <div :class="{ 'block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }"
                     class="xl:hidden">
-                    <!-- TODO AF - uncomment code underneath -->
-                    <!-- <div class="pt-2 pb-3 space-y-1">
+                    <!-- TODO AF - add the other 2 levels of navigation. Should work on click -->
+                    <div class="pt-2 pb-3 space-y-1">
                         <template v-for="item in menu.menuItems">
-                            <ResponsiveNavLink :href="item.value"
-                                               :target="item.target"
-                                               :active="('/' + route().current() === item.value) || (route().current()  === 'docs.show' && item.value === '/documentation')"
-                                               v-if="item.enabled">
+                            <ResponsiveNavLink :href="item.value" :target="item.target"
+                                :active="('/' + route().current() === item.value) || (route().current() === 'docs.show' && item.value === '/documentation')"
+                                v-if="item.enabled && item.type === 'static-url'">
                                 {{ item.name }}
                             </ResponsiveNavLink>
                         </template>
-                    </div> -->
+                    </div>
 
                     <!-- Responsive Settings Options -->
                     <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600" v-if="$page.props.auth.user">
