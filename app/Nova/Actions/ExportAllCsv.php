@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Nova\Actions;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\InteractsWithQueue;
+use Laravel\Nova\Actions\Action;
+use Laravel\Nova\Fields\ActionFields;
+use Laravel\Nova\Http\Requests\NovaRequest;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use League\Csv\Writer;
+use SplTempFileObject;
+
+class ExportAllCsv extends Action
+{
+    use InteractsWithQueue, Queueable;
+
+    /**
+     * Perform the action on the given models.
+     *
+     * @param  \Laravel\Nova\Fields\ActionFields  $fields
+     * @param  \Illuminate\Support\Collection  $models
+     * @return mixed
+     */
+    public function handle(ActionFields $fields, Collection $models)
+    {
+        // Create a CSV writer instance
+        $csv = Writer::createFromFileObject(new SplTempFileObject());
+
+        // Insert the headers
+        $csv->insertOne(array_keys($models->first()->toArray()));
+
+
+        // Insert the rows
+        foreach ($models as $model) {
+            $csv->insertOne($model->toArray());
+        }
+
+        $fileName = now()->format('Y-m-d_H-i-s') . '_export.csv';
+        // Create a file path
+        $filePath = 'csv-exports/' . $fileName;
+
+        // Store the CSV content to a file
+        // Store the CSV content to a file
+        Storage::disk('public')->put($filePath, $csv->getContent());
+
+        // Check if file exists
+        if (!Storage::disk('public')->exists($filePath)) {
+            return Action::danger('File could not be saved.');
+        }
+
+        // Return the download link
+        return Action::download(Storage::url($filePath),$fileName);
+        
+        // return Storage::disk('public')->delete($filePath); // TODO AF - remove file upon download
+    }
+
+    /**
+     * Get the fields available on the action.
+     *
+     * @return array
+     */
+    public function fields(NovaRequest $request)
+    {
+        return [];
+    }
+}
