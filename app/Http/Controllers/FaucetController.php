@@ -42,6 +42,17 @@ class FaucetController extends Controller
             }
         }
 
+        if (auth()->check()) {
+            $requestsToday = FaucetRequest::where('user_id', auth()->id())
+                ->whereDate('created_at', '>', now()->subDay())
+                ->count();
+
+            if ($requestsToday >= 5) {
+                $error = 'Registered users can only make 5 faucet requests every 24 hours!';
+                return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+            }
+        }
+
         $faucetRequest = FaucetRequest::create([
             'address' => $address,
             'user_id' => auth()->check() ? auth()->id() : 0,

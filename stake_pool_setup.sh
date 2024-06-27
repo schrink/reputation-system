@@ -5,17 +5,16 @@ set -e  # Exit immediately if a command exits with a non-zero status
 # Set environment variables
 export NETWORK_MAGIC=3311
 export CARDANO_NODE_SOCKET_PATH=/ipc/node.socket
-DOCKER_CONTAINER_NAME="prime-public-testnet-tools-v4-apex-relay-1"
+DOCKER_CONTAINER_NAME="node-apex-relay-1"
 GENESIS_FILE_PATH=./config/node/genesis/shelley/genesis.json
 BLOCKFROST_API_URL="http://localhost:3033"
 NODE_HOME=/config
 WORK_DIR=$NODE_HOME/keys
+HOST_WORK_DIR=./config/node/keys
 
 # Create directories on the host and in the Docker container
-rm -rf $WORK_DIR
-mkdir -p $WORK_DIR
-docker exec -it $DOCKER_CONTAINER_NAME rm -rf $WORK_DIR
-docker exec -it $DOCKER_CONTAINER_NAME mkdir -p $WORK_DIR
+rm -rf $HOST_WORK_DIR
+mkdir -p $HOST_WORK_DIR
 
 # Function to run commands in Docker container
 run_in_docker() {
@@ -102,34 +101,23 @@ check_existing_pools() {
 }
 
 # Prompt for necessary values
-while true; do
-  echo -e "${CYAN}============================================"
-  echo -e "     Stake Pool Setup Wizard"
-  echo -e "============================================${NC}"
-  read -p "$(echo -e ${CYAN}Enter your relay node DNS \(default: relay1-testnet.charlie-vitaly.top\): ${NC})" RELAY_DNS
-  RELAY_DNS=${RELAY_DNS:-relay1-testnet.charlie-vitaly.top}
-  read -p "$(echo -e ${CYAN}Enter your relay node port \(default: 5521\): ${NC})" RELAY_PORT
-  RELAY_PORT=${RELAY_PORT:-5521}
+
+echo -e "${CYAN}============================================"
+echo -e "     Stake Pool Setup Wizard"
+echo -e "============================================${NC}"
+read -p "$(echo -e ${CYAN}Enter your relay node DNS \(default: relay1-testnet.charlie-vitaly.top\): ${NC})" RELAY_DNS
+RELAY_DNS=${RELAY_DNS:-relay1-testnet.charlie-vitaly.top}
+read -p "$(echo -e ${CYAN}Enter your relay node port \(default: 5521\): ${NC})" RELAY_PORT
+RELAY_PORT=${RELAY_PORT:-5521}
 
   # Prompt for metadata values
-  echo -e "${CYAN}============================================"
-  echo -e "     Stake Pool Metadata"
-  echo -e "============================================${NC}"
-  read -p "$(echo -e ${CYAN}Enter pool name \(default: CharlieVitalySuperstar\): ${NC})" POOL_NAME
-  POOL_NAME=${POOL_NAME:-CharlieVitalySuperstar}
-  read -p "$(echo -e ${CYAN}Enter pool description \(default: Charile Vitaly Superstar Stake Pool\): ${NC})" POOL_DESCRIPTION
-  POOL_DESCRIPTION=${POOL_DESCRIPTION:-Charile Vitaly Superstar Stake Pool}
-  read -p "$(echo -e ${CYAN}Enter pool ticker \(default: CVS\): ${NC})" POOL_TICKER
-  POOL_TICKER=${POOL_TICKER:-CVS}
-  read -p "$(echo -e ${CYAN}Enter pool homepage \(default: https://charlie-vitaly.top\): ${NC})" POOL_HOMEPAGE
-  POOL_HOMEPAGE=${POOL_HOMEPAGE:-https://charlie-vitaly.top}
+echo -e "${CYAN}============================================"
+echo -e "     Stake Pool Metadata"
+echo -e "============================================${NC}"
+echo -e "${CYAN}Please go to https://developers.apexfusion.org/spo and generate your stake pool metadata.${NC}"
+read -p "$(echo -e ${CYAN}Press any key to continue once you have done this...${NC})"
+read -p "$(echo -e ${CYAN}Enter your stake pool metadata URL: ${NC})" METADATA_URL
 
-  if check_existing_pools "$POOL_NAME" "$POOL_TICKER"; then
-    break
-  else
-    echo -e "${RED}Please enter a new pool name and ticker.${NC}"
-  fi
-done
 
 # Prompt for stake pool setup values
 echo -e "${CYAN}============================================"
@@ -145,16 +133,6 @@ POOL_COST_LOVELACE=$(apex_to_lovelace $POOL_COST)
 
 read -p "$(echo -e ${CYAN}Enter pool margin \(default: 0.15\): ${NC})" POOL_MARGIN
 POOL_MARGIN=${POOL_MARGIN:-0.15}
-
-DEFAULT_METADATA_PATH="/metadata.json"
-
-# Prompt for metadata URL
-read -p "$(echo -e ${CYAN}Enter the relative path for your metadata file \(e.g., /metadata.json\): ${NC})" METADATA_PATH
-
-# Use the default value if no input is provided
-METADATA_PATH=${METADATA_PATH:-$DEFAULT_METADATA_PATH}
-
-METADATA_URL="$POOL_HOMEPAGE$METADATA_PATH"
 
 # Generate keys and certificates
 run_in_docker cardano-cli node key-gen-KES --verification-key-file $WORK_DIR/kes.vkey --signing-key-file $WORK_DIR/kes.skey
@@ -189,41 +167,24 @@ run_in_docker cardano-cli stake-address key-gen --verification-key-file $WORK_DI
 echo -e "${GREEN}Generated and copied stake keys.${NC}"
 
 run_in_docker cardano-cli stake-address build --stake-verification-key-file $WORK_DIR/stake.vkey --out-file $WORK_DIR/stake.addr --testnet-magic $NETWORK_MAGIC
-if [ ! -f "$WORK_DIR/stake.addr" ]; then
-  echo -e "${RED}Failed to create stake.addr file.${NC}"
-  exit 1
-fi
 echo -e "${GREEN}Generated and copied stake address.${NC}"
 
 run_in_docker cardano-cli address build --payment-verification-key-file $WORK_DIR/payment.vkey --stake-verification-key-file $WORK_DIR/stake.vkey --out-file $WORK_DIR/payment.addr --testnet-magic $NETWORK_MAGIC
-if [ ! -f "$WORK_DIR/payment.addr" ]; then
-  echo -e "${RED}Failed to create payment.addr file.${NC}"
-  exit 1
-fi
 echo -e "${GREEN}Generated and copied payment address.${NC}"
 
 run_in_docker cardano-cli stake-address registration-certificate --stake-verification-key-file $WORK_DIR/stake.vkey --out-file $WORK_DIR/stake.cert
-if [ ! -f "$WORK_DIR/stake.cert" ]; then
-  echo -e "${RED}Failed to create stake.cert file.${NC}"
-  exit 1
-fi
 echo -e "${GREEN}Generated and copied stake address registration certificate.${NC}"
 
-# Generate metadata hash
-cat <<EOF > $WORK_DIR/sp_metadata.json
-{
-  "name": "$POOL_NAME",
-  "description": "$POOL_DESCRIPTION",
-  "ticker": "$POOL_TICKER",
-  "homepage": "$POOL_HOMEPAGE"
-}
-EOF
+# Download metadata from the provided URL
+curl -s $METADATA_URL -o $HOST_WORK_DIR/sp_metadata.json
 
-# Check if the metadata file is created successfully
-if [[ ! -f "$WORK_DIR/sp_metadata.json" ]]; then
-  echo -e "${RED}Failed to create metadata file sp_metadata.json.${NC}"
+# Check if the metadata file is downloaded successfully
+if [[ ! -f "$HOST_WORK_DIR/sp_metadata.json" ]]; then
+  echo -e "${RED}Failed to download metadata file from $METADATA_URL.${NC}"
   exit 1
 fi
+
+echo -e "${GREEN}Downloaded stake pool metadata from $METADATA_URL.${NC}"
 
 # Generate metadata hash and print it
 metadata_hash=$(run_in_docker cardano-cli stake-pool metadata-hash --pool-metadata-file $WORK_DIR/sp_metadata.json | tr -d '\n\r')
@@ -232,35 +193,20 @@ if [[ -z "$metadata_hash" ]]; then
   exit 1
 fi
 echo "Metadata hash: $metadata_hash"
-echo "$metadata_hash" > $WORK_DIR/poolMetaDataHashFile.txt
+echo "$metadata_hash" > $HOST_WORK_DIR/poolMetaDataHashFile.txt
 echo -e "${GREEN}Generated new stake pool metadata hash.${NC}"
-
-# Prompt the user to upload the metadata file to the web server
-echo -e "${CYAN}Please upload the metadata file to the following URL:${NC}"
-echo -e "${CYAN}$METADATA_URL${NC}"
-echo -e "${CYAN}Press Enter to continue after uploading the file...${NC}"
-read
-
-# Verify the metadata URL is accessible
-echo -e "${CYAN}Verifying the metadata URL is accessible...${NC}"
-metadata_check=$(curl -s -o /dev/null -w "%{http_code}" $METADATA_URL)
-if [[ "$metadata_check" != "200" ]]; then
-  echo -e "${RED}Metadata URL is not accessible. Please ensure the file is uploaded correctly and try again.${NC}"
-  exit 1
-fi
-echo -e "${GREEN}Metadata URL is accessible.${NC}"
 
 # Query protocol parameters and get min pool cost and stake pool depositi
 run_in_docker cardano-cli query protocol-parameters --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/params.json
-if [ ! -f "$WORK_DIR/params.json" ]; then
+if [ ! -f "$HOST_WORK_DIR/params.json" ]; then
     echo -e "${RED}Failed to generate params.json.${NC}"
     exit 1
 fi
 
-export MIN_POOL_COST=$(cat $WORK_DIR/params.json | jq -r .minPoolCost)
+export MIN_POOL_COST=$(run_in_docker cat $WORK_DIR/params.json | jq -r .minPoolCost)
 echo -e "${CYAN}minPoolCost: ${MIN_POOL_COST}${NC}"
 
-export STAKE_ADDRESS_DEPOSIT=$(cat $WORK_DIR/params.json | jq -r .stakeAddressDeposit)
+export STAKE_ADDRESS_DEPOSIT=$(run_in_docker cat $WORK_DIR/params.json | jq -r .stakeAddressDeposit)
 echo -e "${CYAN}stakeAddressDeposit: ${STAKE_ADDRESS_DEPOSIT}${NC}"
 
 # Calculate the required funds
@@ -268,19 +214,20 @@ REQUIRED_FUNDS_LOVELACE=$((POOL_PLEDGE_LOVELACE + STAKE_ADDRESS_DEPOSIT + MIN_PO
 REQUIRED_FUNDS_APEX=$(echo "$REQUIRED_FUNDS_LOVELACE / 1000000" | bc)
 
 # Check payment address balance
-run_in_docker cardano-cli query utxo --address $(cat $WORK_DIR/payment.addr) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/utxo.json
+run_in_docker cardano-cli query utxo --address $(run_in_docker cat $WORK_DIR/payment.addr) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/utxo.json
 echo -e "${GREEN}Queried UTXO and saved to $WORK_DIR/utxo.json${NC}"
+docker cp $DOCKER_CONTAINER_NAME:$WORK_DIR/utxo.json $HOST_WORK_DIR/utxo-h.json
 
 # Calculate total balance and verify sufficient funds
-TOTAL_BALANCE=$(jq -r '[.[] | .value.lovelace] | add' $WORK_DIR/utxo.json)
+TOTAL_BALANCE=$(jq -r '[.[] | .value.lovelace] | add' $HOST_WORK_DIR/utxo-h.json)
 TOTAL_BALANCE_APEX=$(echo "$TOTAL_BALANCE / 1000000" | bc)
 if (( TOTAL_BALANCE < REQUIRED_FUNDS_LOVELACE )); then
   echo -e "${RED}Insufficient funds in payment address. Required: $REQUIRED_FUNDS_APEX APEX. Found: $TOTAL_BALANCE_APEX${NC}"
-  echo -e "${CYAN}Please fund the address $(cat $WORK_DIR/payment.addr) using the faucet at https://developers.apexfusion.org and press Enter to continue...${NC}"
+  echo -e "${CYAN}Please fund the address $(run_in_docker cat $WORK_DIR/payment.addr) using the faucet at https://developers.apexfusion.org and press Enter to continue...${NC}"
   read -p "$(echo -e ${CYAN}Press Enter to continue after funding the address...${NC})"
-  run_in_docker cardano-cli query utxo --address $(cat $WORK_DIR/payment.addr) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/utxo.json
-  docker cp $DOCKER_CONTAINER_NAME:$WORK_DIR/utxo.json $WORK_DIR/utxo.json
-  TOTAL_BALANCE=$(jq -r '[.[] | .value.lovelace] | add' $WORK_DIR/utxo.json)
+  run_in_docker cardano-cli query utxo --address $(run_in_docker cat $WORK_DIR/payment.addr) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/utxo.json
+  docker cp $DOCKER_CONTAINER_NAME:$WORK_DIR/utxo.json $HOST_WORK_DIR/utxo-h.json
+  TOTAL_BALANCE=$(jq -r '[.[] | .value.lovelace] | add' $HOST_WORK_DIR/utxo-h.json)
   TOTAL_BALANCE_APEX=$(echo "$TOTAL_BALANCE / 1000000" | bc)
   if (( TOTAL_BALANCE < REQUIRED_FUNDS_LOVELACE )); then
     echo -e "${RED}Still insufficient funds in payment address. Exiting.${NC}"
@@ -290,7 +237,24 @@ fi
 echo -e "${GREEN}Sufficient funds: $TOTAL_BALANCE_APEX${NC}"
 
 # Restart the node with new keys
-docker compose restart apex-relay
+docker compose down
+
+# Wait for the services to stop
+while [ "$(docker-compose ps -q | wc -l)" -gt 0 ]; do
+    echo "Waiting for services to stop..."
+    sleep 1
+done
+
+
+docker compose -f docker-compose-spo.yml up -d
+
+# Wait for the services to start
+#while [ "$(docker compose -f docker-compose-spo.yml ps | grep 'Up' | wc -l)" -ne "$(docker-compose -f docker-compose-spo.yml ps -q | wc -l)" ]; do
+#    echo "Waiting for services to start..."
+#    sleep 1
+#done
+
+echo "All services are up and running."
 
 # Wait for block producer node to sync
 echo -e "${CYAN}Waiting for block producing node to sync...${NC}"
@@ -307,7 +271,7 @@ sleep 3
 # done
 
 # Get tx-ins automatically
-TX_INS=$(jq -r 'keys[]' $WORK_DIR/utxo.json | awk '{print "--tx-in " $1}' | paste -sd " " -)
+TX_INS=$(jq -r 'keys[]' $HOST_WORK_DIR/utxo-h.json | awk '{print "--tx-in " $1}' | paste -sd " " -)
 echo -e "${CYAN}Using tx-ins: $TX_INS${NC}"
 
 
@@ -319,26 +283,19 @@ else
 fi
 
 # Build raw transaction
-run_in_docker cardano-cli transaction build-raw $TX_INS --tx-out $(cat $WORK_DIR/payment.addr)+$SEND_AMOUNT_LOVELACE --tx-out $(cat $WORK_DIR/payment.addr)+$((${TOTAL_BALANCE} - $SEND_AMOUNT_LOVELACE - 200000)) --invalid-hereafter $((${CURRENT_SLOT} + 10000)) --fee 200000 --certificate $WORK_DIR/stake.cert --out-file $WORK_DIR/tx.raw
+run_in_docker cardano-cli transaction build-raw $TX_INS --tx-out $(run_in_docker cat $WORK_DIR/payment.addr)+$SEND_AMOUNT_LOVELACE --tx-out $(run_in_docker cat $WORK_DIR/payment.addr)+$((${TOTAL_BALANCE} - $SEND_AMOUNT_LOVELACE - 200000)) --invalid-hereafter $((${CURRENT_SLOT} + 10000)) --fee 200000 --certificate $WORK_DIR/stake.cert --out-file $WORK_DIR/tx.raw
 
-if [ ! -f "$WORK_DIR/tx.raw" ]; then
-    echo -e "${RED}Failed to create tx.raw file.${NC}"
-    exit 1
-fi
 echo -e "${GREEN}Built raw transaction.${NC}"
 
 # Sign the transaction with all necessary keys
 run_in_docker cardano-cli transaction sign --tx-body-file $WORK_DIR/tx.raw --signing-key-file $WORK_DIR/payment.skey --signing-key-file $WORK_DIR/stake.skey --testnet-magic $NETWORK_MAGIC --out-file $WORK_DIR/tx.signed
-if [ ! -f "$WORK_DIR/tx.signed" ]; then
-    echo -e "${RED}Failed to create tx.signed file.${NC}"
-    exit 1
-fi
+
 echo -e "${GREEN}Signed the transaction.${NC}"
 
 # Submit the transaction and wait for confirmation
 run_in_docker cardano-cli transaction submit --tx-file $WORK_DIR/tx.signed --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH
 echo -e "${CYAN}Submitted the transaction. Waiting for confirmation...${NC}"
-wait_for_confirmation $(cat $WORK_DIR/payment.addr)
+wait_for_confirmation $(run_in_docker cat $WORK_DIR/payment.addr)
 
 echo -e "${CYAN}Registered stake address on blockchain${NC}"
 
@@ -357,19 +314,11 @@ run_in_docker cardano-cli stake-pool registration-certificate \
     --metadata-url $METADATA_URL \
     --metadata-hash $metadata_hash \
     --out-file $WORK_DIR/pool.cert
-if [ ! -f "$WORK_DIR/pool.cert" ]; then
-    echo -e "${RED}Failed to create pool.cert file.${NC}"
-    exit 1
-fi
 echo -e "${GREEN}Generated pool registration certificate.${NC}"
 
 # Generate delegation certificate
 # echo "cardano-cli stake-address delegation-certificate --stake-verification-key-file $WORK_DIR/stake.vkey --cold-verification-key-file $WORK_DIR/node.vkey --out-file $WORK_DIR/deleg.cert"
 run_in_docker cardano-cli stake-address delegation-certificate --stake-verification-key-file $WORK_DIR/stake.vkey --cold-verification-key-file $WORK_DIR/node.vkey --out-file $WORK_DIR/deleg.cert
-if [ ! -f "$WORK_DIR/deleg.cert" ]; then
-    echo -e "${RED}Failed to create deleg.cert file.${NC}"
-    exit 1
-fi
 echo -e "${GREEN}Generated delegation certificate.${NC}"
 
 # Get current slot
@@ -377,21 +326,22 @@ CURRENT_SLOT=$(run_in_docker cardano-cli query tip --testnet-magic $NETWORK_MAGI
 echo -e "${CYAN}Current Slot: $CURRENT_SLOT${NC}"
 
 # Check payment address balance
-run_in_docker cardano-cli query utxo --address $(cat $WORK_DIR/payment.addr) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/utxo.json
+run_in_docker cardano-cli query utxo --address $(run_in_docker cat $WORK_DIR/payment.addr) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH --out-file $WORK_DIR/utxo.json
 echo -e "${GREEN}Queried UTXO and saved to $WORK_DIR/utxo.json${NC}"
+docker cp $DOCKER_CONTAINER_NAME:$WORK_DIR/utxo.json $HOST_WORK_DIR/utxo-h.json
 
 # Get tx-ins automatically
-TX_INS=$(jq -r 'keys[]' $WORK_DIR/utxo.json | awk '{print "--tx-in " $1}' | paste -sd " " -)
+TX_INS=$(jq -r 'keys[]' $HOST_WORK_DIR/utxo-h.json | awk '{print "--tx-in " $1}' | paste -sd " " -)
 echo -e "${CYAN}Using tx-ins: $TX_INS${NC}"
 
-TOTAL_BALANCE=$(jq -r '[.[] | .value.lovelace] | add' $WORK_DIR/utxo.json)
+TOTAL_BALANCE=$(jq -r '[.[] | .value.lovelace] | add' $HOST_WORK_DIR/utxo-h.json)
 
-echo "${CYAN}Total Balance: $TOTAL_BALANCE DFM{NC}"
+echo "${CYAN}Total Balance: $TOTAL_BALANCE DFM${NC}"
 
 # Build raw transaction
-run_in_docker cardano-cli transaction build-raw $TX_INS --tx-out $(cat $WORK_DIR/payment.addr)+$POOL_PLEDGE_LOVELACE --tx-out $(cat $WORK_DIR/payment.addr)+$((${TOTAL_BALANCE} - $POOL_PLEDGE_LOVELACE - 200000)) --invalid-hereafter $((${CURRENT_SLOT} + 10000)) --fee 200000 --certificate-file $WORK_DIR/pool.cert --certificate-file $WORK_DIR/deleg.cert --out-file $WORK_DIR/tx-pledge.raw
+run_in_docker cardano-cli transaction build-raw $TX_INS --tx-out $(run_in_docker cat $WORK_DIR/payment.addr)+$POOL_PLEDGE_LOVELACE --tx-out $(run_in_docker cat $WORK_DIR/payment.addr)+$((${TOTAL_BALANCE} - $POOL_PLEDGE_LOVELACE - 200000)) --invalid-hereafter $((${CURRENT_SLOT} + 10000)) --fee 200000 --certificate-file $WORK_DIR/pool.cert --certificate-file $WORK_DIR/deleg.cert --out-file $WORK_DIR/tx-pledge.raw
 
-if [ ! -f "$WORK_DIR/tx-pledge.raw" ]; then
+if ! run_in_docker test -f "$WORK_DIR/tx-pledge.raw"; then
     echo -e "${RED}Failed to create tx-pledge.raw file.${NC}"
     exit 1
 fi
@@ -402,7 +352,7 @@ echo -e "${GREEN}Built raw transaction.${NC}"
 
 # Sign the transaction with all necessary keys
 run_in_docker cardano-cli transaction sign --tx-body-file $WORK_DIR/tx-pledge.raw --signing-key-file $WORK_DIR/payment.skey --signing-key-file $WORK_DIR/node.skey --signing-key-file $WORK_DIR/stake.skey --testnet-magic $NETWORK_MAGIC --out-file $WORK_DIR/tx-pledge.signed
-if [ ! -f "$WORK_DIR/tx-pledge.signed" ]; then
+if ! run_in_docker test -f "$WORK_DIR/tx-pledge.signed"; then
     echo -e "${RED}Failed to create tx-pledge.signed file.${NC}"
     exit 1
 fi
@@ -411,22 +361,19 @@ echo -e "${GREEN}Signed the transaction.${NC}"
 # Submit the transaction and wait for confirmation
 run_in_docker cardano-cli transaction submit --tx-file $WORK_DIR/tx-pledge.signed --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH
 echo -e "${CYAN}Submitted the pool registration transaction. Waiting for confirmation...${NC}"
-wait_for_confirmation $(cat $WORK_DIR/payment.addr)
+wait_for_confirmation $(run_in_docker cat $WORK_DIR/payment.addr)
 
 # Get stake pool ID if not already retrieved
-run_in_docker cardano-cli stake-pool id --cold-verification-key-file $WORK_DIR/node.vkey --output-format hex > $WORK_DIR/sp_id.txt
-if [ ! -f "$WORK_DIR/sp_id.txt" ]; then
-    echo -e "${RED}Failed to create sp_id.txt file.${NC}"
-    exit 1
-fi
-echo -e "${GREEN}Retrieved hex stake pool ID: $(cat $WORK_DIR/sp_id.txt)${NC}"
+run_in_docker cardano-cli stake-pool id --cold-verification-key-file $WORK_DIR/node.vkey --output-format hex > $HOST_WORK_DIR/sp_id.txt
 
-POOL_ID_HEX=$(cat $WORK_DIR/sp_id.txt)
+echo -e "${GREEN}Retrieved hex stake pool ID: $(cat $HOST_WORK_DIR/sp_id.txt)${NC}"
+
+POOL_ID_HEX=$(run_in_docker cat $WORK_DIR/sp_id.txt)
 POOL_ID_BASE64=$(echo -n $POOL_ID_HEX | xxd -r -p | base64)
 echo -e "${GREEN}Congratulations, this is your new stake pool registered - $POOL_ID_BASE64${NC}"
 
 # Check stake pool registration
-run_in_docker cardano-cli query stake-snapshot --stake-pool-id $(cat $WORK_DIR/sp_id.txt) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH
+run_in_docker cardano-cli query stake-snapshot --stake-pool-id $(run_in_docker cat $WORK_DIR/sp_id.txt) --testnet-magic $NETWORK_MAGIC --socket-path $CARDANO_NODE_SOCKET_PATH
 echo -e "${GREEN}Checked stake pool registration.${NC}"
 
 # Generate topology.json for block producer and relay
