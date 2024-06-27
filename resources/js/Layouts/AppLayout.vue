@@ -8,6 +8,8 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import NavButton from '@/Components/NavButton.vue';
+import NavButtonMegaMenu from '@/Components/NavButtonMegaMenu.vue';
+import NavLinkMegaMenu from '@/Components/NavLinkMegaMenu.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 
 defineProps({
@@ -93,25 +95,25 @@ const clearThirdLevelMegaMenu = () => {
 
                             <!-- Mega menu - shown when hovering over button -->
                             <!-- TODO - style this and sort out components -->
-                            <div class="mx-auto px-4 sm:px-6 lg:px-8 absolute top-[60px] left-0 bg-background h-[410px] w-full border-b border-gray-100 dark:border-gray-700 hidden xl:flex"
+                            <div class="mx-auto px-4 sm:px-6 lg:px-8 absolute top-[60px] left-0 bg-background h-min w-full border-b border-gray-100 dark:border-gray-700 hidden xl:flex"
                                 @mouseleave="closeMegaMenu"
                                 v-if="showMegaMenu === true && firstLevelMegaMenu.length > 0">
 
                                 <!-- submenu 1 of mega menu -->
-                                <ul class="bg-blue-500 h-min w-1/3" @mouseenter="clearThirdLevelMegaMenu">
+                                <ul class="bg-background h-min w-1/3 mb-20" @mouseenter="clearThirdLevelMegaMenu">
                                     <template v-for="subitem1 in firstLevelMegaMenu">
                                         <li v-if="subitem1.enabled">
-                                            <NavButton @mouseenter="setSecondLevelMegaMenu(subitem1)"
+                                            <NavButtonMegaMenu @mouseenter="setSecondLevelMegaMenu(subitem1)"
                                                 v-if="subitem1.type === 'text'">
-                                                {{ subitem1.name }} >
-                                            </NavButton>
-                                            <NavLink :href="subitem1.value"
+                                                {{ subitem1.name }}
+                                            </NavButtonMegaMenu>
+                                            <NavLinkMegaMenu :href="subitem1.value"
                                                 :active="('/' + route().current() === subitem1.value) || (route().current() === 'docs.show' && subitem1.value === '/documentation') || (currentRoute === subitem1.value) || (currentRoute.startsWith(subitem1.value + '/'))"
                                                 v-else-if="subitem1.target === '_self'">
                                                 {{ subitem1.name }}
-                                            </NavLink>
+                                            </NavLinkMegaMenu>
                                             <a v-else-if="subitem1.target === '_blank'"
-                                                class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
+                                                class="flex w-full p-3 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
                                                 :href="subitem1.value" target="_blank">
                                                 {{ subitem1.name }}
                                             </a>
@@ -120,20 +122,21 @@ const clearThirdLevelMegaMenu = () => {
                                 </ul>
 
                                 <!-- submenu 2 of mega menu. These are children menu items for items in submenu 1 from above -->
-                                <ul class="bg-blue-900 h-min w-1/3" v-if="secondLevelMegaMenu.length > 0">
+                                <ul class="bg-blue-900 h-min w-1/3 border-r-2 border-gray-600"
+                                    v-if="secondLevelMegaMenu.length > 0">
                                     <template v-for="subitem2 in secondLevelMegaMenu">
                                         <li v-if="subitem2.enabled">
-                                            <NavButton v-if="subitem2.type === 'text'"
+                                            <NavButtonMegaMenu v-if="subitem2.type === 'text'"
                                                 @mouseenter="setThirdLevelMegaMenu(subitem2)">
-                                                {{ subitem2.name }} >
-                                            </NavButton>
-                                            <NavLink :href="subitem2.value"
+                                                {{ subitem2.name }}
+                                            </NavButtonMegaMenu>
+                                            <NavLinkMegaMenu :href="subitem2.value"
                                                 :active="('/' + route().current() === subitem2.value) || (route().current() === 'docs.show' && subitem2.value === '/documentation') || (currentRoute === subitem2.value) || (currentRoute.startsWith(subitem2.value + '/'))"
                                                 v-else-if="subitem2.target === '_self'">
                                                 {{ subitem2.name }}
-                                            </NavLink>
+                                            </NavLinkMegaMenu>
                                             <a v-else-if="subitem2.target === '_blank'"
-                                                class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
+                                                class="flex w-full p-3 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
                                                 :href="subitem2.value" target="_blank">
                                                 {{ subitem2.name }}
                                             </a>
@@ -147,16 +150,16 @@ const clearThirdLevelMegaMenu = () => {
                                     <template v-for="subitem3 in thirdLevelMegaMenu">
                                         <li v-if="subitem3.enabled">
                                             <!-- TODO - remove this -->
-                                            <NavButton v-if="subitem3.type === 'text'">
+                                            <NavButtonMegaMenu v-if="subitem3.type === 'text'">
                                                 {{ subitem3.name }}
-                                            </NavButton>
-                                            <NavLink :href="subitem3.value"
+                                            </NavButtonMegaMenu>
+                                            <NavLinkMegaMenu :href="subitem3.value"
                                                 :active="('/' + route().current() === subitem3.value) || (route().current() === 'docs.show' && subitem3.value === '/documentation') || (currentRoute === subitem3.value) || (currentRoute.startsWith(subitem3.value + '/'))"
                                                 v-else-if="subitem3.target === '_self'">
                                                 {{ subitem3.name }}
-                                            </NavLink>
+                                            </NavLinkMegaMenu>
                                             <a v-else-if="subitem3.target === '_blank'"
-                                                class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
+                                                class="flex w-full p-3 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-200 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-none focus:text-gray-700 dark:focus:text-gray-300 focus:border-gray-300 dark:focus:border-gray-700 transition duration-150 ease-in-out"
                                                 :href="subitem3.value" target="_blank">
                                                 {{ subitem3.name }}
                                             </a>
