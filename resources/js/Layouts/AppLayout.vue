@@ -97,7 +97,7 @@ const clearThirdLevelMegaMenu = () => {
                             <div class="mx-auto absolute top-[64px] left-0 bg-background h-min w-full border-b border-t border-gray-100 dark:border-gray-700 hidden xl:block"
                                 @mouseleave="closeMegaMenu"
                                 v-if="showMegaMenu === true && firstLevelMegaMenu.length > 0">
-                                <div class="bg-white/5 xl:flex px-4 sm:px-6 lg:px-8 pb-4">
+                                <div class="bg-white/5 xl:flex px-4 sm:px-6 lg:px-8">
                                     <!-- submenu 1 of mega menu -->
                                     <ul class="h-min w-1/3" @mouseenter="clearThirdLevelMegaMenu">
                                         <template v-for="subitem1 in firstLevelMegaMenu">
