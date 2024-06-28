@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use League\Csv\Writer;
 use SplTempFileObject;
+use App\Jobs\DeleteExportedFile;
 
 class ExportAllCsv extends Action
 {
@@ -32,7 +33,6 @@ class ExportAllCsv extends Action
         // Insert the headers
         $csv->insertOne(array_keys($models->first()->toArray()));
 
-
         // Insert the rows
         foreach ($models as $model) {
             $csv->insertOne($model->toArray());
@@ -43,7 +43,6 @@ class ExportAllCsv extends Action
         $filePath = 'csv-exports/' . $fileName;
 
         // Store the CSV content to a file
-        // Store the CSV content to a file
         Storage::disk('public')->put($filePath, $csv->getContent());
 
         // Check if file exists
@@ -51,10 +50,11 @@ class ExportAllCsv extends Action
             return Action::danger('File could not be saved.');
         }
 
+        // Dispatch a job to delete the file after a short delay
+        DeleteExportedFile::dispatch($filePath)->delay(now()->addMinutes(1));
+
         // Return the download link
-        return Action::download(Storage::url($filePath),$fileName);
-        
-        // return Storage::disk('public')->delete($filePath); // TODO AF - remove file upon download
+        return Action::download(Storage::url($filePath), $fileName);
     }
 
     /**
