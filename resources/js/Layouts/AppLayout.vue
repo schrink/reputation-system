@@ -34,7 +34,8 @@ const logout = () => {
     router.post(route('logout'));
 };
 
-const showMegaMenu = ref(true);
+// desktop mega menu code
+const showMegaMenu = ref(false);
 const firstLevelMegaMenu = ref([]);
 const secondLevelMegaMenu = ref([]);
 const thirdLevelMegaMenu = ref([]);
@@ -67,6 +68,26 @@ const clearSecondLevelMegaMenu = () => {
 const clearThirdLevelMegaMenu = () => {
     if (thirdLevelMegaMenu.value.length <= 0) return
     thirdLevelMegaMenu.value = []
+}
+
+// responsive mobile mega menu nav
+// if -1, means it the submenu is closed
+const openSubmenu1Id = ref(-1)
+const openSubmenu2Id = ref(-1)
+const openSubmenu3Id = ref(-1)
+
+const toggleSubmenu1 = (id) => {
+    openSubmenu1Id.value = openSubmenu1Id.value === id ? -1 : id;
+    openSubmenu2Id.value = -1;
+    openSubmenu3Id.value = -1;
+}
+const toggleSubmenu2 = (id) => {
+    openSubmenu2Id.value = openSubmenu2Id.value === id ? -1 : id;
+    openSubmenu3Id.value = -1;
+}
+
+const toggleSubmenu3 = (id) => {
+    openSubmenu3Id.value = openSubmenu3Id.value === id ? -1 : id;
 }
 
 </script>
@@ -352,14 +373,85 @@ const clearThirdLevelMegaMenu = () => {
                 <!-- Responsive Navigation Menu -->
                 <div :class="{ 'block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }"
                     class="xl:hidden">
-                    <!-- TODO AF - add the other 2 levels of navigation. Should work on click -->
+                    <!-- TODO AF - add the other 3 levels of navigation items. Should work on click -->
                     <div class="pt-2 pb-3 space-y-1">
+                        <!-- first level of links -->
                         <template v-for="item in menu.menuItems">
                             <ResponsiveNavLink :href="item.value" :target="item.target"
                                 :active="('/' + route().current() === item.value) || (route().current() === 'docs.show' && item.value === '/documentation')"
                                 v-if="item.enabled && item.type === 'static-url'">
                                 {{ item.name }}
                             </ResponsiveNavLink>
+                            <template v-else-if="item.enabled && item.type === 'text'">
+                                <ResponsiveNavLink as="button" @click="() => toggleSubmenu1(item.id)">
+                                    <div class="flex justify-between w-full">
+                                        <span>{{ item.name }}</span>
+                                        <span class="mr-4">></span>
+                                    </div>
+                                </ResponsiveNavLink>
+
+                                <!-- second level of links -->
+                                <template v-for="(subitem1, subItem1Index) in item.children">
+                                    <div v-if="openSubmenu1Id === item.id" class="pl-2">
+                                        <ResponsiveNavLink :href="subitem1.value" :target="subitem1.target"
+                                            :active="('/' + route().current() === subitem1.value) || (route().current() === 'docs.show' && subitem1.value === '/documentation')"
+                                            v-if="subitem1.enabled && subitem1.type === 'static-url'">
+                                            {{ subitem1.name }}
+                                        </ResponsiveNavLink>
+
+                                        <template v-else-if="subitem1.enabled && subitem1.type === 'text'">
+                                            <ResponsiveNavLink as="button" @click="() => toggleSubmenu2(subitem1.id)">
+                                                <div class="flex justify-between w-full">
+                                                    <span>{{ subitem1.name }}</span>
+                                                    <span class="mr-4">></span>
+                                                </div>
+                                            </ResponsiveNavLink>
+
+                                            <!-- third level of links -->
+                                            <template v-for="(subitem2, subItem2Index) in subitem1.children">
+                                                <div v-if="openSubmenu2Id === subitem1.id" class="pl-4">
+                                                    <ResponsiveNavLink :href="subitem2.value" :target="subitem2.target"
+                                                        :active="('/' + route().current() === subitem2.value) || (route().current() === 'docs.show' && subitem2.value === '/documentation')"
+                                                        v-if="subitem2.enabled && subitem2.type === 'static-url'">
+                                                        {{ subitem2.name }}
+                                                    </ResponsiveNavLink>
+
+                                                    <template v-else-if="subitem2.enabled && subitem2.type === 'text'">
+                                                        <ResponsiveNavLink as="button"
+                                                            @click="() => toggleSubmenu3(subitem2.id)">
+                                                            <div class="flex justify-between w-full">
+                                                                <span>{{ subitem2.name }}</span>
+                                                                <span class="mr-4">></span>
+                                                            </div>
+                                                        </ResponsiveNavLink>
+
+                                                        <!-- fourht and final level of links -->
+                                                        <template
+                                                            v-for="(subitem3, subItem3Index) in subitem2.children">
+                                                            <div v-if="openSubmenu3Id === subitem2.id" class="pl-6">
+                                                                <ResponsiveNavLink :href="subitem3.value"
+                                                                    :target="subitem3.target"
+                                                                    :active="('/' + route().current() === subitem3.value) || (route().current() === 'docs.show' && subitem3.value === '/documentation')"
+                                                                    v-if="subitem3.enabled && subitem3.type === 'static-url'">
+                                                                    {{ subitem3.name }}
+                                                                </ResponsiveNavLink>
+                                                                <ResponsiveNavLink as="button"
+                                                                    v-else-if="subitem2.enabled && subitem2.type === 'text'"
+                                                                    @click="() => console.log(subItem3Index)">
+                                                                    <div class="flex justify-between w-full">
+                                                                        <span>{{ subitem3.name }}</span>
+                                                                        <span class="mr-4">></span>
+                                                                    </div>
+                                                                </ResponsiveNavLink>
+                                                            </div>
+                                                        </template>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                        </template>
+                                    </div>
+                                </template>
+                            </template>
                         </template>
                     </div>
 
