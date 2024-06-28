@@ -18,6 +18,8 @@ const classes = computed(() => {
         <span>
             <slot />
         </span>
-        <span>></span>
+        <svg width="20" height="20" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="40,20 70,50 40,80" fill="white" />
+        </svg>
     </button>
 </template>
