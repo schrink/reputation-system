@@ -349,7 +349,7 @@ const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
                                 {{ item.name }}
                             </ResponsiveNavLink>
                             
-                            <ResponsiveNavLink 
+                            <ResponsiveNavLink
                                 v-else-if="item.enabled && item.type === 'text'"
                                 as="button" @click="() => toggleSubmenuIdsArray(openFirstSubmenuIds, item.id)">
                                 <div class="flex justify-between w-full">
