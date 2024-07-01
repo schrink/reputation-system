@@ -44,8 +44,8 @@ const openMegaMenu = (item) => {
 }
 
 const closeMegaMenu = () => {
-    clearFirstLevelMegaMenu()
-    clearSecondLevelMegaMenu()
+    if (firstLevelMegaMenu.value.length > 0) firstLevelMegaMenu.value = [];
+    if (secondLevelMegaMenu.value.length > 0) secondLevelMegaMenu.value = [];
     clearThirdLevelMegaMenu()
 }
 
@@ -57,19 +57,8 @@ const setThirdLevelMegaMenu = (subItem) => {
     thirdLevelMegaMenu.value = subItem.children
 }
 
-const clearFirstLevelMegaMenu = () => {
-    if (firstLevelMegaMenu.value.length <= 0) return
-    firstLevelMegaMenu.value = []
-}
-
-const clearSecondLevelMegaMenu = () => {
-    if (secondLevelMegaMenu.value.length <= 0) return
-    secondLevelMegaMenu.value = []
-}
-
 const clearThirdLevelMegaMenu = () => {
-    if (thirdLevelMegaMenu.value.length <= 0) return
-    thirdLevelMegaMenu.value = []
+    if (thirdLevelMegaMenu.value.length > 0) thirdLevelMegaMenu.value = [];
 }
 
 // responsive mobile mega menu nav
@@ -77,27 +66,12 @@ const openFirstSubmenuIds = ref([]) // if -1, means it the submenu is closed
 const openSecondSubmenuIds = ref([])
 const openThirdSubmenuIds = ref([])
 
-const toggleSubmenu1 = (id) => {
-    if(openFirstSubmenuIds.value.includes(id)){
-        const index = openFirstSubmenuIds.value.findIndex((value) => value === id)
-        return openFirstSubmenuIds.value.splice(index, 1)
+const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
+    if(submenuIdsArray.includes(id)){
+        const index = submenuIdsArray.findIndex((value) => value === id)
+        return submenuIdsArray.splice(index, 1)
     }
-    return openFirstSubmenuIds.value.push(id)
-}
-const toggleSubmenu2 = (id) => {
-    if(openSecondSubmenuIds.value.includes(id)){
-        const index = openSecondSubmenuIds.value.findIndex((value) => value === id)
-        return openSecondSubmenuIds.value.splice(index, 1)
-    }
-    return openSecondSubmenuIds.value.push(id)
-}
-
-const toggleSubmenu3 = (id) => {
-    if(openThirdSubmenuIds.value.includes(id)){
-        const index = openThirdSubmenuIds.value.findIndex((value) => value === id)
-        return openThirdSubmenuIds.value.splice(index, 1)
-    }
-    return openThirdSubmenuIds.value.push(id)
+    return submenuIdsArray.push(id)
 }
 </script>
 
@@ -377,7 +351,7 @@ const toggleSubmenu3 = (id) => {
                             
                             <ResponsiveNavLink 
                                 v-else-if="item.enabled && item.type === 'text'"
-                                as="button" @click="() => toggleSubmenu1(item.id)">
+                                as="button" @click="() => toggleSubmenuIdsArray(openFirstSubmenuIds, item.id)">
                                 <div class="flex justify-between w-full">
                                     <span>{{ item.name }}</span>
                                     <svg :class="openFirstSubmenuIds.includes(item.id) ? 'rotate-90' : 'rotate-0'"
@@ -400,7 +374,7 @@ const toggleSubmenu3 = (id) => {
 
                                     <ResponsiveNavLink
                                         v-else-if="subitem1.enabled && subitem1.type === 'text'"
-                                        as="button" @click="() => toggleSubmenu2(subitem1.id)">
+                                        as="button" @click="() => toggleSubmenuIdsArray(openSecondSubmenuIds, subitem1.id)">
                                         <div class="flex justify-between w-full">
                                             <span>{{ subitem1.name }}</span>
                                             <svg :class="openSecondSubmenuIds.includes(subitem1.id) ? 'rotate-90' : 'rotate-0'"
@@ -423,7 +397,7 @@ const toggleSubmenu3 = (id) => {
                                             <ResponsiveNavLink 
                                                 v-else-if="subitem2.enabled && subitem2.type === 'text'"
                                                 as="button"
-                                                @click="() => toggleSubmenu3(subitem2.id)">
+                                                @click="() =>  toggleSubmenuIdsArray(openThirdSubmenuIds, subitem2.id)">
                                                 <div class="flex justify-between w-full">
                                                     <span>{{ subitem2.name }}</span>
                                                     <svg :class="openThirdSubmenuIds.includes(subitem2.id) ? 'rotate-90' : 'rotate-0'"
