@@ -627,13 +627,13 @@ const toggleSubmenu3 = (id) => {
                 </ul>
 
                 <!-- other footer elements -->
-                <div class="flex text-sm justify-between">
-                    <div class="justify-between flex gap-x-3 ">
+                <div class="flex flex-col md:flex-row text-sm md:justify-between justify-center items-center">
+                    <div class="flex justify-center md:justify-between gap-x-3 py-5">
                         <a href="/privacy-policy" target="_blank" class="text-white hover:underline">Privacy policy</a>
                         <a href="/terms-of-service" target="_blank" class="text-white hover:underline">Terms of
                             service</a>
                     </div>
-                    <div>{{ new Date().getFullYear() }} Apex Fusion. All rights reserved.</div>
+                    <div class="md:pt-0 pt-4">{{ new Date().getFullYear() }} Apex Fusion. All rights reserved.</div>
                 </div>
             </footer>
         </div>
