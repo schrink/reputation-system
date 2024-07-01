@@ -73,28 +73,32 @@ const clearThirdLevelMegaMenu = () => {
 }
 
 // responsive mobile mega menu nav
-const openSubmenu1Id = ref(-1) // if -1, means it the submenu is closed
-const openSubmenu2Id = ref(-1)
-const openSubmenu3Id = ref(-1)
+const openFirstSubmenuIds = ref([]) // if -1, means it the submenu is closed
+const openSecondSubmenuIds = ref([])
+const openThirdSubmenuIds = ref([])
 
 const toggleSubmenu1 = (id) => {
-    openSubmenu1Id.value = openSubmenu1Id.value === id ? -1 : id;
-    openSubmenu2Id.value = -1;
-    openSubmenu3Id.value = -1;
+    if(openFirstSubmenuIds.value.includes(id)){
+        const index = openFirstSubmenuIds.value.findIndex((value) => value === id)
+        return openFirstSubmenuIds.value.splice(index, 1)
+    }
+    return openFirstSubmenuIds.value.push(id)
 }
 const toggleSubmenu2 = (id) => {
-    console.log('toggle submenu 2')
-    // return
-    openSubmenu2Id.value = openSubmenu2Id.value === id ? -1 : id;
-    openSubmenu3Id.value = -1;
+    if(openSecondSubmenuIds.value.includes(id)){
+        const index = openSecondSubmenuIds.value.findIndex((value) => value === id)
+        return openSecondSubmenuIds.value.splice(index, 1)
+    }
+    return openSecondSubmenuIds.value.push(id)
 }
 
 const toggleSubmenu3 = (id) => {
-    console.log('toggle submenu 3')
-    // return
-    openSubmenu3Id.value = openSubmenu3Id.value === id ? -1 : id;
+    if(openThirdSubmenuIds.value.includes(id)){
+        const index = openThirdSubmenuIds.value.findIndex((value) => value === id)
+        return openThirdSubmenuIds.value.splice(index, 1)
+    }
+    return openThirdSubmenuIds.value.push(id)
 }
-
 </script>
 
 <template>
@@ -376,7 +380,7 @@ const toggleSubmenu3 = (id) => {
                                 as="button" @click="() => toggleSubmenu1(item.id)">
                                 <div class="flex justify-between w-full">
                                     <span>{{ item.name }}</span>
-                                    <svg :class="openSubmenu1Id === item.id ? 'rotate-90' : 'rotate-0'"
+                                    <svg :class="openFirstSubmenuIds.includes(item.id) ? 'rotate-90' : 'rotate-0'"
                                         class="mr-3 transition-transform" width="20" height="20"
                                         viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                                         <polygon points="40,20 70,50 40,80" fill="white" />
@@ -386,7 +390,7 @@ const toggleSubmenu3 = (id) => {
 
                             <!-- second level of links -->
                             <template v-for="subitem1 in item.children">
-                                <div v-if="openSubmenu1Id === item.id" class="pl-2">
+                                <div v-if="openFirstSubmenuIds.includes(item.id)" class="pl-2">
                                     <ResponsiveNavLink :href="subitem1.value" :target="subitem1.target"
                                         :active="('/' + route().current() === subitem1.value) || (route().current() === 'docs.show' && subitem1.value === '/documentation')"
                                         v-if="subitem1.enabled && subitem1.type === 'static-url'">
@@ -399,7 +403,7 @@ const toggleSubmenu3 = (id) => {
                                         as="button" @click="() => toggleSubmenu2(subitem1.id)">
                                         <div class="flex justify-between w-full">
                                             <span>{{ subitem1.name }}</span>
-                                            <svg :class="openSubmenu2Id === subitem1.id ? 'rotate-90' : 'rotate-0'"
+                                            <svg :class="openSecondSubmenuIds.includes(subitem1.id) ? 'rotate-90' : 'rotate-0'"
                                                 class="mr-3 transition-transform" width="20" height="20"
                                                 viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                                                 <polygon points="40,20 70,50 40,80" fill="white" />
@@ -409,7 +413,7 @@ const toggleSubmenu3 = (id) => {
 
                                     <!-- third level of links -->
                                     <template v-for="subitem2 in subitem1.children">
-                                        <div v-if="openSubmenu2Id === subitem1.id" class="pl-4">
+                                        <div v-if="openSecondSubmenuIds.includes(subitem1.id)" class="pl-4">
                                             <ResponsiveNavLink :href="subitem2.value" :target="subitem2.target"
                                                 :active="('/' + route().current() === subitem2.value) || (route().current() === 'docs.show' && subitem2.value === '/documentation')"
                                                 v-if="subitem2.enabled && subitem2.type === 'static-url'">
@@ -422,7 +426,7 @@ const toggleSubmenu3 = (id) => {
                                                 @click="() => toggleSubmenu3(subitem2.id)">
                                                 <div class="flex justify-between w-full">
                                                     <span>{{ subitem2.name }}</span>
-                                                    <svg :class="openSubmenu3Id === subitem2.id ? 'rotate-90' : 'rotate-0'"
+                                                    <svg :class="openThirdSubmenuIds.includes(subitem2.id) ? 'rotate-90' : 'rotate-0'"
                                                         class="mr-3 transition-transform" width="20"
                                                         height="20" viewBox="0 0 100 100"
                                                         xmlns="http://www.w3.org/2000/svg">
@@ -434,7 +438,7 @@ const toggleSubmenu3 = (id) => {
                                             <!-- fourht and final level of links -->
                                             <template
                                                 v-for="(subitem3, subItem3Index) in subitem2.children">
-                                                <div v-if="openSubmenu3Id === subitem2.id" class="pl-6">
+                                                <div v-if="openThirdSubmenuIds.includes(subitem2.id)" class="pl-6">
                                                     <ResponsiveNavLink :href="subitem3.value"
                                                         :target="subitem3.target"
                                                         :active="('/' + route().current() === subitem3.value) || (route().current() === 'docs.show' && subitem3.value === '/documentation')"
@@ -444,10 +448,7 @@ const toggleSubmenu3 = (id) => {
                                                     <ResponsiveNavLink as="button"
                                                         v-else-if="subitem2.enabled && subitem2.type === 'text'"
                                                         @click="() => console.log(subItem3Index)">
-                                                        <div class="flex justify-between w-full">
-                                                            <span>{{ subitem3.name }}</span>
-                                                            <span class="mr-4">></span>
-                                                        </div>
+                                                        {{ subitem3.name }}
                                                     </ResponsiveNavLink>
                                                 </div>
                                             </template>
