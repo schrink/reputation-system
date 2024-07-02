@@ -32,12 +32,25 @@ class FaucetController extends Controller
         }
 
         if (!auth()->check()) {
+            $ipAddress = request()->ip();
             $lastFaucetRequest = FaucetRequest::where('address', $address)
+                ->orWhere('ip_address', $ipAddress)
                 ->whereDate('created_at', '>', now()->subDay())
                 ->first();
 
             if ($lastFaucetRequest) {
                 $error = 'Unregistered users can only make a faucet request once every 24 hours!';
+                return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+            }
+        }
+
+        if (auth()->check()) {
+            $requestsToday = FaucetRequest::where('user_id', auth()->id())
+                ->whereDate('created_at', '>', now()->subDay())
+                ->count();
+
+            if ($requestsToday >= 5) {
+                $error = 'Registered users can only make 5 faucet requests every 24 hours!';
                 return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
             }
         }
