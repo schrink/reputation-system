@@ -12,6 +12,9 @@ use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Fields\DateTime;
+// use Laravel\Nova\Actions\ExportAsCsv;
+use App\Nova\Actions\ExportAllCsv;
+
 
 class User extends Resource
 {
@@ -122,6 +125,10 @@ class User extends Resource
      */
     public function actions(NovaRequest $request)
     {
-        return [];
+        return [
+            ExportAllCsv::make()->canSee(function ($request) {
+                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+            }),
+        ];
     }
 }
