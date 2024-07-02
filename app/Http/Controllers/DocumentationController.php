@@ -80,17 +80,25 @@ class DocumentationController extends Controller
 
         // Extract the TOC from the HTML
         $crawler = new Crawler($htmlContent);
-        $tocHtml = $crawler->filter('.toc')->html();
-
-        $crawler->filter('.toc')->each(function ($node) {
-            foreach ($node as $child) {
-                $child->parentNode->removeChild($child);
-            }
-        });
-
+        
+        $tocFiltered = $crawler->filter('.toc');
+        
+        // If toc has no elements (no headings in file present), set doc->toc to NULL, otherwise handle toc
+        if(count($tocFiltered) <= 0){
+            $doc->toc = NULL;
+        } else {
+            $tocHtml = $tocFiltered->html();
+            $doc->toc = $tocHtml;
+            
+            $tocFiltered->each(function ($node) {
+                foreach ($node as $child) {
+                    $child->parentNode->removeChild($child);
+                }
+            });
+        }
+        
         $doc->content = $crawler->html();
-        $doc->toc = $tocHtml;
-
+        
         return Inertia::render('Documentation/Show', [
             'doc' => $doc,
             'menu' => $menu,
