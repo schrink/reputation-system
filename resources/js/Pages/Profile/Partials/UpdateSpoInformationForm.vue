@@ -33,8 +33,8 @@ const updateStakePoolInformation = () => {
         </template>
 
         <template #description>
-            If you are a SPO (stake pool operator), please update your stake pool testnet ticker.
-            <div>If you are NOT a stake pool operator, you may ignore this field.</div>
+            If you are a currently operating a stake pool, please update your stake pool testnet ticker. Otherwise, you
+            may ignore this field.
         </template>
 
         <template #form>
