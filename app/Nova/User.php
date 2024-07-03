@@ -14,6 +14,7 @@ use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Fields\DateTime;
 // use Laravel\Nova\Actions\ExportAsCsv;
 use App\Nova\Actions\ExportAllCsv;
+use App\Nova\Actions\ExportAllSpoCsv;
 
 
 class User extends Resource
@@ -127,6 +128,9 @@ class User extends Resource
     {
         return [
             ExportAllCsv::make()->canSee(function ($request) {
+                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+            }),
+            ExportAllSpoCsv::make()->canSee(function ($request) {
                 return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
             }),
         ];
