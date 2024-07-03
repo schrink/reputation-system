@@ -30,9 +30,8 @@ defineProps({
                     <SectionBorder />
                 </div>
 
-                <!-- TODO AF - double check but this (canUpdateProfileInformation should suffice)   -->
-                <!-- $page.props.auth.user.spo === true" -->
-                <div v-if="$page.props.jetstream.canUpdateProfileInformation">
+                <!-- TODO AF - double check but this (canUpdateProfileInformation should suffice) -->
+                <div v-if="$page.props.jetstream.canUpdateProfileInformation && $page.props.auth.user.spo == true">
                     <UpdateSpoInformationForm :user="$page.props.auth.user" />
 
                     <SectionBorder />
