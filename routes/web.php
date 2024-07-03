@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
+use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
@@ -39,3 +40,5 @@ Route::get('/spo/{spo}/extended', [SpoController::class, 'extended'])->name('spo
 Route::get('/documentation/{slug?}', [DocumentationController::class, 'show'])->name('docs.show');
 Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 
+// todo af - update this method
+Route::put('/user/testnet-ticker',[UserController::class, 'updateTestnetTicker'])->name('user.testnet-ticker.update');
