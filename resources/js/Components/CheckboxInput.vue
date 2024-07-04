@@ -24,6 +24,13 @@ const toggleCheckbox = () => {
     input.value.click();
 };
 
+const checkboxKeyPress = (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        toggleCheckbox();
+    }
+};
+
 defineExpose({ focus: () => input.value.focus() });
 </script>
 
@@ -37,6 +44,10 @@ defineExpose({ focus: () => input.value.focus() });
         :id="id"
     >
     <div
+        role="checkbox"
+        tabindex="0"
+        :aria-checked="modelValue"
+        @keypress="checkboxKeyPress"
         @click="toggleCheckbox"
         class="w-6 h-6 border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-sm shadow-sm hover:cursor-pointer
                 peer-checked:bg-gray-700 peer-checked:border-gray-700 flex items-center justify-center">
