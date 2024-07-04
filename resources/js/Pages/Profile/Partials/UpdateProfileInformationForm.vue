@@ -8,6 +8,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 // import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import CheckboxInput from '@/Components/CheckboxInput.vue';
 
 const props = defineProps({
     user: Object,
@@ -17,17 +18,16 @@ const form = useForm({
     _method: 'PUT',
     name: props.user.name,
     email: props.user.email,
-    builder: props.user.builder ? 1 : 0,
-    spo: props.user.spo ? 1 : 0,
-    developer: props.user.developer ? 1 : 0,
-    community: props.user.community ? 1 : 0,
+    builder: Boolean(props.user.builder),
+    spo: Boolean(props.user.spo),
+    developer: Boolean(props.user.developer),
+    community: Boolean(props.user.community),
 });
 
 const updateProfileInformation = () => {
     form.put(route('user-profile-information.update'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
-        onSuccess: () => console.log('success'),
     });
 };
 </script>
@@ -72,22 +72,28 @@ const updateProfileInformation = () => {
             </div>
 
             <!-- Roles (builder, spo, developer, and community) -->
-            <div class="col-span-6 sm:col-span-4 grid grid-cols-2">
-                <div>
-                    <label class="mr-2" for="builder">Builder</label>
-                    <input id="builder" type="checkbox" v-model="form.builder" :true-value="1" :false-value="0" />
-                </div>
-                <div>
-                    <label class="mr-2" for="spo">SPO</label>
-                    <input id="spo" type="checkbox" v-model="form.spo" :true-value="1" :false-value="0" />
-                </div>
-                <div>
-                    <label class="mr-2" for="developer">Developer</label>
-                    <input id="developer" type="checkbox" v-model="form.developer" :true-value="1" :false-value="0" />
-                </div>
-                <div>
-                    <label class="mr-2" for="community">Community</label>
-                    <input id="community" type="checkbox" v-model="form.community" :true-value="1" :false-value="0" />
+            <div class="col-span-6 sm:col-span-4">
+                <InputLabel value="Your roles" />
+                <div class="mt-3">
+                    <div class="mt-2.5 flex items-center">
+                        <CheckboxInput id="builder" v-model="form.builder"/>
+                        <InputLabel for="builder" value="Builder" :inline="true" class="ml-2 hover:cursor-pointer"/>
+                    </div>
+
+                    <div class="mt-2.5 flex items-center">
+                        <CheckboxInput id="spo" v-model="form.spo"/>
+                        <InputLabel for="spo" value="SPO" :inline="true" class="ml-2 hover:cursor-pointer"/>
+                    </div>
+
+                    <div class="mt-2.5 flex items-center">
+                        <CheckboxInput id="developer" v-model="form.developer"/>
+                        <InputLabel for="developer" value="Developer" :inline="true" class="ml-2 hover:cursor-pointer"/>
+                    </div>
+                    
+                    <div class="mt-2.5 flex items-center">
+                        <CheckboxInput id="community" v-model="form.community"/>
+                        <InputLabel for="community" value="Community" :inline="true" class="ml-2 hover:cursor-pointer"/>
+                    </div>
                 </div>
                 
                 <!-- <InputError :message="form.errors.role" class="mt-2" /> -->
