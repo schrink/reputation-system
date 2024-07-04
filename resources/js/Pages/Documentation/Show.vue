@@ -36,6 +36,39 @@ onMounted(async () => {
         });
     });
 
+    // finding youtube thumbnail links, and adding overlay with video play button
+    const ytThumbnailImages = document.querySelectorAll('img[src^="https://img.youtube.com"]')
+    ytThumbnailImages.forEach(img => {     
+        
+        // removing margin from thumbnails and adding to parent with extra classes
+        img.classList.add('mt-0','mb-0')
+        const parentElement = img.parentElement
+        parentElement.classList.add('mt-2','mb-2','relative','inline-block')
+
+        // finding video title and making it a block element
+        const videoTitle = parentElement.previousElementSibling
+        if(videoTitle){
+            const display = window.getComputedStyle(videoTitle).display
+            if(display === 'inline' || display === 'inline-block'){
+                videoTitle.classList.add('block')
+            }
+        }
+        
+        // creating and styling overlay with svg button inside
+        const overlay = document.createElement('div')
+        overlay.innerHTML = `
+                <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="currentColor" stroke="#ffffff" stroke-width="5"/>
+                    <polygon points="40,30 70,50 40,70" fill="#ffffff"/>
+                </svg>`
+
+        overlay.classList.add('absolute','top-0','left-0','w-full','h-full','bg-slate-500/0','hover:bg-slate-500/10','text-red-800/85','hover:text-red-700/85','flex','justify-center','items-center')
+
+        // adding overlay to the thumbnail url
+        parentElement.appendChild(overlay)
+
+    })
+
 });
 </script>
 
