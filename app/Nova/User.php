@@ -78,6 +78,7 @@ class User extends Resource
             Boolean::make('Developer'),
             Boolean::make('Community'),
             Text::make('Running Project'),
+            Text::make('Testnet Ticker'),
             DateTime::make('Email Verified At')->onlyOnDetail(),
 
             MorphToMany::make('Roles', 'roles', \Sereny\NovaPermissions\Nova\Role::class),

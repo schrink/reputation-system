@@ -21,6 +21,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
+            'builder' => ['required', 'boolean'],
+            'spo' => ['required', 'boolean'],
+            'developer' => ['required', 'boolean'],
+            'community' => ['required', 'boolean'],
         ])->validateWithBag('updateProfileInformation');
 
         if (isset($input['photo'])) {
@@ -34,6 +38,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user->forceFill([
                 'name' => $input['name'],
                 'email' => $input['email'],
+                'builder' => $input['builder'],
+                'spo' => $input['spo'],
+                'developer' => $input['developer'],
+                'community' => $input['community'],
             ])->save();
         }
     }
@@ -49,6 +57,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'name' => $input['name'],
             'email' => $input['email'],
             'email_verified_at' => null,
+            'builder' => $input['builder'],
+            'spo' => $input['spo'],
+            'developer' => $input['developer'],
+            'community' => $input['community'],
         ])->save();
 
         $user->sendEmailVerificationNotification();
