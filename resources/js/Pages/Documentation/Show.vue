@@ -37,7 +37,7 @@ onMounted(async () => {
     });
 
     // finding youtube thumbnail links, and adding overlay with video play button
-    const ytThumbnailImages = document.querySelectorAll('img[src^="https://img.youtube.com"]')
+    /* const ytThumbnailImages = document.querySelectorAll('img[src^="https://img.youtube.com"]')
     ytThumbnailImages.forEach(img => {     
         
         // removing margin from thumbnails and adding to parent with extra classes
@@ -67,8 +67,36 @@ onMounted(async () => {
         // adding overlay to the thumbnail url
         parentElement.appendChild(overlay)
 
-    })
+    }) */
 
+    // Select the anchor tags with the YouTube link
+    var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
+    anchors.forEach(anchor => {
+        // Get the href attribute (the YouTube link)
+        var youtubeUrl = anchor.getAttribute('href');
+        
+        // Extract the video ID from the YouTube link
+        var videoId = youtubeUrl.split('v=')[1];
+        var ampersandPosition = videoId.indexOf('&');
+        if (ampersandPosition !== -1) {
+            videoId = videoId.substring(0, ampersandPosition);
+        }
+        
+        // Create the iframe element
+        var iframe = document.createElement('iframe');
+        iframe.setAttribute('src', 'https://www.youtube.com/embed/' + videoId);
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', 'true');
+        
+        // Create a container div for the iframe
+        var container = document.createElement('div');
+        container.classList.add('youtube-container');
+        container.appendChild(iframe);
+        
+        // Replace the anchor tag with the container div
+        anchor.parentNode.replaceChild(container, anchor);
+    });
 });
 </script>
 
