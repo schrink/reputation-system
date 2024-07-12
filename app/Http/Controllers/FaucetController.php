@@ -34,7 +34,7 @@ class FaucetController extends Controller
         if (!auth()->check()) {
             $ipAddress = request()->ip();
             $lastFaucetRequest = FaucetRequest::where('address', $address)
-                ->orWhere('ip_address', $ipAddress)
+                ->orWhere('ip', $ipAddress)
                 ->whereDate('created_at', '>', now()->subDay())
                 ->first();
 
