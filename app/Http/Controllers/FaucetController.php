@@ -101,10 +101,14 @@ class FaucetController extends Controller
 
 
         // Check if the pool_id has already received a delegation
-        if (DelegationRequest::where('pool_id', $request->input('pool_id'))->exists()) {
-            // If it has, abort the operation and return a flash message
-            return back()->with('error', 'This pool has already received a delegation!');
+
+        if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin()) {
+            if (DelegationRequest::where('pool_id', $request->input('pool_id'))->exists()) {
+                // If it has, abort the operation and return a flash message
+                return back()->with('error', 'This pool has already received a delegation!');
+            }
         }
+
 
         $delegationRequest = DelegationRequest::create([
             'user_id' => auth()->id(),
