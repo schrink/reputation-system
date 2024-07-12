@@ -12,6 +12,10 @@ use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Fields\DateTime;
+// use Laravel\Nova\Actions\ExportAsCsv;
+use App\Nova\Actions\ExportAllCsv;
+use App\Nova\Actions\ExportAllSpoCsv;
+
 
 class User extends Resource
 {
@@ -74,6 +78,7 @@ class User extends Resource
             Boolean::make('Developer'),
             Boolean::make('Community'),
             Text::make('Running Project'),
+            Text::make('Testnet Ticker'),
             DateTime::make('Email Verified At')->onlyOnDetail(),
 
             MorphToMany::make('Roles', 'roles', \Sereny\NovaPermissions\Nova\Role::class),
@@ -122,6 +127,13 @@ class User extends Resource
      */
     public function actions(NovaRequest $request)
     {
-        return [];
+        return [
+            ExportAllCsv::make()->canSee(function ($request) {
+                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+            }),
+            ExportAllSpoCsv::make()->canSee(function ($request) {
+                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+            }),
+        ];
     }
 }

@@ -10,3 +10,4 @@ use Illuminate\Support\Facades\Schedule;
 
 
 Schedule::command('utxos:check-and-prepare')->hourly();
+// Schedule::command('queue:work --sleep=3 --tries=3')->withoutOverlapping()->everyMinute(); // TODO AF - doesn't seem to run locally

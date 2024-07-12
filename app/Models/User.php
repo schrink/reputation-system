@@ -39,6 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'developer',
         'community',
         'running_project',
+        'testnet_ticker',
     ];
 
     /**

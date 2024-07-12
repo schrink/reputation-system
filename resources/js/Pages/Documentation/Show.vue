@@ -1,6 +1,6 @@
 <script setup>
-import {ref, onMounted, nextTick} from 'vue';
-import {usePage} from '@inertiajs/vue3';
+import { ref, onMounted, nextTick } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import MenuItem from '@/Components/MenuItem.vue';
 import hljs from 'highlight.js';
@@ -9,7 +9,7 @@ import 'highlight.js/styles/atom-one-dark.css';
 import 'highlightjs-copy/styles/highlightjs-copy.css';
 import CopyButtonPlugin from 'highlightjs-copy';
 
-const {props} = usePage();
+const { props } = usePage();
 const doc = ref(props.doc);
 const menu = ref(props.menu);
 
@@ -26,7 +26,7 @@ onMounted(async () => {
 
     const tocLinks = document.querySelectorAll('.toc-sidebar a');
     tocLinks.forEach(link => {
-        link.addEventListener('click', function(event) {
+        link.addEventListener('click', function (event) {
             event.preventDefault();
             const targetId = this.getAttribute('href');
             const targetElement = document.querySelector(targetId);
@@ -36,13 +36,75 @@ onMounted(async () => {
         });
     });
 
+    // finding youtube thumbnail links, and adding overlay with video play button
+    /* const ytThumbnailImages = document.querySelectorAll('img[src^="https://img.youtube.com"]')
+    ytThumbnailImages.forEach(img => {     
+        
+        // removing margin from thumbnails and adding to parent with extra classes
+        img.classList.add('mt-0','mb-0')
+        const parentElement = img.parentElement
+        parentElement.classList.add('mt-2','mb-2','relative','inline-block')
+
+        // finding video title and making it a block element
+        const videoTitle = parentElement.previousElementSibling
+        if(videoTitle){
+            const display = window.getComputedStyle(videoTitle).display
+            if(display === 'inline' || display === 'inline-block'){
+                videoTitle.classList.add('block')
+            }
+        }
+        
+        // creating and styling overlay with svg button inside
+        const overlay = document.createElement('div')
+        overlay.innerHTML = `
+                <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="currentColor" stroke="#ffffff" stroke-width="5"/>
+                    <polygon points="40,30 70,50 40,70" fill="#ffffff"/>
+                </svg>`
+
+        overlay.classList.add('absolute','top-0','left-0','w-full','h-full','bg-slate-500/0','hover:bg-slate-500/10','text-red-800/85','hover:text-red-700/85','flex','justify-center','items-center')
+
+        // adding overlay to the thumbnail url
+        parentElement.appendChild(overlay)
+
+    }) */
+
+    // Select the anchor tags with the YouTube link
+    var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
+    anchors.forEach(anchor => {
+        // Get the href attribute (the YouTube link)
+        var youtubeUrl = anchor.getAttribute('href');
+        
+        // Extract the video ID from the YouTube link
+        var videoId = youtubeUrl.split('v=')[1];
+        var ampersandPosition = videoId.indexOf('&');
+        if (ampersandPosition !== -1) {
+            videoId = videoId.substring(0, ampersandPosition);
+        }
+        
+        // Create the iframe element
+        var iframe = document.createElement('iframe');
+        iframe.setAttribute('src', 'https://www.youtube.com/embed/' + videoId);
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', 'true');
+        
+        // Create a container div for the iframe
+        var container = document.createElement('div');
+        container.classList.add('youtube-container');
+        container.appendChild(iframe);
+        
+        // Replace the anchor tag with the container div
+        anchor.parentNode.replaceChild(container, anchor);
+    });
 });
 </script>
 
 <template>
     <AppLayout title="Documentation">
         <div class="documentation-container flex flex-col md:flex-row">
-            <aside class="sidebar bg-slate-100 static md:sticky top-[4.5rem] md:w-64 pr-8 text-base lg:text-sm xl:w-72 xl:pr-16">
+            <aside
+                class="sidebar bg-slate-100 static md:sticky top-[4.5rem] md:w-64 pr-8 text-base lg:text-sm xl:w-72 xl:pr-16">
                 <ul class="-ml-0.5 md:h-[calc(100vh-4.5rem)] overflow-y-auto py-7 pl-2 space-y-8 mt-2">
                     <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
@@ -67,5 +129,4 @@ onMounted(async () => {
     flex: 1;
     padding: 1rem;
 }
-
 </style>

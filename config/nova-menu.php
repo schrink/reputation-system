@@ -48,7 +48,7 @@ return [
         'header' => [
             'name' => 'Header',
             'unique' => true,
-            'max_depth' => 10,
+            'max_depth' => 4,
             'menu_item_types' => []
         ],
         'docs' => [
