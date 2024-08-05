@@ -104,8 +104,8 @@ onMounted(async () => {
     <AppLayout title="Documentation">
         <div class="documentation-container flex flex-col md:flex-row">
             <aside
-                class="sidebar bg-slate-100 static md:sticky top-[4.5rem] md:w-64 pr-8 text-base lg:text-sm xl:w-72 xl:pr-16">
-                <ul class="-ml-0.5 md:h-[calc(100vh-4.5rem)] overflow-y-auto py-7 pl-2 space-y-8 mt-2">
+                class="sidebar bg-slate-100 static md:sticky md:w-64 text-base lg:text-sm xl:w-72 md:h-[100vh]">
+                <ul class="-ml-0.5 overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
             </aside>
