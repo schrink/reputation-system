@@ -97,14 +97,41 @@ onMounted(async () => {
         // Replace the anchor tag with the container div
         anchor.parentNode.replaceChild(container, anchor);
     });
+
+    // mobile guide menu
+    const menuToggler = document.querySelector('#on-this-page') // click on this triggers animation
+    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
+    const chevron = document.querySelector('#chevron')
+
+    menuToggler.addEventListener("click", () => {
+        if (menu.style.height === "0px" || menu.style.height === "") {
+            menu.style.height = menu.scrollHeight + "px"; // Expand to full height
+        } else {
+            menu.style.height = "0px"; // Collapse to initial height
+        }
+        chevron.classList.toggle('rotated')
+    });
 });
 </script>
 
 <template>
     <AppLayout title="Documentation">
         <div class="documentation-container flex flex-col md:flex-row">
+            <!-- mobile version - visible below md: -->
             <aside
-                class="sidebar bg-slate-100 static md:sticky md:w-64 text-base lg:text-sm xl:w-72 md:h-[100vh]">
+                class="sidebar sidebar-mobile bg-slate-100 static text-base block md:hidden">
+                <div id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
+                    <span>On this page</span>
+                    <svg id="chevron" class="inline-block ml-2 transition-transform duration-300 mr-2" xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24"><path d="M8.707 10.707L12 14.414l3.293-3.707 1.414 1.414-4.707 4.707-4.707-4.707z"/></svg>
+                </div>
+                <ul style="height:0px" class="-ml-0.5 py-7 pl-2 space-y-8 xl:pr-16 pr-8 overflow-hidden">
+                    <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
+                </ul>
+            </aside>
+            
+            <!-- desktop version - visible above md: -->
+            <aside
+                class="sidebar sidebar-desktop bg-slate-100 static md:sticky md:w-64 text-base lg:text-sm xl:w-72 md:h-[100vh] hidden md:block">
                 <ul class="-ml-0.5 overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>

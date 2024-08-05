@@ -47,9 +47,28 @@
     top: 0;
 }
 
+
 .sidebar ul {
     list-style-type: none;
     padding: 0;
+}
+.sidebar.sidebar-mobile {
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left:0;
+}
+
+.sidebar.sidebar-mobile ul {
+    transition: height 0.3s ease-in-out;
+    padding-left:1rem;
+}
+
+.sidebar.sidebar-mobile #chevron {
+    transition: transform 0.3s ease-in-out;
+}
+
+.sidebar.sidebar-mobile #chevron.rotated {
+    transform: rotate(180deg) translateY(-4px);
 }
 
 .sidebar li {
