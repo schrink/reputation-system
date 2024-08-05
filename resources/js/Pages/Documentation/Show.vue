@@ -110,7 +110,7 @@ onMounted(async () => {
                 </ul>
             </aside>
             <main class="content bg-slate-50">
-                <div class="prose prose-stone pt-4" v-html="doc.content"></div>
+                <div class="prose prose-stone pt-4 max-w-[958px] md:ml-auto md:mr-auto px-4" v-html="doc.content"></div>
             </main>
             <aside class="toc-sidebar text-sm hidden md:block">
                 <ul v-html="doc.toc" class="mt-3 grid grid-cols-1 gap-6 "></ul>

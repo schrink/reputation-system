@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Documentation;
 
+// TODO - not implemented anywhere, work in progress
 class CheckDocsPermission
 {
     /**
