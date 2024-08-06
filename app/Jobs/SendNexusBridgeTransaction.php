@@ -81,7 +81,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 return;
             }
 
-            $balanceInWei = is_array($balance) ? new BigInteger($balance[0]) : new BigInteger($balance);
+            $balanceInWei = new BigInteger($balance);
             Log::info('Ether balance in Wei', ['balanceWei' => $balanceInWei->toString()]);
 
             $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
@@ -91,7 +91,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 }
 
                 $gasLimit = new BigInteger('21000');
-                $gasPrice = new BigInteger('20000000000'); // 20 Gwei
+                $gasPrice = new BigInteger('1000000000'); // Adjusted to 1 Gwei
                 $transactionCost = $amount->add($gasLimit->multiply($gasPrice));
 
                 Log::info('Transaction cost calculated', [
@@ -144,7 +144,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
             'gas' => $gasLimitHex,
             'gasPrice' => $gasPriceHex,
             'value' => $valueHex,
-            'chainId' => (int)env('ETHEREUM_CHAIN_ID', 5777),
+            'chainId' => (int)env('ETHEREUM_CHAIN_ID', 9001),
             'data' => '' // Optional data field if needed
         ]);
 
