@@ -199,7 +199,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         Log::info('Final transaction built successfully');
 
         //Sign the transaction
-        $signCommand = "docker exec - i prime -public-testnet - tools - v4 - apex - relay - 1 cardano - cli transaction sign –signing - key - file $paymentSkeyPath –tx - body - file $keysDir / tx_$uniqueId . raw –out - file $keysDir / tx_$uniqueId . signed –testnet - magic 3311";
+        $signCommand = "docker exec - i prime -public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed--testnet-magic 3311";
         $signProcess = new Process(explode(' ', $signCommand));
         $signProcess->setWorkingDirectory(base_path());
         $signProcess->run();
