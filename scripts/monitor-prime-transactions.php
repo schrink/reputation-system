@@ -35,9 +35,15 @@ while (true) {
                 echo "Transaction metadata: " . json_encode($transactionMetadata) . "\n";
                 foreach ($transactionMetadata as $metadata) {
                     $metaJson = json_encode($metadata['json_metadata']);
-                    $parsedData = parseJsonCalldata($metaJson);
+                    echo "metaJson: " . $metaJson . "\n"; // Debugging line
 
-                    if ($parsedData && strpos($metaJson, $watchedAddress) !== false) {
+                    $parsedData = parseJsonCalldata($metaJson);
+                    echo "parsedData: " . json_encode($parsedData) . "\n"; // Debugging line
+
+                    $metaJsonContainsWatchedAddress = strpos($metaJson, $watchedAddress) !== false;
+                    echo "metaJson contains watchedAddress: " . var_export($metaJsonContainsWatchedAddress, true) . "\n"; // Debugging line
+
+                    if ($parsedData && $metaJsonContainsWatchedAddress) {
                         $amount = $parsedData['fa'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
@@ -57,6 +63,8 @@ while (true) {
 
                         echo "New transaction metadata to $watchedAddress: $txHash\n";
                         event(new NewPrimeTransactionDetected($txHash));
+                    } else {
+                        echo "Condition was not met for transaction: $txHash\n"; // Debugging line
                     }
                 }
             }
