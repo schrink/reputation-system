@@ -114,6 +114,9 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             // Calculate fee and prepare the transaction
             $txHash = $this->sendTransaction($selectedTxIns, $totalSelectedAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
 
+            // Log the correct transaction hash
+            Log::info('Transaction submitted', ['txHash' => $txHash]);
+
             // Poll for transaction confirmation
             if ($this->waitForTransactionConfirmation($txHash)) {
                 $transaction->update([
@@ -244,8 +247,21 @@ class SendPrimeBridgeTransaction implements ShouldQueue
 
         Log::info('Transaction submitted successfully');
 
-        // Return unique ID or transaction hash (if available)
-        return $uniqueId; // Here you might need to extract the actual transaction hash
+        // Extract the transaction hash from the signed transaction
+        $extractHashCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $keysDir/tx_$uniqueId.signed";
+        $hashProcess = new Process(explode(' ', $extractHashCommand));
+        $hashProcess->setWorkingDirectory(base_path());
+        $hashProcess->run();
+
+        if (!$hashProcess->isSuccessful()) {
+            Log::error('Failed to extract transaction hash', ['output' => $hashProcess->getErrorOutput()]);
+            throw new ProcessFailedException($hashProcess);
+        }
+
+        $txHash = trim($hashProcess->getOutput());
+        Log::info('Transaction hash extracted', ['txHash' => $txHash]);
+
+        return $txHash;
     }
 
     /**
