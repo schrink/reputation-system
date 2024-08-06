@@ -44,17 +44,17 @@ class SendPrimeBridgeTransaction implements ShouldQueue
 
         $transaction = BridgeTransaction::where('source_tx_hash', $this->txHash)->first();
 
-        $transaction->update([
-            'status' => 'SubmittedToBridge'
-        ]);
-
         if (!$transaction) {
             Log::error('Transaction not found in database', ['txHash' => $this->txHash]);
             return;
         }
 
+        $transaction->update([
+            'status' => 'SubmittedToBridge'
+        ]);
+
         $destinationAddress = $transaction->receiver_addresses;
-        $amount = floor($transaction->amount * 1e6) / 1e6; // Round down to 6 decimals
+        $amount = floor($transaction->amount * 1e6); // Convert to lovelace and round down to 6 decimals
 
         Log::info('Starting SendPrimeBridgeTransaction job', [
             'txHash' => $this->txHash,
@@ -89,9 +89,10 @@ class SendPrimeBridgeTransaction implements ShouldQueue
                 $amountAvailable = (int)$parts[2];
 
                 // Select the first UTXO that can cover the transaction and fees
-                if ($amountAvailable > $amount * 1e6 && !$selectedTxIn) {
+                if ($amountAvailable > $amount + 100000) { // +100000 for estimated fee
                     $selectedTxIn = $txIn;
                     $selectedTxInAmount = $amountAvailable;
+                    break;
                 }
             }
         }
@@ -110,7 +111,6 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             throw new Exception('No suitable UTXO found to cover the amount and fees');
         }
 
-
         $transaction->update([
             'status' => 'ExecutedOnDestination'
         ]);
@@ -122,7 +122,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
      * @param string $txIn
      * @param int $txInAmount
      * @param string $destinationAddress
-     * @param float $amount
+     * @param int $amount
      * @param string $paymentAddress
      * @param string $paymentSkeyPath
      * @throws ProcessFailedException
@@ -132,11 +132,10 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         $uniqueId = uniqid();
         $keysDir = '/keys';
 
-        // Build raw transaction
-        $txOutAmount = (int)floor($amount * 1e6); // Convert to lovelace
-        $changeAmount = $txInAmount - $txOutAmount - 100000; // Reserve some for fees
+        // Build raw transaction without fee
+        $changeAmount = $txInAmount - $amount;
 
-        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $destinationAddress+$txOutAmount --tx-out $paymentAddress+$changeAmount --fee 100000 --out-file $keysDir/tx_$uniqueId.raw";
+        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $destinationAddress+$amount --tx-out $paymentAddress+$changeAmount --fee 0 --out-file $keysDir/tx_$uniqueId.raw";
         $process = new Process(explode(' ', $buildRawCommand));
         $process->setWorkingDirectory(base_path());
         $process->run();
@@ -148,8 +147,59 @@ class SendPrimeBridgeTransaction implements ShouldQueue
 
         Log::info('Raw transaction built successfully');
 
-        // Sign the transaction
-        $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311";
+        // Fetch protocol parameters for fee calculation
+        $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file $keysDir/protocol.json --socket-path /ipc/node.socket";
+        $protocolProcess = new Process(explode(' ', $protocolParamsCommand));
+        $protocolProcess->setWorkingDirectory(base_path());
+        $protocolProcess->run();
+
+        if (!$protocolProcess->isSuccessful()) {
+            Log::error('Failed to fetch protocol parameters', ['output' => $protocolProcess->getErrorOutput()]);
+            throw new ProcessFailedException($protocolProcess);
+        }
+
+        Log::info('Protocol parameters fetched successfully');
+
+        // Calculate minimum fee
+        $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.raw --tx-in-count 1 --tx-out-count 2 --witness-count 1 --testnet-magic 3311 --protocol-params-file $keysDir/protocol.json";
+        $feeProcess = new Process(explode(' ', $calculateFeeCommand));
+        $feeProcess->setWorkingDirectory(base_path());
+        $feeProcess->run();
+
+        if (!$feeProcess->isSuccessful()) {
+            Log::error('Failed to calculate minimum fee', ['output' => $feeProcess->getErrorOutput()]);
+            throw new ProcessFailedException($feeProcess);
+        }
+
+        $feeOutput = $feeProcess->getOutput();
+        $feeParts = preg_split('/\s+/', trim($feeOutput));
+        $fee = (int)$feeParts[0];
+
+        Log::info('Calculated minimum fee', ['fee' => $fee]);
+
+        // Adjust change amount to accommodate fee
+        $changeAmount = $txInAmount - $amount - $fee;
+
+        if ($changeAmount < 0) {
+            Log::error('Insufficient funds to cover the fee', ['changeAmount' => $changeAmount]);
+            throw new Exception('Insufficient funds to cover the fee');
+        }
+
+        // Build the final transaction with the calculated fee
+        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $destinationAddress+$amount --tx-out $paymentAddress+$changeAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw";
+        $buildProcess = new Process(explode(' ', $buildRawCommand));
+        $buildProcess->setWorkingDirectory(base_path());
+        $buildProcess->run();
+
+        if (!$buildProcess->isSuccessful()) {
+            Log::error('Failed to build final transaction', ['output' => $buildProcess->getErrorOutput()]);
+            throw new ProcessFailedException($buildProcess);
+        }
+
+        Log::info('Final transaction built successfully');
+
+        //Sign the transaction
+        $signCommand = "docker exec - i prime -public-testnet - tools - v4 - apex - relay - 1 cardano - cli transaction sign –signing - key - file $paymentSkeyPath –tx - body - file $keysDir / tx_$uniqueId . raw –out - file $keysDir / tx_$uniqueId . signed –testnet - magic 3311";
         $signProcess = new Process(explode(' ', $signCommand));
         $signProcess->setWorkingDirectory(base_path());
         $signProcess->run();
@@ -178,9 +228,9 @@ class SendPrimeBridgeTransaction implements ShouldQueue
     /**
      * Handle a job failure.
      *
-     * @param \Exception $exception
+     * @param \Throwable $exception
      */
-    public function failed(Exception $exception)
+    public function failed(\Throwable $exception)
     {
         Log::error('Job SendPrimeBridgeTransaction failed', ['error' => $exception->getMessage()]);
     }
