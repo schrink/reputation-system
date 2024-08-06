@@ -22,6 +22,9 @@ class BridgeController extends Controller
         $receiverAddress = $request->input('receiverAddress');
         $amountFrom = $request->input('amountFrom');
         $amountTo = $request->input('amountTo');
+        $originChain = $request->input('originChain');
+        $sourceTxHash = $request->input('sourceTxHash');
+        $id = $request->input('id');
         $perPage = $request->input('perPage', 10); // Default to 10 if not provided
 
         // Start a query builder instance
@@ -38,6 +41,18 @@ class BridgeController extends Controller
 
         if ($amountFrom && $amountTo) {
             $query->whereBetween('amount', [$amountFrom, $amountTo]);
+        }
+
+        if ($originChain) {
+            $query->where('origin_chain', $originChain);
+        }
+
+        if ($sourceTxHash) {
+            $query->where('source_tx_hash', $sourceTxHash);
+        }
+
+        if ($id) {
+            $query->where('id', $id);
         }
 
         // Execute the query with pagination
