@@ -15,12 +15,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $ethereumService = $app->make(EthereumService::class);
 $watchedAddress = env('ETHEREUM_WATCH_ADDRESS');
 
-// Fetch the last processed block number from cache or start from block 0 if not set
-$lastBlock = cache()->get('last_block_number', 223059);
-
-echo "Monitoring Ethereum transactions to $watchedAddress\n";
-echo "Starting from block: $lastBlock\n";
-
+// Function to parse JSON calldata
 function parseJsonCalldata($calldata)
 {
     try {
@@ -34,14 +29,53 @@ function parseJsonCalldata($calldata)
     return null;
 }
 
+// Function to convert hex to UTF-8
+function hexToUtf8($hex)
+{
+    // Remove the '0x' prefix if it exists
+    if (strpos($hex, '0x') === 0) {
+        $hex = substr($hex, 2);
+    }
+
+    // Convert hex to binary
+    $binaryData = hex2bin($hex);
+
+    // Return as UTF-8 string
+    return $binaryData;
+}
+
+// Function to convert Wei to Ether
+function hexWeiToEther($hex)
+{
+    // Remove the '0x' prefix if it exists
+    if (strpos($hex, '0x') === 0) {
+        $hex = substr($hex, 2);
+    }
+
+    // Convert the hex string to a decimal value
+    $weiAmount = hexdec($hex);
+
+    // Convert Wei to Ether by dividing by 10^18
+    $etherAmount = $weiAmount / 1e18;
+
+    return $etherAmount;
+}
+
+echo "Monitoring Ethereum transactions to $watchedAddress\n";
+
+// Loop to continuously monitor for new blocks
 while (true) {
     try {
-        $lock = Cache::lock('block_monitor_lock', 10); // Ensure only one instance can process blocks at a time
+        // Use a lock to ensure only one process accesses the critical section
+        $lock = Cache::lock('block_monitor_lock', 10);
 
         if ($lock->get()) {
             try {
-                $currentBlock = $ethereumService->getLatestBlockNumber();
+                // Fetch the last processed block number from cache
+                $lastBlock = Cache::get('last_block_number', 0);
 
+                // Get the latest block number
+                $currentBlock = $ethereumService->getLatestBlockNumber();
                 echo "Current block: $currentBlock\n";
                 echo "Last processed block: $lastBlock\n";
 
@@ -84,8 +118,7 @@ while (true) {
                     }
 
                     // Update the cache after processing each block
-                    $lastBlock = $blockNumber;
-                    cache()->put('last_block_number', $lastBlock);
+                    Cache::put('last_block_number', $blockNumber);
                 }
             } finally {
                 $lock->release();
@@ -99,34 +132,4 @@ while (true) {
 
     // Wait for 2 seconds before checking again
     sleep(2);
-}
-
-function hexToUtf8($hex)
-{
-    // Remove the '0x' prefix if it exists
-    if (strpos($hex, '0x') === 0) {
-        $hex = substr($hex, 2);
-    }
-
-    // Convert hex to binary
-    $binaryData = hex2bin($hex);
-
-    // Return as UTF-8 string
-    return $binaryData;
-}
-
-function hexWeiToEther($hex)
-{
-    // Remove the '0x' prefix if it exists
-    if (strpos($hex, '0x') === 0) {
-        $hex = substr($hex, 2);
-    }
-
-    // Convert the hex string to a decimal value
-    $weiAmount = hexdec($hex);
-
-    // Convert Wei to Ether by dividing by 10^18
-    $etherAmount = $weiAmount / 1e18;
-
-    return $etherAmount;
 }
