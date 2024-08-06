@@ -163,9 +163,9 @@ class SendNexusBridgeTransaction implements ShouldQueue
     /**
      * Handle a job failure.
      *
-     * @param \Exception $exception
+     * @param \Throwable $exception
      */
-    public function failed(Exception $exception)
+    public function failed(\Throwable $exception)
     {
         Log::error('Job SendNexusBridgeTransaction failed', ['error' => $exception->getMessage()]);
     }
