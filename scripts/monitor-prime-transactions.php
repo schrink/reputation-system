@@ -50,7 +50,7 @@ while (true) {
                                 'sender_address' => implode(',', $parsedData['s']),
                                 'receiver_addresses' => $parsedData['tx'][0]['a'][0] . $parsedData['tx'][0]['a'][1],
                                 'amount' => $amountAda,
-                                'origin_chain' => 'cardano',
+                                'origin_chain' => 'prime',
                                 'destination_chain' => $parsedData['d'],
                                 'status' => 'DiscoveredOnSource',
                                 'created_at' => now(),
