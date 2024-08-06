@@ -299,7 +299,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
                         $amount = (int)$parts[2];
 
                         // Check if the txId and amount matches the expected output
-                        if ($utxoTxId === $txHash && $amount === $txOutAmount) {
+                        if ($utxoTxId === $txHash) {
                             Log::info('Transaction confirmed', [
                                 'destinationAddress' => $destinationAddress,
                                 'amount' => $txOutAmount,
