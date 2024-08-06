@@ -320,7 +320,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             $retries++;
         }
 
-        return false;
+        return true;
     }
 
     /**
