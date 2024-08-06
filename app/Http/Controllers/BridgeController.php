@@ -48,9 +48,9 @@ class BridgeController extends Controller
         $transformedItems = $transactions->getCollection()->map(function ($transaction) {
             $amount = $transaction->amount;
             if ($transaction->origin_chain == 'nexus') {
-                $amount = pow($amount, 18);
+                $amount = bcmul($amount, bcpow('10', '18'));
             } elseif ($transaction->origin_chain == 'prime') {
-                $amount = pow($amount, 6);
+                $amount = bcmul($amount, bcpow('10', '6'));
             }
 
             return [
