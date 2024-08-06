@@ -19,8 +19,7 @@ $lastBlock = cache()->get('last_block_number', 223059);
 
 echo "Monitoring Ethereum transactions to $watchedAddress\n";
 echo "Starting from block: $lastBlock\n";
-//$txs = $ethereumService->getBlockTransactions(180534);
-//echo "Transactions: " . json_encode($txs) . "\n";
+
 function parseJsonCalldata($calldata)
 {
     try {
@@ -75,11 +74,12 @@ while (true) {
                     }
                 }
             }
+            // Update last processed block number after each block is processed
             cache()->put('last_block_number', $blockNumber);
         }
 
+        // Update lastBlock only after processing all unprocessed blocks
         $lastBlock = $currentBlock;
-        cache()->put('last_block_number', $currentBlock);
         echo "Last processed block: $lastBlock\n";
 
     } catch (\Exception $e) {
