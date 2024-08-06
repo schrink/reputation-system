@@ -61,7 +61,19 @@ class SendNexusBridgeTransaction implements ShouldQueue
         ]);
 
         $destinationAddress = $transaction->receiver_addresses;
-        $amount = new BigInteger(bcmul($transaction->amount, '1e18')); // Convert amount to Wei
+        $amountString = $transaction->amount;
+
+        // Log the amount to diagnose the problem
+        Log::info('Transaction amount retrieved', ['amountString' => $amountString]);
+
+        // Validate and format amount
+        if (!is_numeric($amountString) || $amountString <= 0) {
+            Log::error('Invalid transaction amount', ['amount' => $amountString]);
+            return;
+        }
+
+        // Ensure the multiplier is a string
+        $amount = new BigInteger(bcmul($amountString, '1000000000000000000', 0)); // Convert amount to Wei
 
         Log::info('Preparing to send transaction', [
             'txHash' => $this->txHash,
