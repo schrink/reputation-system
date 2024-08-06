@@ -61,25 +61,26 @@ class SendNexusBridgeTransaction implements ShouldQueue
         ]);
 
         $destinationAddress = $transaction->receiver_addresses;
-        $amount = new BigInteger(floor($transaction->amount * 1e18)); // Convert to Wei using BigInteger
+        $amount = new BigInteger(bcmul($transaction->amount, '1e18')); // Convert amount to Wei
 
         Log::info('Preparing to send transaction', [
             'txHash' => $this->txHash,
             'destinationAddress' => $destinationAddress,
-            'amount' => $amount->toString()
+            'amountWei' => $amount->toString()
         ]);
 
         $account = $this->util->toChecksumAddress(env('ETHEREUM_WATCH_ADDRESS'));
 
-        // Check balance before proceeding
+        // Check Ether balance before proceeding
         $this->web3->eth->getBalance($account, 'latest', function ($err, $balance) use ($account, $destinationAddress, $amount, $transaction) {
             if ($err !== null) {
-                Log::error('Failed to get balance', ['error' => $err->getMessage()]);
+                Log::error('Failed to get Ether balance', ['error' => $err->getMessage()]);
                 return;
             }
 
             $balanceInWei = new BigInteger($balance);
-            Log::info('Account balance in Wei', ['balance' => $balanceInWei->toString()]);
+            $balanceInEther = $this->util->fromWei($balance, 'ether');
+            Log::info('Ether balance', ['balanceEther' => $balanceInEther->toString()]);
 
             $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
                 if ($err !== null) {
@@ -88,20 +89,20 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 }
 
                 $gasLimit = new BigInteger('21000');
-                $gasPrice = new BigInteger('20000000000'); // 20 Gwei in Wei
+                $gasPrice = new BigInteger('20000000000'); // 20 Gwei
                 $transactionCost = $amount->add($gasLimit->multiply($gasPrice));
 
                 Log::info('Transaction cost calculated', [
-                    'value' => $amount->toString(),
+                    'valueWei' => $amount->toString(),
                     'gasLimit' => $gasLimit->toString(),
                     'gasPrice' => $gasPrice->toString(),
-                    'transactionCost' => $transactionCost->toString()
+                    'transactionCostWei' => $transactionCost->toString()
                 ]);
 
                 if ($balanceInWei->compare($transactionCost) < 0) {
                     Log::error('Insufficient funds for transaction', [
-                        'required' => $transactionCost->toString(),
-                        'available' => $balanceInWei->toString()
+                        'requiredWei' => $transactionCost->toString(),
+                        'availableWei' => $balanceInWei->toString()
                     ]);
                     return;
                 }
