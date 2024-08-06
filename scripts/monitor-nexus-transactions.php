@@ -83,7 +83,7 @@ while (true) {
                 }
                 // Update last processed block number after each block is processed
                 cache()->put('last_block_number', $blockNumber);
-                echo "Last processed block updated to: $blockNumber\n";
+//                echo "Last processed block updated to: $blockNumber\n";
                 $lastBlock = $blockNumber; // Update lastBlock immediately after processing
             }
 
@@ -98,7 +98,7 @@ while (true) {
     }
 
     // Wait for 2 seconds before checking again
-    sleep(2);
+    sleep(4);
 }
 
 function hexToUtf8($hex)
