@@ -71,7 +71,7 @@ while (true) {
     }
 
     // Wait for 2 seconds before checking again
-    sleep(20);
+    sleep(10);
 }
 
 function parseJsonCalldata($calldata)
