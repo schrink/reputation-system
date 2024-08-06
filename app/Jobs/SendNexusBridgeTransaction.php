@@ -61,19 +61,10 @@ class SendNexusBridgeTransaction implements ShouldQueue
         ]);
 
         $destinationAddress = $transaction->receiver_addresses;
-        $amountString = $transaction->amount;
 
-        // Log the amount to diagnose the problem
-        Log::info('Transaction amount retrieved', ['amountString' => $amountString]);
-
-        // Validate and format amount
-        if (!is_numeric($amountString) || $amountString <= 0) {
-            Log::error('Invalid transaction amount', ['amount' => $amountString]);
-            return;
-        }
-
-        // Ensure the multiplier is a string
-        $amount = new BigInteger(bcmul($amountString, '1000000000000000000', 0)); // Convert amount to Wei
+        // Hardcoded values for testing
+        $amount = new BigInteger('1000000000000000000'); // 1 Ether in Wei
+        $destinationAddress = '0xbDdEe37Fbf3865127587b515BF2C1dfBE8eAF1F1'; // Example address
 
         Log::info('Preparing to send transaction', [
             'txHash' => $this->txHash,
@@ -90,17 +81,8 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 return;
             }
 
-            // If balance is an array, sum its elements to get the full balance
-            if (is_array($balance)) {
-                $balanceInWei = array_reduce($balance, function ($carry, $item) {
-                    return $carry->add(new BigInteger($item));
-                }, new BigInteger(0));
-            } else {
-                $balanceInWei = new BigInteger($balance);
-            }
-
-            $balanceInEther = $this->util->fromWei($balanceInWei, 'ether');
-            Log::info('Ether balance', ['balanceEther' => $balanceInEther->toString()]);
+            $balanceInWei = is_array($balance) ? new BigInteger($balance[0]) : new BigInteger($balance);
+            Log::info('Ether balance in Wei', ['balanceWei' => $balanceInWei->toString()]);
 
             $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
                 if ($err !== null) {
