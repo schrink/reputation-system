@@ -30,9 +30,9 @@ class SendNexusBridgeTransaction implements ShouldQueue
      *
      * @param string $txHash
      */
-    public function __construct($txHash = "0x0")
+    public function __construct($txHash)
     {
-        $this->txHash = $txHash || "0x0";
+        $this->txHash = $txHash;
     }
 
     /**
