@@ -47,8 +47,8 @@ while (true) {
                         BridgeTransaction::firstOrCreate(
                             ['source_tx_hash' => $txHash],
                             [
-                                'sender_address' => 'unknown', // Adjust as needed
-                                'receiver_addresses' => implode(',', $parsedData['s']),
+                                'sender_address' => implode(',', $parsedData['s']),
+                                'receiver_addresses' => $parsedData['tx'][0]['a'][0],
                                 'amount' => $amountAda,
                                 'origin_chain' => 'cardano',
                                 'destination_chain' => $parsedData['d'],
