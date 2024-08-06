@@ -56,7 +56,7 @@ class BridgeController extends Controller
             return [
                 'id' => $transaction->id,
                 'senderAddress' => $transaction->sender_address,
-                'receiverAddresses' => $transaction->receiver_addresses,
+                'receiverAddress' => $transaction->receiver_addresses,
                 'amount' => $amount,
                 'originChain' => $transaction->origin_chain,
                 'destinationChain' => $transaction->destination_chain,
