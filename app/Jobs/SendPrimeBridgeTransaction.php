@@ -112,19 +112,21 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             Log::info("Total selected amount: $totalSelectedAmount");
 
             // Calculate fee and prepare the transaction
-            $this->sendTransaction($selectedTxIns, $totalSelectedAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
+            $signedTxHash = $this->sendTransaction($selectedTxIns, $totalSelectedAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
 
-            $transaction->update([
-                'status' => 'SubmittedToDestination'
-            ]);
+            // Poll for transaction confirmation
+            if ($this->waitForTransactionConfirmation($signedTxHash)) {
+                $transaction->update([
+                    'status' => 'ExecutedOnDestination'
+                ]);
+            } else {
+                Log::error('Transaction not confirmed within expected time', ['txHash' => $signedTxHash]);
+                throw new Exception('Transaction not confirmed within expected time');
+            }
         } else {
             Log::error('No suitable UTXO found to cover the amount and fees');
             throw new Exception('No suitable UTXO found to cover the amount and fees');
         }
-
-        $transaction->update([
-            'status' => 'ExecutedOnDestination'
-        ]);
     }
 
     /**
@@ -136,6 +138,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
      * @param int $amount
      * @param string $paymentAddress
      * @param string $paymentSkeyPath
+     * @return string
      * @throws ProcessFailedException
      */
     private function sendTransaction($txIns, $txInAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath)
@@ -240,6 +243,42 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         }
 
         Log::info('Transaction submitted successfully');
+
+        return $uniqueId; // Return unique ID to identify the transaction
+    }
+
+    /**
+     * Polls the blockchain to confirm the transaction.
+     *
+     * @param string $txHash
+     * @return bool
+     */
+    private function waitForTransactionConfirmation($txHash)
+    {
+        $maxRetries = 10;
+        $retryInterval = 10; // in seconds
+
+        for ($i = 0; $i < $maxRetries; $i++) {
+            sleep($retryInterval);
+
+            // Check if the transaction is confirmed
+            $checkTxCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --tx-in $txHash --testnet-magic 3311 --socket-path /ipc/node.socket";
+            $checkTxProcess = new Process(explode(' ', $checkTxCommand));
+            $checkTxProcess->setWorkingDirectory(base_path());
+            $checkTxProcess->run();
+
+            if ($checkTxProcess->isSuccessful()) {
+                $output = $checkTxProcess->getOutput();
+                if (strpos($output, 'TxHash') !== false) {
+                    Log::info('Transaction confirmed', ['txHash' => $txHash]);
+                    return true;
+                }
+            }
+
+            Log::info('Waiting for transaction confirmation', ['txHash' => $txHash, 'attempt' => $i + 1]);
+        }
+
+        return false;
     }
 
     /**
