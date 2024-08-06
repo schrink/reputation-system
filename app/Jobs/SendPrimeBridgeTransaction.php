@@ -81,6 +81,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         $lines = explode("\n", trim($output));
         $selectedTxIn = null;
         $selectedTxInAmount = 0;
+        $minUtxoValue = 1000000; // 1 ADA
 
         foreach ($lines as $line) {
             if (strpos($line, 'lovelace') !== false) {
@@ -88,8 +89,8 @@ class SendPrimeBridgeTransaction implements ShouldQueue
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amountAvailable = (int)$parts[2];
 
-                // Select the first UTXO that can cover the transaction and fees
-                if ($amountAvailable > $amount + 1000000) { // +1000000 for estimated fee and minimum UTXO value
+                // Select the first UTXO that can cover the transaction and fees, and also meet the minimum UTXO value for change
+                if ($amountAvailable >= $amount + $minUtxoValue + 1000000) { // +1000000 for estimated fee and minimum UTXO value
                     $selectedTxIn = $txIn;
                     $selectedTxInAmount = $amountAvailable;
                     break;
@@ -200,7 +201,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
 
         Log::info('Final transaction built successfully');
 
-        //Sign the transaction
+        // Sign the transaction
         $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311";
         $signProcess = new Process(explode(' ', $signCommand));
         $signProcess->setWorkingDirectory(base_path());
