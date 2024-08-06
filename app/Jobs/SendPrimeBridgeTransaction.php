@@ -180,9 +180,11 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         // Adjust change amount to accommodate fee
         $changeAmount = $txInAmount - $amount - $fee;
 
-        if ($changeAmount < 0) {
-            Log::error('Insufficient funds to cover the fee', ['changeAmount' => $changeAmount]);
-            throw new Exception('Insufficient funds to cover the fee');
+        // Ensure that the change amount and the transaction amount are above the minimum UTXO value (e.g., 1 ADA = 1,000,000 lovelace)
+        $minUtxoValue = 1000000; // Adjust this value based on network parameters
+        if ($changeAmount < $minUtxoValue || $amount < $minUtxoValue) {
+            Log::error('Transaction output or change is below the minimum UTXO value', ['changeAmount' => $changeAmount, 'transactionAmount' => $amount]);
+            throw new Exception('Transaction output or change is below the minimum UTXO value');
         }
 
         // Build the final transaction with the calculated fee
