@@ -121,7 +121,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             Log::info('Transaction submitted', ['txHash' => $txHash]);
 
             // Poll for transaction confirmation
-            if ($this->waitForTransactionConfirmation($destinationAddress, $amount, $txHash)) {
+            if ($this->waitForTransactionConfirmation($txHash)) {
                 $transaction->update([
                     'status' => 'ExecutedOnDestination'
                 ]);
@@ -279,12 +279,16 @@ class SendPrimeBridgeTransaction implements ShouldQueue
                 "Content-Type" => "application/json"
             ])->get($url);
 
-            $responseData = $response->json();
+            if ($response->successful()) {
+                $responseData = $response->json();
 
-            // Check if the transaction is confirmed
-            if (isset($responseData['hash']) && $responseData['hash']) {
-                Log::info('Transaction confirmed', ['txHash' => $responseData['hash']]);
-                return true;
+                // Check if the transaction is confirmed
+                if (isset($responseData['status']) && $responseData['status'] === 'confirmed') {
+                    Log::info('Transaction confirmed', ['txHash' => $txHash]);
+                    return true;
+                }
+            } else {
+                Log::error('Failed to fetch transaction status', ['txHash' => $txHash, 'status' => $response->status()]);
             }
 
             Log::info('Waiting for transaction confirmation', [
@@ -306,3 +310,4 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         Log::error('Job SendPrimeBridgeTransaction failed', ['error' => $exception->getMessage()]);
     }
 }
+
