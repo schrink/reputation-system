@@ -36,59 +36,59 @@ function parseJsonCalldata($calldata)
 
 while (true) {
     try {
-        $lockAcquired = Cache::lock('block_monitor_lock', 10)->get();
+        $lock = Cache::lock('block_monitor_lock', 10); // Adjust timeout as needed
 
-        if ($lockAcquired) {
-            $currentBlock = $ethereumService->getLatestBlockNumber();
+        if ($lock->get()) {
+            try {
+                $currentBlock = $ethereumService->getLatestBlockNumber();
 
-            echo "Current block: $currentBlock\n";
-            echo "Last processed block: $lastBlock\n";
+                echo "Current block: $currentBlock\n";
+                echo "Last processed block: $lastBlock\n";
 
-            // Process all unprocessed blocks
-            for ($blockNumber = $lastBlock + 1; $blockNumber <= $currentBlock; $blockNumber++) {
-                echo "Processing block number: $blockNumber\n";
-                $transactions = $ethereumService->getBlockTransactions($blockNumber);
+                // Process all unprocessed blocks
+                for ($blockNumber = $lastBlock + 1; $blockNumber <= $currentBlock; $blockNumber++) {
+                    echo "Processing block number: $blockNumber\n";
+                    $transactions = $ethereumService->getBlockTransactions($blockNumber);
 
-                foreach ($transactions as $tx) {
-                    if (strtolower($tx->to) === strtolower($watchedAddress)) {
-                        echo "Transaction to $watchedAddress: " . $tx->hash . "\n";
-                        $calldata = hexToUtf8($tx->input);
-                        echo "Calldata: $calldata\n";
+                    foreach ($transactions as $tx) {
+                        if (strtolower($tx->to) === strtolower($watchedAddress)) {
+                            echo "Transaction to $watchedAddress: " . $tx->hash . "\n";
+                            $calldata = hexToUtf8($tx->input);
+                            echo "Calldata: $calldata\n";
 
-                        // Parse JSON calldata
-                        $parsedData = parseJsonCalldata($calldata);
-                        echo "Parsed data: " . json_encode($parsedData) . "\n";
+                            // Parse JSON calldata
+                            $parsedData = parseJsonCalldata($calldata);
+                            echo "Parsed data: " . json_encode($parsedData) . "\n";
 
-                        if ($parsedData) {
-                            echo "Amount " . hexWeiToEther($tx->value), "\n";
-                            echo "Saving transaction to database\n";
-                            BridgeTransaction::firstOrCreate(
-                                ['source_tx_hash' => $tx->hash],
-                                [
-                                    'sender_address' => $tx->from,
-                                    'receiver_addresses' => is_array($parsedData['destnationAddress']) ? implode(',', $parsedData['destnationAddress']) : $parsedData['destnationAddress'],
-                                    'amount' => hexWeiToEther($tx->value),
-                                    'origin_chain' => 'nexus',
-                                    'destination_chain' => $parsedData['destinationChain'],
-                                    'status' => 'DiscoveredOnSource',
-                                    'created_at' => now(),
-                                    'finished_at' => null
-                                ]
-                            );
+                            if ($parsedData) {
+                                echo "Amount " . hexWeiToEther($tx->value), "\n";
+                                echo "Saving transaction to database\n";
+                                BridgeTransaction::firstOrCreate(
+                                    ['source_tx_hash' => $tx->hash],
+                                    [
+                                        'sender_address' => $tx->from,
+                                        'receiver_addresses' => is_array($parsedData['destnationAddress']) ? implode(',', $parsedData['destnationAddress']) : $parsedData['destnationAddress'],
+                                        'amount' => hexWeiToEther($tx->value),
+                                        'origin_chain' => 'nexus',
+                                        'destination_chain' => $parsedData['destinationChain'],
+                                        'status' => 'DiscoveredOnSource',
+                                        'created_at' => now(),
+                                        'finished_at' => null
+                                    ]
+                                );
 
-                            echo "New transaction to $watchedAddress: " . $tx->hash . "\n";
-                            event(new NewNexusTransactionDetected($tx->hash));
+                                echo "New transaction to $watchedAddress: " . $tx->hash . "\n";
+                                event(new NewNexusTransactionDetected($tx->hash));
+                            }
                         }
                     }
+                    // Update last processed block number after each block is processed
+                    cache()->put('last_block_number', $blockNumber);
+                    $lastBlock = $blockNumber; // Update lastBlock immediately after processing
                 }
-                // Update last processed block number after each block is processed
-                cache()->put('last_block_number', $blockNumber);
-//                echo "Last processed block updated to: $blockNumber\n";
-                $lastBlock = $blockNumber; // Update lastBlock immediately after processing
+            } finally {
+                $lock->release();
             }
-
-            // Release the lock
-            Cache::lock('block_monitor_lock')->release();
         } else {
             echo "Could not acquire lock, skipping this iteration.\n";
         }
@@ -98,7 +98,7 @@ while (true) {
     }
 
     // Wait for 2 seconds before checking again
-    sleep(4);
+    sleep(2);
 }
 
 function hexToUtf8($hex)
