@@ -28,6 +28,7 @@ while (true) {
             echo "Processing block number: $blockNumber\n";
             $transactions = $cardanoService->getBlockTransactions($blockNumber);
 
+            echo "Transactions: " . json_encode($transactions) . "\n";
             foreach ($transactions as $txHash) {
                 $transactionMetadata = $cardanoService->getTransactionMetadata($txHash);
 
