@@ -34,21 +34,21 @@ while (true) {
 
                 echo "Transaction metadata: " . json_encode($transactionMetadata) . "\n";
                 foreach ($transactionMetadata as $metadata) {
-                    $metaJson = json_encode($metadata);
+                    $metaJson = json_encode($metadata['json_metadata']);
                     $parsedData = parseJsonCalldata($metaJson);
 
                     if ($parsedData && strpos($metaJson, $watchedAddress) !== false) {
-                        $amount = $parsedData['amount'] ?? 0; // Assuming metadata contains amount
+                        $amount = $parsedData['fa'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
                         BridgeTransaction::firstOrCreate(
                             ['source_tx_hash' => $txHash],
                             [
                                 'sender_address' => 'unknown', // Adjust as needed
-                                'receiver_addresses' => $parsedData['destnationAddress'],
+                                'receiver_addresses' => $parsedData['s'],
                                 'amount' => $amountAda,
                                 'origin_chain' => 'cardano',
-                                'destination_chain' => $parsedData['destinationChain'],
+                                'destination_chain' => $parsedData['d'],
                                 'status' => 'DiscoveredOnSource',
                                 'created_at' => now(),
                                 'finished_at' => null
