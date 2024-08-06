@@ -63,7 +63,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
         $destinationAddress = $transaction->receiver_addresses;
         $amount = new BigInteger(floor($transaction->amount * 1e18)); // Convert to Wei using BigInteger
 
-        Log::info('Starting SendEvmBridgeTransaction job', [
+        Log::info('Preparing to send transaction', [
             'txHash' => $this->txHash,
             'destinationAddress' => $destinationAddress,
             'amount' => $amount->toString()
@@ -78,24 +78,35 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 return;
             }
 
-            Log::info('Account balance in Wei', ['balance' => $balance->toString()]);
+            $balanceInWei = new BigInteger($balance);
+            Log::info('Account balance in Wei', ['balance' => $balanceInWei->toString()]);
 
-            $transaction->update([
-                'status' => 'SubmittedToDestination'
-            ]);
-
-            $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balance, $destinationAddress, $amount, $transaction) {
+            $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
                 if ($err !== null) {
                     Log::error('Failed to fetch nonce', ['error' => $err->getMessage()]);
                     return;
                 }
 
-                if ($balance->toString() < ($amount->add(new BigInteger('21000'))->multiply(new BigInteger('20000000000')))->toString()) {
-                    Log::error('Insufficient funds for transaction');
+                $gasLimit = new BigInteger('21000');
+                $gasPrice = new BigInteger('20000000000'); // 20 Gwei in Wei
+                $transactionCost = $amount->add($gasLimit->multiply($gasPrice));
+
+                Log::info('Transaction cost calculated', [
+                    'value' => $amount->toString(),
+                    'gasLimit' => $gasLimit->toString(),
+                    'gasPrice' => $gasPrice->toString(),
+                    'transactionCost' => $transactionCost->toString()
+                ]);
+
+                if ($balanceInWei->compare($transactionCost) < 0) {
+                    Log::error('Insufficient funds for transaction', [
+                        'required' => $transactionCost->toString(),
+                        'available' => $balanceInWei->toString()
+                    ]);
                     return;
                 }
 
-                $this->sendTransaction($nonce, $destinationAddress, $amount);
+                $this->sendTransaction($nonce, $destinationAddress, $amount, $gasLimit, $gasPrice);
                 $transaction->update([
                     'status' => 'ExecutedOnDestination'
                 ]);
@@ -109,16 +120,16 @@ class SendNexusBridgeTransaction implements ShouldQueue
      * @param int $nonce
      * @param string $destinationAddress
      * @param BigInteger $amount
+     * @param BigInteger $gasLimit
+     * @param BigInteger $gasPrice
      */
-    private function sendTransaction($nonce, $destinationAddress, BigInteger $amount)
+    private function sendTransaction($nonce, $destinationAddress, BigInteger $amount, BigInteger $gasLimit, BigInteger $gasPrice)
     {
-        $gasLimit = 21000;
-        $gasPrice = new BigInteger('20000000000'); // 20 Gwei in Wei
         $privateKey = env('ETHEREUM_PRIVATE_KEY');
 
         // Convert nonce to hexadecimal using BigInteger
         $nonceHex = '0x' . (new BigInteger($nonce))->toHex();
-        $gasLimitHex = '0x' . (new BigInteger($gasLimit))->toHex();
+        $gasLimitHex = '0x' . $gasLimit->toHex();
         $gasPriceHex = '0x' . $gasPrice->toHex();
         $valueHex = '0x' . $amount->toHex(); // Convert value to hexadecimal
 
