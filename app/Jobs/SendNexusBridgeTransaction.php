@@ -14,6 +14,7 @@ use Exception;
 use Web3\Utils;
 use Web3\Web3;
 use Web3p\EthereumTx\Transaction;
+use phpseclib\Math\BigInteger;
 
 class SendNexusBridgeTransaction implements ShouldQueue
 {
@@ -60,12 +61,12 @@ class SendNexusBridgeTransaction implements ShouldQueue
         ]);
 
         $destinationAddress = $transaction->receiver_addresses;
-        $amount = floor($transaction->amount * 1e18); // Convert to Wei
+        $amount = new BigInteger(floor($transaction->amount * 1e18)); // Convert to Wei using BigInteger
 
         Log::info('Starting SendEvmBridgeTransaction job', [
             'txHash' => $this->txHash,
             'destinationAddress' => $destinationAddress,
-            'amount' => $amount
+            'amount' => $amount->toString()
         ]);
 
         $account = $this->util->toChecksumAddress(env('ETHEREUM_WATCH_ADDRESS'));
@@ -92,19 +93,19 @@ class SendNexusBridgeTransaction implements ShouldQueue
      *
      * @param int $nonce
      * @param string $destinationAddress
-     * @param float $amount
+     * @param BigInteger $amount
      */
-    private function sendTransaction($nonce, $destinationAddress, $amount)
+    private function sendTransaction($nonce, $destinationAddress, BigInteger $amount)
     {
         $gasLimit = 21000;
-        $gasPrice = '20000000000'; // 20 Gwei in Wei
+        $gasPrice = new BigInteger('20000000000'); // 20 Gwei in Wei
         $privateKey = env('ETHEREUM_PRIVATE_KEY');
 
-        // Convert nonce to hexadecimal
-        $nonceHex = '0x' . dechex($nonce);
-        $gasLimitHex = '0x' . dechex($gasLimit);
-        $gasPriceHex = '0x' . dechex($gasPrice);
-        $valueHex = '0x' . dechex($amount); // Convert value to hexadecimal
+        // Convert nonce to hexadecimal using BigInteger
+        $nonceHex = '0x' . (new BigInteger($nonce))->toHex();
+        $gasLimitHex = '0x' . (new BigInteger($gasLimit))->toHex();
+        $gasPriceHex = '0x' . $gasPrice->toHex();
+        $valueHex = '0x' . $amount->toHex(); // Convert value to hexadecimal
 
         // Create the legacy transaction
         $transaction = new Transaction([
