@@ -37,13 +37,10 @@ while (true) {
                     $metaJson = json_encode($metadata['json_metadata']);
                     echo "metaJson: " . $metaJson . "\n"; // Debugging line
 
-                    $parsedData = parseJsonCalldata($metaJson);
+                    $parsedData = parseJsonCalldata($metadata['json_metadata']);
                     echo "parsedData: " . json_encode($parsedData) . "\n"; // Debugging line
 
-                    $metaJsonContainsWatchedAddress = strpos($metaJson, $watchedAddress) !== false;
-                    echo "metaJson contains watchedAddress: " . var_export($metaJsonContainsWatchedAddress, true) . "\n"; // Debugging line
-
-                    if ($parsedData && $metaJsonContainsWatchedAddress) {
+                    if ($parsedData) {
                         $amount = $parsedData['fa'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
@@ -51,7 +48,7 @@ while (true) {
                             ['source_tx_hash' => $txHash],
                             [
                                 'sender_address' => 'unknown', // Adjust as needed
-                                'receiver_addresses' => $parsedData['s'],
+                                'receiver_addresses' => implode(',', $parsedData['s']),
                                 'amount' => $amountAda,
                                 'origin_chain' => 'cardano',
                                 'destination_chain' => $parsedData['d'],
@@ -80,16 +77,16 @@ while (true) {
         Log::error('Error monitoring transactions: ' . $e->getMessage());
     }
 
-    // Wait for 2 seconds before checking again
+    // Wait for 10 seconds before checking again
     sleep(10);
 }
 
 function parseJsonCalldata($calldata)
 {
     try {
-        $data = json_decode($calldata, true);
-        if (isset($data['destinationChain']) && isset($data['destnationAddress'])) {
-            return $data;
+        // Check if metadata contains the expected keys
+        if (isset($calldata['d'], $calldata['s'])) {
+            return $calldata;
         }
     } catch (\Exception $e) {
         Log::error('Error parsing calldata: ' . $e->getMessage());
