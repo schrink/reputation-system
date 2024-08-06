@@ -89,8 +89,8 @@ class SendPrimeBridgeTransaction implements ShouldQueue
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amountAvailable = (int)$parts[2];
 
-                // Select the first UTXO that can cover the transaction and fees, and also meet the minimum UTXO value for change
-                if ($amountAvailable >= $amount + $minUtxoValue + 1000000) { // +1000000 for estimated fee and minimum UTXO value
+                // Select the first UTXO that can cover the transaction, fees, and minimum change
+                if ($amountAvailable >= $amount + $minUtxoValue) {
                     $selectedTxIn = $txIn;
                     $selectedTxInAmount = $amountAvailable;
                     break;
@@ -182,9 +182,12 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         $changeAmount = $txInAmount - $amount - $fee;
 
         // Ensure that the change amount and the transaction amount are above the minimum UTXO value (e.g., 1 ADA = 1,000,000 lovelace)
-        $minUtxoValue = 1000000; // Adjust this value based on network parameters
+        $minUtxoValue = 1000000; // 1 ADA
         if ($changeAmount < $minUtxoValue || $amount < $minUtxoValue) {
-            Log::error('Transaction output or change is below the minimum UTXO value', ['changeAmount' => $changeAmount, 'transactionAmount' => $amount]);
+            Log::error('Transaction output or change is below the minimum UTXO value', [
+                'changeAmount' => $changeAmount,
+                'transactionAmount' => $amount
+            ]);
             throw new Exception('Transaction output or change is below the minimum UTXO value');
         }
 
