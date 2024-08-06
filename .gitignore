@@ -20,3 +20,4 @@ yarn-error.log
 /.vscode
 /keys
 .DS_Store
+/ethereum-sender/node_modules/

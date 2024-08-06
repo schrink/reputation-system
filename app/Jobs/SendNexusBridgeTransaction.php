@@ -3,26 +3,21 @@
 namespace App\Jobs;
 
 use App\Models\BridgeTransaction;
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Exception;
-
-use Web3\Utils;
-use Web3\Web3;
-use Web3p\EthereumTx\Transaction;
-use phpseclib\Math\BigInteger;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 
 class SendNexusBridgeTransaction implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $txHash;
-    protected $web3;
-    protected $util;
 
     /**
      * Create a new job instance.
@@ -42,9 +37,6 @@ class SendNexusBridgeTransaction implements ShouldQueue
      */
     public function handle()
     {
-        $this->web3 = new Web3(env('ETHEREUM_RPC_URL'));
-        $this->util = new Utils();
-
         $transaction = BridgeTransaction::where('source_tx_hash', $this->txHash)->first();
 
         if (!$transaction) {
@@ -56,117 +48,31 @@ class SendNexusBridgeTransaction implements ShouldQueue
             'status' => 'SubmittedToBridge'
         ]);
 
+        $destinationAddress = $transaction->receiver_addresses;
+        $amount = $transaction->amount; // Assumes the amount is in Ether
+
         Log::info('Starting SendNexusBridgeTransaction job', [
             'txHash' => $this->txHash,
+            'destinationAddress' => $destinationAddress,
+            'amount' => $amount
         ]);
 
-        // For testing, you can use a small amount to ensure transactions are processed correctly
-        $amount = new BigInteger('100000000000000000'); // 0.1 Ether in Wei
+        // Run the Node.js script
+        $process = new Process(['node', base_path('ethereum-sender/sendTransaction.js'), $destinationAddress, $amount]);
+        $process->setTimeout(300); // Set a timeout if needed
 
-        Log::info('Preparing to send transaction', [
-            'txHash' => $this->txHash,
-            'destinationAddress' => $transaction->receiver_addresses,
-            'amountWei' => $amount->toString()
-        ]);
-
-        $account = $this->util->toChecksumAddress(env('ETHEREUM_WATCH_ADDRESS'));
-
-        // Check Ether balance before proceeding
-        $this->web3->eth->getBalance($account, 'latest', function ($err, $balance) use ($account, $amount, $transaction) {
-            if ($err !== null) {
-                Log::error('Failed to get Ether balance', ['error' => $err->getMessage()]);
-                return;
-            }
-
-            $balanceInWei = new BigInteger($balance);
-            Log::info('Ether balance in Wei', ['balanceWei' => $balanceInWei->toString()]);
-
-            $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $amount, $transaction) {
-                if ($err !== null) {
-                    Log::error('Failed to fetch nonce', ['error' => $err->getMessage()]);
-                    return;
-                }
-
-                $gasLimit = new BigInteger('21000');
-                $gasPrice = new BigInteger('1000000000'); // 1 Gwei
-                $transactionCost = $amount->add($gasLimit->multiply($gasPrice));
-
-                Log::info('Transaction cost calculated', [
-                    'valueWei' => $amount->toString(),
-                    'gasLimit' => $gasLimit->toString(),
-                    'gasPrice' => $gasPrice->toString(),
-                    'transactionCostWei' => $transactionCost->toString()
-                ]);
-
-                if ($balanceInWei->compare($transactionCost) < 0) {
-                    Log::error('Insufficient funds for transaction', [
-                        'requiredWei' => $transactionCost->toString(),
-                        'availableWei' => $balanceInWei->toString()
-                    ]);
-                    return;
-                }
-
-                $this->sendTransaction($nonce, $transaction->receiver_addresses, $amount, $gasLimit, $gasPrice);
-                $transaction->update([
-                    'status' => 'ExecutedOnDestination'
-                ]);
-            });
-        });
-    }
-
-    /**
-     * Send the transaction to the blockchain.
-     *
-     * @param int $nonce
-     * @param string $destinationAddress
-     * @param BigInteger $amount
-     * @param BigInteger $gasLimit
-     * @param BigInteger $gasPrice
-     */
-    private function sendTransaction($nonce, $destinationAddress, BigInteger $amount, BigInteger $gasLimit, BigInteger $gasPrice)
-    {
-        $privateKey = env('ETHEREUM_PRIVATE_KEY');
-
-        // Convert nonce to hexadecimal using BigInteger
-        $nonceHex = '0x' . (new BigInteger($nonce))->toHex();
-        $gasLimitHex = '0x' . $gasLimit->toHex();
-        $gasPriceHex = '0x' . $gasPrice->toHex();
-        $valueHex = '0x' . $amount->toHex(); // Convert value to hexadecimal
-
-        // Create the legacy transaction
-        $transaction = new Transaction([
-            'nonce' => $nonceHex,
-            'from' => env('ETHEREUM_WATCH_ADDRESS'),
-            'to' => $destinationAddress,
-            'gas' => $gasLimitHex,
-            'gasPrice' => $gasPriceHex,
-            'value' => $valueHex,
-            'chainId' => (int)env('ETHEREUM_CHAIN_ID', 9001),
-            'data' => '' // Optional data field if needed
-        ]);
-
-        Log::info('Transaction created', ['transaction' => [
-            'nonce' => $nonceHex,
-            'from' => env('ETHEREUM_WATCH_ADDRESS'),
-            'to' => $destinationAddress,
-            'gas' => $gasLimitHex,
-            'gasPrice' => $gasPriceHex,
-            'value' => $valueHex,
-            'chainId' => (int)env('ETHEREUM_CHAIN_ID', 9001),
-            'data' => '' // Optional data field if needed
-        ]]);
-        $signedTx = $transaction->sign($privateKey);
-
-        Log::info('Transaction signed', ['signedTx' => $signedTx]);
-
-        $this->web3->eth->sendRawTransaction('0x' . $signedTx, function ($err, $txHash) {
-            if ($err !== null) {
-                Log::error('Failed to send transaction', ['error' => $err->getMessage()]);
-                return;
-            }
-
-            Log::info('Transaction sent successfully', ['txHash' => $txHash]);
-        });
+        try {
+            $process->mustRun();
+            Log::info('Transaction sent successfully', ['output' => $process->getOutput()]);
+            $transaction->update([
+                'status' => 'ExecutedOnDestination'
+            ]);
+        } catch (ProcessFailedException $exception) {
+            Log::error('Failed to send transaction', ['error' => $exception->getMessage()]);
+            $transaction->update([
+                'status' => 'Failed'
+            ]);
+        }
     }
 
     /**
