@@ -21,6 +21,7 @@
     "dependencies": {
         "@heroicons/vue": "^2.1.4",
         "clipboard-copy": "^4.0.1",
+        "dotenv": "^16.4.5",
         "floating-vue": "^5.2.2",
         "highlight.js": "^11.9.0",
         "highlightjs-copy": "^1.0.5",
