@@ -60,22 +60,19 @@ class SendNexusBridgeTransaction implements ShouldQueue
             'txHash' => $this->txHash,
         ]);
 
-        $destinationAddress = $transaction->receiver_addresses;
-
-        // Hardcoded values for testing
-        $amount = new BigInteger('1000000000000000000'); // 1 Ether in Wei
-        $destinationAddress = '0xbDdEe37Fbf3865127587b515BF2C1dfBE8eAF1F1'; // Example address
+        // For testing, you can use a small amount to ensure transactions are processed correctly
+        $amount = new BigInteger('100000000000000000'); // 0.1 Ether in Wei
 
         Log::info('Preparing to send transaction', [
             'txHash' => $this->txHash,
-            'destinationAddress' => $destinationAddress,
+            'destinationAddress' => $transaction->receiver_addresses,
             'amountWei' => $amount->toString()
         ]);
 
         $account = $this->util->toChecksumAddress(env('ETHEREUM_WATCH_ADDRESS'));
 
         // Check Ether balance before proceeding
-        $this->web3->eth->getBalance($account, 'latest', function ($err, $balance) use ($account, $destinationAddress, $amount, $transaction) {
+        $this->web3->eth->getBalance($account, 'latest', function ($err, $balance) use ($account, $amount, $transaction) {
             if ($err !== null) {
                 Log::error('Failed to get Ether balance', ['error' => $err->getMessage()]);
                 return;
@@ -84,14 +81,14 @@ class SendNexusBridgeTransaction implements ShouldQueue
             $balanceInWei = new BigInteger($balance);
             Log::info('Ether balance in Wei', ['balanceWei' => $balanceInWei->toString()]);
 
-            $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
+            $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $amount, $transaction) {
                 if ($err !== null) {
                     Log::error('Failed to fetch nonce', ['error' => $err->getMessage()]);
                     return;
                 }
 
                 $gasLimit = new BigInteger('21000');
-                $gasPrice = new BigInteger('1000000000'); // Adjusted to 1 Gwei
+                $gasPrice = new BigInteger('1000000000'); // 1 Gwei
                 $transactionCost = $amount->add($gasLimit->multiply($gasPrice));
 
                 Log::info('Transaction cost calculated', [
@@ -109,7 +106,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
                     return;
                 }
 
-                $this->sendTransaction($nonce, $destinationAddress, $amount, $gasLimit, $gasPrice);
+                $this->sendTransaction($nonce, $transaction->receiver_addresses, $amount, $gasLimit, $gasPrice);
                 $transaction->update([
                     'status' => 'ExecutedOnDestination'
                 ]);
