@@ -46,11 +46,18 @@ class BridgeController extends Controller
 
         // Transform the data to match the expected structure.
         $transformedItems = $transactions->getCollection()->map(function ($transaction) {
+            $amount = $transaction->amount;
+            if ($transaction->origin_chain == 'nexus') {
+                $amount = pow($amount, 18);
+            } elseif ($transaction->origin_chain == 'prime') {
+                $amount = pow($amount, 6);
+            }
+
             return [
                 'id' => $transaction->id,
                 'senderAddress' => $transaction->sender_address,
                 'receiverAddresses' => $transaction->receiver_addresses,
-                'amount' => $transaction->amount,
+                'amount' => $amount,
                 'originChain' => $transaction->origin_chain,
                 'destinationChain' => $transaction->destination_chain,
                 'sourceTxHash' => $transaction->source_tx_hash,
@@ -60,7 +67,6 @@ class BridgeController extends Controller
                 'finishedAt' => $transaction->finished_at ? $transaction->finished_at->format('D M j Y H:i:s \G\M\T\O P (T)') : null,
             ];
         });
-
         // Format the response as required.
         $response = [
             'BridgeTransactionResponseDto' => [
