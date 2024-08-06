@@ -83,6 +83,7 @@ while (true) {
                 }
                 // Update last processed block number after each block is processed
                 cache()->put('last_block_number', $blockNumber);
+                echo "Last processed block updated to: $blockNumber\n";
                 $lastBlock = $blockNumber; // Update lastBlock immediately after processing
             }
 
