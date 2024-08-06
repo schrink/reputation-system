@@ -90,10 +90,17 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 return;
             }
 
-            // Handle balance as BigInteger
-            $balanceInWei = new BigInteger($balance);
+            // If balance is an array, sum its elements to get the full balance
+            if (is_array($balance)) {
+                $balanceInWei = array_reduce($balance, function ($carry, $item) {
+                    return $carry->add(new BigInteger($item));
+                }, new BigInteger(0));
+            } else {
+                $balanceInWei = new BigInteger($balance);
+            }
+
             $balanceInEther = $this->util->fromWei($balanceInWei, 'ether');
-            Log::info('Ether balance', ['balanceEther' => $balanceInEther]);
+            Log::info('Ether balance', ['balanceEther' => $balanceInEther->toString()]);
 
             $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
                 if ($err !== null) {
