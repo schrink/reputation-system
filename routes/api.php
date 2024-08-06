@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -9,3 +10,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::post('/faucet', [FaucetController::class, 'requestTokensApi']);
+
+Route::get('/txStatus/primeToNexus/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
+Route::get('/txStatus/nexusToPrime/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
+Route::get('/bridge/transactions', [BridgeController::class, 'getTransactions']);

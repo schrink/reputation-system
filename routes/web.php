@@ -10,6 +10,7 @@ use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
+   // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
     return Inertia::render('Welcome');
 })->name('home');
 
