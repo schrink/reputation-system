@@ -14,7 +14,7 @@ $cardanoService = $app->make(CardanoService::class);
 $watchedAddress = env('CARDANO_WATCH_ADDRESS');
 
 // Fetch the last processed block number from cache or start from block 0 if not set
-$lastBlock = cache()->get('cardano_last_block_number', 0);
+$lastBlock = cache()->get('cardano_last_block_number', 7050443);
 
 echo "Monitoring Cardano transactions to $watchedAddress\n";
 echo "Starting from block: $lastBlock\n";
