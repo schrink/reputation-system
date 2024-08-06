@@ -32,6 +32,7 @@ while (true) {
             foreach ($transactions as $txHash) {
                 $transactionMetadata = $cardanoService->getTransactionMetadata($txHash);
 
+                echo "Transaction metadata: " . json_encode($transactionMetadata) . "\n";
                 foreach ($transactionMetadata as $metadata) {
                     $metaJson = json_encode($metadata);
                     $parsedData = parseJsonCalldata($metaJson);
