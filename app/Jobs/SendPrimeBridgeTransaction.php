@@ -90,7 +90,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
                 $amountAvailable = (int)$parts[2];
 
                 // Select the first UTXO that can cover the transaction, fees, and minimum change
-                if ($amountAvailable >= $amount + $minUtxoValue) {
+                if ($amountAvailable > $amount + $minUtxoValue) {
                     $selectedTxIn = $txIn;
                     $selectedTxInAmount = $amountAvailable;
                     break;
