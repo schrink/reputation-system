@@ -148,6 +148,16 @@ class SendNexusBridgeTransaction implements ShouldQueue
             'data' => '' // Optional data field if needed
         ]);
 
+        Log::info('Transaction created', ['transaction' => [
+            'nonce' => $nonceHex,
+            'from' => env('ETHEREUM_WATCH_ADDRESS'),
+            'to' => $destinationAddress,
+            'gas' => $gasLimitHex,
+            'gasPrice' => $gasPriceHex,
+            'value' => $valueHex,
+            'chainId' => (int)env('ETHEREUM_CHAIN_ID', 9001),
+            'data' => '' // Optional data field if needed
+        ]]);
         $signedTx = $transaction->sign($privateKey);
 
         Log::info('Transaction signed', ['signedTx' => $signedTx]);
