@@ -90,14 +90,9 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 return;
             }
 
-            // Ensure balance is correctly retrieved as a string
-            if (!is_string($balance)) {
-                Log::error('Balance response is not a string', ['balance' => $balance]);
-                return;
-            }
-
+            // Handle balance as BigInteger
             $balanceInWei = new BigInteger($balance);
-            $balanceInEther = $this->util->fromWei($balance, 'ether');
+            $balanceInEther = $this->util->fromWei($balanceInWei, 'ether');
             Log::info('Ether balance', ['balanceEther' => $balanceInEther]);
 
             $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balanceInWei, $destinationAddress, $amount, $transaction) {
