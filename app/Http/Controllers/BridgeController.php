@@ -15,13 +15,34 @@ class BridgeController extends Controller
         ]);
     }
 
-    public function getTransactions()
+    public function getTransactions(Request $request)
     {
-        // Set the number of items per page.
-        $perPage = 10;
+        // Get filter parameters from the request
+        $destinationChain = $request->input('destinationChain');
+        $receiverAddress = $request->input('receiverAddress');
+        $amountFrom = $request->input('amountFrom');
+        $amountTo = $request->input('amountTo');
+        $perPage = $request->input('perPage', 10); // Default to 10 if not provided
 
-        // Use the paginate method.
-        $transactions = BridgeTransaction::paginate($perPage);
+        // Start a query builder instance
+        $query = BridgeTransaction::query();
+
+        // Apply filters if they are provided
+        if ($destinationChain) {
+            $query->where('destination_chain', $destinationChain);
+        }
+
+        if ($receiverAddress) {
+            $query->where('receiver_addresses', $receiverAddress);
+        }
+
+        if ($amountFrom && $amountTo) {
+            $query->whereBetween('amount', [$amountFrom, $amountTo]);
+        }
+
+        // Execute the query with pagination
+        $transactions = $query->paginate($perPage);
+
 
         // Transform the data to match the expected structure.
         $transformedItems = $transactions->getCollection()->map(function ($transaction) {
