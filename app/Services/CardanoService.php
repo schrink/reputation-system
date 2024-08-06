@@ -25,6 +25,17 @@ class CardanoService
         }
     }
 
+    public function getTransactionMetadata($txHash)
+    {
+        try {
+            $response = Http::get("{$this->baseUrl}/txs/{$txHash}/metadata");
+            return $response->json();
+        } catch (\Exception $e) {
+            Log::error('Error fetching transaction metadata: ' . $e->getMessage());
+            return null;
+        }
+    }
+
     public function getBlockTransactions($blockNumber)
     {
         try {
