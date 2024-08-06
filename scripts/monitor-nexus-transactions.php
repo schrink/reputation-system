@@ -36,7 +36,7 @@ function parseJsonCalldata($calldata)
 
 while (true) {
     try {
-        $lock = Cache::lock('block_monitor_lock', 10); // Adjust timeout as needed
+        $lock = Cache::lock('block_monitor_lock', 10); // Ensure only one instance can process blocks at a time
 
         if ($lock->get()) {
             try {
@@ -82,9 +82,10 @@ while (true) {
                             }
                         }
                     }
-                    // Update last processed block number after each block is processed
-                    cache()->put('last_block_number', $blockNumber);
-                    $lastBlock = $blockNumber; // Update lastBlock immediately after processing
+
+                    // Update the cache after processing each block
+                    $lastBlock = $blockNumber;
+                    cache()->put('last_block_number', $lastBlock);
                 }
             } finally {
                 $lock->release();
@@ -92,7 +93,6 @@ while (true) {
         } else {
             echo "Could not acquire lock, skipping this iteration.\n";
         }
-
     } catch (\Exception $e) {
         Log::error('Error monitoring transactions: ' . $e->getMessage());
     }
