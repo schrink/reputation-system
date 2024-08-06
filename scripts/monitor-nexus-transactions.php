@@ -15,7 +15,7 @@ $ethereumService = $app->make(EthereumService::class);
 $watchedAddress = env('ETHEREUM_WATCH_ADDRESS');
 
 // Fetch the last processed block number from cache or start from block 0 if not set
-$lastBlock = cache()->get('last_block_number', 180533);
+$lastBlock = cache()->get('last_block_number', 223059);
 
 echo "Monitoring Ethereum transactions to $watchedAddress\n";
 echo "Starting from block: $lastBlock\n";
