@@ -77,32 +77,42 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         $output = $process->getOutput();
         Log::info('Fetched UTXOs', ['output' => $output]);
 
-        // Parse the UTXO and select a suitable one
+        // Parse the UTXO and select the largest or combine to meet the requirements
         $lines = explode("\n", trim($output));
-        $selectedTxIn = null;
-        $selectedTxInAmount = 0;
+        $selectedTxIns = [];
+        $totalSelectedAmount = 0;
         $minUtxoValue = 1000000; // 1 ADA
 
+        // Sort UTXOs by amount descending to select the largest first
+        $utxos = [];
         foreach ($lines as $line) {
             if (strpos($line, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $line);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amountAvailable = (int)$parts[2];
+                $utxos[] = ['txIn' => $txIn, 'amount' => $amountAvailable];
+            }
+        }
+        usort($utxos, function ($a, $b) {
+            return $b['amount'] <=> $a['amount'];
+        });
 
-                // Select the first UTXO that can cover the transaction, fees, and minimum change
-                if ($amountAvailable > $amount + $minUtxoValue) {
-                    $selectedTxIn = $txIn;
-                    $selectedTxInAmount = $amountAvailable;
-                    break;
-                }
+        // Select UTXOs
+        foreach ($utxos as $utxo) {
+            $selectedTxIns[] = $utxo['txIn'];
+            $totalSelectedAmount += $utxo['amount'];
+            // Check if selected UTXOs can cover the amount, fee, and minimum change
+            if ($totalSelectedAmount >= $amount + $minUtxoValue) {
+                break;
             }
         }
 
-        if ($selectedTxIn) {
-            Log::info("Selected UTXO for sending: $selectedTxIn with amount: $selectedTxInAmount");
+        if (!empty($selectedTxIns) && $totalSelectedAmount >= $amount + $minUtxoValue) {
+            Log::info("Selected UTXOs for sending: ", $selectedTxIns);
+            Log::info("Total selected amount: $totalSelectedAmount");
 
             // Calculate fee and prepare the transaction
-            $this->sendTransaction($selectedTxIn, $selectedTxInAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
+            $this->sendTransaction($selectedTxIns, $totalSelectedAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
 
             $transaction->update([
                 'status' => 'SubmittedToDestination'
@@ -120,7 +130,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
     /**
      * Sends a transaction using the Cardano CLI.
      *
-     * @param string $txIn
+     * @param array $txIns
      * @param int $txInAmount
      * @param string $destinationAddress
      * @param int $amount
@@ -128,15 +138,16 @@ class SendPrimeBridgeTransaction implements ShouldQueue
      * @param string $paymentSkeyPath
      * @throws ProcessFailedException
      */
-    private function sendTransaction($txIn, $txInAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath)
+    private function sendTransaction($txIns, $txInAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath)
     {
         $uniqueId = uniqid();
         $keysDir = '/keys';
 
         // Build raw transaction without fee
+        $txInString = implode(' --tx-in ', $txIns);
         $changeAmount = $txInAmount - $amount;
 
-        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $destinationAddress+$amount --tx-out $paymentAddress+$changeAmount --fee 0 --out-file $keysDir/tx_$uniqueId.raw";
+        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txInString --tx-out $destinationAddress+$amount --tx-out $paymentAddress+$changeAmount --fee 0 --out-file $keysDir/tx_$uniqueId.raw";
         $process = new Process(explode(' ', $buildRawCommand));
         $process->setWorkingDirectory(base_path());
         $process->run();
@@ -162,7 +173,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         Log::info('Protocol parameters fetched successfully');
 
         // Calculate minimum fee
-        $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.raw --tx-in-count 1 --tx-out-count 2 --witness-count 1 --testnet-magic 3311 --protocol-params-file $keysDir/protocol.json";
+        $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.raw --tx-in-count " . count($txIns) . " --tx-out-count 2 --witness-count 1 --testnet-magic 3311 --protocol-params-file $keysDir/protocol.json";
         $feeProcess = new Process(explode(' ', $calculateFeeCommand));
         $feeProcess->setWorkingDirectory(base_path());
         $feeProcess->run();
@@ -192,7 +203,7 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         }
 
         // Build the final transaction with the calculated fee
-        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txIn --tx-out $destinationAddress+$amount --tx-out $paymentAddress+$changeAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw";
+        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $txInString --tx-out $destinationAddress+$amount --tx-out $paymentAddress+$changeAmount --fee $fee --out-file $keysDir/tx_$uniqueId.raw";
         $buildProcess = new Process(explode(' ', $buildRawCommand));
         $buildProcess->setWorkingDirectory(base_path());
         $buildProcess->run();
