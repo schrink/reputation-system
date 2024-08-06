@@ -267,38 +267,33 @@ class SendPrimeBridgeTransaction implements ShouldQueue
     }
 
     private function waitForTransactionConfirmation($txHash)
-{
-    for ($i = 0; $i < $this->maxRetries; $i++) {
-        sleep($this->retryInterval);
+    {
+        for ($i = 0; $i < $this->maxRetries; $i++) {
+            sleep($this->retryInterval);
 
-        // Use a blockchain explorer API to check transaction confirmation
-        $url = "http://localhost:3033/txs/$txHash"; // Replace with actual API endpoint
+            // Use a blockchain explorer API to check transaction confirmation
+            $url = "http://developers.apexfusion.org:3033/txs/$txHash"; // Replace with actual API endpoint
 
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Content-Type: application/json"
-        ]);
+            $response = Http::withHeaders([
+                "Content-Type" => "application/json"
+            ])->get($url);
 
-        $response = curl_exec($ch);
-        curl_close($ch);
+            $responseData = $response->json();
 
-        $responseData = json_decode($response, true);
+            // Check if the transaction is confirmed
+            if (isset($responseData['hash']) && $responseData['hash']) {
+                Log::info('Transaction confirmed', ['txHash' => $responseData['hash']]);
+                return true;
+            }
 
-        // Check if the transaction is confirmed
-        if (isset($responseData['hash']) && $responseData['hash']) {
-            Log::info('Transaction confirmed', ['txHash' => $txHash]);
-            return true;
+            Log::info('Waiting for transaction confirmation', [
+                'txHash' => $txHash,
+                'attempt' => $i + 1
+            ]);
         }
 
-        Log::info('Waiting for transaction confirmation', [
-            'txHash' => $txHash,
-            'attempt' => $i + 1
-        ]);
+        return false;
     }
-
-    return false;
-}
 
     /**
      * Handle a job failure.
