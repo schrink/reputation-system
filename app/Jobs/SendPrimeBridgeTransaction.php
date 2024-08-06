@@ -266,59 +266,39 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         return $txHash;
     }
 
-    /**
-     * Polls the blockchain to confirm the transaction.
-     *
-     * @param string $address
-     * @param int $txOutAmount
-     * @param string $txHash
-     * @return bool
-     */
-    private function waitForTransactionConfirmation($address, $txOutAmount, $txHash)
-    {
-        for ($i = 0; $i < $this->maxRetries; $i++) {
-            sleep($this->retryInterval);
+    private function waitForTransactionConfirmation($txHash)
+{
+    for ($i = 0; $i < $this->maxRetries; $i++) {
+        sleep($this->retryInterval);
 
-            // Check UTXO again to see if the transaction output exists at the destination address
-            $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 3311 --socket-path /ipc/node.socket";
-            $process = new Process(explode(' ', $checkUtxosCommand));
-            $process->setWorkingDirectory(base_path());
-            $process->run();
+        // Use a blockchain explorer API to check transaction confirmation
+        $url = "http://localhost:3033/txs/$txHash"; // Replace with actual API endpoint
 
-            if ($process->isSuccessful()) {
-                $output = $process->getOutput();
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            "Content-Type: application/json"
+        ]);
 
-                // Split the output into lines and parse each line
-                $lines = explode("\n", trim($output));
-                foreach ($lines as $line) {
-                    if (strpos($line, 'lovelace') !== false) {
-                        $parts = preg_split('/\s+/', $line);
-                        $utxoTxId = $parts[0];
-                        $txIx = $parts[1];
-                        $amount = (int)$parts[2];
+        $response = curl_exec($ch);
+        curl_close($ch);
 
-                        // Check if the txId and amount matches the expected output
-                        if ($utxoTxId === $txHash && $amount === $txOutAmount) {
-                            Log::info('Transaction confirmed', [
-                                'address' => $address,
-                                'amount' => $txOutAmount,
-                                'txId' => $utxoTxId,
-                                'txIx' => $txIx
-                            ]);
-                            return true;
-                        }
-                    }
-                }
-            }
+        $responseData = json_decode($response, true);
 
-            Log::info('Waiting for transaction confirmation', [
-                'txHash' => $txHash,
-                'attempt' => $i + 1
-            ]);
+        // Check if the transaction is confirmed
+        if (isset($responseData['hash']) && $responseData['hash']) {
+            Log::info('Transaction confirmed', ['txHash' => $txHash]);
+            return true;
         }
 
-        return false;
+        Log::info('Waiting for transaction confirmation', [
+            'txHash' => $txHash,
+            'attempt' => $i + 1
+        ]);
     }
+
+    return false;
+}
 
     /**
      * Handle a job failure.
