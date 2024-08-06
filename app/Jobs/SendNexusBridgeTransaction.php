@@ -13,8 +13,6 @@ use Exception;
 
 use Web3\Utils;
 use Web3\Web3;
-use Web3p\EthereumTx\EIP1559Transaction;
-use Web3p\EthereumTx\EIP2930Transaction;
 use Web3p\EthereumTx\Transaction;
 
 class SendNexusBridgeTransaction implements ShouldQueue
@@ -48,23 +46,21 @@ class SendNexusBridgeTransaction implements ShouldQueue
 
         $transaction = BridgeTransaction::where('source_tx_hash', $this->txHash)->first();
 
-        $transaction->update([
-            'status' => 'SubmittedToBridge'
-        ]);
-
         if (!$transaction) {
             Log::error('Transaction not found in database', ['txHash' => $this->txHash]);
             return;
         }
 
+        $transaction->update([
+            'status' => 'SubmittedToBridge'
+        ]);
+
         Log::info('Starting SendNexusBridgeTransaction job', [
             'txHash' => $this->txHash,
         ]);
+
         $destinationAddress = $transaction->receiver_addresses;
-
-        $amount = floor($transaction->amount * 1e18) / 1e18; // Round down to 6 decimals in Ether
-
-        echo "Destination Address: $destinationAddress\n";
+        $amount = floor($transaction->amount * 1e18); // Convert to Wei
 
         Log::info('Starting SendEvmBridgeTransaction job', [
             'txHash' => $this->txHash,
@@ -80,7 +76,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 return;
             }
 
-             $transaction->update([
+            $transaction->update([
                 'status' => 'SubmittedToDestination'
             ]);
 
@@ -97,50 +93,29 @@ class SendNexusBridgeTransaction implements ShouldQueue
      * @param int $nonce
      * @param string $destinationAddress
      * @param float $amount
-     * @param string $privateKey
      */
     private function sendTransaction($nonce, $destinationAddress, $amount)
-{
-    $gasLimit = 21000;
-    $privateKey = env('ETHEREUM_PRIVATE_KEY');
+    {
+        $gasLimit = 21000;
+        $gasPrice = '20000000000'; // 20 Gwei in Wei
+        $privateKey = env('ETHEREUM_PRIVATE_KEY');
 
-    // Fetch the current base fee and adjust transaction parameters
-    $this->web3->eth->getBlockByNumber('latest', false, function ($err, $block) use ($nonce, $destinationAddress, $amount, $gasLimit, $privateKey) {
-        if ($err !== null) {
-            Log::error('Failed to fetch latest block', ['error' => $err->getMessage()]);
-            return;
-        }
-
-        // Handle the base fee as a BigInteger, converting from hex
-        $baseFeePerGas = new \phpseclib\Math\BigInteger(substr($block->baseFeePerGas, 2), 16);
-        $maxPriorityFeePerGas = new \phpseclib\Math\BigInteger('2000000000'); // 2 Gwei in Wei
-        $maxFeePerGas = $baseFeePerGas->add($maxPriorityFeePerGas);
-
-        // Log the calculated gas fees
-        Log::info('Gas Fees Calculated', [
-            'baseFeePerGas' => $baseFeePerGas->toHex(),
-            'maxPriorityFeePerGas' => $maxPriorityFeePerGas->toHex(),
-            'maxFeePerGas' => $maxFeePerGas->toHex(),
-        ]);
-
-        // Convert nonce and gas values using BigInteger
-        $nonceHex = '0x' . (new \phpseclib\Math\BigInteger($nonce))->toHex();
+        // Convert nonce to hexadecimal
+        $nonceHex = '0x' . dechex($nonce);
         $gasLimitHex = '0x' . dechex($gasLimit);
-        $valueWei = bcmul($amount, bcpow('10', '18')); // Convert Ether to Wei
-        $valueHex = '0x' . (new \phpseclib\Math\BigInteger($valueWei))->toHex(); // Convert value to hexadecimal
+        $gasPriceHex = '0x' . dechex($gasPrice);
+        $valueHex = '0x' . dechex($amount); // Convert value to hexadecimal
 
-        // Create the EIP-2930 transaction
-        $transaction = new EIP1559Transaction([
+        // Create the legacy transaction
+        $transaction = new Transaction([
             'nonce' => $nonceHex,
             'from' => env('ETHEREUM_WATCH_ADDRESS'),
             'to' => $destinationAddress,
             'gas' => $gasLimitHex,
+            'gasPrice' => $gasPriceHex,
             'value' => $valueHex,
             'chainId' => (int)env('ETHEREUM_CHAIN_ID', 5777),
-            'accessList' => [],
-            'maxFeePerGas' => '0x' . $maxFeePerGas->toHex(),
-            'maxPriorityFeePerGas' => '0x' . $maxPriorityFeePerGas->toHex(),
-            'data' => ''
+            'data' => '' // Optional data field if needed
         ]);
 
         $signedTx = $transaction->sign($privateKey);
@@ -155,8 +130,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
 
             Log::info('Transaction sent successfully', ['txHash' => $txHash]);
         });
-    });
-}
+    }
 
     /**
      * Handle a job failure.
