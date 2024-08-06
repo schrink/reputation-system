@@ -112,15 +112,15 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             Log::info("Total selected amount: $totalSelectedAmount");
 
             // Calculate fee and prepare the transaction
-            $signedTxHash = $this->sendTransaction($selectedTxIns, $totalSelectedAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
+            $txHash = $this->sendTransaction($selectedTxIns, $totalSelectedAmount, $destinationAddress, $amount, $paymentAddress, $paymentSkeyPath);
 
             // Poll for transaction confirmation
-            if ($this->waitForTransactionConfirmation($signedTxHash)) {
+            if ($this->waitForTransactionConfirmation($txHash)) {
                 $transaction->update([
                     'status' => 'ExecutedOnDestination'
                 ]);
             } else {
-                Log::error('Transaction not confirmed within expected time', ['txHash' => $signedTxHash]);
+                Log::error('Transaction not confirmed within expected time', ['txHash' => $txHash]);
                 throw new Exception('Transaction not confirmed within expected time');
             }
         } else {
@@ -244,7 +244,8 @@ class SendPrimeBridgeTransaction implements ShouldQueue
 
         Log::info('Transaction submitted successfully');
 
-        return $uniqueId; // Return unique ID to identify the transaction
+        // Return unique ID or transaction hash (if available)
+        return $uniqueId; // Here you might need to extract the actual transaction hash
     }
 
     /**
