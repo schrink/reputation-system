@@ -71,20 +71,35 @@ class SendNexusBridgeTransaction implements ShouldQueue
 
         $account = $this->util->toChecksumAddress(env('ETHEREUM_WATCH_ADDRESS'));
 
-        $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($destinationAddress, $amount, $transaction) {
+        // Check balance before proceeding
+        $this->web3->eth->getBalance($account, 'latest', function ($err, $balance) use ($account, $destinationAddress, $amount, $transaction) {
             if ($err !== null) {
-                Log::error('Failed to fetch nonce', ['error' => $err->getMessage()]);
+                Log::error('Failed to get balance', ['error' => $err->getMessage()]);
                 return;
             }
+
+            Log::info('Account balance in Wei', ['balance' => $balance->toString()]);
 
             $transaction->update([
                 'status' => 'SubmittedToDestination'
             ]);
 
-            $this->sendTransaction($nonce, $destinationAddress, $amount);
-            $transaction->update([
-                'status' => 'ExecutedOnDestination'
-            ]);
+            $this->web3->eth->getTransactionCount($account, 'latest', function ($err, $nonce) use ($balance, $destinationAddress, $amount, $transaction) {
+                if ($err !== null) {
+                    Log::error('Failed to fetch nonce', ['error' => $err->getMessage()]);
+                    return;
+                }
+
+                if ($balance->toString() < ($amount->add(new BigInteger('21000'))->multiply(new BigInteger('20000000000')))->toString()) {
+                    Log::error('Insufficient funds for transaction');
+                    return;
+                }
+
+                $this->sendTransaction($nonce, $destinationAddress, $amount);
+                $transaction->update([
+                    'status' => 'ExecutedOnDestination'
+                ]);
+            });
         });
     }
 
