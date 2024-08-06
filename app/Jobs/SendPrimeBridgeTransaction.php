@@ -8,7 +8,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Http;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Illuminate\Support\Facades\Log;
@@ -120,8 +119,8 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             // Log the correct transaction hash
             Log::info('Transaction submitted', ['txHash' => $txHash]);
 
-            // Poll for transaction confirmation
-            if ($this->waitForTransactionConfirmation($txHash)) {
+            // Poll for transaction confirmation using UTXO
+            if ($this->waitForTransactionConfirmation($destinationAddress, $amount, $txHash)) {
                 $transaction->update([
                     'status' => 'ExecutedOnDestination'
                 ]);
@@ -267,34 +266,58 @@ class SendPrimeBridgeTransaction implements ShouldQueue
         return $txHash;
     }
 
-    private function waitForTransactionConfirmation($txHash)
+    /**
+     * Wait for transaction confirmation using UTXO check.
+     *
+     * @param string $destinationAddress
+     * @param int $txOutAmount
+     * @param string $txHash
+     * @return bool
+     * @throws Exception
+     */
+    private function waitForTransactionConfirmation($destinationAddress, $txOutAmount, $txHash)
     {
-        for ($i = 0; $i < $this->maxRetries; $i++) {
-            sleep($this->retryInterval);
+        $retries = 0;
 
-            // Use a blockchain explorer API to check transaction confirmation
-            $url = "http://developers.apexfusion.org:3033/txs/$txHash"; // Replace with actual API endpoint
+        while ($retries < $this->maxRetries) {
+            // Check UTXO to see if the transaction output exists at the destination address
+            $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $destinationAddress --testnet-magic 3311 --socket-path /ipc/node.socket";
+            $process = new Process(explode(' ', $checkUtxosCommand));
+            $process->setWorkingDirectory(base_path());
+            $process->run();
 
-            $response = Http::withHeaders([
-                "Content-Type" => "application/json"
-            ])->get($url);
+            if ($process->isSuccessful()) {
+                $output = $process->getOutput();
 
-            if ($response->successful()) {
-                $responseData = $response->json();
+                // Split the output into lines and parse each line
+                $lines = explode("\n", trim($output));
+                foreach ($lines as $line) {
+                    if (strpos($line, 'lovelace') !== false) {
+                        $parts = preg_split('/\s+/', $line);
+                        $utxoTxId = $parts[0];
+                        $txIx = $parts[1];
+                        $amount = (int)$parts[2];
 
-                // Check if the transaction is confirmed
-                if (isset($responseData['status']) && $responseData['status'] === 'confirmed') {
-                    Log::info('Transaction confirmed', ['txHash' => $txHash]);
-                    return true;
+                        // Check if the txId and amount matches the expected output
+                        if ($utxoTxId === $txHash && $amount === $txOutAmount) {
+                            Log::info('Transaction confirmed', [
+                                'destinationAddress' => $destinationAddress,
+                                'amount' => $txOutAmount,
+                                'txId' => $utxoTxId,
+                                'txIx' => $txIx
+                            ]);
+                            return true;
+                        }
+                    }
                 }
-            } else {
-                Log::error('Failed to fetch transaction status', ['txHash' => $txHash, 'status' => $response->status()]);
             }
 
             Log::info('Waiting for transaction confirmation', [
                 'txHash' => $txHash,
-                'attempt' => $i + 1
+                'attempt' => $retries + 1
             ]);
+            sleep($this->retryInterval);
+            $retries++;
         }
 
         return false;
