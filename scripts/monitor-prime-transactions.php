@@ -44,22 +44,24 @@ while (true) {
                         $amount = $parsedData['fa'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
-                        BridgeTransaction::firstOrCreate(
-                            ['source_tx_hash' => $txHash],
-                            [
-                                'sender_address' => implode(',', $parsedData['s']),
-                                'receiver_addresses' => $parsedData['tx'][0]['a'][0] . $parsedData['tx'][0]['a'][1],
-                                'amount' => $amountAda,
-                                'origin_chain' => 'prime',
-                                'destination_chain' => $parsedData['d'],
-                                'status' => 'DiscoveredOnSource',
-                                'created_at' => now(),
-                                'finished_at' => null
-                            ]
-                        );
+                        if ($parsedData['d'] == 'nexus') {
+                            BridgeTransaction::firstOrCreate(
+                                ['source_tx_hash' => $txHash],
+                                [
+                                    'sender_address' => implode(',', $parsedData['s']),
+                                    'receiver_addresses' => $parsedData['tx'][0]['a'][0] . $parsedData['tx'][0]['a'][1],
+                                    'amount' => $amountAda,
+                                    'origin_chain' => 'prime',
+                                    'destination_chain' => $parsedData['d'],
+                                    'status' => 'DiscoveredOnSource',
+                                    'created_at' => now(),
+                                    'finished_at' => null
+                                ]
+                            );
 
-                        echo "New transaction metadata to $watchedAddress: $txHash\n";
-                        event(new NewPrimeTransactionDetected($txHash));
+                            echo "New transaction metadata to $watchedAddress: $txHash\n";
+                            event(new NewPrimeTransactionDetected($txHash));
+                        }
                     } else {
                         echo "Condition was not met for transaction: $txHash\n"; // Debugging line
                     }
