@@ -41,7 +41,7 @@ class BridgeController extends Controller
         }
         
         if ($senderAddress) {
-            $query->where('sender_addresses', $senderAddress);
+            $query->where('sender_address', $senderAddress);
         }
 
         if ($amountFrom) {
