@@ -20,6 +20,7 @@ class BridgeController extends Controller
         // Get filter parameters from the request
         $destinationChain = $request->input('destinationChain');
         $receiverAddress = $request->input('receiverAddress');
+        $senderAddress = $request->input('senderAddress');
         $amountFrom = $request->input('amountFrom');
         $amountTo = $request->input('amountTo');
         $originChain = $request->input('originChain');
@@ -38,9 +39,17 @@ class BridgeController extends Controller
         if ($receiverAddress) {
             $query->where('receiver_addresses', $receiverAddress);
         }
+        
+        if ($senderAddress) {
+            $query->where('sender_addresses', $senderAddress);
+        }
 
-        if ($amountFrom && $amountTo) {
-            $query->whereBetween('amount', [$amountFrom, $amountTo]);
+        if ($amountFrom) {
+            $query->where('amount','>=', $amountFrom);
+        }
+        
+        if ($amountTo) {
+            $query->where('amount','<=', $amountFrom);
         }
 
         if ($originChain) {
