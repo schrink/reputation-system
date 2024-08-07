@@ -44,12 +44,8 @@ class BridgeController extends Controller
             $query->where('sender_address', $senderAddress);
         }
 
-        if ($amountFrom) {
-            $query->where('amount','>=', $amountFrom);
-        }
-        
-        if ($amountTo) {
-            $query->where('amount','<=', $amountFrom);
+        if ($amountFrom && $amountTo) {
+            $query->whereBetween('amount', [$amountFrom, $amountTo]);
         }
 
         if ($originChain) {
