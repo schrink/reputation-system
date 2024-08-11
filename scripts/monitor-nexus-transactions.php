@@ -101,7 +101,7 @@ while (true) {
                                     ['source_tx_hash' => $tx->hash],
                                     [
                                         'sender_address' => $tx->from,
-                                        'receiver_addresses' => is_array($parsedData['destnationAddress']) ? implode(',', $parsedData['destnationAddress']) : $parsedData['destnationAddress'],
+                                        'receiver_addresses' => is_array($parsedData['destnationAddress']) ? implode('', $parsedData['destnationAddress']) : $parsedData['destnationAddress'],
                                         'amount' => hexWeiToEther($tx->value),
                                         'origin_chain' => 'nexus',
                                         'destination_chain' => $parsedData['destinationChain'],
