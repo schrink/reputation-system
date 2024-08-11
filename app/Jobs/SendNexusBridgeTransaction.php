@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\BridgeTransaction;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -65,7 +66,8 @@ class SendNexusBridgeTransaction implements ShouldQueue
             $process->mustRun();
             Log::info('Transaction sent successfully', ['output' => $process->getOutput()]);
             $transaction->update([
-                'status' => 'ExecutedOnDestination'
+                'status' => 'ExecutedOnDestination',
+                'finished_at' => now()
             ]);
         } catch (ProcessFailedException $exception) {
             Log::error('Failed to send transaction', ['error' => $exception->getMessage()]);
