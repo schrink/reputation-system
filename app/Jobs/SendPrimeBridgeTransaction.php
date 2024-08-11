@@ -123,7 +123,8 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             if ($this->waitForTransactionConfirmation($destinationAddress, $amount, $txHash)) {
                 $transaction->update([
                     'status' => 'ExecutedOnDestination',
-                    'finished_at' => now()
+                    'finished_at' => now(),
+                    'destination_tx_hash' => $txHash
                 ]);
             } else {
                 Log::error('Transaction not confirmed within expected time', ['txHash' => $txHash]);
