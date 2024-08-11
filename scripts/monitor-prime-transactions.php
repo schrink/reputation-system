@@ -48,7 +48,7 @@ while (true) {
                             BridgeTransaction::firstOrCreate(
                                 ['source_tx_hash' => $txHash],
                                 [
-                                    'sender_address' => implode(',', $parsedData['s']),
+                                    'sender_address' => implode('', $parsedData['s']),
                                     'receiver_addresses' => $parsedData['tx'][0]['a'][0] . $parsedData['tx'][0]['a'][1],
                                     'amount' => $amountAda,
                                     'origin_chain' => 'prime',
