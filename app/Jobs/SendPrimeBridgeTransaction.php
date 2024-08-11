@@ -122,7 +122,8 @@ class SendPrimeBridgeTransaction implements ShouldQueue
             // Poll for transaction confirmation using UTXO
             if ($this->waitForTransactionConfirmation($destinationAddress, $amount, $txHash)) {
                 $transaction->update([
-                    'status' => 'ExecutedOnDestination'
+                    'status' => 'ExecutedOnDestination',
+                    'finished_at' => now()
                 ]);
             } else {
                 Log::error('Transaction not confirmed within expected time', ['txHash' => $txHash]);
