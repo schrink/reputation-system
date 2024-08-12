@@ -121,7 +121,7 @@ onMounted(async () => {
             <aside
                 class="sidebar sidebar-mobile bg-slate-100 static text-base block md:hidden">
                 <div id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
-                    <span>On this page</span>
+                    <span>Other Documentation Guides</span>
                     <svg id="chevron" class="inline-block ml-2 transition-transform duration-300 mr-2" xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24"><path d="M8.707 10.707L12 14.414l3.293-3.707 1.414 1.414-4.707 4.707-4.707-4.707z"/></svg>
                 </div>
                 <ul style="height:0px" class="-ml-0.5 py-7 pl-2 space-y-8 xl:pr-16 pr-8 overflow-hidden">
