@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\DownloadController;
 
 Route::get('/', function () {
    // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
@@ -43,3 +44,10 @@ Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 
 // todo af - update this method
 Route::put('/user/testnet-ticker',[UserController::class, 'updateTestnetTicker'])->name('user.testnet-ticker.update');
+
+
+// download
+
+// Files:
+// - prime-public-testnet-tools-v4-beta-0.tar.gz
+Route::get('/download/{filename}', [DownloadController::class, 'download'])->name('download.image');
