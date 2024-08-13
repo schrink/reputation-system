@@ -41,7 +41,8 @@ while (true) {
                     echo "parsedData: " . json_encode($parsedData) . "\n"; // Debugging line
 
                     if ($parsedData) {
-                        $amount = $parsedData['fa'] ?? 0; // Assuming metadata contains amount
+                        //$amount = $parsedData['fa'] ?? 0; // Assuming metadata contains amount
+                        $amount = $parsedData['tx'][0]['m'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
                         if ($parsedData['d'] == 'nexus') {
