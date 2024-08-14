@@ -7,6 +7,7 @@ use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Slug;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Markdown;
+use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\DateTime;
@@ -65,6 +66,11 @@ class Documentation extends Resource
             Slug::make('Slug')
                 ->from('Title')
                 ->rules('required', 'max:255'),
+            Image::make('Hero Image', 'hero_image')
+                ->disk('public') // Specify the disk where the image will be stored
+                ->path('hero_images') // Optional: specify a subdirectory within the disk
+                ->prunable() // Optional: allows deleting the file if the model is deleted
+                ->rules('required', 'image', 'max:2048'), // Validation rules
             Markdown::make('Content')
                 ->withFiles('public')
                 ->rules('required')->alwaysShow(),
