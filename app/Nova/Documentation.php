@@ -13,6 +13,7 @@ use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Storage;
 
 class Documentation extends Resource
 {
@@ -67,10 +68,12 @@ class Documentation extends Resource
                 ->from('Title')
                 ->rules('required', 'max:255'),
             Image::make('Hero Image', 'hero_image')
-                ->disk('public') // Specify the disk where the image will be stored
+                ->disk('public')
                 ->path('hero_images') // Optional: specify a subdirectory within the disk
                 ->prunable() // Optional: allows deleting the file if the model is deleted
-                ->rules('required', 'image', 'max:2048'), // Validation rules
+                ->rules('image', 'max:2048')
+                ->showOnDetail() // To display on the detail view
+                ->showOnIndex(), // To display on the index view, // Validation rules
             Markdown::make('Content')
                 ->withFiles('public')
                 ->rules('required')->alwaysShow(),
