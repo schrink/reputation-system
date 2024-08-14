@@ -138,6 +138,7 @@ onMounted(async () => {
             </aside>
 
             <main class="content bg-slate-50">
+                <div v-if="doc.hero_image" :style="{ backgroundImage: `url(${doc.hero_image})` }" class="hero-image"></div>
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
             
@@ -152,6 +153,14 @@ onMounted(async () => {
 
 .content {
     flex:1;
-    padding: 1rem;
+    /* padding: 1rem; */
+}
+
+.hero-image {
+    width:100%;
+    height:170px;
+    background-repeat:no-repeat;
+    background-position: center center;
+    background-size: cover;
 }
 </style>

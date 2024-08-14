@@ -99,6 +99,9 @@ class DocumentationController extends Controller
         
         $doc->content = $crawler->html();
         
+        // TODO - this should come from the database
+        // $doc->hero_image = 'https://apexfusion.org/build/assets/manifesto-hero-bg-DxpPxDlp.webp';
+        
         return Inertia::render('Documentation/Show', [
             'doc' => $doc,
             'menu' => $menu,
