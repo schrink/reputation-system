@@ -116,10 +116,10 @@ onMounted(async () => {
 
 <template>
     <AppLayout title="Documentation">
-        <div class="documentation-container flex flex-col md:flex-row">
-            <!-- mobile version - visible below md: -->
+        <div class="documentation-container flex flex-col lg:flex-row lg:justify-between">
+            <!-- mobile version - visible below lg: -->
             <aside
-                class="sidebar sidebar-mobile bg-slate-100 static text-base block md:hidden">
+                class="sidebar sidebar-mobile bg-slate-100 text-base block lg:hidden">
                 <div id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
                     <span>Other Documentation Guides</span>
                     <svg id="chevron" class="inline-block ml-2 transition-transform duration-300 mr-2" xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24"><path d="M8.707 10.707L12 14.414l3.293-3.707 1.414 1.414-4.707 4.707-4.707-4.707z"/></svg>
@@ -129,17 +129,19 @@ onMounted(async () => {
                 </ul>
             </aside>
             
-            <!-- desktop version - visible above md: -->
+            <!-- desktop version - visible above lg: -->
             <aside
-                class="sidebar sidebar-desktop bg-slate-100 static md:sticky md:w-64 text-base lg:text-sm xl:w-72 md:h-[100vh] hidden md:block">
+                class="sidebar sidebar-desktop bg-slate-100 static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block">
                 <ul class="-ml-0.5 overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
             </aside>
+
             <main class="content bg-slate-50">
-                <div class="prose prose-stone pt-4 max-w-[958px] md:ml-auto md:mr-auto px-4" v-html="doc.content"></div>
+                <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
-            <aside class="toc-sidebar text-sm hidden md:block">
+            
+            <aside class="toc-sidebar text-sm hidden lg:block">
                 <ul v-html="doc.toc" class="mt-3 grid grid-cols-1 gap-6 "></ul>
             </aside>
         </div>
@@ -147,13 +149,9 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.documentation-container {
-    display: flex;
-}
-
 
 .content {
-    flex: 1;
+    flex:1;
     padding: 1rem;
 }
 </style>
