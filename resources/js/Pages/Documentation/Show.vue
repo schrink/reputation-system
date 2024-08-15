@@ -162,5 +162,6 @@ onMounted(async () => {
     background-repeat:no-repeat;
     background-position: center center;
     background-size: cover;
+    margin-bottom: 16px;
 }
 </style>
