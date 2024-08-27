@@ -58,6 +58,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser(User $user, array $input): void
     {
+        $isSpoRole = $input['spo'];
         $user->forceFill([
             'name' => $input['name'],
             'email' => $input['email'],
@@ -66,6 +67,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'spo' => $input['spo'],
             'developer' => $input['developer'],
             'community' => $input['community'],
+            'testnet_ticker'=> $isSpoRole ? $input['testnet_ticker'] : NULL
         ])->save();
 
         $user->sendEmailVerificationNotification();
