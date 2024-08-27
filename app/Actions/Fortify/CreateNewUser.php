@@ -21,6 +21,8 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        $isSpoRole = $input['spo'] === true;
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -33,6 +35,8 @@ class CreateNewUser implements CreatesNewUsers
             'developer' => ['boolean'],
             'community' => ['boolean'],
             'running_project' => ['nullable', 'string', 'max:255'],
+            'testnet_ticker' => $isSpoRole ? ['required', 'string','min:3','max:255','unique:users'] // if SPO, validate...
+                : ['nullable','string','max:255'], // ...otherwise just basic validation (just in case) (NULL will be added to db regardless)
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
 
@@ -48,6 +52,7 @@ class CreateNewUser implements CreatesNewUsers
             'developer' => $input['developer'],
             'community' => $input['community'],
             'running_project' => $input['running_project'],
+            'testnet_ticker' => $isSpoRole ? $input['testnet_ticker'] : NULL, // if SPO, add validated data, otherwise add NULL
         ]);
 
         Mail::to($user->email)->send(new WelcomeEmail($user));
