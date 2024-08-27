@@ -20,6 +20,7 @@ const form = useForm({
     spo: false,
     developer: false,
     community: false,
+    testnet_ticker:'',
     running_project: '',
     terms: false,
 });
@@ -150,6 +151,19 @@ const submit = () => {
                                 <InputLabel for="community" class="ml-2" value="Community"/>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- conditionaly show if user selects SPO role -->
+                    <div v-if="form.spo" class="mt-4">
+                        <InputLabel for="testnet_ticker" value="Testnet Ticker"/>
+                        <TextInput
+                            id="testnet_ticker"
+                            v-model="form.testnet_ticker"
+                            type="text"
+                            required
+                            class="mt-1 block w-full"
+                        />
+                        <InputError class="mt-2" :message="form.errors.testnet_ticker"/>
                     </div>
 
                     <div class="mt-4">

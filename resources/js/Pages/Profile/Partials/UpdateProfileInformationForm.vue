@@ -22,9 +22,12 @@ const form = useForm({
     spo: Boolean(props.user.spo),
     developer: Boolean(props.user.developer),
     community: Boolean(props.user.community),
+    testnet_ticker: props.user.testnet_ticker
 });
 
 const updateProfileInformation = () => {
+    if(!form.spo) form.testnet_ticker = '' // to visually match what is submitted in the database for testnet_ticker when spo is deselected
+
     form.put(route('user-profile-information.update'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
@@ -95,8 +98,15 @@ const updateProfileInformation = () => {
                         <InputLabel for="community" value="Community" :inline="true" class="ml-2 hover:cursor-pointer"/>
                     </div>
                 </div>
+
                 
                 <!-- <InputError :message="form.errors.role" class="mt-2" /> -->
+            </div>
+            <!-- testnet ticker -->
+            <div v-if="form.spo" class="col-span-6 sm:col-span-4">
+                <InputLabel for="testnet_ticker" value="Testnet Ticker" />
+                <TextInput id="testnet_ticker" v-model="form.testnet_ticker" type="text" required class="mt-1 block w-full" />
+                <InputError :message="form.errors.testnet_ticker" class="mt-2" />
             </div>
         </template>
 

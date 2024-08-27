@@ -6,7 +6,6 @@ import SectionBorder from '@/Components/SectionBorder.vue';
 import TwoFactorAuthenticationForm from '@/Pages/Profile/Partials/TwoFactorAuthenticationForm.vue';
 import UpdatePasswordForm from '@/Pages/Profile/Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm.vue';
-import UpdateSpoInformationForm from '@/Pages/Profile/Partials/UpdateSpoInformationForm.vue';
 
 defineProps({
     confirmsTwoFactorAuthentication: Boolean,
@@ -26,13 +25,6 @@ defineProps({
             <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
                 <div v-if="$page.props.jetstream.canUpdateProfileInformation">
                     <UpdateProfileInformationForm :user="$page.props.auth.user" />
-
-                    <SectionBorder />
-                </div>
-
-                <!-- TODO AF - double check but this (canUpdateProfileInformation should suffice) -->
-                <div v-if="$page.props.jetstream.canUpdateProfileInformation && $page.props.auth.user.spo == true">
-                    <UpdateSpoInformationForm :user="$page.props.auth.user" />
 
                     <SectionBorder />
                 </div>
