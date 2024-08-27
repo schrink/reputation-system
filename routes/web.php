@@ -42,9 +42,6 @@ Route::get('/spo/{spo}/extended', [SpoController::class, 'extended'])->name('spo
 Route::get('/documentation/{slug?}', [DocumentationController::class, 'show'])->name('docs.show');
 Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 
-// todo af - update this method
-Route::put('/user/testnet-ticker',[UserController::class, 'updateTestnetTicker'])->name('user.testnet-ticker.update');
-
 
 // download
 
