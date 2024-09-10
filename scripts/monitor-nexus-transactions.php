@@ -99,11 +99,12 @@ while (true) {
                                 echo "Amount received " . $totalAmountReceived, "\n";
 
                                 $bridgingFeeInWei = "1000001000000000000"; // make sure the frontend uses the same fee (1.00001 APEX)
-                                $minimumAmountToBridge = "1000000000000000000"; // 1 APEX minimum
+                                $minimumAmountToBridge = 1*10**18; // 1 APEX minimum
                                 echo "Bridging fee: ".$bridgingFeeInWei."\n";
 
                                 $amountToBridge = bcsub($totalAmountReceived, $bridgingFeeInWei);
-                                if(bcsub($amountToBridge, $minimumAmountToBridge) < $minimumAmountToBridge){
+                                echo "Amount to bridge: ".$amountToBridge."\n";
+                                if(bcsub($amountToBridge, $minimumAmountToBridge) < 0){
                                     echo "Insufficient funds to cover bridgeTx fee, skipping transaction.";
                                     continue; // exit iteration and proceed to next tx
                                 }
