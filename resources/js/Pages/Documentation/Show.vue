@@ -137,7 +137,7 @@ onMounted(async () => {
                 </ul>
             </aside>
 
-            <main class="content bg-slate-50">
+            <main class="content bg-slate-50 pb-10">
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
