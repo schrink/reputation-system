@@ -95,14 +95,29 @@ while (true) {
                             echo "Parsed data: " . json_encode($parsedData) . "\n";
 
                             if ($parsedData) {
-                                echo "Amount " . hexWeiToEther($tx->value), "\n";
+                                $totalAmountReceived = hexWeiToEther($tx->value);
+                                echo "Amount received " . $totalAmountReceived, "\n";
+
+                                $bridgingFeeInWei = "1000001000000000000"; // make sure the frontend uses the same fee (1.00001 APEX)
+                                $minimumAmountToBridge = 1*10**18; // 1 APEX minimum
+                                echo "Bridging fee: ".$bridgingFeeInWei."\n";
+
+                                $amountToBridge = bcsub($totalAmountReceived, $bridgingFeeInWei);
+                                echo "Amount to bridge: ".$amountToBridge."\n";
+                                if(bcsub($amountToBridge, $minimumAmountToBridge) < 0){
+                                    echo "Insufficient funds to cover bridgeTx fee, skipping transaction.";
+                                    continue; // exit iteration and proceed to next tx
+                                }
+
+                                echo "Amount to bridge ".$amountToBridge;
+
                                 echo "Saving transaction to database\n";
                                 BridgeTransaction::firstOrCreate(
                                     ['source_tx_hash' => $tx->hash],
                                     [
                                         'sender_address' => $tx->from,
                                         'receiver_addresses' => is_array($parsedData['destnationAddress']) ? implode('', $parsedData['destnationAddress']) : $parsedData['destnationAddress'],
-                                        'amount' => hexWeiToEther($tx->value),
+                                        'amount' => (string)$amountToBridge,
                                         'origin_chain' => 'nexus',
                                         'destination_chain' => $parsedData['destinationChain'],
                                         'status' => 'DiscoveredOnSource',
