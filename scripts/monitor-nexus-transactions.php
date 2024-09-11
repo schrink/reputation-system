@@ -98,7 +98,7 @@ while (true) {
                                 $totalAmountReceived = hexWeiToEther($tx->value);
                                 echo "Amount received " . $totalAmountReceived, "\n";
 
-                                $bridgingFeeInWei = "1000001000000000000"; // make sure the frontend uses the same fee (1.00001 APEX)
+                                $bridgingFeeInWei = "1000010000000000000"; // make sure the frontend uses the same fee (1.00001 APEX)
                                 $minimumAmountToBridge = 1*10**18; // 1 APEX minimum
                                 echo "Bridging fee: ".$bridgingFeeInWei."\n";
 
