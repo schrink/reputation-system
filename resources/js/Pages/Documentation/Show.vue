@@ -36,47 +36,33 @@ onMounted(async () => {
         });
     });
 
-    // finding youtube thumbnail links, and adding overlay with video play button
-    /* const ytThumbnailImages = document.querySelectorAll('img[src^="https://img.youtube.com"]')
-    ytThumbnailImages.forEach(img => {     
-        
-        // removing margin from thumbnails and adding to parent with extra classes
-        img.classList.add('mt-0','mb-0')
-        const parentElement = img.parentElement
-        parentElement.classList.add('mt-2','mb-2','relative','inline-block')
+    
+    // mobile guide menu
+    const menuToggler = document.querySelector('#on-this-page') // click on this triggers animation
+    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
+    const chevron = document.querySelector('#chevron')
 
-        // finding video title and making it a block element
-        const videoTitle = parentElement.previousElementSibling
-        if(videoTitle){
-            const display = window.getComputedStyle(videoTitle).display
-            if(display === 'inline' || display === 'inline-block'){
-                videoTitle.classList.add('block')
-            }
+    menuToggler.addEventListener("click", () => {
+        if (menu.style.height === "0px" || menu.style.height === "") {
+            menu.style.height = menu.scrollHeight + "px"; // Expand to full height
+        } else {
+            menu.style.height = "0px"; // Collapse to initial height
         }
-        
-        // creating and styling overlay with svg button inside
-        const overlay = document.createElement('div')
-        overlay.innerHTML = `
-                <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="50" cy="50" r="45" fill="currentColor" stroke="#ffffff" stroke-width="5"/>
-                    <polygon points="40,30 70,50 40,70" fill="#ffffff"/>
-                </svg>`
+        chevron.classList.toggle('rotated')
+    });
 
-        overlay.classList.add('absolute','top-0','left-0','w-full','h-full','bg-slate-500/0','hover:bg-slate-500/10','text-red-800/85','hover:text-red-700/85','flex','justify-center','items-center')
-
-        // adding overlay to the thumbnail url
-        parentElement.appendChild(overlay)
-
-    }) */
 
     // Select the anchor tags with the YouTube link
     var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
     anchors.forEach(anchor => {
         // Get the href attribute (the YouTube link)
         var youtubeUrl = anchor.getAttribute('href');
+        if(!youtubeUrl) return
         
         // Extract the video ID from the YouTube link
         var videoId = youtubeUrl.split('v=')[1];
+        if(!ampersandPosition) return
+
         var ampersandPosition = videoId.indexOf('&');
         if (ampersandPosition !== -1) {
             videoId = videoId.substring(0, ampersandPosition);
@@ -98,19 +84,6 @@ onMounted(async () => {
         anchor.parentNode.replaceChild(container, anchor);
     });
 
-    // mobile guide menu
-    const menuToggler = document.querySelector('#on-this-page') // click on this triggers animation
-    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
-    const chevron = document.querySelector('#chevron')
-
-    menuToggler.addEventListener("click", () => {
-        if (menu.style.height === "0px" || menu.style.height === "") {
-            menu.style.height = menu.scrollHeight + "px"; // Expand to full height
-        } else {
-            menu.style.height = "0px"; // Collapse to initial height
-        }
-        chevron.classList.toggle('rotated')
-    });
 });
 </script>
 
