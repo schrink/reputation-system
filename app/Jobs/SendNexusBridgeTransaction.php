@@ -64,27 +64,26 @@ class SendNexusBridgeTransaction implements ShouldQueue
 
         try {
             $process->mustRun();
-            Log::info('Transaction sent successfully', ['output' => $process->getOutput()]);
-            // Get the output from the process
-            
             $output = $process->getOutput();
+            Log::info('Transaction sent successfully', ['output' => $output]);
+            
+            $transaction->update([
+                'status' => 'ExecutedOnDestination',
+                'finished_at' => now()
+            ]);
+            
 
             // Use regex to capture the transaction hash from the specific log message
             if (preg_match('/Transaction mined:\s(\w+)/', $output, $matches)) {
                 $txHash = $matches[1];  // The transaction hash will be in the second capture group
                 echo 'Nexus Transaction Hash: ' . $txHash;
+
                 $transaction->update([
-                    'status' => 'ExecutedOnDestination',
-                    'finished_at' => now(),
                     'destinationTxHash'=>$txHash
                 ]);
                 
             } else {
                 echo 'Unable to fetch Nexus Transaction Hash';
-                $transaction->update([
-                    'status' => 'ExecutedOnDestination',
-                    'finished_at' => now()
-                ]);
             }
             
         } catch (ProcessFailedException $exception) {
