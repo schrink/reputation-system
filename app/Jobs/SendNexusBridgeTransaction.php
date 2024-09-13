@@ -70,7 +70,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
             $output = $process->getOutput();
 
             // Use regex to capture the transaction hash from the specific log message
-            if (preg_match('/Transaction mined:\s*(\w+)/', $output, $matches)) {
+            if (preg_match('/Transaction mined:(\w+)/', $output, $matches)) {
                 $txHash = $matches[1];  // The transaction hash will be in the second capture group
                 echo 'Nexus Transaction Hash: ' . $txHash;
                 $transaction->update([
