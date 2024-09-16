@@ -85,6 +85,24 @@ onMounted(async () => {
     });
 
 });
+
+function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, proportionalToScroll = true){
+    const scrollEl = document.querySelector(scrollableElementClass)
+    const el = document.querySelector(imageClass)
+    
+    if(scrollEl && el) {
+        const scrollAmount = Math.floor(scrollEl.scrollTop)
+        
+        if(proportionalToScroll){
+            const scrollablePixels = scrollEl.scrollHeight - scrollEl.clientHeight - 1;
+            const percentageScrolled = Number((scrollAmount / scrollablePixels).toFixed(2))
+            
+            el.style.transform = `rotate(${(maxDegAmount * percentageScrolled)}deg)`
+        } else {
+            el.style.transform = `rotate(${scrollAmount < maxDegAmount ? scrollAmount : maxDegAmount}deg)`
+        }
+    }
+}
 </script>
 
 <template>
@@ -104,19 +122,28 @@ onMounted(async () => {
             
             <!-- desktop version - visible above lg: -->
             <aside
-                class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block">
-                <ul class="-ml-0.5 overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
+                @scroll="()=>handleScroll('.sidebar-desktop','.sidebar-image')"
+                class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block"
+            >
+                <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
-            </aside>
 
+                <div class="sidebar-image" style="transform: rotate(0deg);"></div>
+            </aside>
+            
             <main class="content bg-slate-50 pb-10">
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
             
-            <aside class="toc-sidebar text-sm hidden lg:block">
+            <aside 
+                class="toc-sidebar text-sm hidden lg:block"
+                @scroll="()=>handleScroll('.toc-sidebar','.toc-sidebar-image',40,false)"
+            >
                 <ul v-html="doc.toc" class="mt-3 grid grid-cols-1 gap-6 "></ul>
+                
+                <div class="toc-sidebar-image" style="transform: rotate(0deg);"></div>
             </aside>
         </div>
     </AppLayout>
