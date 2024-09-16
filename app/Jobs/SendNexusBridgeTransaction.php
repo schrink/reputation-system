@@ -79,7 +79,7 @@ class SendNexusBridgeTransaction implements ShouldQueue
                 echo 'Nexus Transaction Hash: ' . $txHash;
 
                 $transaction->update([
-                    'destinationTxHash'=>$txHash
+                    'destination_tx_hash'=>$txHash
                 ]);
                 
             } else {
