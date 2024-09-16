@@ -104,9 +104,9 @@ onMounted(async () => {
             
             <!-- desktop version - visible above lg: -->
             <aside
-                class="sidebar sidebar-desktop bg-slate-100 static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block">
+                class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block">
                 <ul class="-ml-0.5 overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
-                    <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
+                    <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
             </aside>
 

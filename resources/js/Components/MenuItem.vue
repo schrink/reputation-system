@@ -8,6 +8,18 @@ const props = defineProps({
     depth: {
         type: Number,
         default: 0
+    },
+
+    // value is inherited by sub-menus
+    variant: {
+        type: String,
+        default:'light', // light|dark
+        validator: function(value) {
+        // Define allowed enum values
+            const allowedValues = ['light', 'dark'];
+            // Check if the value is one of the allowed enum values
+            return allowedValues.includes(value);
+      }
     }
 });
 
@@ -16,11 +28,20 @@ const isSelected = computed(() => window.location.pathname === props.item.value)
 
 <template>
     <li :class="`ml-${depth * 2}  mt-3 space-y-2`" v-if="item.enabled">
-        <a v-if="item.value" :href="item.value" :class="{ 'font-semibold': isSelected }"
-           class="text-slate-900 hover:text-slate-800 m-0 p-0">{{ item.name }}</a>
-        <span v-else class="font-semibold tracking-tight text-slate-900">{{ item.name }}</span>
+        <a v-if="item.value" :href="item.value" 
+            :class="{ 'font-semibold': isSelected }, variant === 'light' ? 'text-slate-900 hover:text-slate-800' : 'text-white'"
+            class="m-0 p-0">
+                {{ item.name }}
+        </a>
+
+        <span v-else 
+            class="font-semibold tracking-tight"
+            :class="variant === 'light' ? 'text-slate-900' : 'text-white'">
+                {{ item.name }}
+        </span>
+
         <ul v-if="item.children.length > 0" class="-ml-0.5  pl-0.5 ">
-            <menu-item v-for="child in item.children" :key="child.id" :item="child" :depth="depth + 1"></menu-item>
+            <menu-item :variant="variant" v-for="child in item.children" :key="child.id" :item="child" :depth="depth + 1"></menu-item>
         </ul>
     </li>
 </template>
