@@ -45,7 +45,7 @@ async function sendTransaction() {
 
     // Wait for the transaction to be mined
     const receipt = await transactionResponse.wait();
-    console.log('Transaction mined:', receipt.transactionHash); // this can be captured by the php process executing this file
+    console.log('Transaction mined:', receipt.hash); // this can be captured by the php process executing this file
 
   } catch (error) {
     console.error('Failed to send transaction:', error);
