@@ -9,6 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "algolia/algoliasearch-client-php": "^3.2",
         "based/momentum-modal": "^0.3.0",
         "codezero/laravel-stagefront": "^2.7",
         "inertiajs/inertia-laravel": "^1.0",
