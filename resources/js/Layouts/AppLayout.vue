@@ -83,7 +83,7 @@ const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
         <Banner />
 
         <div class="min-h-screen bg-background relative">
-            <nav class="bg-white/5  backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 relative z-10">
+            <nav class="bg-[#122931]  backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 relative z-10">
                 <!-- Primary Navigation Menu -->
                 <div class="mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex justify-between h-16">
@@ -539,8 +539,10 @@ const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
                 <slot />
             </main>
 
-            <footer class="max-w-7xl mx-auto footer-border px-6 lg:px-8 bg-background relative">
-
+        </div>
+        <div class="bg-[#122931]">
+            <footer class="max-w-7xl mx-auto footer-border px-6 lg:px-8 relative">
+    
                 <!-- socials -->
                 <ul class="flex justify-center text-white font-medium text-xl gap-4 mt-6 z-50 relative">
                     <li>
@@ -590,7 +592,7 @@ const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
                         </a>
                     </li>
                 </ul>
-
+    
                 <!-- other footer elements -->
                 <div class="flex flex-col md:flex-row text-sm md:justify-between justify-center items-center">
                     <div class="flex justify-center md:justify-between gap-x-3 py-5">
