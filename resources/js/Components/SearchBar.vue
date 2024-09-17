@@ -4,7 +4,6 @@ import { ref } from 'vue';
 const query = ref('')
 
 const results = ref([])
-const isTyping = ref(false)
 
 async function handleType(){
     
@@ -31,7 +30,7 @@ async function handleType(){
             <input @input="handleType" v-model="query" class="inline-block border-box w-full" type="text" name="query" placeholder="Search documentation">
         </div>
 
-        <div class="absolute w-full pr-2 pl-2 z-[50]">
+        <div class="absolute w-full pr-2 pl-2">
             <ul v-if="results.length > 0" class="w-[100%] border-box border border-slate-500">
                 <li v-for="(item,index) in results" :key="index" class="py-1 px-2 bg-white hover:bg-gray-200 transition">
                     <a :href="'/documentation/' + item.slug">
@@ -39,7 +38,7 @@ async function handleType(){
                             <span class="font-semibold text-lg">{{ item.title }}</span>
                             <span class='text-gray-500 text-xs'>{{'/' + item.slug }}</span>
                         </div>
-                        <div class='text-gray-500 text-sm'>{{ item.content }}</div>
+                        <div class='text-gray-500 text-sm' v-html="item.content"></div>
                         <!-- <div class='text-gray-500 text-sm'>Article on how to do something</div> -->
                     </a>
                 </li>

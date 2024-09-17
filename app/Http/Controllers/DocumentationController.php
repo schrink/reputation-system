@@ -139,7 +139,7 @@ class DocumentationController extends Controller
         }
 
         // Perform search using Algolia
-        $results = Documentation::search($query)->get(); // TODO - implement 'raw' to get the slug. its indexed
+        /* $results = Documentation::search($query)->get(); // TODO - implement 'raw' to get the slug. its indexed
 
         $newResults = $results->map(function($item){
             return [
@@ -149,6 +149,27 @@ class DocumentationController extends Controller
             ];
         });
 
+        return json_encode($newResults); */
+        
+        $results = Documentation::search($query)->raw(); // TODO - implement 'raw' to get the slug. its indexed
+        
+        /* echo "<pre>";
+        var_dump($results['hits']);
+        echo "</pre>";
+        return; */
+        // Loop through the hits and access the _highlightResult
+
+        $newResults = array_map(function($hit){
+            return [
+                'title'=>$hit['title'],
+                'content'=>Str::limit(
+                    $this->extractTextWithStrong(
+                        $this->stripMarkdown($hit['_highlightResult']['content']['value'])
+                    )
+                    ,200), // see if there is a way for you to display the text where there is a match, some text around it too
+                'slug'=>$hit['slug'],
+            ];
+        },$results['hits']);
         return json_encode($newResults);
     }
 
@@ -195,5 +216,18 @@ class DocumentationController extends Controller
         $text = trim($text);
     
         return $text;
+    }
+
+    protected function extractTextWithStrong($inputString) {
+        // Define the regex to match up to 4 words before the <strong> tag and the remaining string
+        $regex = '/(?:\b\w+\b\s+){0,4}(<strong>.*?<\/strong>.*)/';
+    
+        // Perform the regex match
+        if (preg_match($regex, $inputString, $matches)) {
+            // Return the full match
+            return $matches[0]; // TODO - can be improved later
+        } else {
+            $inputString;
+        }
     }
 }
