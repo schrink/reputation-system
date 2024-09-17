@@ -139,7 +139,7 @@ class DocumentationController extends Controller
         }
 
         // Perform search using Algolia
-        $results = Documentation::search($query)->get();
+        $results = Documentation::search($query)->get(); // TODO - implement 'raw' to get the slug. its indexed
 
         $newResults = $results->map(function($item){
             return [

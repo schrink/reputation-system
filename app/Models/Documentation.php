@@ -78,6 +78,7 @@ class Documentation extends Model
         return [
             'title'   => $this->limitBytes($this->title, 9000), // Limit title to 100 bytes
             'content' => $this->limitBytes($this->content, 9000), // Limit content to 500 bytes
+            'slug' => $this->slug,
         ];
     }
 
