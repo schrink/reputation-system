@@ -3,6 +3,7 @@ import { ref, onMounted, nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import MenuItem from '@/Components/MenuItem.vue';
+import SearchBar from '@/Components/SearchBar.vue';
 import hljs from 'highlight.js';
 import bash from 'highlight.js/lib/languages/bash';
 import 'highlight.js/styles/atom-one-dark.css';
@@ -133,6 +134,9 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             </aside>
             
             <main class="content bg-slate-50 pb-10">
+                
+                <SearchBar/>
+
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
