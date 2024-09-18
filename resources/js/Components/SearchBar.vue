@@ -31,11 +31,10 @@ async function handleType(){
     <div @click="setShowSearchBox(false)"
         class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center'>
 
-        <div class="w-[600px] bg-white rounded-xl overflow-hidden h-[80vh] border-box py-4">
+        <div class="w-[600px] bg-white rounded-xl overflow-hidden h-[80vh] border-box py-4" @click="(e)=>e.stopPropagation()">
             <div class="ml-4 mr-5">
                 <input 
                     @input="handleType"
-                    @click="(e)=>e.stopPropagation()" 
                     v-model="query" 
                     type="text" name="query" placeholder="Search documentation"
                     class="inline-block w-full pl-3 pr-3 py-2">
@@ -46,7 +45,7 @@ async function handleType(){
             -->
             <ul v-if="results.length > 0" class="overflow-y-auto max-h-[70vh] pt-1 ml-4">
                 <li v-for="(item,index) in results" :key="index" class="py-1 px-2 bg-white hover:bg-gray-200 transition">
-                    <a :href="'/documentation/' + item.slug" @click="(e)=>e.stopPropagation()">
+                    <a :href="'/documentation/' + item.slug">
                         <div class="flex justify-between">
                             <span class="font-semibold text-lg">{{ item.title }}</span>
                             <span class='text-gray-500 text-xs'>{{'/' + item.slug }}</span>

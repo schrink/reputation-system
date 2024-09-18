@@ -95,6 +95,14 @@ onMounted(async () => {
         anchor.parentNode.replaceChild(container, anchor);
     });
 
+
+    document.addEventListener('keydown',(e)=>{
+        console.log(e.key)
+        if(e.key === 'Escape' && showSearchBox.value === true){
+            setShowSearchBox(false)
+        }
+    })
+
 });
 
 function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, proportionalToScroll = true){
@@ -136,7 +144,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 @scroll="()=>handleScroll('.sidebar-desktop','.sidebar-image')"
                 class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block"
             >
-                <button class="ml-4" @click="setShowSearchBox(true)">Search btn</button>
+                <button class="ml-4 text-black bg-white rounded-full px-4 py-2 w-[60%] text-left" @click="setShowSearchBox(true)">Quick Search</button>
                 
                 <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
