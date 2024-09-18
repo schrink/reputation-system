@@ -11,11 +11,17 @@ onMounted(async()=>{
 })
 
 const query = ref('')
+const abortController = ref(null) // used to reference fetch requests in case we need to cancel them later (if user types new letter while waiting)
 const awaitingSearchRequest = ref(false) // is there a pending search request
 const results = ref([])
 
 async function handleType(){
-    
+    // Abort the previous request if it exists
+    if (abortController.value !== null) {
+        abortController.value.abort();
+        abortController.value = null;
+    }
+
     results.value = []
     if(query.value === '') return // no query entered, nothing to search for
         
@@ -23,11 +29,19 @@ async function handleType(){
     try {
         awaitingSearchRequest.value = true;
         
-        const res = await fetch('/api/documentation/search?query=' + query.value)
+        abortController.value = new AbortController()
+        
+        const res = await fetch('/api/documentation/search?query=' + query.value,{
+          signal: abortController.value.signal
+        })
+
         const data = await res.json()
         results.value = data;
     } catch(e){
-        console.log(e)
+        // Only log error if it is not an abort error
+        if (e.name !== 'AbortError') {
+            console.log('Fetch request failed:', e);
+        }
         results.value = []
     }
     finally{
