@@ -13,7 +13,7 @@ import CopyButtonPlugin from 'highlightjs-copy';
 const { props } = usePage();
 const doc = ref(props.doc);
 const menu = ref(props.menu);
-const showSearchBox = ref(true);
+const showSearchBox = ref(false);
 
 function setShowSearchBox(value){
     showSearchBox.value = value
@@ -98,11 +98,17 @@ onMounted(async () => {
 
     // if the searchbox is open and user presses escape, it will close
     document.addEventListener('keydown',(e)=>{
-        console.log(e.key)
         if(e.key === 'Escape' && showSearchBox.value === true){
             setShowSearchBox(false)
         }
     })
+    
+    document.addEventListener('keydown', function(event) {
+        if (event.ctrlKey && event.key === 'k' && showSearchBox.value === false) {
+            event.preventDefault(); // Prevent the default behavior (such as opening browser search)
+            setShowSearchBox(true)
+        }
+    });
 
 });
 

@@ -1,9 +1,14 @@
 <script setup>
-import { ref } from 'vue';
+import { ref,onMounted, nextTick} from 'vue';
 
 defineProps({
     setShowSearchBox: Function,
 });
+
+onMounted(async()=>{
+    nextTick()
+    document.querySelector('#documentation-search-input').focus()
+})
 
 const query = ref('')
 const awaitingSearchRequest = ref(false) // is there a pending search request
@@ -48,7 +53,8 @@ async function handleType(){
                     @input="handleType"
                     v-model="query" 
                     type="text" name="query" placeholder="Search documentation"
-                    class="inline-block w-full pl-8 pr-3 py-2 border-none relative z-20 rounded">
+                    class="inline-block w-full pl-8 pr-3 py-2 border-none relative z-20 rounded"
+                    id="documentation-search-input">
 
             </div>
 
