@@ -6,23 +6,27 @@ defineProps({
 });
 
 const query = ref('')
+const awaitingSearchRequest = ref(false) // is there a pending search request
 const results = ref([])
 
 async function handleType(){
     
-    if(query.value === ''){
-        results.value = []
-    } else {
+    results.value = []
+    if(query.value === '') return // no query entered, nothing to search for
         
-        // some search should happen here, we fetch the results and package like this array:
-        try {
-            const res = await fetch('/api/documentation/search?query=' + query.value)
+    
+    try {
+        awaitingSearchRequest.value = true;
+        
+        const res = await fetch('/api/documentation/search?query=' + query.value)
         const data = await res.json()
         results.value = data;
-        } catch(e){
-            console.log(e)
-            results.value = []
-        }
+    } catch(e){
+        console.log(e)
+        results.value = []
+    }
+    finally{
+        awaitingSearchRequest.value = false;
     }
 }
 </script>
@@ -41,6 +45,7 @@ async function handleType(){
             </div>
 
             <div class="relative flex-grow overflow-y-auto">
+                <!-- if there are matches for the search query -->
                 <ul v-if="results.length > 0" class="">
                     <li v-for="(item,index) in results" :key="index" class="bg-white hover:bg-gray-200 transition pl-2 pr-2 py-1">
                         <a :href="'/documentation/' + item.slug">
@@ -52,8 +57,20 @@ async function handleType(){
                         </a>
                     </li>
                 </ul>
+
+                <!-- if there are no results (empty array) -->
                 <div v-if="results.length <= 0 && query !== ''">
-                    <p class="text-center mt-8">No results for "<span class="italic">{{ query }}</span>"</p>
+                    <p class="text-center mt-8">
+                        <!-- ...but we're waiting for the search results: -->
+                        <span v-if="awaitingSearchRequest === true">
+                            Searching for "<span class="italic">{{ query }}</span>"...
+                        </span>
+
+                        <!-- ...but we're not waiting for search results (loaded complete, no match): -->
+                        <span v-else="awaitingSearchRequest === false">
+                            No results for "<span class="italic">{{ query }}</span>"
+                        </span>
+                    </p>
                 </div>
             </div>
 

@@ -13,7 +13,7 @@ import CopyButtonPlugin from 'highlightjs-copy';
 const { props } = usePage();
 const doc = ref(props.doc);
 const menu = ref(props.menu);
-const showSearchBox = ref(true);
+const showSearchBox = ref(false);
 
 function setShowSearchBox(value){
     showSearchBox.value = value
