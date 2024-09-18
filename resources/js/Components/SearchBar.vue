@@ -29,10 +29,10 @@ async function handleType(){
 
 <template>
     <div @click="setShowSearchBox(false)"
-        class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center'>
+        class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center xl:pt-40 xl:pb-32 xl:px-40 pt-20 pb-20'>
 
-        <div class="w-[600px] bg-white rounded-xl overflow-hidden h-[80vh] border-box py-4" @click="(e)=>e.stopPropagation()">
-            <div class="ml-4 mr-5">
+        <div class="w-[600px] bg-white rounded-xl h-[80vh] flex flex-col px-4 pt-5 pb-3" @click="(e)=>e.stopPropagation()">
+            <div class="">
                 <input 
                     @input="handleType"
                     v-model="query" 
@@ -40,25 +40,25 @@ async function handleType(){
                     class="inline-block w-full pl-3 pr-3 py-2">
             </div>
 
-            <!-- TODO - fix this height setting. 
-                Also, if there is no overflow, we should add padding of scrollbar to be there anyway
-            -->
-            <ul v-if="results.length > 0" class="overflow-y-auto max-h-[70vh] pt-1 ml-4">
-                <li v-for="(item,index) in results" :key="index" class="py-1 px-2 bg-white hover:bg-gray-200 transition">
-                    <a :href="'/documentation/' + item.slug">
-                        <div class="flex justify-between">
-                            <span class="font-semibold text-lg">{{ item.title }}</span>
-                            <span class='text-gray-500 text-xs'>{{'/' + item.slug }}</span>
-                        </div>
-                        <div class='text-gray-500 text-sm' v-html="item.content"></div>
-                        <!-- <div class='text-gray-500 text-sm'>Article on how to do something</div> -->
-                    </a>
-                </li>
-            </ul>
-
-            <div v-if="results.length <= 0 && query !== ''">
-                <p class="text-center mt-8">No results for "<span class="italic">{{ query }}</span>"</p>
+            <div class="relative flex-grow overflow-y-auto">
+                <ul v-if="results.length > 0" class="">
+                    <li v-for="(item,index) in results" :key="index" class="bg-white hover:bg-gray-200 transition pl-2 pr-2 py-1">
+                        <a :href="'/documentation/' + item.slug">
+                            <div class="flex justify-between">
+                                <span class="font-semibold text-lg">{{ item.title }}</span>
+                                <span class='text-gray-500 text-xs'>{{'/' + item.slug }}</span>
+                            </div>
+                            <div class='text-gray-500 text-sm' v-html="item.content"></div>
+                        </a>
+                    </li>
+                </ul>
+                <div v-if="results.length <= 0 && query !== ''">
+                    <p class="text-center mt-8">No results for "<span class="italic">{{ query }}</span>"</p>
+                </div>
             </div>
+
+
+            <div class="text-black pt-3 text-right">Search made by Algolia</div>
         </div>
         
     </div>
