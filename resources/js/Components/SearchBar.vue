@@ -1,8 +1,11 @@
 <script setup>
 import { ref } from 'vue';
 
-const query = ref('')
+defineProps({
+    setShowSearchBox: Function,
+});
 
+const query = ref('')
 const results = ref([])
 
 async function handleType(){
@@ -25,15 +28,25 @@ async function handleType(){
 </script>
 
 <template>
-    <div class='text-black w-full relative'>
-        <div class='pl-2 pr-2 pt-2'>
-            <input @input="handleType" v-model="query" class="inline-block border-box w-full" type="text" name="query" placeholder="Search documentation">
-        </div>
+    <div @click="setShowSearchBox(false)"
+        class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center'>
 
-        <div class="absolute w-full pr-2 pl-2">
-            <ul v-if="results.length > 0" class="w-[100%] border-box border border-slate-500">
+        <div class="w-[600px] bg-white rounded-xl overflow-hidden h-[80vh] border-box py-4">
+            <div class="ml-4 mr-5">
+                <input 
+                    @input="handleType"
+                    @click="(e)=>e.stopPropagation()" 
+                    v-model="query" 
+                    type="text" name="query" placeholder="Search documentation"
+                    class="inline-block w-full pl-3 pr-3 py-2">
+            </div>
+
+            <!-- TODO - fix this height setting. 
+                Also, if there is no overflow, we should add padding of scrollbar to be there anyway
+            -->
+            <ul v-if="results.length > 0" class="overflow-y-auto max-h-[70vh] pt-1 ml-4">
                 <li v-for="(item,index) in results" :key="index" class="py-1 px-2 bg-white hover:bg-gray-200 transition">
-                    <a :href="'/documentation/' + item.slug">
+                    <a :href="'/documentation/' + item.slug" @click="(e)=>e.stopPropagation()">
                         <div class="flex justify-between">
                             <span class="font-semibold text-lg">{{ item.title }}</span>
                             <span class='text-gray-500 text-xs'>{{'/' + item.slug }}</span>
@@ -43,7 +56,11 @@ async function handleType(){
                     </a>
                 </li>
             </ul>
-        </div>
 
+            <div v-if="results.length <= 0 && query !== ''">
+                <p class="text-center mt-8">No results for "<span class="italic">{{ query }}</span>"</p>
+            </div>
+        </div>
+        
     </div>
 </template>

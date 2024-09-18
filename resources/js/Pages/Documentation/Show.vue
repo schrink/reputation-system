@@ -13,6 +13,16 @@ import CopyButtonPlugin from 'highlightjs-copy';
 const { props } = usePage();
 const doc = ref(props.doc);
 const menu = ref(props.menu);
+const showSearchBox = ref(true);
+
+function setShowSearchBox(value){
+    showSearchBox.value = value
+    if(value === true){
+        document.querySelector('body').classList.add('overflow-hidden') // disable scroll
+    } else {
+        document.querySelector('body').classList.remove('overflow-hidden') // re-enable scroll
+    }
+}
 
 onMounted(async () => {
     await nextTick();  // Ensure the DOM is updated
@@ -126,6 +136,8 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 @scroll="()=>handleScroll('.sidebar-desktop','.sidebar-image')"
                 class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block"
             >
+                <button class="ml-4" @click="setShowSearchBox(true)">Search btn</button>
+                
                 <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
@@ -134,8 +146,8 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             </aside>
             
             <main class="content bg-slate-50 pb-10">
+                <SearchBar v-if="showSearchBox === true" :setShowSearchBox="setShowSearchBox"/>
                 
-                <SearchBar/>
 
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
