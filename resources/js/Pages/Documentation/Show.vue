@@ -145,7 +145,10 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 @scroll="()=>handleScroll('.sidebar-desktop','.sidebar-image')"
                 class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block"
             >
-                <button class="ml-4 pl-10 text-black bg-white rounded-full px-4 py-2 w-[160px] text-left" @click="setShowSearchBox(true)">Quick Search</button>
+                <button @click="setShowSearchBox(true)" class="ml-4 text-black bg-white rounded-full px-4 py-2 w-[170px] text-left flex justify-start align-center">
+                    <svg width="20" height="20" class="DocSearch-Search-Icon" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    <span class="pl-2">Quick Search</span>
+                </button>
                 
                 <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
