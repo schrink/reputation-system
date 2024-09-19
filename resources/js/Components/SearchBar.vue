@@ -14,18 +14,19 @@ const query = ref('')
 const abortController = ref(null) // used to reference fetch requests in case we need to cancel them later (if user types new letter while waiting)
 const awaitingSearchRequest = ref(false) // is there a pending search request
 const results = ref([])
-const lastFocusedLink = ref(null)
 
 async function handleType(){
     // Abort the previous request if it exists
     if (abortController.value !== null) {
         abortController.value.abort();
         abortController.value = null;
-        console.log(awaitingSearchRequest.value)
+        awaitingSearchRequest.value = false;
     }
-
+    
     results.value = []
-    if(query.value === '') return // no query entered, nothing to search for
+    if(query.value === ''){;
+        return // no query entered, nothing to search for
+    }
         
     
     try {
@@ -73,7 +74,7 @@ function focusLast(e){
 
 <template>
     <div @click="setShowSearchBox(false)"
-        class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center xl:pt-40 xl:pb-32 xl:px-40 pt-20 pb-20'>
+        class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center xl:pt-40 xl:pb-32 xl:px-40 pt-20 pb-20 px-3'>
 
         <div class="w-[600px] bg-white rounded-xl h-[80vh] flex flex-col px-4 pt-5 pb-3" @click="(e)=>e.stopPropagation()">
             <div tabindex="0" @focus="focusLast" class="opacity-0"></div> <!-- Trap backward tabbing -->
