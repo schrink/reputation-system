@@ -102,14 +102,12 @@ onMounted(async () => {
         if(e.key === 'Escape' && showSearchBox.value === true){
             setShowSearchBox(false)
         }
-    })
-    
-    document.addEventListener('keydown', function(event) {
-        if (event.ctrlKey && event.key === 'k' && showSearchBox.value === false) {
-            event.preventDefault(); // Prevent the default behavior (such as opening browser search)
+        
+        if (e.ctrlKey && e.key === 'k' && showSearchBox.value === false) {
+            e.preventDefault(); // Prevent the default behavior (such as opening browser search)
             setShowSearchBox(true)
         }
-    });
+    })
 
 });
 
