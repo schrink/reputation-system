@@ -14,6 +14,7 @@ const query = ref('')
 const abortController = ref(null) // used to reference fetch requests in case we need to cancel them later (if user types new letter while waiting)
 const awaitingSearchRequest = ref(false) // is there a pending search request
 const results = ref([])
+const lastFocusedLink = ref(null)
 
 async function handleType(){
     // Abort the previous request if it exists
@@ -48,6 +49,23 @@ async function handleType(){
         results.value = []
     }
 }
+
+function focusFirst(e){
+    e.preventDefault()
+    const el = document.querySelector('#documentation-search-input')
+    if(el){
+        el.focus();
+    }
+}
+
+function focusLast(e){
+    e.preventDefault()
+    const el = document.querySelector('#search-results-list > li:last-child > a')
+    if(el){
+        el.focus();
+    }
+}
+
 </script>
 
 <!-- algolia logo styling -->
@@ -58,6 +76,7 @@ async function handleType(){
         class='text-black w-full fixed top-0 left-0 w-full h-full bg-black bg-opacity-35 z-[500] flex items-center justify-center xl:pt-40 xl:pb-32 xl:px-40 pt-20 pb-20'>
 
         <div class="w-[600px] bg-white rounded-xl h-[80vh] flex flex-col px-4 pt-5 pb-3" @click="(e)=>e.stopPropagation()">
+            <div tabindex="0" @focus="focusLast" class="opacity-0"></div> <!-- Trap backward tabbing -->
             <div class="relative">
                 <div class="absolute z-[30] top-[12px] left-[8px]">
                     <svg v-if="awaitingSearchRequest === false" width="18" height="18" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -74,7 +93,7 @@ async function handleType(){
 
             <div class="relative flex-grow overflow-y-auto">
                 <!-- if there are matches for the search query -->
-                <ul v-if="results.length > 0" class="">
+                <ul v-if="results.length > 0" id="search-results-list">
                     <li v-for="(item,index) in results" :key="index" class="bg-white hover:bg-gray-200 transition pl-2 pr-2 py-1">
                         <a :href="'/documentation/' + item.slug">
                             <div class="flex justify-between">
@@ -85,6 +104,8 @@ async function handleType(){
                         </a>
                     </li>
                 </ul>
+
+                <div tabindex="0" @focus="focusFirst" class='opacity-0'></div> <!-- Trap forward tabbing -->
 
                 <!-- if there are no results (empty array) -->
                 <div v-if="results.length <= 0 && query !== ''">
