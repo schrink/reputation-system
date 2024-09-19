@@ -163,10 +163,6 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
     background-position: center center;
     background-size: cover;
     margin-bottom: 16px;
-<<<<<<< HEAD
-    background-color: #051D26;
-=======
     background-color: #2e2e2e;
->>>>>>> 6c4b2e760383ddf749ba800215f999df0b6d2d60
 }
 </style>
