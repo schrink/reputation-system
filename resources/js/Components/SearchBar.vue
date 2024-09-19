@@ -20,6 +20,7 @@ async function handleType(){
     if (abortController.value !== null) {
         abortController.value.abort();
         abortController.value = null;
+        console.log(awaitingSearchRequest.value)
     }
 
     results.value = []
@@ -37,15 +38,14 @@ async function handleType(){
 
         const data = await res.json()
         results.value = data;
+        awaitingSearchRequest.value = false;
     } catch(e){
         // Only log error if it is not an abort error
         if (e.name !== 'AbortError') {
             console.log('Fetch request failed:', e);
+            awaitingSearchRequest.value = false;
         }
         results.value = []
-    }
-    finally{
-        awaitingSearchRequest.value = false;
     }
 }
 </script>

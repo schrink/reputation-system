@@ -24,6 +24,20 @@ function setShowSearchBox(value){
     }
 }
 
+// mobile guide menu toggling
+function toggleDocumentationMenu(){
+    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
+    const chevron = document.querySelector('#chevron')
+
+    if (menu.style.height === "0px" || menu.style.height === "") {
+        menu.style.height = menu.scrollHeight + "px"; // Expand to full height
+    } else {
+        menu.style.height = "0px"; // Collapse to initial height
+    }
+    
+    chevron.classList.toggle('rotated')
+}
+
 onMounted(async () => {
     await nextTick();  // Ensure the DOM is updated
     // hljs.registerLanguage('bash', bash);
@@ -48,19 +62,6 @@ onMounted(async () => {
     });
 
     
-    // mobile guide menu
-    const menuToggler = document.querySelector('#on-this-page') // click on this triggers animation
-    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
-    const chevron = document.querySelector('#chevron')
-
-    menuToggler.addEventListener("click", () => {
-        if (menu.style.height === "0px" || menu.style.height === "") {
-            menu.style.height = menu.scrollHeight + "px"; // Expand to full height
-        } else {
-            menu.style.height = "0px"; // Collapse to initial height
-        }
-        chevron.classList.toggle('rotated')
-    });
 
 
     // Select the anchor tags with the YouTube link
@@ -137,7 +138,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             <!-- mobile version - visible below lg: -->
             <aside
                 class="sidebar sidebar-mobile bg-slate-100 text-base block lg:hidden">
-                <div id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
+                <div @click="toggleDocumentationMenu" id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
                     <span>Other Documentation Guides</span>
                     <svg id="chevron" class="inline-block ml-2 transition-transform duration-300 mr-2" xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24"><path d="M8.707 10.707L12 14.414l3.293-3.707 1.414 1.414-4.707 4.707-4.707-4.707z"/></svg>
                 </div>
