@@ -136,6 +136,14 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             <!-- mobile version - visible below lg: -->
             <aside
                 class="sidebar sidebar-mobile bg-slate-100 text-base block lg:hidden">
+                
+                <div>
+                    <button @click="setShowSearchBox(true)" class="absolute top-[13px] right-[60px] z-[55] text-black bg-white border border-black rounded-full px-3 pr-4 py-2 text-left flex justify-start align-center">
+                        <svg width="20" height="20" class="DocSearch-Search-Icon mt-[2px]" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        <span class="pl-2">Search Docs</span>
+                    </button>
+                </div>
+
                 <div @click="toggleDocumentationMenu" id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
                     <span>Other Documentation Guides</span>
                     <svg id="chevron" class="inline-block ml-2 transition-transform duration-300 mr-2" xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24"><path d="M8.707 10.707L12 14.414l3.293-3.707 1.414 1.414-4.707 4.707-4.707-4.707z"/></svg>
