@@ -90,8 +90,8 @@ const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
                         <div class="flex">
                             <!-- Logo -->
                             <div class="shrink-0 flex items-center">
-                                <Link :href="route('home')" @mouseenter="closeMegaMenu">
-                                <ApplicationMark class="block h-9 w-auto text-primary" />
+                                <Link tabindex="1":href="route('home')" @mouseenter="closeMegaMenu">
+                                    <ApplicationMark class="block h-9 w-auto text-primary" />
                                 </Link>
                             </div>
 
