@@ -82,6 +82,12 @@ class Documentation extends Model
         ];
     }
 
+    // Define condition for record to be searchable (indexed on algolia)
+    public function shouldBeSearchable()
+    {
+        return $this->role !== 'admin';  // If only visible to admin don't index for search
+    }
+
     /**
      * Truncate the string to fit within the given byte size.
      *
