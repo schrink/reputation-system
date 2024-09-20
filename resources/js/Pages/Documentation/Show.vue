@@ -98,7 +98,9 @@ onMounted(async () => {
 
 
     // if the searchbox is open and user presses escape, it will close
-    document.addEventListener('keydown',(e)=>{
+    
+    /* TODO - uncomment when algolia indexed */
+    /* document.addEventListener('keydown',(e)=>{
         if(e.key === 'Escape' && showSearchBox.value === true){
             setShowSearchBox(false)
         }
@@ -108,7 +110,7 @@ onMounted(async () => {
             setShowSearchBox(true)
         }
     })
-
+ */
 });
 
 function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, proportionalToScroll = true){
@@ -138,10 +140,11 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 class="sidebar sidebar-mobile bg-slate-100 text-base block lg:hidden">
                 
                 <div>
-                    <button tabindex="2" @click="setShowSearchBox(true)" class="absolute top-[13px] right-[60px] z-[55] text-black bg-white border border-black rounded-full px-3 pr-4 py-2 text-left flex justify-start align-center">
+                    <!-- todo - uncomment when algolia indexed -->
+                    <!-- <button tabindex="2" @click="setShowSearchBox(true)" class="absolute top-[13px] right-[60px] z-[55] text-black bg-white border border-black rounded-full px-3 pr-4 py-2 text-left flex justify-start align-center">
                         <svg width="20" height="20" class="DocSearch-Search-Icon mt-[2px]" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                         <span class="pl-2">Search Docs</span>
-                    </button>
+                    </button> -->
                 </div>
 
                 <button @click="toggleDocumentationMenu" id="on-this-page" class="w-full text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
@@ -158,13 +161,14 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 @scroll="()=>handleScroll('.sidebar-desktop','.sidebar-image')"
                 class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block"
             >
-                <button @click="setShowSearchBox(true)" class="ml-4 text-black bg-white min-w-[170px] rounded-full px-4 py-2 text-left flex justify-start align-center">
+                <!-- TODO - uncomment when algolia indexed -->
+                <!-- <button @click="setShowSearchBox(true)" class="ml-4 text-black bg-white min-w-[170px] rounded-full px-4 py-2 text-left flex justify-start align-center">
                     <svg width="20" height="20" class="DocSearch-Search-Icon" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                     <div>
                         <span class="pl-2">Quick Search</span>
                         <span class="ml-3">Ctrl+K</span>
                     </div>
-                </button>
+                </button> -->
                 
                 <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
@@ -174,7 +178,8 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             </aside>
             
             <main class="content bg-slate-50 pb-10">
-                <SearchBar v-if="showSearchBox === true" :setShowSearchBox="setShowSearchBox"/>
+                <!-- TODO - uncomment when algolia indexed -->
+                <!-- <SearchBar v-if="showSearchBox === true" :setShowSearchBox="setShowSearchBox"/> -->
                 
 
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
