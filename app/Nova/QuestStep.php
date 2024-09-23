@@ -42,7 +42,7 @@ class QuestStep extends Resource
                 ->nullable()
                 ->rules('nullable'),
 
-            Flexible::make('Script Parameters')
+            Flexible::make('Script Parameters', 'script_params')
                 ->addLayout('Parameter', 'parameter', [
                     Text::make('Key')
                         ->rules('required', 'max:255'),
