@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Nova;
+
+use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
+use Illuminate\Http\Request;
+use Laravel\Nova\Fields\BelongsToMany;
+use Laravel\Nova\Fields\DateTime;
+use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Text;
+use Laravel\Nova\Fields\Textarea;
+use Laravel\Nova\Fields\Number;
+use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\HasMany;
+
+use Laravel\Nova\Panel;
+use ZiffMedia\NovaSelectPlus\SelectPlus;
+
+class Quest extends Resource
+{
+    public static $model = \App\Models\Quest::class;
+
+    public static $title = 'name';
+
+    public function fields(Request $request)
+    {
+
+
+        return [
+            ID::make()->sortable(),
+            Text::make('Name')
+                ->sortable()
+                ->rules('required', 'max:255'),
+
+            Textarea::make('Description')->rules('nullable'),
+
+
+            SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
+                ->usingIndexLabel('name')
+                ->usingDetailLabel('name'),
+
+            DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
+
+
+            new Panel('Quest Management', $this->questManagementFields()),
+
+            BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
+
+
+            HasMany::make('Quest Steps', 'steps', QuestStep::class),
+
+        ];
+    }
+
+    protected function questManagementFields()
+    {
+        return [
+            Number::make('Score')->required(),
+
+
+            Text::make('YouTube Video', 'media_embed')->rules('nullable')
+                ->displayUsing(function ($value) {
+
+                    if (empty($value)) {
+                        return '';
+                    }
+                    $youtubeId = $this->extractYouTubeId($value);
+                    return '<iframe width="560" height="315" src="https://www.youtube.com/embed/' . $youtubeId . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+                })->asHtml()->hideFromIndex(),
+
+            Media::make('Media File', 'media_file')->rules('nullable')->help('Upload a video or image file for this quest.'), // Optional media field
+        ];
+    }
+
+    function extractYouTubeId($url)
+    {
+        preg_match('/[\\?\\&]v=([^\\?\\&]+)/', $url, $matches);
+        return $matches[1] ?? $url;
+    }
+}

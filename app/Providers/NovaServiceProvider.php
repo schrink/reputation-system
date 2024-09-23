@@ -2,10 +2,22 @@
 
 namespace App\Providers;
 
+use App\Nova\Quest;
+use App\Nova\QuestActivity;
+use App\Nova\QuestCategory;
+use App\Nova\QuestLabel;
+use App\Nova\QuestStep;
+use App\Nova\QuestStepCompletion;
+use App\Nova\QuestUserCompletion;
+use App\Nova\ReputationScoreCategory;
+use App\Nova\Service;
+use App\Nova\App;
+use App\Nova\AppCategory;
 use App\Nova\Dashboards\Main;
 use App\Nova\DelegationRequest;
 use App\Nova\Documentation;
 use App\Nova\FaucetRequest;
+use App\Nova\ServiceType;
 use App\Nova\Tool;
 use App\Nova\ToolCategory;
 use App\Nova\ToolTag;
@@ -57,6 +69,27 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::link('Sidebar', 'resources/nova-menus/2')
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin() || $request->user()->hasRole('docs-editor');
+                }),
+
+                MenuSection::make('App Store', [
+                    MenuItem::resource(App::class),
+                    MenuItem::resource(AppCategory::class),
+                    MenuItem::resource(Service::class),
+                    MenuItem::resource(ServiceType::class)
+                ])->icon('document-text')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+                }),
+
+                MenuSection::make('Quests', [
+                    MenuItem::resource(ReputationScoreCategory::class),
+                    MenuItem::resource(QuestActivity::class),
+                    MenuItem::resource(Quest::class),
+                    MenuItem::resource(QuestStep::class),
+                    MenuItem::resource(QuestLabel::class),
+                    MenuItem::resource(QuestUserCompletion::class),
+                    MenuItem::resource(QuestStepCompletion::class),
+                ])->icon('document-text')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
 
                 MenuSection::make('Faucet', [

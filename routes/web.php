@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\SpoController;
 use Illuminate\Foundation\Application;
@@ -10,10 +11,7 @@ use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DownloadController;
 
-Route::get('/', function () {
-   // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
-    return Inertia::render('Welcome');
-})->name('home');
+
 
 
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
@@ -48,3 +46,18 @@ Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 // Files:
 // - prime-public-testnet-tools-v4-beta-0.tar.gz
 Route::get('/download/{filename}', [DownloadController::class, 'download'])->name('download.image');
+
+
+Route::domain('apps.apex-faucet.test')->middleware(['auth', 'web'])->group(function () {
+    Route::get('/', [AppStoreController::class, 'apps'])->name('appstore.apps');
+    Route::get('/submit', [AppStoreController::class, 'submit'])->name('appstore.submit');
+    Route::get('/apps/{app}', [AppStoreController::class, 'single'])->name('apps.single');
+    Route::get('/highlights', [AppStoreController::class, 'highlights'])->name('appstore.highlights');
+    Route::get('/coming-soon', [AppStoreController::class, 'comingSoon'])->name('appstore.comingSoon');
+});
+
+
+Route::get('/', function () {
+   // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
+    return Inertia::render('Welcome');
+})->name('home');
