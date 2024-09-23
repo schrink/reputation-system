@@ -96,7 +96,7 @@ class ProcessNexusFaucetRequest implements ShouldQueue
 
             // Save raw transaction to file
             $rawTxFilePath = base_path("keys/tx_$uniqueId.raw");
-            file_put_contents($rawTxFilePath, hex2bin($txRaw));
+            file_put_contents($rawTxFilePath, hex2bin($cborJson));
 
             // Sign the transaction
             $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
