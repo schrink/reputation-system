@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Outl1ne\MenuBuilder\Models\Menu;
 use Outl1ne\MenuBuilder\Models\MenuItem;
+use Laravel\Scout\Searchable;
 
 class Documentation extends Model
 {
     use HasFactory;
+    use Searchable;
 
     protected $guarded = [];
 
@@ -68,5 +70,63 @@ class Documentation extends Model
     public function version()
     {
         return $this->belongsTo(Version::class);
+    }
+
+    // Define which fields are searchable by algolia
+    public function toSearchableArray()
+    {
+        return [
+            'title'   => $this->limitBytes($this->title, 9000), // Limit title to 100 bytes
+            'content' => $this->limitBytes($this->content, 9000), // Limit content to 500 bytes
+            'slug' => $this->slug,
+        ];
+    }
+
+    // Define condition for record to be searchable (indexed on algolia)
+    public function shouldBeSearchable()
+    {
+        return $this->role !== 'admin';  // If only visible to admin don't index for search
+    }
+
+    /**
+     * Truncate the string to fit within the given byte size.
+     *
+     * @param  string  $value
+     * @param  int     $maxBytes
+     * @return string
+     */
+    protected function limitBytes($value, $maxBytes)
+    {
+        // Convert the string to UTF-8 encoding to count bytes correctly
+        $value = mb_convert_encoding($value, 'UTF-8');
+
+        // If the string length in bytes is within the limit, return it as is
+        if (mb_strlen($value, '8bit') <= $maxBytes) {
+            return $value;
+        }
+
+        // Start with an empty string
+        $truncatedValue = '';
+        $byteCount = 0;
+
+        // Loop through the string one character at a time
+        for ($i = 0; $i < mb_strlen($value); $i++) {
+            // Get one character at a time
+            $char = mb_substr($value, $i, 1);
+
+            // Calculate the byte length of the character
+            $charBytes = mb_strlen($char, '8bit');
+
+            // If adding this character would exceed the byte limit, stop the loop
+            if ($byteCount + $charBytes > $maxBytes) {
+                break;
+            }
+
+            // Add the character to the result and increase the byte count
+            $truncatedValue .= $char;
+            $byteCount += $charBytes;
+        }
+
+        return $truncatedValue;
     }
 }
