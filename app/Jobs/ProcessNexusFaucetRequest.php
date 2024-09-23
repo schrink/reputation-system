@@ -82,6 +82,18 @@ class ProcessNexusFaucetRequest implements ShouldQueue
             $paymentSkeyPath = "$keysDir/payment.skey";
             $uniqueId = uniqid(); // Generate a unique ID for file names
 
+            $cborFormat = [
+                'type' => 'Unwitnessed Tx BabbageEra',
+                'description' => 'Ledger Cddl Format',
+                'cborHex' => $txRaw
+            ];
+
+            $cborJson = json_encode($cborFormat, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            if ($cborJson === false) {
+                Log::error('Failed to encode CBOR format', ['txRaw' => $txRaw]);
+                throw new Exception('Failed to encode CBOR format');
+            }
+
             // Save raw transaction to file
             $rawTxFilePath = base_path("keys/tx_$uniqueId.raw");
             file_put_contents($rawTxFilePath, hex2bin($txRaw));
