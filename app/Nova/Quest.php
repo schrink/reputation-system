@@ -41,7 +41,8 @@ class Quest extends Resource
 
             SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
                 ->usingIndexLabel('name')
-                ->usingDetailLabel('name'),
+                ->usingDetailLabel('name')
+                ->required(),
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
 
