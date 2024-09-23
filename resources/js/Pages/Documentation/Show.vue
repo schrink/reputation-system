@@ -174,8 +174,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             </aside>
             
             <main class="content bg-slate-50 pb-10">
-                <!-- TODO - uncomment when algolia indexed -->
-                <!-- <SearchBar v-if="showSearchBox === true" :setShowSearchBox="setShowSearchBox"/> -->
+                <SearchBar v-if="showSearchBox === true" :setShowSearchBox="setShowSearchBox"/>
                 
 
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
