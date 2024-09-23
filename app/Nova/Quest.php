@@ -60,7 +60,7 @@ class Quest extends Resource
     protected function questManagementFields()
     {
         return [
-            Number::make('Score')->required(),
+   //Number::make('Score')->required(),
 
 
             Text::make('YouTube Video', 'media_embed')->rules('nullable')
