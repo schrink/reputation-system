@@ -16,7 +16,7 @@ class FaucetController extends Controller
 {
     private function processRequestTokens($address, $isApi = false, $isNexus = false)
     {
-        if (substr($address, 0, 9) != 'addr_test') {
+        if ((substr($address, 0, 9) != 'addr_test') && !$isNexus) {
             $error = 'This is not a valid Apex Prime testnet address. Please enter a valid address!';
             return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
         }
