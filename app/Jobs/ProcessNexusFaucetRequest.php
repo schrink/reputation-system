@@ -19,7 +19,7 @@ class ProcessNexusFaucetRequest implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $faucetRequest;
-    protected $maxRetries = 20; // Max retries for checking transaction status
+    protected $maxRetries = 10; // Max retries for checking transaction status
     protected $retryInterval = 10; // Interval in seconds between retries
 
     public function __construct(FaucetRequest $faucetRequest)
