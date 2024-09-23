@@ -26,7 +26,7 @@ class FaucetController extends Controller
         try {
             $response = $client->get('http://localhost:3033/addresses/' . $address);
         } catch (RequestException $e) {
-            if ($e->getResponse()->getStatusCode() == 400) {
+            if (($e->getResponse()->getStatusCode() == 400) && !$isNexus) {
                 $error = 'Invalid address for this network or malformed address format.';
                 return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
             }
