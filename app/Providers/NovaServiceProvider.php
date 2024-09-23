@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Nova\Activity;
 use App\Nova\Quest;
 use App\Nova\QuestActivity;
 use App\Nova\QuestCategory;
@@ -85,6 +86,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestActivity::class),
                     MenuItem::resource(Quest::class),
                     MenuItem::resource(QuestStep::class),
+                    MenuItem::resource(Activity::class),
                     MenuItem::resource(QuestLabel::class),
                     MenuItem::resource(QuestUserCompletion::class),
                     MenuItem::resource(QuestStepCompletion::class),

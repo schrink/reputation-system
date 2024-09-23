@@ -35,6 +35,11 @@ class Activity extends Resource
         'id',
     ];
 
+    public static function label()
+    {
+        return 'Quest Activity Score';
+    }
+
     /**
      * Get the fields displayed by the resource.
      *
@@ -45,9 +50,9 @@ class Activity extends Resource
     {
         return [
             ID::make()->sortable(),
-            BelongsTo::make('Quest'),
-            BelongsTo::make('Quest Step', 'questSteps'),
-            Number::make('Weight'),
+            BelongsTo::make('Quest', 'quest', 'App\Nova\Quest'),
+            BelongsTo::make('Activity', 'activity', 'App\Nova\QuestActivity'),
+            Number::make('Score', 'weight'),
 
         ];
     }

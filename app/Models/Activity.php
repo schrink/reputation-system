@@ -18,8 +18,8 @@ class Activity extends Model
         return $this->belongsTo(Quest::class);
     }
 
-    public function questSteps()
+    public function activity()
     {
-        return $this->belongsTo(QuestStep::class);
+        return $this->belongsTo(QuestActivity::class, 'quest_activity_id');
     }
 }
