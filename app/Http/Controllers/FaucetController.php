@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ProcessDelegationRequest;
 use App\Jobs\ProcessFaucetRequest;
+use App\Jobs\ProcessNexusFaucetRequest;
 use App\Models\DelegationRequest;
 use App\Models\FaucetRequest;
 use GuzzleHttp\Client;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 
 class FaucetController extends Controller
 {
-    private function processRequestTokens($address, $isApi = false)
+    private function processRequestTokens($address, $isApi = false, $isNexus = false)
     {
         if (substr($address, 0, 9) != 'addr_test') {
             $error = 'This is not a valid Apex Prime testnet address. Please enter a valid address!';
@@ -64,8 +65,13 @@ class FaucetController extends Controller
             'amount' => 100 * 1000000, // 100 ADA
         ]);
 
+
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
-        ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0);
+        if ($isNexus) {
+            ProcessNexusFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0, true);
+        } else {
+            ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0);
+        }
 
         $status = 'Request submitted successfully! Transaction takes couple of minutes to complete.';
         return $isApi ? response()->json(['status' => $status]) : back()->with('status', $status);
@@ -86,7 +92,17 @@ class FaucetController extends Controller
             'address' => 'required|string',
         ]);
 
-        return $this->processRequestTokens($request->input('address'), true);
+        return $this->processRequestTokens($request->input('address'), true, false);
+    }
+
+    public function requestNexusTokensApi(Request $request)
+    {
+        $request->validate([
+            'address' => 'required|string',
+        ]);
+
+        return $this->processRequestTokens($request->input('address'), true, true);
+
     }
 
     public function delegate(Request $request)

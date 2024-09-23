@@ -17,3 +17,5 @@ Route::get('/txStatus/nexusToPrime/{transactionHash}', [BridgeController::class,
 Route::get('/bridge/transactions', [BridgeController::class, 'getTransactions']);
 
 Route::get('documentation/search',[DocumentationController::class,'search']);
+
+Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
