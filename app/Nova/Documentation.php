@@ -56,8 +56,10 @@ class Documentation extends Resource
     public function fields(NovaRequest $request)
     {
         $roles = Role::all();
-        $r = ['guest' => 'public'];
-        $r = array_merge($r, $roles->pluck('name', 'name')->toArray());
+        $r = [
+            'guest' => 'public',
+            'admin' => 'admin',
+        ];
 
         return [
             ID::make()->sortable(),

@@ -3,6 +3,7 @@ import { ref, onMounted, nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import MenuItem from '@/Components/MenuItem.vue';
+import SearchBar from '@/Components/SearchBar.vue';
 import hljs from 'highlight.js';
 import bash from 'highlight.js/lib/languages/bash';
 import 'highlight.js/styles/atom-one-dark.css';
@@ -12,6 +13,30 @@ import CopyButtonPlugin from 'highlightjs-copy';
 const { props } = usePage();
 const doc = ref(props.doc);
 const menu = ref(props.menu);
+const showSearchBox = ref(false);
+
+function setShowSearchBox(value){
+    showSearchBox.value = value
+    if(value === true){
+        document.querySelector('body').classList.add('overflow-hidden') // disable scroll
+    } else {
+        document.querySelector('body').classList.remove('overflow-hidden') // re-enable scroll
+    }
+}
+
+// mobile guide menu toggling
+function toggleDocumentationMenu(){
+    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
+    const chevron = document.querySelector('#chevron')
+
+    if (menu.style.height === "0px" || menu.style.height === "") {
+        menu.style.height = menu.scrollHeight + "px"; // Expand to full height
+    } else {
+        menu.style.height = "0px"; // Collapse to initial height
+    }
+    
+    chevron.classList.toggle('rotated')
+}
 
 onMounted(async () => {
     await nextTick();  // Ensure the DOM is updated
@@ -37,19 +62,6 @@ onMounted(async () => {
     });
 
     
-    // mobile guide menu
-    const menuToggler = document.querySelector('#on-this-page') // click on this triggers animation
-    const menu = document.querySelector(".sidebar.sidebar-mobile > ul");
-    const chevron = document.querySelector('#chevron')
-
-    menuToggler.addEventListener("click", () => {
-        if (menu.style.height === "0px" || menu.style.height === "") {
-            menu.style.height = menu.scrollHeight + "px"; // Expand to full height
-        } else {
-            menu.style.height = "0px"; // Collapse to initial height
-        }
-        chevron.classList.toggle('rotated')
-    });
 
 
     // Select the anchor tags with the YouTube link
@@ -84,6 +96,19 @@ onMounted(async () => {
         anchor.parentNode.replaceChild(container, anchor);
     });
 
+
+    // if the searchbox is open and user presses escape, it will close
+    document.addEventListener('keydown',(e)=>{
+        if(e.key === 'Escape' && showSearchBox.value === true){
+            setShowSearchBox(false)
+        }
+        
+        if (e.ctrlKey && e.key === 'k' && showSearchBox.value === false) {
+            e.preventDefault(); // Prevent the default behavior (such as opening browser search)
+            setShowSearchBox(true)
+        }
+    })
+
 });
 
 function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, proportionalToScroll = true){
@@ -111,10 +136,18 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             <!-- mobile version - visible below lg: -->
             <aside
                 class="sidebar sidebar-mobile bg-slate-100 text-base block lg:hidden">
-                <div id="on-this-page" class="text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
+                
+                <div>
+                    <button tabindex="2" @click="setShowSearchBox(true)" class="absolute top-[13px] right-[60px] z-[55] text-black bg-white border border-black rounded-full px-3 pr-4 py-2 text-left flex justify-start align-center">
+                        <svg width="20" height="20" class="DocSearch-Search-Icon mt-[2px]" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        <span class="pl-2">Search Docs</span>
+                    </button>
+                </div>
+
+                <button @click="toggleDocumentationMenu" id="on-this-page" class="w-full text-base font-semibold text-slate-900 border-b border-slate-500 hover:cursor-pointer flex justify-between items-center px-2">
                     <span>Other Documentation Guides</span>
                     <svg id="chevron" class="inline-block ml-2 transition-transform duration-300 mr-2" xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24"><path d="M8.707 10.707L12 14.414l3.293-3.707 1.414 1.414-4.707 4.707-4.707-4.707z"/></svg>
-                </div>
+                </button>
                 <ul style="height:0px" class="-ml-0.5 py-7 pl-2 space-y-8 xl:pr-16 pr-8 overflow-hidden">
                     <menu-item v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
@@ -125,6 +158,14 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 @scroll="()=>handleScroll('.sidebar-desktop','.sidebar-image')"
                 class="sidebar sidebar-desktop static lg:sticky lg:w-64 text-base lg:text-sm xl:w-72 lg:h-[100vh] min-w-[200px] hidden lg:block"
             >
+                <button @click="setShowSearchBox(true)" class="ml-4 text-black bg-white min-w-[170px] rounded-full px-4 py-2 text-left flex justify-start align-center">
+                    <svg width="20" height="20" class="DocSearch-Search-Icon" viewBox="0 0 20 20"><path d="M14.386 14.386l4.0877 4.0877-4.0877-4.0877c-2.9418 2.9419-7.7115 2.9419-10.6533 0-2.9419-2.9418-2.9419-7.7115 0-10.6533 2.9418-2.9419 7.7115-2.9419 10.6533 0 2.9419 2.9418 2.9419 7.7115 0 10.6533z" stroke="currentColor" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    <div>
+                        <span class="pl-2">Quick Search</span>
+                        <span class="ml-3">Ctrl+K</span>
+                    </div>
+                </button>
+                
                 <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
@@ -133,6 +174,9 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             </aside>
             
             <main class="content bg-slate-50 pb-10">
+                <SearchBar v-if="showSearchBox === true" :setShowSearchBox="setShowSearchBox"/>
+                
+
                 <div v-if="doc.hero_image" :style="{ backgroundImage: `url(/storage/${doc.hero_image})` }" class="hero-image"></div>
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
