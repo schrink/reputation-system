@@ -1,0 +1,56 @@
+<script setup>
+import {ref, onMounted} from 'vue';
+import {Head, Link, usePage} from '@inertiajs/vue3';
+import Wallet from "@/Components/Wallet.vue";
+import RepModal from "@/Components/RepModal.vue";
+import ApplicationMark from '@/Components/ApplicationMark.vue';
+import NavLink from '@/Components/NavLink.vue';
+
+const page = usePage();
+const showingNavigationDropdown = ref(false);
+
+const isModalOpen = ref(false);
+const hasOverlay = ref(true);
+
+const openModal = (overlay = true) => {
+    isModalOpen.value = true;
+        hasOverlay.value = overlay;
+};
+
+const closeModal = () => {
+    isModalOpen.value = false;
+};
+
+onMounted(() => {
+    window.addEventListener('open-modal', (event) => {
+        const {hasOverlay} = event.detail;
+        openModal(hasOverlay);
+    });
+});
+
+</script>
+
+<template>
+    <div>
+
+
+        <div class="hidden sm:flex sm:items-center sm:ml-6" v-if="page.props.auth">
+            <!-- Authentication Links -->
+            <div class="ml-3 relative">
+                <Link href="/profile" class="text-gray-600 hover:text-gray-800">
+                    <Wallet/>
+                </Link>
+            </div>
+        </div>
+
+        <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay">
+            <slot name="modal-content"></slot>
+        </RepModal>
+
+        <main class="py-6">
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                <slot/>
+            </div>
+        </main>
+    </div>
+</template>

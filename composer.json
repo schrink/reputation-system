@@ -27,6 +27,7 @@
         "outl1ne/nova-menu-builder": "^7.1",
         "sendgrid/sendgrid": "^8.1",
         "sereny/nova-permissions": "^1.6",
+        "simplito/elliptic-php": "^1.0",
         "spatie/laravel-medialibrary": "^11.9",
         "spatie/laravel-permission": "^6.7",
         "symfony/dom-crawler": "^7.0",

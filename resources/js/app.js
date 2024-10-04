@@ -1,5 +1,10 @@
 import './bootstrap';
+import '../css/fonts.css';
 import '../css/app.css';
+window.global = window;
+import { Buffer } from 'buffer';
+
+window.Buffer = Buffer;
 
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';

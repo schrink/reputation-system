@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
+use App\Http\Controllers\RepScoreController;
 use App\Http\Controllers\SpoController;
+use App\Http\Controllers\WalletLoginController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -56,6 +58,15 @@ Route::domain('apps.apex-faucet.test')->middleware(['auth', 'web'])->group(funct
     Route::get('/coming-soon', [AppStoreController::class, 'comingSoon'])->name('appstore.comingSoon');
 });
 
+Route::domain('rep.apex-faucet.test')->group(function () {
+    Route::get('/', [RepScoreController::class, 'index'])->name('rep.index');
+    Route::post('/login/wallet', [WalletLoginController::class, 'login']);
+    Route::group(['middleware' => ['auth', 'web']], function () {
+        Route::get('/rep', [RepScoreController::class, 'afns'])->name('rep.afns');
+    });
+});
+
+Route::post('/login/wallet', [WalletLoginController::class, 'login']);
 
 Route::get('/', function () {
    // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));

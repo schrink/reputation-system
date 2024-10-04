@@ -20,13 +20,23 @@
     },
     "dependencies": {
         "@heroicons/vue": "^2.1.4",
+        "@reown/appkit": "^1.0.6",
+        "@reown/appkit-adapter-ethers": "^1.0.6",
+        "@walletconnect/client": "^1.8.0",
+        "@walletconnect/qrcode-modal": "^1.8.0",
+        "@walletconnect/web3-provider": "^1.8.0",
+        "@web3modal/ethereum": "^2.7.1",
+        "buffer": "^6.0.3",
         "clipboard-copy": "^4.0.1",
         "dotenv": "^16.4.5",
+        "ethers": "^6.13.3",
         "floating-vue": "^5.2.2",
         "highlight.js": "^11.9.0",
         "highlightjs-copy": "^1.0.5",
         "highlightjs-line-numbers.js": "^2.8.0",
         "momentum-modal": "^0.2.2",
-        "notyf": "^3.10.0"
+        "notyf": "^3.10.0",
+        "web3-signer-provider": "^2.0.0",
+        "web3modal": "^1.9.12"
     }
 }

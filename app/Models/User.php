@@ -30,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name',
         'email',
+        'wallet_address',
         'password',
         'affiliated_entity',
         'discord_username',

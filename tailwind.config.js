@@ -17,6 +17,7 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                secondary: ['Geist', ...defaultTheme.fontFamily.sans],
                 primary: ['Montserrat'],
                 brand: ['Major Mono Display'],
             },
@@ -25,6 +26,10 @@ export default {
                 primary: "#f27b50",
                 secondary: "#1ed926",
                 tertiary: "#FCCF47",
+                rep_primary: '#F25041',
+                rep_primary_accent: '#F2C94C',
+                rep_secondary: '#F2F2F2',
+                rep_secondary_accent: '#F2F2F2',
 
             },
         },
