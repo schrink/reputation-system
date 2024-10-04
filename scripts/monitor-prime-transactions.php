@@ -19,7 +19,8 @@ $lastBlock = cache()->get('cardano_last_block_number', 7050443);
 echo "Monitoring Cardano transactions to $watchedAddress\n";
 echo "Starting from block: $lastBlock\n";
 
-while (true) {
+// disabling tx monitor for now
+while (false) {
     try {
         $currentBlock = $cardanoService->getLatestBlockNumber();
 
@@ -45,7 +46,8 @@ while (true) {
                         $amount = $parsedData['tx'][0]['m'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
-                        if ($parsedData['d'] == 'nexus' && in_array($watchedAddress, $parsedData['tx'][0]['a'])) {
+                        // TODO - check outputs to see if tx outputs include $watchedAddress, and potentially check if amount is the correct one
+                        if ($parsedData['d'] == 'nexus') {
                             BridgeTransaction::firstOrCreate(
                                 ['source_tx_hash' => $txHash],
                                 [
