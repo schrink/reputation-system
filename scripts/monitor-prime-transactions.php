@@ -19,8 +19,7 @@ $lastBlock = cache()->get('cardano_last_block_number', 7050443);
 echo "Monitoring Cardano transactions to $watchedAddress\n";
 echo "Starting from block: $lastBlock\n";
 
-// disabling tx monitor for now
-while (false) {
+while (true) {
     try {
         $currentBlock = $cardanoService->getLatestBlockNumber();
 
