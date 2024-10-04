@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted} from 'vue';
+import {ref, onMounted, inject} from 'vue';
 import {Head, Link, usePage} from '@inertiajs/vue3';
 import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
@@ -28,10 +28,14 @@ onMounted(() => {
     });
 });
 
+
+const backgroundImage = inject('backgroundImage', '')
+
+
 </script>
 
 <template>
-    <div>
+    <div :style="{ backgroundImage: `url(${backgroundImage})` }" class="bg-cover bg-center min-h-screen">
 
 
         <div class="hidden sm:flex sm:items-center sm:ml-6" v-if="page.props.auth">

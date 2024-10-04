@@ -62,7 +62,7 @@ Route::domain('rep.apex-faucet.test')->group(function () {
     Route::get('/', [RepScoreController::class, 'index'])->name('rep.index');
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::group(['middleware' => ['auth', 'web']], function () {
-        Route::get('/rep', [RepScoreController::class, 'afns'])->name('rep.afns');
+        Route::get('/afns', [RepScoreController::class, 'afns'])->name('rep.afns');
     });
 });
 

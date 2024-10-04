@@ -34,7 +34,7 @@ const connectWallet = async () => {
             });
 
             if (response.data.success) {
-                window.location.href = '/rep';  // Redirektuj korisnika nakon uspešnog logina
+                window.location.href = '/afns';  // Redirektuj korisnika nakon uspešnog logina
             }
         } else {
             alert('MetaMask is not installed. Please install MetaMask to use this feature.');
