@@ -64,8 +64,7 @@ function hexWeiToEther($hex)
 echo "Monitoring Ethereum transactions to $watchedAddress\n";
 
 // Loop to continuously monitor for new blocks
-// disabling tx monitor for now
-while (false) {
+while (true) {
     try {
         // Use a lock to ensure only one process accesses the critical section
         $lock = Cache::lock('block_monitor_lock', 10);
