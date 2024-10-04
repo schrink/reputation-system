@@ -45,7 +45,7 @@ while (true) {
                         $amount = $parsedData['tx'][0]['m'] ?? 0; // Assuming metadata contains amount
                         $amountAda = $amount / 1e6; // Convert to ADA if needed
 
-                        if ($parsedData['d'] == 'nexus') {
+                        if ($parsedData['d'] == 'nexus' && in_array($watchedAddress, $parsedData['tx'][0]['a'])) {
                             BridgeTransaction::firstOrCreate(
                                 ['source_tx_hash' => $txHash],
                                 [
