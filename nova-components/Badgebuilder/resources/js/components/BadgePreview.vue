@@ -51,6 +51,22 @@ export default {
       type: Number,
       default: 100,
     },
+    textColor: {
+      type: String,
+      default: '#FFFFFF', // Default white
+    },
+    textGlowColor: {
+      type: String,
+      default: '#FF0000', // Default red
+    },
+    textGlowAmount: {
+      type: Number,
+      default: 0,
+    },
+    textScale: {
+      type: Number,
+      default: 100,
+    },
   },
 
   computed: {
@@ -78,11 +94,18 @@ export default {
       return `badge-${this.size}`;
     },
     textStyle() {
+      const scale = (this.textScale / 100) * this.baseFontSize;
       return {
         position: 'absolute',
         left: `${this.textPosition.x}%`,
         top: `${this.textPosition.y}%`,
-        transform: 'translate(-50%, -50%)',
+        transform: `translate(-50%, -50%) scale(${this.textScale / 100})`,
+        color: this.textColor,
+        textAlign: 'center',
+        textShadow: this.textGlowAmount
+          ? `0 0 ${this.textGlowAmount}px ${this.textGlowColor}`
+          : 'none',
+        fontSize: `${scale}px`,
       };
     },
     figureStyle() {
@@ -92,6 +115,18 @@ export default {
         left: '50%',
         transform: `translate(-50%, -50%) scale(${this.figureScale / 100})`,
       };
+    },
+    baseFontSize() {
+      switch (this.size) {
+        case 'small':
+          return 8;
+        case 'medium':
+          return 16;
+        case 'large':
+          return 32;
+        default:
+          return 16;
+      }
     },
   },
 };
@@ -135,8 +170,5 @@ export default {
 
 .badge-text {
   position: absolute;
-  font-size: 1em;
-  color: #fff;
-  text-align: center;
 }
 </style>

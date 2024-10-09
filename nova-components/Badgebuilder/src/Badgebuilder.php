@@ -31,6 +31,10 @@ class Badgebuilder extends Field
                 'text_position' => $this->value['text_position'] ?? ['x' => 50, 'y' => 50],
                 'figure_position' => $this->value['figure_position'] ?? 50,
                 'figure_scale' => $this->value['figure_scale'] ?? 100,
+                'text_color' => $this->value['text_color'] ?? '#FFFFFF',
+                'text_glow_color' => $this->value['text_glow_color'] ?? '#FF0000',
+                'text_glow_amount' => $this->value['text_glow_amount'] ?? 0,
+                'text_scale' => $this->value['text_scale'] ?? 100,
             ]);
         }
     }

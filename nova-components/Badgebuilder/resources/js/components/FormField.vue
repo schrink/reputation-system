@@ -60,6 +60,33 @@
         </p>
       </div>
 
+        <!-- Text Style Controls -->
+      <div class="form-group flex flex-col">
+        <label class="form-label">{{ __('Text Color') }}:</label>
+        <input type="color" v-model="textColor" @input="updateValue" />
+
+        <label class="form-label">{{ __('Text Glow Color') }}:</label>
+        <input type="color" v-model="textGlowColor" @input="updateValue" />
+
+        <label class="form-label">{{ __('Text Glow Amount') }}:</label>
+        <input
+          type="range"
+          v-model="textGlowAmount"
+          min="0"
+          max="20"
+          @input="updateValue"
+        />
+
+        <label class="form-label">{{ __('Text Scale') }} (%):</label>
+        <input
+          type="range"
+          v-model="textScale"
+          min="50"
+          max="200"
+          @input="updateValue"
+        />
+      </div>
+
       <!-- Text Position Sliders -->
       <div class="form-group space-x-4 mt-4">
         <label class="form-label">{{ __('Text Horizontal Position') }}:</label>
@@ -114,6 +141,11 @@
           :text-position="textPosition"
           :figure-position="figurePosition"
           :figure-scale="figureScale"
+          :text-color="textColor"
+          :text-glow-color="textGlowColor"
+          :text-glow-amount="textGlowAmount"
+          :text-scale="textScale"
+          size="large"
         />
       </div>
     </template>
@@ -140,6 +172,10 @@ export default {
       textPosition: this.field.value?.text_position || { x: 50, y: 50 },
       figurePosition: this.field.value?.figure_position ?? 50,
       figureScale: this.field.value?.figure_scale ?? 100,
+      textColor: this.field.value?.text_color || '#FFFFFF',
+      textGlowColor: this.field.value?.text_glow_color || '#FF0000',
+      textGlowAmount: this.field.value?.text_glow_amount ?? 0,
+      textScale: this.field.value?.text_scale ?? 100,
       // Pagination data
       itemsPerPage: 20,
       backgroundPage: 1,
@@ -225,6 +261,10 @@ export default {
         text_position: this.textPosition,
         figure_position: this.figurePosition,
         figure_scale: this.figureScale,
+        text_color: this.textColor,
+        text_glow_color: this.textGlowColor,
+        text_glow_amount: this.textGlowAmount,
+        text_scale: this.textScale,
       };
       this.value = badgeData;
     },
