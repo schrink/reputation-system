@@ -60,7 +60,49 @@
         </p>
       </div>
 
-      <!-- Badge Preview with Text Positioning -->
+      <!-- Text Position Sliders -->
+      <div class="form-group space-x-4 mt-4">
+        <label class="form-label">{{ __('Text Horizontal Position') }}:</label>
+        <input
+          type="range"
+          v-model="textPosition.x"
+          min="0"
+          max="100"
+          @input="updateValue"
+        />
+
+        <label class="form-label">{{ __('Text Vertical Position') }}:</label>
+        <input
+          type="range"
+          v-model="textPosition.y"
+          min="0"
+          max="100"
+          @input="updateValue"
+        />
+      </div>
+
+      <!-- Figure Controls -->
+      <div class="form-group space-x-4">
+        <label class="form-label">{{ __('Figure Vertical Position') }}:</label>
+        <input
+          type="range"
+          v-model="figurePosition"
+          min="0"
+          max="100"
+          @input="updateValue"
+        />
+
+        <label class="form-label">{{ __('Figure Scale') }} (%):</label>
+        <input
+          type="range"
+          v-model="figureScale"
+          min="10"
+          max="200"
+          @input="updateValue"
+        />
+      </div>
+
+      <!-- Badge Preview -->
       <div class="badge-preview mt-4">
         <BadgePreview
           ref="badgePreview"
@@ -70,8 +112,8 @@
           :backgrounds="backgrounds"
           :figures="figures"
           :text-position="textPosition"
-          :is-text-draggable="true"
-          @update-text-position="updateTextPosition"
+          :figure-position="figurePosition"
+          :figure-scale="figureScale"
         />
       </div>
     </template>
@@ -96,6 +138,8 @@ export default {
       selectedFigure: this.field.value?.figure_id || '',
       badgeText: this.field.value?.text || '',
       textPosition: this.field.value?.text_position || { x: 50, y: 50 },
+      figurePosition: this.field.value?.figure_position ?? 50,
+      figureScale: this.field.value?.figure_scale ?? 100,
       // Pagination data
       itemsPerPage: 20,
       backgroundPage: 1,
@@ -173,17 +217,14 @@ export default {
       }
     },
 
-    updateTextPosition(position) {
-      this.textPosition = position;
-      this.updateValue();
-    },
-
     updateValue() {
       const badgeData = {
         background_id: this.selectedBackground,
         figure_id: this.selectedFigure,
         text: this.badgeText,
         text_position: this.textPosition,
+        figure_position: this.figurePosition,
+        figure_scale: this.figureScale,
       };
       this.value = badgeData;
     },

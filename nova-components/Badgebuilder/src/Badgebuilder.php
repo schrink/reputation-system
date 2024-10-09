@@ -29,6 +29,8 @@ class Badgebuilder extends Field
                 'figure' => $figure ? $figure->url : null,
                 'text' => $this->value['text'],
                 'text_position' => $this->value['text_position'] ?? ['x' => 50, 'y' => 50],
+                'figure_position' => $this->value['figure_position'] ?? 50,
+                'figure_scale' => $this->value['figure_scale'] ?? 100,
             ]);
         }
     }

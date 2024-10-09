@@ -7,7 +7,10 @@
     </div>
 
     <!-- Figure Image -->
-    <div class="badge-figure">
+    <div
+      class="badge-figure"
+      :style="figureStyle"
+    >
       <img v-if="computedFigureUrl" :src="computedFigureUrl" alt="Figure" />
     </div>
 
@@ -16,8 +19,6 @@
       class="badge-text"
       v-if="text"
       :style="textStyle"
-      @mousedown="isTextDraggable ? startDrag : null"
-      @touchstart="isTextDraggable ? startDrag : null"
     >
       {{ text }}
     </div>
@@ -42,9 +43,13 @@ export default {
       type: Object,
       default: () => ({ x: 50, y: 50 }),
     },
-    isTextDraggable: {
-      type: Boolean,
-      default: false,
+    figurePosition: {
+      type: Number,
+      default: 50,
+    },
+    figureScale: {
+      type: Number,
+      default: 100,
     },
   },
 
@@ -78,71 +83,16 @@ export default {
         left: `${this.textPosition.x}%`,
         top: `${this.textPosition.y}%`,
         transform: 'translate(-50%, -50%)',
-        cursor: this.isTextDraggable ? 'move' : 'default',
       };
     },
-  },
-
-  methods: {
-    startDrag(event) {
-      if (this.isTextDraggable) {
-        event.preventDefault();
-        this.isDragging = true;
-        this.initDrag(event);
-        document.addEventListener('mousemove', this.onDrag);
-        document.addEventListener('mouseup', this.stopDrag);
-        document.addEventListener('touchmove', this.onDrag);
-        document.addEventListener('touchend', this.stopDrag);
-      }
+    figureStyle() {
+      return {
+        position: 'absolute',
+        top: `${this.figurePosition}%`,
+        left: '50%',
+        transform: `translate(-50%, -50%) scale(${this.figureScale / 100})`,
+      };
     },
-    initDrag(event) {
-      const rect = this.$refs.badgeContainer.getBoundingClientRect();
-      if (event.touches) {
-        this.startX = event.touches[0].clientX - rect.left;
-        this.startY = event.touches[0].clientY - rect.top;
-      } else {
-        this.startX = event.clientX - rect.left;
-        this.startY = event.clientY - rect.top;
-      }
-      this.containerWidth = rect.width;
-      this.containerHeight = rect.height;
-    },
-    onDrag(event) {
-      if (!this.isDragging) return;
-      const rect = this.$refs.badgeContainer.getBoundingClientRect();
-      let clientX, clientY;
-      if (event.touches) {
-        clientX = event.touches[0].clientX;
-        clientY = event.touches[0].clientY;
-      } else {
-        clientX = event.clientX;
-        clientY = event.clientY;
-      }
-      const deltaX = clientX - rect.left;
-      const deltaY = clientY - rect.top;
-      let xPercent = (deltaX / this.containerWidth) * 100;
-      let yPercent = (deltaY / this.containerHeight) * 100;
-      xPercent = Math.max(0, Math.min(100, xPercent));
-      yPercent = Math.max(0, Math.min(100, yPercent));
-      this.$emit('update-text-position', { x: xPercent, y: yPercent });
-    },
-    stopDrag() {
-      this.isDragging = false;
-      document.removeEventListener('mousemove', this.onDrag);
-      document.removeEventListener('mouseup', this.stopDrag);
-      document.removeEventListener('touchmove', this.onDrag);
-      document.removeEventListener('touchend', this.stopDrag);
-    },
-  },
-
-  data() {
-    return {
-      isDragging: false,
-      startX: 0,
-      startY: 0,
-      containerWidth: 0,
-      containerHeight: 0,
-    };
   },
 };
 </script>
@@ -168,19 +118,19 @@ export default {
   height: 200px;
 }
 
-.badge-background img,
-.badge-figure img {
+.badge-background img {
   position: absolute;
   width: 100%;
   height: 100%;
 }
 
-.badge-figure img {
-  width: 50%;
-  height: 50%;
-  left: 25%;
-  top: 25%;
+.badge-figure {
   position: absolute;
+}
+
+.badge-figure img {
+  width: 100%;
+  height: 100%;
 }
 
 .badge-text {

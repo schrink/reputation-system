@@ -6,6 +6,8 @@
       :figure="badgeData.figure"
       :text="badgeData.text"
       :text-position="badgeData.text_position"
+      :figure-position="badgeData.figure_position"
+      :figure-scale="badgeData.figure_scale"
       size="small"
     />
   </span>
