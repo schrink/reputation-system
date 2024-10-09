@@ -1,13 +1,22 @@
 <script setup>
-import { ref, computed } from 'vue';
+import {ref, computed, reactive} from 'vue';
 import axios from 'axios';
+import {router} from '@inertiajs/vue3'
+
+const form = reactive({
+    name: ''
+})
+
+function submit() {
+    router.post('/name-service', form) // Adjust the route and field accordingly
+}
 
 // Define states for validation
-const name = ref('');
 const isValidLength = ref(false);
 const isLowercase = ref(false);
 const isValidCharacters = ref(false);
 const isNameAvailable = ref(false);
+
 
 // Validation checks
 const validateLength = (input) => input.length >= 8;
@@ -16,93 +25,151 @@ const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
 
 // Backend validation for name availability
 const checkNameAvailability = async () => {
-  try {
-    const response = await axios.post('/api/check-name', { name: name.value });
-    isNameAvailable.value = response.data.available;
-  } catch (error) {
-    isNameAvailable.value = false;
-  }
+    try {
+        const response = await axios.get('http://localhost:8888/domains/' + form.name);
+        isNameAvailable.value = response.data.data.error === 'domain_not_found';
+    } catch (error) {
+        isNameAvailable.value = false;
+    }
 };
 
 // Validate name when user types
 const validateName = () => {
-  isValidLength.value = validateLength(name.value);
-  isLowercase.value = validateLowercase(name.value);
-  isValidCharacters.value = validateCharacters(name.value);
+    isValidLength.value = validateLength(form.name);
+    isLowercase.value = validateLowercase(form.name);
+    isValidCharacters.value = validateCharacters(form.name);
 
-  // Check availability only if all frontend validations pass
-  if (isValidLength.value && isLowercase.value && isValidCharacters.value) {
-    checkNameAvailability();
-  } else {
-    isNameAvailable.value = false;
-  }
+    // Check availability only if all frontend validations pass
+    if (isValidLength.value && isLowercase.value && isValidCharacters.value) {
+        checkNameAvailability();
+    } else {
+        isNameAvailable.value = false;
+    }
 };
 
 // Check if all validations are successful
 const allValidationsPass = computed(() =>
-  isValidLength.value && isLowercase.value && isValidCharacters.value && isNameAvailable.value
+    isValidLength.value && isLowercase.value && isValidCharacters.value && isNameAvailable.value
 );
 </script>
 
 <template>
-  <div class=" mx-auto text-white">
-    <label for="apex-name" class="block text-sm font-medium">Enter your .APEX name</label>
-    <div class="relative mt-1">
-      <input
-        id="apex-name"
-        type="text"
-        v-model="name"
-        @input="validateName"
-        class="p-2 block w-full bg-[#1B1B1B] border-2 border-gray-300 rounded-md focus:ring focus:ring-blue-500 pr-16"
-        placeholder="Enter APEX name"
-      />
-      <span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 opacity-70 pointer-events-none">
+    <div class="mx-auto space-y-3">
+        <form @submit.prevent="submit">
+            <label for="apex-name" class="block text-sm font-medium">Enter your .APEX name</label>
+            <div class="relative mt-1">
+                <input
+                    id="apex-name"
+                    autocomplete="off"
+                    type="text"
+                    v-model="form.name"
+                    @input="validateName"
+                    :class="allValidationsPass ? 'focus:ring-green-500 border-green-500' : 'focus:ring-red-500'"
+                    class="p-2 text-gray-700 block w-full border-none border-gray-300 rounded-md focus:ring outline-none pr-16"
+                    placeholder="your_name_here"
+                />
+                <span
+                    class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 opacity-70 pointer-events-none">
         .apex
-      </span>
+    </span>
+            </div>
+
+            <!-- Validation messages with circular icons -->
+            <ul class="mt-3 space-y-2">
+                <li class="flex items-center">
+                    <div class="w-4 h-4 flex justify-center items-center rounded-full border"
+                    >
+                    <span v-if="isValidLength" class="text-green-500 text-xs"><svg xmlns="http://www.w3.org/2000/svg"
+                                                                                   viewBox="0 0 24 24"
+                                                                                   fill="currentColor" class="size-6">
+                  <path fill-rule="evenodd"
+                        d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                        clip-rule="evenodd"/>
+              </svg></span>
+                        <span v-else class="text-red-500 text-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                          <path fill-rule="evenodd"
+                                d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+                                clip-rule="evenodd"/>
+                        </svg>
+
+                    </span>
+                    </div>
+                    <span class="ml-2">Minimum of 8 characters</span>
+                </li>
+                <li class="flex items-center">
+                    <div class="w-4 h-4 flex justify-center items-center rounded-full border"
+                    >
+          <span v-if="isLowercase" class="text-green-500 text-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                  <path fill-rule="evenodd"
+                        d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                        clip-rule="evenodd"/>
+              </svg>
+          </span>
+                        <span v-else class="text-red-500 text-xs"><svg xmlns="http://www.w3.org/2000/svg"
+                                                                       viewBox="0 0 24 24" fill="currentColor"
+                                                                       class="size-6">
+                          <path fill-rule="evenodd"
+                                d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+                                clip-rule="evenodd"/>
+                        </svg></span>
+                    </div>
+                    <span class="ml-2">Use lowercase letters only</span>
+                </li>
+                <li class="flex items-center">
+                    <div class="w-4 h-4 flex justify-center items-center rounded-full border"
+                    >
+                    <span v-if="isValidCharacters" class="text-green-500 text-xs"><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="currentColor" class="size-6">
+                  <path fill-rule="evenodd"
+                        d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                        clip-rule="evenodd"/>
+              </svg></span>
+                        <span v-else class="text-red-500 text-xs"><svg xmlns="http://www.w3.org/2000/svg"
+                                                                       viewBox="0 0 24 24" fill="currentColor"
+                                                                       class="size-6">
+                          <path fill-rule="evenodd"
+                                d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+                                clip-rule="evenodd"/>
+                        </svg></span>
+                    </div>
+                    <span class="ml-2">Separate with underscores (_) or dashes (-)</span>
+                </li>
+                <li class="flex items-center">
+                    <div class="w-4 h-4 flex justify-center items-center rounded-full border"
+                    >
+                    <span v-if="isNameAvailable" class="text-green-500 text-xs"><svg xmlns="http://www.w3.org/2000/svg"
+                                                                                     viewBox="0 0 24 24"
+                                                                                     fill="currentColor" class="size-6">
+                  <path fill-rule="evenodd"
+                        d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                        clip-rule="evenodd"/>
+              </svg></span>
+                        <span v-else class="text-red-500 text-xs"><svg xmlns="http://www.w3.org/2000/svg"
+                                                                       viewBox="0 0 24 24" fill="currentColor"
+                                                                       class="size-6">
+                          <path fill-rule="evenodd"
+                                d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+                                clip-rule="evenodd"/>
+                        </svg></span>
+                    </div>
+                    <span class="ml-2">Name is available</span>
+                </li>
+            </ul>
+
+            <!-- Continue button, only shown when all validations pass -->
+            <div class="flex justify-end">
+                <button
+                    type="submit"
+                    v-if="allValidationsPass"
+                    class="mt-5 px-4 py-2 bg-red-500 text-white rounded-md"
+                >
+                    Continue
+                </button>
+            </div>
+        </form>
     </div>
-
-    <!-- Validation messages with circular icons -->
-    <ul class="mt-3 space-y-2">
-      <li class="flex items-center">
-        <div class="w-4 h-4 flex justify-center items-center rounded-full border"
-          :class="isValidLength ? 'bg-green-500 border-green-500' : 'bg-red-500 border-red-500'">
-          <span v-if="isValidLength" class="text-white text-xs">✔️</span>
-          <span v-else class="text-black text-xs">x</span>
-        </div>
-        <span class="ml-2">Minimum of 8 characters</span>
-      </li>
-      <li class="flex items-center">
-        <div class="w-4 h-4 flex justify-center items-center rounded-full border"
-          :class="isLowercase ? 'bg-green-500 border-green-500' : 'bg-red-500 border-red-500'">
-          <span v-if="isLowercase" class="text-white text-xs">✔️</span>
-          <span v-else class="text-white text-xs">❌</span>
-        </div>
-        <span class="ml-2">Use lowercase letters only</span>
-      </li>
-      <li class="flex items-center">
-        <div class="w-4 h-4 flex justify-center items-center rounded-full border"
-          :class="isValidCharacters ? 'bg-green-500 border-green-500' : 'bg-red-500 border-red-500'">
-          <span v-if="isValidCharacters" class="text-white text-xs">✔️</span>
-          <span v-else class="text-white text-xs">❌</span>
-        </div>
-        <span class="ml-2">Separate with underscores (_) or dashes (-)</span>
-      </li>
-      <li class="flex items-center">
-        <div class="w-4 h-4 flex justify-center items-center rounded-full border"
-          :class="isNameAvailable ? 'bg-green-500 border-green-500' : 'bg-red-500 border-red-500'">
-          <span v-if="isNameAvailable" class="text-white text-xs">✔️</span>
-          <span v-else class="text-white text-xs">❌</span>
-        </div>
-        <span class="ml-2">Name is available</span>
-      </li>
-    </ul>
-
-    <!-- Continue button, only shown when all validations pass -->
-    <button
-      v-if="allValidationsPass"
-      class="mt-5 px-4 py-2 bg-red-500 text-white rounded-md"
-    >
-      Continue
-    </button>
-  </div>
 </template>

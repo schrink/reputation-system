@@ -1,10 +1,14 @@
 <?php
+
 namespace App\Nova;
 
+use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\Color;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\Text;
+use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Resource;
 
 class ReputationScoreCategory extends Resource
@@ -25,9 +29,14 @@ class ReputationScoreCategory extends Resource
                 ->sortable()
                 ->rules('required', 'max:255'),
 
+            Textarea::make('Description')->alwaysShow(),
+
             Number::make('Weight')
                 ->sortable()
                 ->rules('required', 'numeric'),
+            Color::make('Color')->required(),
+
+            Media::make('Avatar')->rules('nullable'),
         ];
     }
 }

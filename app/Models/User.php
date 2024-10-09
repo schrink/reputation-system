@@ -30,7 +30,12 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name',
         'email',
+        'profile',
+        'profile->preferredRole',
+        'profile->bio',
         'wallet_address',
+        'afns',
+        'email_verified_at',
         'password',
         'affiliated_entity',
         'discord_username',
@@ -62,6 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $appends = [
         'profile_photo_url',
+        'formatted_address',
     ];
 
     /**
@@ -74,6 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'profile' => 'array',
         ];
     }
 
@@ -95,5 +102,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function spos()
     {
         return $this->hasMany(Spo::class);
+    }
+
+    public function getFormattedAddressAttribute()
+    {
+        return substr($this->wallet_address, 0, 6) . '...' . substr($this->wallet_address, -4);
     }
 }

@@ -18,6 +18,7 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
                 secondary: ['Geist', ...defaultTheme.fontFamily.sans],
+                mono: ['Geist Mono', ...defaultTheme.fontFamily.mono],
                 primary: ['Montserrat'],
                 brand: ['Major Mono Display'],
             },

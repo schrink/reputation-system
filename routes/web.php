@@ -5,6 +5,14 @@ use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\RepScoreController;
 use App\Http\Controllers\SpoController;
 use App\Http\Controllers\WalletLoginController;
+use App\Http\Middleware\RedirectToRepScoreLogin;
+use App\Http\Middleware\RepAuthenticate;
+use App\Http\Middleware\RepCheckUserCompletion;
+use App\Http\Middleware\RepNsRedirectLoggedToProfile;
+use App\Http\Middleware\RepRedirectIfAuthenticated;
+use App\Http\Middleware\RepRedirectIfCompleted;
+use App\Http\Middleware\RepRedirectIfLoggedToProfile;
+use App\Http\Middleware\RepRoleRedirectLoggedToProfile;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -12,8 +20,6 @@ use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DownloadController;
-
-
 
 
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
@@ -59,16 +65,36 @@ Route::domain('apps.apex-faucet.test')->middleware(['auth', 'web'])->group(funct
 });
 
 Route::domain('rep.apex-faucet.test')->group(function () {
-    Route::get('/', [RepScoreController::class, 'index'])->name('rep.index');
+    // Root route accessible to unauthenticated users
+    Route::get('/', [RepScoreController::class, 'index'])
+        ->name('rep.index')
+        ->middleware(RepRedirectIfAuthenticated::class);
+
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
-    Route::group(['middleware' => ['auth', 'web']], function () {
-        Route::get('/afns', [RepScoreController::class, 'afns'])->name('rep.afns');
+
+    // Setup routes, accessible to authenticated users who haven't completed their profile
+    Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
+        Route::get('/name-service', [RepScoreController::class, 'afns'])->name('rep.afns');
+        Route::post('/name-service', [RepScoreController::class, 'registerAfns'])->name('rep.registerAfns');
+
+        Route::get('/select-role', [RepScoreController::class, 'selectRole'])->name('rep.selectRole');
+        Route::post('/select-role', [RepScoreController::class, 'setRole'])->name('rep.setRole');
     });
+
+    // Protected routes, accessible to authenticated users with a complete profile
+    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
+        Route::get('/profile', [RepScoreController::class, 'profile'])->name('rep.profile');
+        Route::post('/profile', [RepScoreController::class, 'updateBio'])->name('rep.profile.updateBio');
+        Route::get('/quests', [RepScoreController::class, 'quests'])->name('rep.quests');
+    });
+
+    // Public route, accessible to all users
+    Route::get('/hall-of-fame', [RepScoreController::class, 'leaderboard'])->name('rep.leaderboard');
 });
 
 Route::post('/login/wallet', [WalletLoginController::class, 'login']);
 
 Route::get('/', function () {
-   // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
+    // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
     return Inertia::render('Welcome');
 })->name('home');

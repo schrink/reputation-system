@@ -13,6 +13,8 @@
         "based/momentum-modal": "^0.3.0",
         "codezero/laravel-stagefront": "^2.7",
         "ebess/advanced-nova-media-library": "^4.2",
+        "enshrined/svg-sanitize": "^0.20.0",
+        "hal8/badgebuilder": "@dev",
         "inertiajs/inertia-laravel": "^1.0",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.24",
@@ -96,6 +98,10 @@
         "nova": {
             "type": "composer",
             "url": "https://nova.laravel.com"
+        },
+        "0": {
+            "type": "path",
+            "url": "./nova-components/Badgebuilder"
         }
     }
 }

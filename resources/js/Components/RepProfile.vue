@@ -1,0 +1,291 @@
+<script setup>
+import {ref, computed, watch} from 'vue';
+import {usePage, router} from '@inertiajs/vue3';
+import RepChart from "@/Components/RepChart.vue";
+
+const page = usePage();
+const reputationScoreCategory = ref(page.props.reputationScoreCategory);
+const reputationScoreCategories = ref(page.props.categories);
+
+const hoveredSectionIndex = ref(null);
+
+const handleHoverSection = (index) => {
+    hoveredSectionIndex.value = index;
+};
+
+const handleUnhoverSection = () => {
+    hoveredSectionIndex.value = null;
+};
+
+const editingBio = ref(false);
+const errors = ref({});
+
+const profile = computed(() => page.props.auth.user.profile || {});
+
+const bio = ref(profile.value.bio ?? '');
+
+function toggleEditingBio() {
+    editingBio.value = !editingBio.value;
+}
+
+function darkenAndDesaturateColor(hex, darkenPercent, desaturatePercent) {
+    // Convert hex to HSL
+    const hsl = this.hexToHSL(hex);
+    // Decrease lightness by darkenPercent and decrease saturation by desaturatePercent
+    hsl.l = Math.max(0, hsl.l - darkenPercent);  // Darken by decreasing lightness
+    hsl.s = Math.max(0, hsl.s - desaturatePercent);  // Desaturate by decreasing saturation
+    // Convert HSL back to hex
+    return this.hslToHex(hsl.h, hsl.s, hsl.l);
+}
+
+// Convert hex color to HSL
+function hexToHSL(H) {
+    let r = 0, g = 0, b = 0;
+    if (H.length == 4) {
+        r = parseInt(H[1] + H[1], 16);
+        g = parseInt(H[2] + H[2], 16);
+        b = parseInt(H[3] + H[3], 16);
+    } else if (H.length == 7) {
+        r = parseInt(H[1] + H[2], 16);
+        g = parseInt(H[3] + H[4], 16);
+        b = parseInt(H[5] + H[6], 16);
+    }
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max != min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+            case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+            case g:
+                h = (b - r) / d + 2;
+                break;
+            case b:
+                h = (r - g) / d + 4;
+                break;
+        }
+        h /= 6;
+    }
+    return {h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100)};
+}
+
+// Convert HSL to hex color
+function hslToHex(h, s, l) {
+    s /= 100;
+    l /= 100;
+    const C = (1 - Math.abs(2 * l - 1)) * s;
+    const X = C * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - C / 2;
+    let r = 0, g = 0, b = 0;
+    if (0 <= h && h < 60) {
+        r = C;
+        g = X;
+        b = 0;
+    } else if (60 <= h && h < 120) {
+        r = X;
+        g = C;
+        b = 0;
+    } else if (120 <= h && h < 180) {
+        r = 0;
+        g = C;
+        b = X;
+    } else if (180 <= h && h < 240) {
+        r = 0;
+        g = X;
+        b = C;
+    } else if (240 <= h && h < 300) {
+        r = X;
+        g = 0;
+        b = C;
+    } else if (300 <= h && h < 360) {
+        r = C;
+        g = 0;
+        b = X;
+    }
+    r = Math.round((r + m) * 255);
+    g = Math.round((g + m) * 255);
+    b = Math.round((b + m) * 255);
+    return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
+}
+
+
+function saveBio() {
+    errors.value = {};
+    router.post('/profile', {bio: bio.value}, {
+        onSuccess: () => {
+            editingBio.value = false;
+        },
+        onError: (err) => {
+            errors.value = err;
+        }
+    });
+}
+
+function cancelEditingBio() {
+    bio.value = profile.value.bio ?? '';
+    editingBio.value = false;
+}
+
+watch(() => profile.value.bio, (newBio) => {
+    bio.value = newBio ?? '';
+});
+</script>
+
+<template>
+
+    <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm px-[70px] pb-24"
+         :style="{
+          boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
+          borderColor: reputationScoreCategory.color,
+
+        }"
+    >
+
+        <div
+            class="absolute flex justify-center left-[90px] top-[-90px] rounded-full w-[180px] h-[180px] overflow-hidden border border-1 border-[#524D4D]">
+            <img :src="reputationScoreCategory.avatar" :alt="reputationScoreCategory.name"
+                 :style="{
+                    background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${reputationScoreCategory.color_rgb}, 1))`
+                 }"
+                 class="h-[300px] pl-0 pt-4 pb-0 object-cover"/>
+        </div>
+
+        <div class="mt-36">
+            <div class="flex justify-between items-start">
+                <div>
+                    <div class="flex justify-left items-center mb-6">
+                        <h2 class="text-3xl font-mono font-bold mr-2">{{ page.props.auth.user.afns }}.apex</h2>
+                        <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
+                             :style="{
+                    background: reputationScoreCategory.color
+                }">{{ reputationScoreCategory.name }}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-start space-x-2">
+                        <p class="text-white font-mono text-sm">{{ page.props.auth.user.formatted_address }}</p>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor"
+                             class="size-4 cursor-pointer text-[#5F6368] hover:text-white transition-all">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z"/>
+                        </svg>
+
+                    </div>
+                </div>
+                <div class="text-[87px] font-medium font-secondary m-0 p-0 leading-none">
+                    4.5
+                </div>
+            </div>
+        </div>
+
+        <div class="relative bg-[#262626] mt-12 p-8 rounded-md">
+            <!-- Edit Icon -->
+            <svg
+                @click="toggleEditingBio"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-5 absolute right-[18px] top-[18px] text-[#5F6368] hover:text-white cursor-pointer transition-all"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
+                />
+            </svg>
+
+            <h2 class="text-xl font-secondary font-medium">About</h2>
+
+            <div v-if="editingBio">
+                <textarea
+                    v-model="bio"
+                    class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded p-2 text-white"
+                    :style="{borderColor: reputationScoreCategory.color,}"
+                    rows="4"
+                ></textarea>
+                <div v-if="errors.bio" class="text-red-500 mt-1">
+                    {{ errors.bio }}
+                </div>
+                <div class="mt-2 flex space-x-2">
+                    <button
+                        @click="saveBio"
+                        class="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition"
+                        :style="{
+                            background: reputationScoreCategory.color,
+
+                        }"
+                    >
+                        Save
+                    </button>
+                    <button
+                        @click="cancelEditingBio"
+                        class="px-4 py-2 bg-gray-500 text-white rounded-2xl hover:bg-gray-600 transition"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
+            <p v-else class="text-md font-secondary mt-4">{{ bio || 'No bio' }}</p>
+        </div>
+
+        <div class="flex mt-12 h-[340px] items-stretch">
+
+            <div class=" bg-[#262626] p-8 rounded-md w-2/3 mt-0 mr-2 h-full relative z-0">
+                <div class="flex justify-start">
+                    <h3 class="mr-1 font-secondary">Total Score</h3>
+
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                         stroke="currentColor"
+                         class="size-5 text-[#5F6368] hover:text-white cursor-pointer transition-all relative z-10">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
+                    </svg>
+
+
+                </div>
+                <RepChart
+                    @hover-section="handleHoverSection"
+                    @unhover-section="handleUnhoverSection"
+                    class="-mt-[120px] ml-[30px] relative z-0"
+                />
+            </div>
+
+            <div class="flex flex-wrap w-1/3 gap-2 h-full">
+                <div v-for="(category, index) in reputationScoreCategories" :key="category.id"
+                     class="relative bg-[#262626] p-8 rounded-md w-[calc(50%-0.25rem)] bg-highlight"
+                     :style="{
+                      background: hoveredSectionIndex === index ? darkenAndDesaturateColor(category.color, 10, 40) : '#262626'
+                   }"
+
+                >
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 rounded-full inline-block mr-2" :style="{
+                            background: category.color
+                        }"></span>
+                        <span class="text-white">{{ category.name }}</span>
+                    </div>
+
+                    <div class="flex justify-start items-center h-full">
+                        <div class="text-white text-3xl font-mono">2.8</div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.bg-highlight {
+    transition: background-color 0.3s ease;
+}
+</style>

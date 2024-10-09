@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Nova\Activity;
+use App\Nova\BadgeElement;
 use App\Nova\Quest;
 use App\Nova\QuestActivity;
 use App\Nova\QuestCategory;
@@ -90,6 +91,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestLabel::class),
                     MenuItem::resource(QuestUserCompletion::class),
                     MenuItem::resource(QuestStepCompletion::class),
+                    MenuItem::resource(BadgeElement::class),
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),

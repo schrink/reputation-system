@@ -11,10 +11,12 @@ const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
 const hasOverlay = ref(true);
+const hasClose = ref(true);
 
-const openModal = (overlay = true) => {
+const openModal = (overlay = true, close = true) => {
     isModalOpen.value = true;
-        hasOverlay.value = overlay;
+    hasOverlay.value = overlay;
+    hasClose.value = close;
 };
 
 const closeModal = () => {
@@ -24,7 +26,8 @@ const closeModal = () => {
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {
         const {hasOverlay} = event.detail;
-        openModal(hasOverlay);
+        const {hasClose} = event.detail;
+        openModal(hasOverlay, hasClose);
     });
 });
 
@@ -38,7 +41,7 @@ const backgroundImage = inject('backgroundImage', '')
     <div :style="{ backgroundImage: `url(${backgroundImage})` }" class="bg-cover bg-center min-h-screen">
 
 
-        <div class="hidden sm:flex sm:items-center sm:ml-6" v-if="page.props.auth">
+        <div class="hidden sm:flex sm:items-center sm:ml-6 justify-end pt-4 pr-8" v-if="page.props.auth.user">
             <!-- Authentication Links -->
             <div class="ml-3 relative">
                 <Link href="/profile" class="text-gray-600 hover:text-gray-800">
@@ -47,11 +50,11 @@ const backgroundImage = inject('backgroundImage', '')
             </div>
         </div>
 
-        <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay">
+        <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
             <slot name="modal-content"></slot>
         </RepModal>
 
-        <main class="py-6">
+        <main class="">
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
                 <slot/>
             </div>

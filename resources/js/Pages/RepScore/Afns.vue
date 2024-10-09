@@ -10,7 +10,8 @@ provide('backgroundImage', backgroundImage);
 onMounted(() => {
     window.dispatchEvent(new CustomEvent('open-modal', {
         detail: {
-            hasOverlay: false
+            hasOverlay: false,
+            hasClose: false,
         },
     }));
 });
@@ -29,7 +30,7 @@ onMounted(() => {
         <template v-slot:modal-content>
             <h2 class="text-3xl font-secondary">Create your<br>
 Apex username</h2>
-            <AfnsInput/>
+            <AfnsInput class="mt-8"/>
         </template>
     </rep-score-layout>
 </template>

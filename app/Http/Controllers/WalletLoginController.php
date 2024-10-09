@@ -21,7 +21,7 @@ class WalletLoginController extends Controller
         if ($this->verifySignature($message, $signature, $address)) {
 
             $request->validate([
-                'wallet_address' => ['required', 'string', 'max:255', 'unique:users'],
+                'wallet_address' => ['required', 'string', 'max:255'],
             ]);
 
             $user = User::firstOrCreate(

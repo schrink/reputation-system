@@ -3,6 +3,7 @@
 namespace App\Nova;
 
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
+use Hal8\Badgebuilder\Badgebuilder;
 use Illuminate\Http\Request;
 use Laravel\Nova\Fields\BelongsToMany;
 use Laravel\Nova\Fields\DateTime;
@@ -45,6 +46,8 @@ class Quest extends Resource
                 ->required(),
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
+
+            Badgebuilder::make('Badge')->rules('nullable'),
 
 
             new Panel('Quest Management', $this->questManagementFields()),

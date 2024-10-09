@@ -11,10 +11,11 @@ class Quest extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['name', 'description', 'score', 'media_embed', 'expiry_date'];
+    protected $fillable = ['name', 'description', 'score', 'media_embed', 'expiry_date', 'badge'];
 
     protected $casts = [
         'expiry_date' => 'datetime',
+        'badge' => 'array'
     ];
 
     public function reputationScoreCategory()

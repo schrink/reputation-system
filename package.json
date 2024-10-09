@@ -3,7 +3,11 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "build-badgebuilder": "cd nova-components/Badgebuilder && npm run dev",
+        "build-badgebuilder-prod": "cd nova-components/Badgebuilder && npm run prod",
+        "build-acme": "cd nova-components/Acme && npm run dev",
+        "build-acme-prod": "cd nova-components/Acme && npm run prod"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^1.0.14",
@@ -29,6 +33,7 @@
         "buffer": "^6.0.3",
         "clipboard-copy": "^4.0.1",
         "dotenv": "^16.4.5",
+        "echarts": "^5.5.1",
         "ethers": "^6.13.3",
         "floating-vue": "^5.2.2",
         "highlight.js": "^11.9.0",
@@ -36,6 +41,8 @@
         "highlightjs-line-numbers.js": "^2.8.0",
         "momentum-modal": "^0.2.2",
         "notyf": "^3.10.0",
+        "vue-echarts": "^7.0.3",
+        "vue3-jazzicon": "^0.1.4",
         "web3-signer-provider": "^2.0.0",
         "web3modal": "^1.9.12"
     }

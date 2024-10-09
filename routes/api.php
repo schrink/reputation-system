@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BadgeElementController;
 use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
@@ -15,6 +16,7 @@ Route::post('/faucet', [FaucetController::class, 'requestTokensApi']);
 Route::get('/txStatus/primeToNexus/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
 Route::get('/txStatus/nexusToPrime/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
 Route::get('/bridge/transactions', [BridgeController::class, 'getTransactions']);
+Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements']);
 
 Route::get('documentation/search',[DocumentationController::class,'search']);
 
