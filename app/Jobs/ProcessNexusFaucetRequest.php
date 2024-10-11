@@ -47,12 +47,8 @@ class ProcessNexusFaucetRequest implements ShouldQueue
                 'bridgingFee' => 1000010, // Example fee, adjust as needed
                 'destinationChain' => 'nexus',
                 'originChain' => 'prime',
-                'receivers' => [
-                    [
-                        'address' => $address,
-                        'amount' => $amount
-                    ]
-                ],
+                'address' => $address,
+                'amount' => $amount,
                 'senderAddress' => $paymentAddress
             ];
 
