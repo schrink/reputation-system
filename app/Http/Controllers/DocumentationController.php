@@ -16,6 +16,7 @@ use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
 use Symfony\Component\DomCrawler\Crawler;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class DocumentationController extends Controller
 {
@@ -28,6 +29,17 @@ class DocumentationController extends Controller
         } else {
             $doc = Documentation::where('slug', $slug)->firstOrFail();
         }
+        
+        // checking if user has permission
+        if($doc['role'] === 'admin'){
+            $user = Auth::user();
+            // if no user, or user not not admin nor superadmin
+            if(!$user
+                || (!$user->isAdmin() && !$user->isSuperAdmin())){
+              return abort(403);
+            }
+        }
+
         // Fetch the menu structure (you may need to adjust this based on your Nova menu setup)
         $menu = nova_get_menu_by_slug('docs');
 
