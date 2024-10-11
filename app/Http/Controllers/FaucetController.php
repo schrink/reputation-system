@@ -97,7 +97,7 @@ class FaucetController extends Controller
 
     public function requestNexusTokensApi(Request $request)
     {
-        return $request->all();
+
         $request->validate([
             'address' => 'required|string',
         ]);
