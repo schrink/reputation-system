@@ -57,7 +57,7 @@ class ProcessNexusFaucetRequest implements ShouldQueue
             ];
 
             // Send POST request to external API
-            $response = Http::post('https://web-api-bridge.ethernal.tech/transaction/createBridgingTransaction', $payload);
+            $response = Http::post('https://web-api-bridge.ethernal.tech/transaction/createCardano', $payload);
 
             if ($response->failed()) {
                 Log::error('Failed to get raw transaction from external service', ['response' => $response->body()]);
