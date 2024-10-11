@@ -182,9 +182,9 @@ const leave = (el, done) => {
                                 Claim
                             </button>
                             <!-- Conditional rendering of modal content slot -->
-                            <template v-if="isModalOpen" #modal-content>
-                                <slot name="modal-content"></slot>
-                            </template>
+<!--                            <template v-if="isModalOpen" #modal-content>-->
+<!--                                <slot name="modal-content"></slot>-->
+<!--                            </template>-->
                         </div>
                         <div
                             class="absolute bottom-0 h-px bg-[#353535]"
