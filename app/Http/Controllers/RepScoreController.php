@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BadgeElement;
+use App\Models\Quest;
 use App\Models\ReputationScoreCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,20 +26,107 @@ class RepScoreController extends Controller
         ]);
     }
 
-     public function quests()
-    {
-        $user = Auth::user();
-        $reputationScoreCategory = ReputationScoreCategory::find($user->profile['preferredRole']);
-        $rgbColor = $this->hexToRgb($reputationScoreCategory->color);
-        $reputationScoreCategory->color_rgb = $rgbColor;
+    public function quests()
+{
+    $user = Auth::user();
+    $userId = $user->id;
+    $reputationScoreCategory = ReputationScoreCategory::find($user->profile['preferredRole']);
+    $rgbColor = $this->hexToRgb($reputationScoreCategory->color);
+    $reputationScoreCategory->color_rgb = $rgbColor;
 
-        return Inertia::render('RepScore/Quests', [
-            'title' => 'Quests',
-            'reputationScoreCategory' => $reputationScoreCategory
-        ]);
-    }
+    // Collect all badge element IDs needed
+    $badgeElementIds = [];
 
-     public function leaderboard()
+    $quests = Quest::query()
+        ->whereDoesntHave('userCompletions', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
+        })
+        ->with([
+            'steps' => function ($query) use ($userId) {
+                $query->with(['stepCompletions' => function ($q) use ($userId) {
+                    $q->where('user_id', $userId);
+                }]);
+            },
+            'questActivities.reputationScoreCategory',
+        ])
+        ->get()
+        ->each(function ($quest) use (&$badgeElementIds) {
+            if ($quest->badge) {
+                $badgeElementIds[] = $quest->badge['background_id'] ?? null;
+                $badgeElementIds[] = $quest->badge['figure_id'] ?? null;
+            }
+        });
+
+    // Remove nulls and get unique IDs
+    $badgeElementIds = array_filter(array_unique($badgeElementIds));
+
+    // Fetch all needed badge elements in one query
+    $badgeElements = BadgeElement::whereIn('id', $badgeElementIds)->get()->keyBy('id');
+
+    // Now process quests and prepare badge data
+    $quests = $quests->flatMap(function ($quest) use ($userId, $badgeElements) {
+        $isQuestFinished = $quest->steps->every(function ($step) {
+            // A quest is finished if all steps have been completed by the user
+            return $step->stepCompletions->isNotEmpty();
+        });
+
+        // Process the badge data
+        $badgeData = $quest->badge;
+
+
+        if ($badgeData) {
+            // Resolve background and figure IDs to URLs
+            $background = $badgeElements->get($badgeData['background_id']);
+            $figure = $badgeElements->get($badgeData['figure_id']);
+
+            $badgeData['background'] = $background ? $background->url : null;
+            $badgeData['figure'] = $figure ? $figure->url : null;
+            $badgeData['figure_position'] = (int) $badgeData['figure_position'];
+            $badgeData['text_scale'] = (int) $badgeData['text_scale'];
+            $badgeData['text_glow_amount'] = (int) $badgeData['text_glow_amount'];
+            $badgeData['figure_scale'] = (int) $badgeData['figure_scale'];
+
+            // Remove the IDs as they are no longer needed
+            unset($badgeData['background_id'], $badgeData['figure_id']);
+        }
+
+        return $quest->questActivities->map(function ($activity) use ($quest, $isQuestFinished, $badgeData) {
+            return [
+                'id' => $quest->id,
+                'title' => $quest->name,
+                'description' => $quest->description,
+                'points' => $activity->pivot->weight,
+                'activity_id' => $activity->id,
+                'activity_name' => $activity->name,
+                'badge' => $badgeData,
+                'category' => [
+                    'id' => $activity->reputationScoreCategory->id,
+                    'name' => $activity->reputationScoreCategory->name,
+                    'description' => $activity->reputationScoreCategory->description,
+                    'identifier' => $activity->reputationScoreCategory->identifier,
+                    'color' => $activity->reputationScoreCategory->color,
+                    'weight' => $activity->reputationScoreCategory->weight,
+                ],
+                'finished' => $isQuestFinished, // Indicates if the entire quest is finished
+                'steps' => $quest->steps->map(function ($step) {
+                    return [
+                        'step_id' => $step->id,
+                        'title' => $step->name,
+                        'finished' => $step->stepCompletions->isNotEmpty(),
+                    ];
+                }),
+            ];
+        });
+    });
+
+    return Inertia::render('RepScore/Quests', [
+        'title' => 'Quests',
+        'reputationScoreCategory' => $reputationScoreCategory,
+        'quests' => $quests,
+    ]);
+}
+
+    public function leaderboard()
     {
 
         $user = Auth::user();
@@ -50,6 +139,7 @@ class RepScoreController extends Controller
             'reputationScoreCategory' => $reputationScoreCategory
         ]);
     }
+
     public function registerAfns(Request $request)
     {
         // Validate the input
@@ -78,7 +168,7 @@ class RepScoreController extends Controller
             $user->afns = $domainName;
             $user->save();
 
-                return redirect()->route('rep.selectRole')->with('success', 'Domain registered successfully.');
+            return redirect()->route('rep.selectRole')->with('success', 'Domain registered successfully.');
         }
 
         // If the request failed, return with an error

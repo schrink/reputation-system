@@ -12,30 +12,7 @@ const reputationScoreCategory = ref(page.props.reputationScoreCategory);
 
 import RepQuestRow from "@/Components/RepQuestRow.vue";
 
-const quests = [
-    {
-        title: 'Join Apex Fusion on Telegram',
-        points: 100,
-        steps: [{title: 'Join Telegram group'}],
-        description: 'Join the Apex Fusion Telegram group to stay updated.',
-    },
-    {
-        title: 'Follow Apex Fusion on X',
-        points: 200,
-        steps: [{title: 'Follow on X'}, {title: 'Retweet a post'}],
-        description: 'Stay connected by following Apex Fusion on X (Twitter).',
-    },
-    {
-        title: 'Filling Out Metadata for Your Staking Pool',
-        points: 300,
-        steps: [
-            {title: 'Gather Metadata'},
-            {title: 'Create JSON File'},
-            {title: 'Submit Metadata'},
-        ],
-        description: 'In this quest, you\'ll learn how to properly fill out and submit the metadata for your staking pool on the Cardano blockchain. Metadata is essential to ensure that your pool is visible in wallets and on pool explorer websites. Correctly completing this task will increase the chances of attracting more delegators.',
-    },
-];
+const quests = ref(page.props.quests);
 
 </script>
 

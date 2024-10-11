@@ -6,7 +6,7 @@ use App\Nova\Activity;
 use App\Nova\BadgeElement;
 use App\Nova\Quest;
 use App\Nova\QuestActivity;
-use App\Nova\QuestCategory;
+
 use App\Nova\QuestLabel;
 use App\Nova\QuestStep;
 use App\Nova\QuestStepCompletion;
@@ -28,6 +28,7 @@ use App\Nova\Version;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Vite;
 use Laravel\Nova\Menu\MenuItem;
 use Laravel\Nova\Menu\MenuSection;
 use Laravel\Nova\Nova;
@@ -43,6 +44,8 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     public function boot()
     {
         parent::boot();
+
+//        Nova::style('nova-custom', Vite::asset('resources/css/nova-custom.css'));
 
         Nova::footer(function ($request) {
             return Blade::render('

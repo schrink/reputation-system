@@ -15,12 +15,47 @@ class QuestStep extends Model implements HasMedia
 
     protected $casts = ['script_params' => 'array'];
 
+    public static function boot()
+    {
+        parent::boot();
+
+        static::saving(function ($questStep) {
+            // Access script parameters and iterate through each quiz layout
+            foreach ($questStep->script_params as $layout) {
+                if ($layout['layout'] === 'quiz') {
+                    foreach ($layout['attributes']['questions'] as $question) {
+                        $answers = $question['attributes']['answers'];
+
+                        // Ensure exactly 4 answers
+                        if (count($answers) !== 4) {
+                            throw new \Exception("Each question must have exactly 4 answers.");
+                        }
+
+                        // Ensure only one answer is marked as correct
+                        $correctAnswers = array_filter($answers, function ($answer) {
+                            return $answer['attributes']['is_correct'] ?? false;
+                        });
+
+                        if (count($correctAnswers) !== 1) {
+                            throw new \Exception("Each question must have exactly one correct answer.");
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     public function quest()
     {
         return $this->belongsTo(Quest::class);
     }
 
     public function userCompletions()
+    {
+        return $this->hasMany(QuestStepCompletion::class);
+    }
+
+    public function stepCompletions()
     {
         return $this->hasMany(QuestStepCompletion::class);
     }

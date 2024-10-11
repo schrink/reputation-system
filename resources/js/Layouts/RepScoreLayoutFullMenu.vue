@@ -58,7 +58,7 @@ const backgroundImage = inject('backgroundImage', '')
 
                     <div class="hidden sm:flex sm:items-center sm:ml-6">
 
-                         <!-- Navigation Links -->
+                        <!-- Navigation Links -->
                         <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex font-secondary text-sm">
                             <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">
                                 Profile
@@ -87,13 +87,17 @@ const backgroundImage = inject('backgroundImage', '')
                 <div class="pt-2 pb-3 space-y-1">
                     <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">Profile</RepNavLink>
                     <RepNavLink href="/quests" :active="page.url.startsWith('/quests')">Quests</RepNavLink>
-                    <RepNavLink href="/hall-of-fame" :active="page.url.startsWith('/hall-of-fame')">Hall of Fame</RepNavLink>
+                    <RepNavLink href="/hall-of-fame" :active="page.url.startsWith('/hall-of-fame')">Hall of Fame
+                    </RepNavLink>
                 </div>
             </div>
         </nav>
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
-            <slot name="modal-content"></slot>
+            <!-- Conditional rendering of modal content slot -->
+            <template v-if="isModalOpen" #modal-content>
+                <slot name="modal-content"></slot>
+            </template>
         </RepModal>
 
         <main class="">

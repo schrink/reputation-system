@@ -4,12 +4,11 @@ namespace App\Nova;
 
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\BelongsTo;
-
-use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Resource;
 use Whitecube\NovaFlexibleContent\Flexible;
 
@@ -18,7 +17,6 @@ class QuestStep extends Resource
     public static $model = \App\Models\QuestStep::class;
 
     public static $title = 'name';
-
 
     public static function label()
     {
@@ -42,15 +40,42 @@ class QuestStep extends Resource
                 ->nullable()
                 ->rules('nullable'),
 
-            Flexible::make('Script Parameters', 'script_params')
-                ->addLayout('Parameter', 'parameter', [
-                    Text::make('Key')
-                        ->rules('required', 'max:255'),
+            Flexible::make('Parameters', 'script_params')
+                ->addLayout('Input Fields', 'input_fields', [
+                    Textarea::make('Description')->rules('nullable')->fullWidth(),
 
-                    Text::make('Value')
-                        ->rules('required', 'max:255'),
+                    Flexible::make('Fields', 'fields')
+                        ->addLayout('Field', 'field', [
+                            Text::make('Label')->fullWidth()
+                                ->rules('required', 'max:255'),
+                            Text::make('Key')
+                                ->rules('required', 'max:255')->fullWidth(),
+                        ])
+                        ->fullWidth()
+                        ->button('Add Input Field')
                 ])
-                ->button('Add Parameters')
+                ->addLayout('Quiz', 'quiz', [
+                    Textarea::make('Description')->rules('nullable'),
+
+                    Flexible::make('Questions', 'questions')
+                        ->addLayout('Question', 'question', [
+                            Text::make('Question Text')
+                                ->rules('required', 'max:255')->fullWidth(),
+
+                            Flexible::make('Answers', 'answers')
+                                ->addLayout('Answer', 'answer', [
+                                    Text::make('Answer Text')
+                                        ->rules('required', 'max:255')->fullWidth(),
+
+                                    Boolean::make('Is Correct')
+                                ])
+                                ->fullWidth()
+                                ->button('Add Answer')
+                        ])
+                        ->fullWidth()
+                        ->button('Add Question')
+                ])
+                ->button('Add Script Parameter')
                 ->rules('nullable'),
 
             Media::make('Media File')->rules('nullable'), // Optional media field

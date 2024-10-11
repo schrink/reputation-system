@@ -1,3 +1,60 @@
+<script setup>
+import {ref, nextTick} from 'vue';
+import RepBadgeDisplay from './RepBadgeDisplay.vue';
+
+const props = defineProps({
+    quest: Object,
+    index: Number,
+});
+
+const expanded = ref(false);
+const expansionPanel = ref(null);
+
+
+const claim = (() => {
+    const modalContent = `
+    <h2 class="text-3xl font-secondary">Claim your<br>Quest Reward</h2>
+    <p class="mt-4 text-gray-400">This is a custom message from the quest component.</p>
+  `;
+    window.dispatchEvent(new CustomEvent('open-modal', {
+        detail: {
+            hasOverlay: true, hasClose: true,
+            modalContent,
+        },
+    }));
+});
+
+const toggleExpand = () => {
+    expanded.value = !expanded.value;
+};
+
+const enter = (el, done) => {
+    el.style.height = '0';
+    el.style.opacity = '0';
+    nextTick(() => {
+        el.style.transition = 'height 0.3s ease, opacity 0.3s ease';
+        el.style.height = el.scrollHeight + 'px';
+        el.style.opacity = '1';
+    });
+    el.addEventListener('transitionend', function handler() {
+        el.style.height = 'auto';
+        el.removeEventListener('transitionend', handler);
+        done();
+    });
+};
+
+const leave = (el, done) => {
+    el.style.height = el.scrollHeight + 'px';
+    el.style.opacity = '1';
+    nextTick(() => {
+        el.style.transition = 'height 0.3s ease, opacity 0.01s ease';
+        el.style.height = '0';
+        el.style.opacity = '0';
+    });
+    el.addEventListener('transitionend', done);
+};
+</script>
+
 <template>
     <div class="bg-[#1B1B1B] p-4 mb-2 rounded-lg border border-[#333] font-secondary">
         <!-- Quest Header -->
@@ -5,7 +62,7 @@
             <div class="flex items-center space-x-4 font-secondary">
                 <div
                     class="flex items-center justify-center w-6 h-6 text-white rounded-full">
-                    {{ index + 1}}
+                    {{ index + 1 }}
                 </div>
                 <div>
                     <h3 class="text-base text-white">{{ quest.title }}</h3>
@@ -41,7 +98,7 @@
                 <!-- badge -->
 
                 <div class="mb-4">
-                    <img src="../../assets/rep-score/badge-sample.png" alt="">
+                    <RepBadgeDisplay :badge-data="quest.badge"/>
                 </div>
                 <div class="flex justify-between mb-4 items-start space-x-8">
                     <p class="text-gray-300 w-full">{{ quest.description }}</p>
@@ -61,7 +118,7 @@
                         <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
                              :style="{
                                 background: '#1d59a3',
-                            }">SPO
+                            }">{{ quest.activity_name }}
                         </div>
                     </div>
                     <div class="flex flex-col text-sm justify-start items-center space-y-4">
@@ -78,8 +135,8 @@
                         </div>
                         <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
                              :style="{
-                                background: '#F5841F',
-                            }">Sentinel
+                                background: quest.category.color,
+                            }">{{ quest.category.name }}
                         </div>
                     </div>
                 </div>
@@ -120,9 +177,14 @@
                             <span class="text-gray-200">{{ step.title }}</span>
 
                             <!-- Claim Button -->
-                            <button class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1 ">
+                            <button @click="claim"
+                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1 ">
                                 Claim
                             </button>
+                            <!-- Conditional rendering of modal content slot -->
+                            <template v-if="isModalOpen" #modal-content>
+                                <slot name="modal-content"></slot>
+                            </template>
                         </div>
                         <div
                             class="absolute bottom-0 h-px bg-[#353535]"
@@ -132,50 +194,13 @@
                 </div>
             </div>
         </transition>
+
+
     </div>
+
+
 </template>
 
-<script setup>
-import {ref, nextTick} from 'vue';
-
-const props = defineProps({
-    quest: Object,
-    index: Number,
-});
-
-const expanded = ref(false);
-const expansionPanel = ref(null);
-
-const toggleExpand = () => {
-    expanded.value = !expanded.value;
-};
-
-const enter = (el, done) => {
-    el.style.height = '0';
-    el.style.opacity = '0';
-    nextTick(() => {
-        el.style.transition = 'height 0.3s ease, opacity 0.3s ease';
-        el.style.height = el.scrollHeight + 'px';
-        el.style.opacity = '1';
-    });
-    el.addEventListener('transitionend', function handler() {
-        el.style.height = 'auto';
-        el.removeEventListener('transitionend', handler);
-        done();
-    });
-};
-
-const leave = (el, done) => {
-    el.style.height = el.scrollHeight + 'px';
-    el.style.opacity = '1';
-    nextTick(() => {
-        el.style.transition = 'height 0.3s ease, opacity 0.01s ease';
-        el.style.height = '0';
-        el.style.opacity = '0';
-    });
-    el.addEventListener('transitionend', done);
-};
-</script>
 
 <style scoped>
 .rotate-180 {
