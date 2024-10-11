@@ -47,17 +47,13 @@ class ProcessNexusFaucetRequest implements ShouldQueue
                 'bridgingFee' => 1000010, // Example fee, adjust as needed
                 'destinationChain' => 'nexus',
                 'originChain' => 'prime',
-                'receivers' => [
-                    [
-                        'address' => $address,
-                        'amount' => $amount
-                    ]
-                ],
+                'destinationAddress' => $address,
+                'amount' => $amount,
                 'senderAddress' => $paymentAddress
             ];
 
             // Send POST request to external API
-            $response = Http::post('https://web-api-bridge.ethernal.tech/transaction/createBridgingTransaction', $payload);
+            $response = Http::post('https://web-api-bridge.ethernal.tech/transaction/createCardano', $payload);
 
             if ($response->failed()) {
                 Log::error('Failed to get raw transaction from external service', ['response' => $response->body()]);
