@@ -40,4 +40,9 @@ class TotalVolumeTransferred extends Value
     {
         return 'total-volume-transferred';
     }
+
+    public function name()
+    {
+        return 'Total APEX Bridged';
+    }
 }
