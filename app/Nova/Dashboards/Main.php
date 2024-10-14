@@ -2,6 +2,7 @@
 
 namespace App\Nova\Dashboards;
 
+use App\Nova\Metrics\UsersPerDay;
 use Laravel\Nova\Cards\Help;
 use Laravel\Nova\Dashboards\Main as Dashboard;
 use App\Nova\Metrics\TotalRegisteredUsers;
@@ -24,8 +25,8 @@ class Main extends Dashboard
     public function cards()
     {
         return [
-                  new TotalRegisteredUsers(),
-            new NewUsersLast30Days(),
+            new TotalRegisteredUsers(),
+            new UsersPerDay(),
             //new ActiveSessions(),
             new CompletedQuests(),
             new ActiveQuests(),
