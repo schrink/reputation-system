@@ -2,6 +2,7 @@
 
 namespace App\Nova\Dashboards;
 
+use App\Nova\Metrics\TotalFaucetRequestsNo;
 use App\Nova\Metrics\UsersPerDay;
 use Laravel\Nova\Cards\Help;
 use Laravel\Nova\Dashboards\Main as Dashboard;
@@ -34,6 +35,7 @@ class Main extends Dashboard
             new PendingBridgeTransactions(),
             new TotalVolumeTransferred(),
             new TotalFaucetRequests(),
+            new TotalFaucetRequestsNo()
         ];
     }
 }
