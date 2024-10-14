@@ -9,11 +9,11 @@ class TotalFaucetRequests extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        return $this->result(FaucetRequest::where('status', 'finished')->sum('amount'));
+        return $this->result(FaucetRequest::where('status', 'finished')->sum('amount') / 1000000);
     }
 
     public function name()
     {
-        return 'Total Faucet Requests';
+        return 'Total Faucet Given APEX';
     }
 }
