@@ -9,7 +9,7 @@ class TotalFaucetRequests extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        return $this->result(FaucetRequest::count());
+        return $this->result(FaucetRequest::where('status', 'finished')->sum('amount'));
     }
 
     public function name()
