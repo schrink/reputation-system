@@ -1,5 +1,5 @@
 <script setup>
-import {ref, nextTick} from 'vue';
+import {ref, nextTick, onMounted} from 'vue';
 import RepBadgeDisplay from './RepBadgeDisplay.vue';
 
 const props = defineProps({
@@ -7,22 +7,14 @@ const props = defineProps({
     index: Number,
 });
 
+const emit = defineEmits(['openModal']);
 const expanded = ref(false);
 const expansionPanel = ref(null);
 
 
-const claim = (() => {
-    const modalContent = `
-    <h2 class="text-3xl font-secondary">Claim your<br>Quest Reward</h2>
-    <p class="mt-4 text-gray-400">This is a custom message from the quest component.</p>
-  `;
-    window.dispatchEvent(new CustomEvent('open-modal', {
-        detail: {
-            hasOverlay: true, hasClose: true,
-            modalContent,
-        },
-    }));
-});
+const claim = () => {
+    emit('openModal', props.quest);
+};
 
 const toggleExpand = () => {
     expanded.value = !expanded.value;
@@ -181,10 +173,7 @@ const leave = (el, done) => {
                                     class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1 ">
                                 Claim
                             </button>
-                            <!-- Conditional rendering of modal content slot -->
-<!--                            <template v-if="isModalOpen" #modal-content>-->
-<!--                                <slot name="modal-content"></slot>-->
-<!--                            </template>-->
+
                         </div>
                         <div
                             class="absolute bottom-0 h-px bg-[#353535]"

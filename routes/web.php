@@ -3,6 +3,7 @@
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\RepScoreController;
+use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\SpoController;
 use App\Http\Controllers\WalletLoginController;
 use App\Http\Middleware\RedirectToRepScoreLogin;
@@ -71,6 +72,10 @@ Route::domain('rep.apex-faucet.test')->group(function () {
         ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
+
+    Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
+    Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
+
 
     // Setup routes, accessible to authenticated users who haven't completed their profile
     Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {

@@ -1,18 +1,51 @@
 <script setup>
-import {onMounted, provide, ref} from 'vue';
+import {computed, provide, ref} from 'vue';
 import {Head, usePage} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
+import StepProgressIndicator from '@/Components/StepProgressIndicator.vue';
+import RepQuestRow from "@/Components/RepQuestRow.vue";
+import InputStep from '@/Components/InputStep.vue';
+import QuizStep from '@/Components/QuizStep.vue';
 
 provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 const reputationScoreCategory = ref(page.props.reputationScoreCategory);
 
-import RepQuestRow from "@/Components/RepQuestRow.vue";
 
 const quests = ref(page.props.quests);
+
+const selectedQuest = ref(null); // Store quest data for modal
+
+const currentStepIndex = ref(0);
+
+const currentStepComponent = computed(() => {
+    const step = selectedQuest.value.steps[currentStepIndex.value];
+    return step.script_params[0].layout === 'quiz' ? QuizStep : InputStep;
+});
+
+// Open modal method
+const openModal = (quest) => {
+    selectedQuest.value = quest; // Set the quest data
+    window.dispatchEvent(new CustomEvent('open-modal', {
+        detail: {
+            hasOverlay: true,
+            hasClose: true,
+        },
+    }));
+};
+
+
+// Function to go to the next step
+const goToNextStep = () => {
+    if (currentStepIndex.value < selectedQuest.value.steps.length - 1) {
+        currentStepIndex.value += 1;
+    } else {
+        // Optional: Handle completion of the quest
+        alert('You have completed all steps!');
+    }
+};
 
 </script>
 
@@ -41,11 +74,25 @@ const quests = ref(page.props.quests);
 
 
             <div v-for="(quest, index) in quests" :key="index">
-                <RepQuestRow :quest="quest" :index="index"/>
+                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"/>
             </div>
 
         </div>
 
+        <template v-slot:modal-content>
+            <div v-if="selectedQuest">
+                <StepProgressIndicator
+                    :steps="['Step 1', 'Step 2', 'Success!']"
+                    :currentStepIndex="currentStepIndex"
+                />
 
+                <component
+                    :is="currentStepComponent"
+                    :step="selectedQuest.steps[currentStepIndex]"
+                    @stepCompleted="goToNextStep"
+                ></component>
+                {{selectedQuest}}
+            </div>
+        </template>
     </rep-score-layout-full-menu>
 </template>

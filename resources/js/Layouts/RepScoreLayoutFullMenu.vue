@@ -94,10 +94,7 @@ const backgroundImage = inject('backgroundImage', '')
         </nav>
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
-            <!-- Conditional rendering of modal content slot -->
-            <template v-if="isModalOpen" #modal-content>
-                <slot name="modal-content"></slot>
-            </template>
+            <slot name="modal-content"></slot>
         </RepModal>
 
         <main class="">

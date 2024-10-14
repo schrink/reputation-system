@@ -88,7 +88,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasRole('super-admin');
     }
-    
+
     public function isAdmin()
     {
         return $this->hasRole('admin');
@@ -109,8 +109,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Spo::class);
     }
 
+    public function socialAccounts()
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
     public function getFormattedAddressAttribute()
     {
         return substr($this->wallet_address, 0, 6) . '...' . substr($this->wallet_address, -4);
     }
+
+
 }

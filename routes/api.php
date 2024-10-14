@@ -4,6 +4,7 @@ use App\Http\Controllers\BadgeElementController;
 use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
+use App\Http\Controllers\QuestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,11 @@ Route::get('/txStatus/primeToNexus/{transactionHash}', [BridgeController::class,
 Route::get('/txStatus/nexusToPrime/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
 Route::get('/bridge/transactions', [BridgeController::class, 'getTransactions']);
 Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements']);
+
+
+Route::domain('rep.apex-faucet.test')->middleware(['auth:sanctum'])->group(function () {
+    Route::post('/quests/check-answer', [QuestController::class, 'checkAnswer']);
+});
 
 Route::get('documentation/search',[DocumentationController::class,'search']);
 

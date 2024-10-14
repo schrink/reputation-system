@@ -9,10 +9,11 @@ class QuestStepCompletion extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['quest_step_id', 'quest_user_completion_id', 'completed', 'proofs'];
+    protected $fillable = ['quest_step_id', 'user_id', 'completed', 'proofs', 'locked_at', 'status'];
 
     protected $casts = [
         'proofs' => 'array',
+        'locked_at' => 'datetime'
     ];
 
     public function questStep()
@@ -20,8 +21,13 @@ class QuestStepCompletion extends Model
         return $this->belongsTo(QuestStep::class);
     }
 
-    public function questUserCompletion()
+//    public function questUserCompletion()
+//    {
+//        return $this->belongsTo(QuestUserCompletion::class);
+//    }
+
+    public function user()
     {
-        return $this->belongsTo(QuestUserCompletion::class);
+        return $this->belongsTo(User::class);
     }
 }

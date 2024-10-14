@@ -52,10 +52,11 @@ class Quest extends Resource
 
             new Panel('Quest Management', $this->questManagementFields()),
 
+            HasMany::make('Quest Steps', 'steps', QuestStep::class),
+
             BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
 
 
-            HasMany::make('Quest Steps', 'steps', QuestStep::class),
 
         ];
     }
