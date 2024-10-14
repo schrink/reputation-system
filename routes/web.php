@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\DownloadController;
 
 
