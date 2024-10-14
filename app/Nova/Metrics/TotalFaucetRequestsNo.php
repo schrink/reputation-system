@@ -17,7 +17,10 @@ class TotalFaucetRequestsNo extends Value
      */
     public function calculate(NovaRequest $request)
     {
-        return $this->count($request, FaucetRequest::where('status', 'finished'));
+        return $this->count($request, FaucetRequest::where('status', 'finished'))
+            ->format([
+                'thousandSeparated' => true,
+            ]);
     }
 
     /**
