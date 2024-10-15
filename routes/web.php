@@ -17,6 +17,40 @@ use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\DownloadController;
 
 
+Route::domain('rep.apex-faucet.test')->group(function () {
+    // Root route accessible to unauthenticated users
+    Route::get('/', [RepScoreController::class, 'index'])
+        ->name('rep.index')
+        ->middleware(RepRedirectIfAuthenticated::class);
+
+    Route::post('/login/wallet', [WalletLoginController::class, 'login']);
+
+    Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
+    Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
+
+
+    // Setup routes, accessible to authenticated users who haven't completed their profile
+    Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
+        Route::get('/name-service', [RepScoreController::class, 'afns'])->name('rep.afns');
+        Route::post('/name-service', [RepScoreController::class, 'registerAfns'])->name('rep.registerAfns');
+
+        Route::get('/select-role', [RepScoreController::class, 'selectRole'])->name('rep.selectRole');
+        Route::post('/select-role', [RepScoreController::class, 'setRole'])->name('rep.setRole');
+    });
+
+    // Protected routes, accessible to authenticated users with a complete profile
+    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
+        Route::get('/dashboard', [RepScoreController::class, 'dashboard'])->name('rep.dashboard');
+        Route::get('/profile', [RepScoreController::class, 'profile'])->name('rep.profile');
+        Route::post('/profile', [RepScoreController::class, 'updateBio'])->name('rep.profile.updateBio');
+        Route::get('/quests', [RepScoreController::class, 'quests'])->name('rep.quests');
+    });
+
+    // Public route, accessible to all users
+    Route::get('/hall-of-fame', [RepScoreController::class, 'leaderboard'])->name('rep.leaderboard');
+});
+
+
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
 Route::post('/delegate', [FaucetController::class, 'delegate'])->name('delegate.submit');
 
@@ -59,37 +93,7 @@ Route::domain('apps.apex-faucet.test')->middleware(['auth', 'web'])->group(funct
     Route::get('/coming-soon', [AppStoreController::class, 'comingSoon'])->name('appstore.comingSoon');
 });
 
-Route::domain('rep.apex-faucet.test')->group(function () {
-    // Root route accessible to unauthenticated users
-    Route::get('/', [RepScoreController::class, 'index'])
-        ->name('rep.index')
-        ->middleware(RepRedirectIfAuthenticated::class);
 
-    Route::post('/login/wallet', [WalletLoginController::class, 'login']);
-
-    Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
-    Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
-
-
-    // Setup routes, accessible to authenticated users who haven't completed their profile
-    Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
-        Route::get('/name-service', [RepScoreController::class, 'afns'])->name('rep.afns');
-        Route::post('/name-service', [RepScoreController::class, 'registerAfns'])->name('rep.registerAfns');
-
-        Route::get('/select-role', [RepScoreController::class, 'selectRole'])->name('rep.selectRole');
-        Route::post('/select-role', [RepScoreController::class, 'setRole'])->name('rep.setRole');
-    });
-
-    // Protected routes, accessible to authenticated users with a complete profile
-    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
-        Route::get('/profile', [RepScoreController::class, 'profile'])->name('rep.profile');
-        Route::post('/profile', [RepScoreController::class, 'updateBio'])->name('rep.profile.updateBio');
-        Route::get('/quests', [RepScoreController::class, 'quests'])->name('rep.quests');
-    });
-
-    // Public route, accessible to all users
-    Route::get('/hall-of-fame', [RepScoreController::class, 'leaderboard'])->name('rep.leaderboard');
-});
 
 Route::post('/login/wallet', [WalletLoginController::class, 'login']);
 

@@ -11,7 +11,7 @@ class ReputationScoreCategory extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-   protected $fillable = ['name', 'identifier'];
+   protected $fillable = ['name', 'identifier', 'description', 'color'];
 
     public function quests()
     {

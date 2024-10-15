@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\BadgeElement;
 use App\Models\Quest;
-use App\Models\ReputationScoreCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -19,6 +18,16 @@ class RepScoreController extends Controller
         ]);
     }
 
+    public function dashboard()
+    {
+        $user = Auth::user();
+        $user['reputationScore'] = $user->getReputationCategoryData();
+        return Inertia::render('RepScore/Dashboard', [
+            'title' => 'Reputation System Dashboard',
+            'user' => $user
+        ]);
+    }
+
     public function afns()
     {
         return Inertia::render('RepScore/Afns', [
@@ -30,9 +39,9 @@ class RepScoreController extends Controller
     {
         $user = Auth::user();
         $userId = $user->id;
-        $reputationScoreCategory = ReputationScoreCategory::find($user->profile['preferredRole']);
-        $rgbColor = $this->hexToRgb($reputationScoreCategory->color);
-        $reputationScoreCategory->color_rgb = $rgbColor;
+
+        // Use the reputationCategoryData from the User model
+        $reputationScoreCategory = $user->getReputationCategoryData();
 
         $badgeElementIds = [];
 
@@ -144,18 +153,16 @@ class RepScoreController extends Controller
         ]);
     }
 
-
     public function leaderboard()
     {
-
         $user = Auth::user();
-        $reputationScoreCategory = ReputationScoreCategory::find($user->profile['preferredRole']);
-        $rgbColor = $this->hexToRgb($reputationScoreCategory->color);
-        $reputationScoreCategory->color_rgb = $rgbColor;
+
+        // Use the reputationCategoryData from the User model
+        $reputationScoreCategory = $user->getReputationCategoryData();
 
         return Inertia::render('RepScore/Leaderboard', [
             'title' => 'Hall of Fame',
-            'reputationScoreCategory' => $reputationScoreCategory
+            'reputationScoreCategory' => $reputationScoreCategory,
         ]);
     }
 
@@ -163,7 +170,7 @@ class RepScoreController extends Controller
     {
         // Validate the input
         $request->validate([
-            'name' => 'required|string|min:8|alpha_dash', // Add your custom validation
+            'name' => 'required|string|min:8|alpha_dash',
         ]);
 
         $domainName = $request->input('name');
@@ -175,14 +182,14 @@ class RepScoreController extends Controller
                 [
                     'key' => 'PRIME_ADDRESS',
                     'value' => '0x11e6c90a5923713af5786963dee0fdffd830ca7e0c86a041d9e5833e91d1cab4c2ac9d0019707c5347e9d4b95f8525486542f6e178bc227b1d',
-                    'valueType' => 'BLAKE2B_ADDRESS'
-                ]
-            ]
+                    'valueType' => 'BLAKE2B_ADDRESS',
+                ],
+            ],
         ]);
 
         // Check if the API request was successful
         if ($response->successful()) {
-            // Update the name of the currently logged-in user
+            // Update the afns of the currently logged-in user
             $user = Auth::user();
             $user->afns = $domainName;
             $user->save();
@@ -196,8 +203,10 @@ class RepScoreController extends Controller
 
     public function selectRole()
     {
+        $user = Auth::user();
 
-        $repCat = $this->getRepCat();
+        // Get reputation categories from the User model
+        $repCat = $user->getReputationCategories();
 
         return Inertia::render('RepScore/SelectRole', [
             'title' => 'Select Preferred Role',
@@ -207,60 +216,31 @@ class RepScoreController extends Controller
 
     public function setRole(Request $request)
     {
-
-
         // Update the role of the currently logged-in user
         if ($request->input('selectedCard')) {
-
             $user = Auth::user();
             $user->update([
                 'profile->preferredRole' => $request->input('selectedCard'),
             ]);
-
         }
 
         return redirect()->route('rep.profile')->with('success', 'Role updated successfully.');
-    }
-
-
-    private function hexToRgb($hex)
-    {
-        // Remove the hash symbol if present
-        $hex = str_replace('#', '', $hex);
-
-        // Convert 3-character hex to 6-character hex
-        if (strlen($hex) === 3) {
-            $hex = str_repeat(substr($hex, 0, 1), 2) .
-                str_repeat(substr($hex, 1, 1), 2) .
-                str_repeat(substr($hex, 2, 1), 2);
-        }
-
-        // Extract the RGB values
-        $r = hexdec(substr($hex, 0, 2));
-        $g = hexdec(substr($hex, 2, 2));
-        $b = hexdec(substr($hex, 4, 2));
-
-        // Return as a string in the format 'R, G, B'
-        return "$r, $g, $b";
     }
 
     public function profile()
     {
         $user = Auth::user();
 
-        $reputationScoreCategory = ReputationScoreCategory::find($user->profile['preferredRole']);
+        // Use the reputationCategoryData from the User model
+        $reputationScoreCategory = $user->getReputationCategoryData();
 
-        $media = $reputationScoreCategory->getFirstMedia('avatar');
-
-        $rgbColor = $this->hexToRgb($reputationScoreCategory->color);
-
-        $reputationScoreCategory->color_rgb = $rgbColor;
-        $reputationScoreCategory->avatar = $media ? $media->getUrl() : null;
+        // Get all reputation categories from the User model
+        $categories = $user->getReputationCategories();
 
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
             'reputationScoreCategory' => $reputationScoreCategory,
-            'categories' => $this->getRepCat(),
+            'categories' => $categories,
         ]);
     }
 
@@ -278,28 +258,5 @@ class RepScoreController extends Controller
         ]);
 
         return redirect()->route('rep.profile')->with('success', 'Bio updated successfully.');
-    }
-
-    /**
-     * @return \Illuminate\Database\Eloquent\Collection|\Illuminate\Support\Collection
-     */
-    public function getRepCat(): \Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Collection
-    {
-        $repCat = ReputationScoreCategory::all()->map(function ($category) {
-            // Fetch the media named 'avatar' for each category
-            $media = $category->getFirstMedia('avatar');
-
-            $rgbColor = $this->hexToRgb($category->color);
-
-            return [
-                'id' => $category->id,
-                'name' => $category->name,
-                'description' => $category->description,
-                'color' => $category->color,
-                'color_rgb' => $rgbColor,
-                'avatar' => $media ? $media->getUrl() : null, // If media exists, return its URL
-            ];
-        });
-        return $repCat;
     }
 }

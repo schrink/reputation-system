@@ -60,6 +60,9 @@ const backgroundImage = inject('backgroundImage', '')
 
                         <!-- Navigation Links -->
                         <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex font-secondary text-sm">
+                            <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">
+                                Dashboard
+                            </RepNavLink>
                             <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">
                                 Profile
                             </RepNavLink>
@@ -85,6 +88,7 @@ const backgroundImage = inject('backgroundImage', '')
             <div :class="{ 'block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }"
                  class="sm:hidden">
                 <div class="pt-2 pb-3 space-y-1">
+                    <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">Dashboard</RepNavLink>
                     <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">Profile</RepNavLink>
                     <RepNavLink href="/quests" :active="page.url.startsWith('/quests')">Quests</RepNavLink>
                     <RepNavLink href="/hall-of-fame" :active="page.url.startsWith('/hall-of-fame')">Hall of Fame
