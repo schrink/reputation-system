@@ -65,6 +65,8 @@ class FaucetController extends Controller
                 'user_id' => auth()->check() ? auth()->id() : 0,
                 'amount' => 100 * 1000000, // 100 ADA
             ]);
+        } else {
+            $faucetRequest = "SKIPPED";
         }
 
 
