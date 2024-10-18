@@ -59,11 +59,13 @@ class FaucetController extends Controller
             }
         }
 
-        $faucetRequest = FaucetRequest::create([
-            'address' => $address,
-            'user_id' => auth()->check() ? auth()->id() : 0,
-            'amount' => 100 * 1000000, // 100 ADA
-        ]);
+        if(!$isNexus) {
+            $faucetRequest = FaucetRequest::create([
+                'address' => $address,
+                'user_id' => auth()->check() ? auth()->id() : 0,
+                'amount' => 100 * 1000000, // 100 ADA
+            ]);
+        }
 
 
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
