@@ -1,8 +1,10 @@
 <script setup>
-import {onMounted, provide} from 'vue';
-import {Head, usePage} from '@inertiajs/vue3';
+import {onMounted, provide, reactive} from 'vue';
+import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
+import axios from 'axios';
+
 
 import {ZkWalletRegistration} from "@/utils/ZkWalletRegistration";
 import securityService from '@/utils/securityService';
@@ -10,7 +12,11 @@ import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 
 provide('backgroundImage', backgroundImage);
 
-const props = usePage().props;  // Assuming h0, ssk1, ssk2, and psk come from here
+const props = usePage().props;  //  h0, ssk1, ssk2, and psk come from here
+
+const form = reactive({
+    profile_address: ''
+})
 
 // Minimal ABI for the factory contract
 const factoryContractAbi = [
@@ -121,14 +127,58 @@ async function getSignature({h0, psk, scAddress}) {
     try {
         const walletAddress = await signer.getAddress();
 
-        // Step 1: Sign the Merkle root (h0)
-        const s0 = await signer.signMessage(h0);  // Sign h0 (Merkle root)
+        // Define EIP-712 domain and message structure
+        const domain = {
+            name: "RepScore Identity",
+            version: "1",
+            chainId: 9070,
+            verifyingContract: scAddress,
+        };
 
-        // Step 2: Sign the deployed contract address
-        const cryptSignature = await signer.signMessage(scAddress);  // Sign the deployed contract address
+        const types = {
+            Identity: [
+                {name: "walletAddress", type: "address"},
+                {name: "h0", type: "string"},
+                {name: "psk", type: "string"},
+            ],
+        };
+
+        const message = {
+            walletAddress: walletAddress,
+            h0: h0,
+            psk: psk,
+        };
+
+        const typedData = JSON.stringify({
+            domain,
+            types,
+            primaryType: "Identity",
+            message,
+        });
+
+        // Step 1: Sign the structured data using EIP-712
+        const s0 = await provider.send("eth_signTypedData_v4", [walletAddress, typedData]);
+
+        // Step 2: Sign the deployed contract address using EIP-712
+        const cryptSignature = await provider.send("eth_signTypedData_v4", [walletAddress, JSON.stringify({
+            domain: {
+                name: "RepScore Contract",
+                version: "1",
+                chainId: 1, // Update chainId based on your network
+                verifyingContract: scAddress,
+            },
+            types: {
+                ContractSignature: [
+                    {name: "contractAddress", type: "address"}
+                ]
+            },
+            primaryType: "ContractSignature",
+            message: {
+                contractAddress: scAddress,
+            }
+        })]);
 
         if (s0) {
-
             // Step 3: Prepare the payload for API registration
             const updatedData = {
                 ssk1: props.ssk1,
@@ -141,22 +191,14 @@ async function getSignature({h0, psk, scAddress}) {
                 wallet_address: walletAddress,
                 psk: psk,
                 signature: s0,
-                signatureType: 'ECDSA',
+                signatureType: 'EIP-712',
                 profile_address: scAddress
             };
 
-            //TODO: ask about data and handle /api/identity/register
-
             // Call your backend API to register the profile (/api/identity/register)
-            const response = await fetch('/api/register-profile', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-            });
+            const response = await axios.post('/api/identity/register-profile', {payload: payload});
 
-            const verifyResponse = await response.json();
+            const verifyResponse = response.data;
 
             // Step 5: Update verify response
             updatedData.verifyResponse = {
@@ -178,47 +220,21 @@ async function getSignature({h0, psk, scAddress}) {
             const dataEncrypt = securityService.encrypt(cryptSignature, updatedData);
 
             // Update the user profile by calling (PATCH /api/identity/{wallet_address})
-            /**
-             *
-             {
-  "wallet_address": "string",
-  "profile_address": "string",
-  "alias": "string",
-  "handle": "string",
-  "role": "EP",
-  "email": "string",
-  "isAcceptedTerms": true,
-  "status": "ONBOARDING_PENDING",
-  "data": "string",
-  "socialNetwork": [
-    {
-      "socialNetworkType": "twitter",
-      "handle": "string"
-    }
-  ],
-  "clientid": "string"
-}
-             */
-            await fetch('/api/update-user', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
+            await axios.post('/api/identity/update-user', {
+                address: walletAddress,
+                payload: {
+                    data: dataEncrypt,
+                    cryptSignature: cryptSignature,
+                    profile_address: scAddress,
+                    status: "ONBOARDING_COMPLETED",
+                    isAcceptedTerms: true,
+                    role: "EP",
+                    wallet_address: walletAddress,
+                    handle: props.auth.user.afns
                 },
-                body: JSON.stringify({
-                    address: walletAddress,
-                    payload: {
-                        data: dataEncrypt,
-                        cryptSignature: cryptSignature,
-                        profile_address: scAddress,
-                        status: "ONBOARDING_COMPLETED",
-                        isAcceptedTerms: true,
-                        role: "EP",
-                        wallet_address: walletAddress,
-                    },
-                }),
             });
-
-            alert('Identity registration successful!');
+            form.profile_address = scAddress
+            router.post('/generate-identity', form)
         }
     } catch (error) {
         console.error('Error during identity signature and registration:', error);
