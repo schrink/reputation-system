@@ -103,14 +103,15 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
             // Build metadata for the batch (ensure top-level is a numeric key)
             $metadata = [
-                0 => [  // Ensure this is a numeric key
+                "0" => [
                     'source' => 'Apex Fusion faucet',
                     'requests' => []
                 ]
             ];
 
+
             foreach ($faucetRequests as $faucetRequest) {
-                $metadata[0]['requests'][] = [
+                $metadata["0"]['requests'][] = [
                     'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id,
                     'amount' => $faucetRequest->amount,
                 ];
