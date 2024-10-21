@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Jobs;
 
 use App\Models\FaucetRequest;
@@ -7,87 +8,84 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\Process\Process;
-use Symfony\Component\Process\Exception\ProcessFailedException;
+use Exception;
 
 class ConfirmNexusTransaction implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $faucetRequest;
-    protected $txHash;
-    protected $address;
-    protected $amount;
+    protected $initialBalance;
+    protected $txAmount;
+    protected $maxRetries = 12; // Max retries (120 seconds total waiting time)
+    protected $retryInterval = 10; // Retry every 10 seconds
 
-    public $tries = 10;  // Number of retries for confirmation
-    public $retryInterval = 10;  // Interval between retries in seconds
-
-    public function __construct(FaucetRequest $faucetRequest, $txHash, $amount, $address)
+    public function __construct(FaucetRequest $faucetRequest, $txAmount, $initialBalance)
     {
         $this->faucetRequest = $faucetRequest;
-        $this->txHash = $txHash;
-        $this->address = $address;
-        $this->amount = $amount;
+        $this->txAmount = $txAmount;
+        $this->initialBalance = $initialBalance;
     }
 
     public function handle()
     {
-        Log::info('Checking transaction status for confirmation', [
-            'txHash' => $this->txHash,
-            'address' => $this->address
-        ]);
-
         $retries = 0;
-        while ($retries < $this->tries) {
-            // Query the UTXO to see if the transaction is confirmed
-            $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address {$this->address} --testnet-magic 3311 --socket-path /ipc/node.socket";
-            $process = new Process(explode(' ', $checkUtxosCommand));
-            $process->setWorkingDirectory(base_path());
-            $process->run();
+        $destinationAddress = $this->faucetRequest->address;
 
-            if ($process->isSuccessful()) {
-                $output = $process->getOutput();
+        while ($retries < $this->maxRetries) {
+            try {
+                // API URL to check balance on Nexus (adjust to appropriate network)
+                $apiUrl = "https://explorer-testnet.af.route3.dev/api/?module=account&action=eth_get_balance&address={$destinationAddress}";
 
-                // Parse the output to check if the txHash and amount are found
-                if ($this->isTransactionConfirmed($output)) {
-                    Log::info('Transaction confirmed', ['txHash' => $this->txHash]);
+                // Send GET request to Blockscout API
+                $response = Http::get($apiUrl);
+
+                if ($response->failed()) {
+                    Log::error('Failed to query Blockscout API for balance check', ['response' => $response->body()]);
+                    throw new Exception('Failed to query Blockscout API for balance check');
+                }
+
+                $result = $response->json();
+                $currentBalance = hexdec($result['result']); // Convert balance from hex to decimal
+
+                Log::info('Current balance fetched from Blockscout', [
+                    'currentBalance' => $currentBalance,
+                    'initialBalance' => $this->initialBalance,
+                    'txAmount' => $this->txAmount
+                ]);
+
+                // Check if balance has increased by at least the transaction amount
+                if (($currentBalance - $this->initialBalance) >= $this->txAmount) {
+                    Log::info('Transaction confirmed on Nexus network via balance change', ['txAmount' => $this->txAmount]);
+
                     $this->faucetRequest->update(['status' => 'finished']);
                     return;
                 }
+
+                Log::info('Waiting for transaction confirmation via balance change', [
+                    'retries' => $retries,
+                    'destinationAddress' => $destinationAddress,
+                    'txAmount' => $this->txAmount,
+                ]);
+
+                $retries++;
+                sleep($this->retryInterval); // Wait before retrying
+            } catch (Exception $e) {
+                Log::error('Transaction confirmation failed', ['error' => $e->getMessage()]);
+                throw $e;
             }
-
-            Log::info('Retrying transaction confirmation', [
-                'txHash' => $this->txHash,
-                'retry' => $retries
-            ]);
-
-            sleep($this->retryInterval); // Sleep before next retry
-            $retries++;
         }
 
-        Log::error('Transaction confirmation failed after retries', [
-            'txHash' => $this->txHash
-        ]);
-
+        // If max retries exceeded, mark as failed
+        Log::error('Transaction confirmation timeout via balance check', ['destinationAddress' => $destinationAddress]);
         $this->faucetRequest->update(['status' => 'failed']);
     }
 
-    private function isTransactionConfirmed($output)
+    public function failed(Exception $exception)
     {
-        $lines = explode("\n", trim($output));
-        foreach ($lines as $line) {
-            if (strpos($line, 'lovelace') !== false) {
-                $parts = preg_split('/\s+/', $line);
-                $txHash = $parts[0];
-                $amountReceived = (int) $parts[2];
-
-                if ($txHash === $this->txHash && $amountReceived === $this->amount) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        Log::error('Job ConfirmNexusTransaction failed', ['error' => $exception->getMessage()]);
+        $this->faucetRequest->update(['status' => 'failed']);
     }
 }
