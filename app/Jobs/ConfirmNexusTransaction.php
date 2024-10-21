@@ -96,6 +96,7 @@ class ConfirmNexusTransaction implements ShouldQueue
     }
 
     // Fetch the balance from Blockscout API
+// Fetch the balance from Blockscout API
     private function getBalanceFromBlockscout($address)
     {
         try {
@@ -111,7 +112,9 @@ class ConfirmNexusTransaction implements ShouldQueue
             }
 
             $result = $response->json();
-            $balance = hexdec($result['result']); // Convert balance from hex to decimal (in Wei)
+
+            // Use gmp_init to safely convert hex to decimal
+            $balance = gmp_strval(gmp_init($result['result'], 16)); // Convert balance from hex to decimal (in Wei)
             return $balance;
         } catch (Exception $e) {
             Log::error('Error fetching balance from Blockscout', ['error' => $e->getMessage()]);
@@ -119,10 +122,11 @@ class ConfirmNexusTransaction implements ShouldQueue
         }
     }
 
-    // Convert Wei to Ether (or more readable form)
+// Convert Wei to Ether (or more readable form)
     private function weiToEther($weiAmount)
     {
-        return bcdiv($weiAmount, bcpow('10', '18'), 18); // Convert from Wei (smallest unit of ETH) to ETH
+        // Use bcdiv for high precision division (18 decimal places for ETH conversion)
+        return bcdiv($weiAmount, bcpow('10', '18', 18), 18); // Convert from Wei (smallest unit of ETH) to ETH
     }
 
     public function failed(Exception $exception)

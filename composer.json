@@ -41,7 +41,8 @@
         "web3p/web3.php": "^0.1.6",
         "whitecube/nova-flexible-content": "^1.1",
         "ziffmedia/nova-select-plus": "^2.0",
-        "ext-bcmath": "*"
+        "ext-bcmath": "*",
+        "ext-gmp": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
