@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 use Symfony\Component\Process\Process;
 use Exception;
 
@@ -21,6 +22,7 @@ class ConfirmTransaction implements ShouldQueue
     protected $amount;
     protected $uniqueId;
     protected $txId;
+    protected $usedUtxos;
 
     protected $maxRetries = 60; // Max retries for checking transaction status
     protected $retryInterval = 10; // Interval in seconds between retries
@@ -32,13 +34,14 @@ class ConfirmTransaction implements ShouldQueue
         return [120];  // Backoff period between attempts
     }
 
-    public function __construct($faucetRequestId, $address, $amount, $uniqueId, $txId)
+    public function __construct($faucetRequestId, $address, $amount, $uniqueId, $txId, $usedUtxos)
     {
         $this->faucetRequestId = $faucetRequestId;
         $this->address = $address;
         $this->amount = $amount;
         $this->uniqueId = $uniqueId;
         $this->txId = $txId;
+        $this->usedUtxos = $usedUtxos;
     }
 
     public function handle()
@@ -52,7 +55,7 @@ class ConfirmTransaction implements ShouldQueue
 
         $retries = 0;
 
-        // **Use the transaction ID passed to the job**
+        // Use the transaction ID passed to the job
         $txId = $this->txId;
         Log::info('Using provided transaction ID', ['txId' => $txId]);
 
@@ -87,6 +90,10 @@ class ConfirmTransaction implements ShouldQueue
                                 'txIx' => $txIx,
                                 'uniqueId' => $this->uniqueId
                             ]);
+
+                            // Remove UTxOs from pending set
+                            $this->removeUtxosFromPending($this->usedUtxos);
+
                             $faucetRequest->update(['status' => 'finished']);
                             return;
                         }
@@ -109,7 +116,19 @@ class ConfirmTransaction implements ShouldQueue
             'amount' => $this->amount,
             'uniqueId' => $this->uniqueId
         ]);
+
+        // Remove UTxOs from pending set due to timeout
+        $this->removeUtxosFromPending($this->usedUtxos);
+
         throw new Exception('Transaction confirmation timeout');
+    }
+
+    private function removeUtxosFromPending($utxos)
+    {
+        foreach ($utxos as $utxo) {
+            $pendingKey = 'pending_utxo:' . $utxo['txIn'];
+            Redis::del($pendingKey);
+        }
     }
 
     public function failed(Exception $exception)
@@ -121,5 +140,8 @@ class ConfirmTransaction implements ShouldQueue
         if ($faucetRequest && $faucetRequest->status == 'submitted') {
             $faucetRequest->update(['status' => 'failed']);
         }
+
+        // Remove UTxOs from pending set due to failure
+        $this->removeUtxosFromPending($this->usedUtxos);
     }
 }

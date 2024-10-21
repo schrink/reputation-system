@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 use Symfony\Component\Process\Process;
 use Exception;
 
@@ -19,6 +20,7 @@ class ConfirmBatchTransaction implements ShouldQueue
     protected $faucetRequestIds;
     protected $uniqueId;
     protected $txId;
+    protected $usedUtxos;
 
     protected $maxRetries = 60; // Max retries for checking transaction status
     protected $retryInterval = 10; // Interval in seconds between retries
@@ -30,12 +32,13 @@ class ConfirmBatchTransaction implements ShouldQueue
         return [120];  // Backoff period between attempts
     }
 
-    public function __construct($faucetRequests, $uniqueId, $txId)
+    public function __construct($faucetRequests, $uniqueId, $txId, $usedUtxos)
     {
         // Store the IDs of the faucet requests for later retrieval
         $this->faucetRequestIds = $faucetRequests->pluck('id')->toArray();
         $this->uniqueId = $uniqueId;
         $this->txId = $txId;
+        $this->usedUtxos = $usedUtxos;
     }
 
     public function handle()
@@ -118,6 +121,10 @@ class ConfirmBatchTransaction implements ShouldQueue
 
             if ($allConfirmed) {
                 Log::info('All transactions in batch confirmed.');
+
+                // Remove UTxOs from pending set
+                $this->removeUtxosFromPending($this->usedUtxos);
+
                 return;
             }
 
@@ -130,7 +137,19 @@ class ConfirmBatchTransaction implements ShouldQueue
         }
 
         Log::error('Batch transaction confirmation timeout', ['uniqueId' => $this->uniqueId]);
+
+        // Remove UTxOs from pending set due to timeout
+        $this->removeUtxosFromPending($this->usedUtxos);
+
         throw new Exception('Batch transaction confirmation timeout');
+    }
+
+    private function removeUtxosFromPending($utxos)
+    {
+        foreach ($utxos as $utxo) {
+            $pendingKey = 'pending_utxo:' . $utxo['txIn'];
+            Redis::del($pendingKey);
+        }
     }
 
     public function failed(Exception $exception)
@@ -145,5 +164,8 @@ class ConfirmBatchTransaction implements ShouldQueue
         foreach ($faucetRequests as $faucetRequest) {
             $faucetRequest->update(['status' => 'failed']);
         }
+
+        // Remove UTxOs from pending set due to failure
+        $this->removeUtxosFromPending($this->usedUtxos);
     }
 }

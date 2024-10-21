@@ -67,9 +67,10 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
     private function sendBatchTransaction($faucetRequests)
     {
-        $keysDir = '/keys';
-        $paymentSkeyPath = "$keysDir/payment.skey";
-        $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
+        $hostKeysDir = base_path('keys'); // Host path
+        $containerKeysDir = '/keys'; // Container path (ensure this is correct)
+        $paymentSkeyPath = "$containerKeysDir/payment.skey";
+        $paymentAddress = trim(file_get_contents($hostKeysDir . '/payment.addr'));
         $uniqueId = uniqid();
 
         // Fetch UTxOs for payment
@@ -93,49 +94,47 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $this->lockUtxo($utxo['txIn']);
         }
 
-        $txOuts = [];
-        $totalAmount = 0;
-
-        // Build metadata for each transaction
-        $metadata = [];
-
-        foreach ($faucetRequests as $index => $faucetRequest) {
-            $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
-            $totalAmount += $faucetRequest->amount;
-
-            // Build metadata entry
-            $metadata[$index] = [
-                'source' => 'Apex Fusion faucet',
-                'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id
-            ];
-        }
-
-        $changeAddress = $paymentAddress;  // Return any change to the payment address
-        // Calculate remaining amount
-        $remainingAmount = $this->calculateRemainingAmount($selectedUtxos, $totalAmount);
-
-        // Build transaction inputs and outputs
-        $txIns = array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos);
-        $txInsStr = implode(' ', $txIns);
-        $txOutStr = implode(' ', $txOuts);
-
-        if ($remainingAmount > 0) {
-            $txOutStr .= " --tx-out $changeAddress+$remainingAmount";
-        }
-
-        // Create metadata JSON file
-        $metadataFilePath = base_path("keys/metadata_$uniqueId.json");
-        $metadataDockerPath = "/keys/metadata_$uniqueId.json";
-        file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-
         try {
-            // Build transaction (draft)
+            // Re-validate selected UTxOs before proceeding
+            $this->validateSelectedUtxos($selectedUtxos);
+
+            $txOuts = [];
+            $totalAmount = 0;
+
+            // Build metadata for each transaction
+            $metadata = [];
+
+            foreach ($faucetRequests as $index => $faucetRequest) {
+                $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
+                $totalAmount += $faucetRequest->amount;
+
+                // Build metadata entry
+                $metadata[$index] = [
+                    'source' => 'Apex Fusion faucet',
+                    'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id
+                ];
+            }
+
+            $changeAddress = $paymentAddress;  // Return any change to the payment address
+
+            // Build transaction inputs and outputs
+            $txIns = array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos);
+            $txInsStr = implode(' ', $txIns);
+            $txOutStr = implode(' ', $txOuts);
+
+            // Create metadata JSON file
+            $metadataFilePath = $hostKeysDir . "/metadata_$uniqueId.json";
+            $metadataDockerPath = "$containerKeysDir/metadata_$uniqueId.json";
+            file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+            // Build transaction (draft) with fee = 0
+            Log::info('Building raw batch transaction...');
             $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
                 . "$txInsStr "
                 . "$txOutStr "
                 . "--fee 0 "
                 . "--metadata-json-file $metadataDockerPath "
-                . "--out-file $keysDir/tx_$uniqueId.draft";
+                . "--out-file $containerKeysDir/tx_$uniqueId.draft";
             $buildProcess = Process::fromShellCommandline($buildRawCommand);
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
@@ -148,10 +147,11 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             Log::info('Raw batch transaction built successfully');
 
             // Get protocol parameters for fee calculation
+            Log::info('Fetching protocol parameters...');
             $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters "
                 . "--testnet-magic 3311 "
                 . "--socket-path /ipc/node.socket "
-                . "--out-file $keysDir/protocol_$uniqueId.json";
+                . "--out-file $containerKeysDir/protocol_$uniqueId.json";
             $protocolProcess = Process::fromShellCommandline($protocolParamsCommand);
             $protocolProcess->setWorkingDirectory(base_path());
             $protocolProcess->run();
@@ -164,13 +164,14 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             Log::info('Protocol parameters fetched successfully');
 
             // Calculate fee
+            Log::info('Calculating minimum fee...');
             $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee "
-                . "--tx-body-file $keysDir/tx_$uniqueId.draft "
+                . "--tx-body-file $containerKeysDir/tx_$uniqueId.draft "
                 . "--tx-in-count " . count($selectedUtxos) . " "
-                . "--tx-out-count " . (count($faucetRequests) + ($remainingAmount > 0 ? 1 : 0)) . " "
-                . "--witness-count " . count($selectedUtxos) . " "
+                . "--tx-out-count " . count($faucetRequests) . " "
+                . "--witness-count 1 "
                 . "--testnet-magic 3311 "
-                . "--protocol-params-file $keysDir/protocol_$uniqueId.json";
+                . "--protocol-params-file $containerKeysDir/protocol_$uniqueId.json";
             $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
             $feeProcess->setWorkingDirectory(base_path());
             $feeProcess->run();
@@ -194,6 +195,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             }
 
             // Build final transaction with fee
+            Log::info('Building final batch transaction...');
             $txOutsFinal = implode(' ', $txOuts);
             if ($remainingAmount > 0) {
                 $txOutsFinal .= " --tx-out $changeAddress+$remainingAmount";
@@ -204,7 +206,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
                 . "$txOutsFinal "
                 . "--fee $fee "
                 . "--metadata-json-file $metadataDockerPath "
-                . "--out-file $keysDir/tx_$uniqueId.final.raw";
+                . "--out-file $containerKeysDir/tx_$uniqueId.final.raw";
             $finalProcess = Process::fromShellCommandline($buildFinalCommand);
             $finalProcess->setWorkingDirectory(base_path());
             $finalProcess->run();
@@ -217,11 +219,12 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             Log::info('Final batch transaction built successfully');
 
             // Sign transaction
+            Log::info('Signing batch transaction...');
             $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign "
                 . "--signing-key-file $paymentSkeyPath "
-                . "--tx-body-file $keysDir/tx_$uniqueId.final.raw "
+                . "--tx-body-file $containerKeysDir/tx_$uniqueId.final.raw "
                 . "--testnet-magic 3311 "
-                . "--out-file $keysDir/tx_$uniqueId.signed";
+                . "--out-file $containerKeysDir/tx_$uniqueId.signed";
             $signProcess = Process::fromShellCommandline($signCommand);
             $signProcess->setWorkingDirectory(base_path());
             $signProcess->run();
@@ -234,8 +237,9 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             Log::info('Batch transaction signed successfully');
 
             // Submit transaction
+            Log::info('Submitting batch transaction...');
             $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit "
-                . "--tx-file $keysDir/tx_$uniqueId.signed "
+                . "--tx-file $containerKeysDir/tx_$uniqueId.signed "
                 . "--testnet-magic 3311 "
                 . "--socket-path /ipc/node.socket";
             $submitProcess = Process::fromShellCommandline($submitCommand);
@@ -249,8 +253,12 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
             Log::info('Batch transaction submitted successfully');
 
+            // Add UTxOs to pending set
+            $this->addUtxosToPending($selectedUtxos);
+
             // Obtain the transaction ID before deleting the signed transaction file
-            $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $keysDir/tx_$uniqueId.signed";
+            Log::info('Obtaining transaction ID...');
+            $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $containerKeysDir/tx_$uniqueId.signed";
             $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
             $txIdProcess->setWorkingDirectory(base_path());
             $txIdProcess->run();
@@ -269,6 +277,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
                 $uniqueId,
                 $txId
             )->onQueue('confirmations');
+
         } catch (Exception $e) {
             Log::error('Error occurred during batch transaction', ['error' => $e->getMessage()]);
             throw $e;
@@ -278,10 +287,10 @@ class ProcessBatchFaucetRequests implements ShouldQueue
                 $this->unlockUtxo($utxo['txIn']);
             }
             // Cleanup temporary files
-            @unlink(base_path("keys/tx_$uniqueId.draft"));
-            @unlink(base_path("keys/tx_$uniqueId.final.raw"));
-            @unlink(base_path("keys/tx_$uniqueId.signed"));
-            @unlink(base_path("keys/protocol_$uniqueId.json"));
+            @unlink($hostKeysDir . "/tx_$uniqueId.draft");
+            @unlink($hostKeysDir . "/tx_$uniqueId.final.raw");
+            @unlink($hostKeysDir . "/tx_$uniqueId.signed");
+            @unlink($hostKeysDir . "/protocol_$uniqueId.json");
             @unlink($metadataFilePath);
         }
     }
@@ -307,13 +316,13 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $availableUtxos = [];
 
         foreach ($utxos as $utxo) {
-            if (strpos($utxo, 'lovelace') !== false) {
+            if (strpos($utxo, 'lovelace') !== false && strpos($utxo, 'TxHash') === false) {
                 $parts = preg_split('/\s+/', $utxo);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amount = (int)$parts[2];
 
-                // Check if UTxO is already locked
-                if (!$this->isUtxoLocked($txIn)) {
+                // Check if UTxO is locked or pending
+                if (!$this->isUtxoLocked($txIn) && !$this->isUtxoPending($txIn)) {
                     $availableUtxos[] = [
                         'txIn' => $txIn,
                         'amount' => $amount,
@@ -331,9 +340,11 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
-        // Select 100 ADA UTxOs for sending amounts
+        // Separate UTxOs by amount
         $utxos100ADA = array_filter($availableUtxos, fn($utxo) => $utxo['amount'] == 100000000);
+        $feeUtxos = array_filter($availableUtxos, fn($utxo) => $utxo['amount'] == 2000000);
 
+        // Select 100 ADA UTxOs for sending amounts
         foreach ($utxos100ADA as $utxo) {
             if ($this->lockUtxo($utxo['txIn'])) {
                 $selectedUtxos[] = $utxo;
@@ -358,7 +369,14 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         }
 
         // Select a fee-paying UTxO (e.g., 2 ADA)
-        $feeUtxo = $this->selectFeeUtxo($availableUtxos);
+        $feeUtxo = null;
+        foreach ($feeUtxos as $utxo) {
+            if ($this->lockUtxo($utxo['txIn'])) {
+                $feeUtxo = $utxo;
+                break;
+            }
+        }
+
         if (!$feeUtxo) {
             Log::error('No fee UTxO available.');
             // Release any locked UTxOs
@@ -374,20 +392,6 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         return $selectedUtxos;
     }
 
-    private function selectFeeUtxo($availableUtxos)
-    {
-        // Filter fee UTxOs (e.g., 2 ADA UTxOs)
-        $feeUtxos = array_filter($availableUtxos, fn($utxo) => $utxo['amount'] == 2000000);
-
-        foreach ($feeUtxos as $utxo) {
-            if ($this->lockUtxo($utxo['txIn'])) {
-                return $utxo;
-            }
-        }
-
-        return null;
-    }
-
     private function calculateRemainingAmount($selectedUtxos, $totalAmount, $fee = 0)
     {
         $totalInputAmount = array_reduce($selectedUtxos, function ($carry, $utxo) {
@@ -397,6 +401,39 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $remainingAmount = $totalInputAmount - $fee - $totalAmount;
 
         return $remainingAmount;
+    }
+
+    private function validateSelectedUtxos($selectedUtxos)
+    {
+        $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
+        $currentUtxos = $this->fetchUtxos($paymentAddress);
+
+        $currentUtxoMap = [];
+        foreach ($currentUtxos as $utxo) {
+            $currentUtxoMap[$utxo['txIn']] = $utxo;
+        }
+
+        foreach ($selectedUtxos as $utxo) {
+            if (!isset($currentUtxoMap[$utxo['txIn']])) {
+                throw new Exception("UTxO {$utxo['txIn']} is no longer valid.");
+            }
+        }
+    }
+
+    private function addUtxosToPending($utxos)
+    {
+        foreach ($utxos as $utxo) {
+            $pendingKey = 'pending_utxo:' . $utxo['txIn'];
+            Redis::set($pendingKey, true);
+            // Optionally set an expiration time longer than expected confirmation time
+            Redis::expire($pendingKey, 3600); // Expires in 1 hour
+        }
+    }
+
+    private function isUtxoPending($txIn)
+    {
+        $pendingKey = 'pending_utxo:' . $txIn;
+        return Redis::exists($pendingKey);
     }
 
     private function lockUtxo($txIn)

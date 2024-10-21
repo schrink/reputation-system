@@ -102,6 +102,9 @@ class ProcessFaucetRequest implements ShouldQueue
                 $this->lockUtxo($utxo['txIn']);
             }
 
+            // Re-validate selected UTxOs before proceeding
+            $this->validateSelectedUtxos($selectedUtxos);
+
             // Perform the transaction
             $this->sendTransaction($selectedUtxos);
 
@@ -146,13 +149,13 @@ class ProcessFaucetRequest implements ShouldQueue
         $availableUtxos = [];
 
         foreach ($utxos as $utxo) {
-            if (strpos($utxo, 'lovelace') !== false) {
+            if (strpos($utxo, 'lovelace') !== false && strpos($utxo, 'TxHash') === false) {
                 $parts = preg_split('/\s+/', $utxo);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amount = (int)$parts[2];
 
-                // Check if UTxO is already locked
-                if (!$this->isUtxoLocked($txIn)) {
+                // Check if UTxO is locked or pending
+                if (!$this->isUtxoLocked($txIn) && !$this->isUtxoPending($txIn)) {
                     $availableUtxos[] = [
                         'txIn' => $txIn,
                         'amount' => $amount,
@@ -171,7 +174,7 @@ class ProcessFaucetRequest implements ShouldQueue
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
-        // Select a 100 ADA UTxO for sending amount
+        // Select a UTxO for sending amount
         foreach ($availableUtxos as $utxo) {
             if ($utxo['amount'] == $amountNeeded && $this->lockUtxo($utxo['txIn'])) {
                 $selectedUtxos[] = $utxo;
@@ -181,7 +184,7 @@ class ProcessFaucetRequest implements ShouldQueue
         }
 
         if (empty($selectedUtxos)) {
-            Log::error('No 100 ADA UTxO available for sending amount.');
+            Log::error('No UTxO of required amount available for sending.');
             return null;
         }
 
@@ -214,6 +217,23 @@ class ProcessFaucetRequest implements ShouldQueue
         }
 
         return null;
+    }
+
+    private function validateSelectedUtxos($selectedUtxos)
+    {
+        $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
+        $currentUtxos = $this->fetchUtxos();
+
+        $currentUtxoMap = [];
+        foreach ($currentUtxos as $utxo) {
+            $currentUtxoMap[$utxo['txIn']] = $utxo;
+        }
+
+        foreach ($selectedUtxos as $utxo) {
+            if (!isset($currentUtxoMap[$utxo['txIn']])) {
+                throw new Exception("UTxO {$utxo['txIn']} is no longer valid.");
+            }
+        }
     }
 
     private function sendTransaction($selectedUtxos)
@@ -281,7 +301,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 . "--tx-body-file $keysDir/tx_$uniqueId.draft "
                 . "--tx-in-count " . count($selectedUtxos) . " "
                 . "--tx-out-count 2 "
-                . "--witness-count " . count($selectedUtxos) . " "
+                . "--witness-count 1 "
                 . "--testnet-magic 3311 "
                 . "--protocol-params-file $keysDir/protocol_$uniqueId.json";
             $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
@@ -358,6 +378,9 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Transaction submitted successfully');
 
+            // Add UTxOs to pending set
+            $this->addUtxosToPending($selectedUtxos);
+
             // Obtain the transaction ID before deleting the signed transaction file
             $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $keysDir/tx_$uniqueId.signed";
             $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
@@ -378,7 +401,8 @@ class ProcessFaucetRequest implements ShouldQueue
                 $address,
                 $amount,
                 $uniqueId,
-                $txId
+                $txId,
+                $selectedUtxos  // Pass the used UTxOs
             )->onQueue('confirmations');
         } catch (Exception $e) {
             Log::error('Error occurred during transaction', ['error' => $e->getMessage()]);
@@ -391,6 +415,22 @@ class ProcessFaucetRequest implements ShouldQueue
             @unlink(base_path("keys/protocol_$uniqueId.json"));
             @unlink($metadataFilePath);
         }
+    }
+
+    private function addUtxosToPending($utxos)
+    {
+        foreach ($utxos as $utxo) {
+            $pendingKey = 'pending_utxo:' . $utxo['txIn'];
+            Redis::set($pendingKey, true);
+            // Optionally set an expiration time longer than expected confirmation time
+            Redis::expire($pendingKey, 3600); // Expires in 1 hour
+        }
+    }
+
+    private function isUtxoPending($txIn)
+    {
+        $pendingKey = 'pending_utxo:' . $txIn;
+        return Redis::exists($pendingKey);
     }
 
     private function lockUtxo($txIn)
