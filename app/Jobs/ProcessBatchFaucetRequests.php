@@ -91,9 +91,18 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $txOuts = [];
         $totalAmount = 0;
 
-        foreach ($faucetRequests as $faucetRequest) {
-            $txOuts[] = $faucetRequest->address . '+' . $faucetRequest->amount;
+        // Build metadata for each transaction
+        $metadata = [];
+
+        foreach ($faucetRequests as $index => $faucetRequest) {
+            $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
             $totalAmount += $faucetRequest->amount;
+
+            // Build metadata entry
+            $metadata[$index] = [
+                'source' => 'Apex Fusion faucet',
+                'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id
+            ];
         }
 
         $changeAddress = $paymentAddress;  // Return any change to the payment address
@@ -102,16 +111,22 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
         // Build transaction inputs and outputs
         $txInStr = implode(' ', array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos));
-        $txOutStr = implode(' ', array_map(fn($out) => "--tx-out $out", $txOuts));
+        $txOutStr = implode(' ', $txOuts);
 
         if ($remainingAmount > 0) {
             $txOutStr .= " --tx-out $changeAddress+$remainingAmount";
         }
 
+        // Create metadata JSON file
+        $metadataFilePath = base_path("keys/metadata_$uniqueId.json");
+        $metadataDockerPath = "/keys/metadata_$uniqueId.json";
+        file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
         $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
             . "$txInStr "
             . "$txOutStr "
             . "--fee {$this->batchFee} "
+            . "--metadata-json-file $metadataDockerPath "
             . "--out-file $keysDir/tx_$uniqueId.raw";
         $buildProcess = Process::fromShellCommandline($buildRawCommand);
         $buildProcess->setWorkingDirectory(base_path());
@@ -125,7 +140,11 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         Log::info('Raw batch transaction built successfully');
 
         // Sign transaction
-        $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
+        $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign "
+            . "--signing-key-file $paymentSkeyPath "
+            . "--tx-body-file $keysDir/tx_$uniqueId.raw "
+            . "--testnet-magic 3311 "
+            . "--out-file $keysDir/tx_$uniqueId.signed";
         $signProcess = Process::fromShellCommandline($signCommand);
         $signProcess->setWorkingDirectory(base_path());
         $signProcess->run();
@@ -138,7 +157,10 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         Log::info('Batch transaction signed successfully');
 
         // Submit transaction
-        $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311";
+        $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit "
+            . "--tx-file $keysDir/tx_$uniqueId.signed "
+            . "--testnet-magic 3311 "
+            . "--socket-path /ipc/node.socket";
         $submitProcess = Process::fromShellCommandline($submitCommand);
         $submitProcess->setWorkingDirectory(base_path());
         $submitProcess->run();
@@ -153,11 +175,15 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         // Cleanup temporary files
         @unlink(base_path("keys/tx_$uniqueId.raw"));
         @unlink(base_path("keys/tx_$uniqueId.signed"));
+        @unlink($metadataFilePath);
     }
 
     private function fetchUtxos($paymentAddress)
     {
-        $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 3311 --socket-path /ipc/node.socket";
+        $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo "
+            . "--address $paymentAddress "
+            . "--testnet-magic 3311 "
+            . "--socket-path /ipc/node.socket";
         $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->setWorkingDirectory(base_path());
         $process->run();
@@ -172,7 +198,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
     private function selectUtxos($utxos, $faucetRequests)
     {
-        $totalAmountNeeded = array_sum(array_column($faucetRequests, 'amount')) + $this->batchFee;
+        $totalAmountNeeded = array_sum(array_column($faucetRequests->toArray(), 'amount')) + $this->batchFee;
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
