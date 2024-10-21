@@ -9,7 +9,7 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 class CheckAndPrepareUtxos extends Command
 {
     protected $signature = 'utxos:check-and-prepare';
-    protected $description = 'Check if there are less than 50 prepared UTXOs of 100 ADA and create more if needed';
+    protected $description = 'Check if there are less than 50 prepared UTxOs of 100 ADA and create more if needed';
 
     public function __construct()
     {
@@ -18,9 +18,10 @@ class CheckAndPrepareUtxos extends Command
 
     public function handle()
     {
-        $keysDir = base_path('keys');
-        $paymentAddrPath = "$keysDir/payment.addr";
-        $paymentSkeyPath = "$keysDir/payment.skey";
+        $hostKeysDir = base_path('keys'); // Host path
+        $containerKeysDir = '/keys'; // Container path (ensure this is correct)
+        $paymentAddrPath = "$hostKeysDir/payment.addr";
+        $paymentSkeyPath = "$hostKeysDir/payment.skey";
         $address = trim(file_get_contents($paymentAddrPath));
 
         // Fetch UTxOs
@@ -101,12 +102,14 @@ class CheckAndPrepareUtxos extends Command
 
             // Build the draft transaction with fee = 0
             $this->info("Building raw transaction with $totalOutputs outputs...");
-            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --fee 0 --out-file $keysDir/tx_$uniqueId.draft";
+            $draftTxPath = "$containerKeysDir/tx_$uniqueId.draft";
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --fee 0 --out-file $draftTxPath";
             $buildProcess = Process::fromShellCommandline($buildRawCommand);
             $buildProcess->run();
 
             if (!$buildProcess->isSuccessful()) {
                 $this->error("Failed to build raw transaction.");
+                $this->error($buildProcess->getErrorOutput()); // Log the error output
                 throw new ProcessFailedException($buildProcess);
             }
 
@@ -114,7 +117,8 @@ class CheckAndPrepareUtxos extends Command
 
             // Fetch protocol parameters
             $this->info('Querying protocol parameters...');
-            $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file $keysDir/protocol_$uniqueId.json --socket-path /ipc/node.socket";
+            $protocolParamsPath = "$containerKeysDir/protocol_$uniqueId.json";
+            $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file $protocolParamsPath --socket-path /ipc/node.socket";
             $protocolProcess = Process::fromShellCommandline($protocolParamsCommand);
             $protocolProcess->run();
 
@@ -127,7 +131,7 @@ class CheckAndPrepareUtxos extends Command
 
             // Calculate fee
             $this->info("Calculating minimum fee for transaction...");
-            $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.draft --tx-in-count 1 --tx-out-count $totalOutputs --witness-count 1 --testnet-magic 3311 --protocol-params-file $keysDir/protocol_$uniqueId.json";
+            $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $draftTxPath --tx-in-count 1 --tx-out-count $totalOutputs --witness-count 1 --testnet-magic 3311 --protocol-params-file $protocolParamsPath";
             $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
             $feeProcess->run();
 
@@ -160,12 +164,14 @@ class CheckAndPrepareUtxos extends Command
             }
 
             $this->info("Building final transaction...");
-            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputsFinal --fee $fee --out-file $keysDir/tx_$uniqueId.raw";
+            $finalTxPath = "$containerKeysDir/tx_$uniqueId.raw";
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputsFinal --fee $fee --out-file $finalTxPath";
             $buildProcess = Process::fromShellCommandline($buildRawCommand);
             $buildProcess->run();
 
             if (!$buildProcess->isSuccessful()) {
                 $this->error("Failed to build final transaction.");
+                $this->error($buildProcess->getErrorOutput()); // Log the error output
                 throw new ProcessFailedException($buildProcess);
             }
 
@@ -173,7 +179,8 @@ class CheckAndPrepareUtxos extends Command
 
             // Sign transaction
             $this->info("Signing transaction...");
-            $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file /keys/payment.skey --testnet-magic 3311 --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
+            $signedTxPath = "$containerKeysDir/tx_$uniqueId.signed";
+            $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $containerKeysDir/payment.skey --testnet-magic 3311 --tx-body-file $finalTxPath --out-file $signedTxPath";
             $signProcess = Process::fromShellCommandline($signCommand);
             $signProcess->run();
 
@@ -186,12 +193,13 @@ class CheckAndPrepareUtxos extends Command
 
             // Submit transaction
             $this->info("Submitting transaction...");
-            $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311 --socket-path /ipc/node.socket";
+            $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $signedTxPath --testnet-magic 3311 --socket-path /ipc/node.socket";
             $submitProcess = Process::fromShellCommandline($submitCommand);
             $submitProcess->run();
 
             if (!$submitProcess->isSuccessful()) {
                 $this->error("Failed to submit transaction.");
+                $this->error($submitProcess->getErrorOutput()); // Log the error output
                 throw new ProcessFailedException($submitProcess);
             }
 
@@ -199,10 +207,10 @@ class CheckAndPrepareUtxos extends Command
             $this->info('Created new UTxOs.');
 
             // Clean up temporary files
-            @unlink("$keysDir/tx_$uniqueId.draft");
-            @unlink("$keysDir/tx_$uniqueId.raw");
-            @unlink("$keysDir/tx_$uniqueId.signed");
-            @unlink("$keysDir/protocol_$uniqueId.json");
+            @unlink("$hostKeysDir/tx_$uniqueId.draft");
+            @unlink("$hostKeysDir/tx_$uniqueId.raw");
+            @unlink("$hostKeysDir/tx_$uniqueId.signed");
+            @unlink("$hostKeysDir/protocol_$uniqueId.json");
         } else {
             $this->info('No suitable UTxO found for splitting.');
         }
