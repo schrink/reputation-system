@@ -17,14 +17,14 @@ class ConfirmNexusTransaction implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $faucetRequest;
-    protected $txAmount;
-    protected $maxRetries = 12; // Max retries (240 seconds total waiting time)
+    protected $txAmount; // Expected transaction amount in Lovelace (smallest unit of ADA)
+    protected $maxRetries = 12; // Max retries
     protected $retryInterval = 20; // Retry every 20 seconds
 
     public function __construct(FaucetRequest $faucetRequest, $txAmount)
     {
         $this->faucetRequest = $faucetRequest;
-        $this->txAmount = $txAmount; // This should be in Lovelace (smallest unit of ADA)
+        $this->txAmount = $txAmount; // Amount in Lovelace
     }
 
     public function handle()
@@ -45,7 +45,7 @@ class ConfirmNexusTransaction implements ShouldQueue
         }
 
         Log::info('Initial balance fetched from Blockscout', [
-            'initialBalance' => $initialBalance
+            'initialBalance' => $this->weiToEther($initialBalance) . ' ETH'
         ]);
 
         while ($retries < $this->maxRetries) {
@@ -58,20 +58,18 @@ class ConfirmNexusTransaction implements ShouldQueue
                     throw new Exception('Failed to fetch current balance from Blockscout');
                 }
 
+                $txAmountInWei = bcmul($this->txAmount, bcpow('10', '12')); // Convert Lovelace (ADA) to Wei (ETH)
+
                 Log::info('Current balance fetched from Blockscout', [
-                    'currentBalance' => $currentBalance,
-                    'initialBalance' => $initialBalance,
-                    'txAmount' => $this->txAmount
+                    'currentBalance' => $this->weiToEther($currentBalance) . ' ETH',
+                    'initialBalance' => $this->weiToEther($initialBalance) . ' ETH',
+                    'txAmountInWei' => $txAmountInWei . ' Wei'
                 ]);
 
-                // Convert the amount from Lovelace (ADA smallest unit) to Wei (EVM smallest unit)
-                $txAmountInWei = bcmul($this->txAmount, bcpow('10', '12')); // Convert ADA amount (Lovelace) to Wei
-
-                // Check if the balance has increased by at least 95 APEX (in Lovelace)
-                if (($currentBalance - $initialBalance) >= $txAmountInWei) {
+                // Check if the balance increased by at least the transaction amount
+                if (bccomp(bcsub($currentBalance, $initialBalance), $txAmountInWei) >= 0) {
                     Log::info('Transaction confirmed on Nexus network via balance change', [
-                        'txAmount' => $this->txAmount,
-                        'txAmountInWei' => $txAmountInWei,
+                        'txAmount' => $this->weiToEther($txAmountInWei) . ' ETH'
                     ]);
 
                     $this->faucetRequest->update(['status' => 'finished']);
@@ -101,7 +99,7 @@ class ConfirmNexusTransaction implements ShouldQueue
     private function getBalanceFromBlockscout($address)
     {
         try {
-            // API URL to check balance on Nexus (adjust to appropriate network)
+            // API URL to check balance on Nexus
             $apiUrl = "https://explorer-testnet.af.route3.dev/api/?module=account&action=eth_get_balance&address={$address}";
 
             // Send GET request to Blockscout API
@@ -113,12 +111,18 @@ class ConfirmNexusTransaction implements ShouldQueue
             }
 
             $result = $response->json();
-            $balance = hexdec($result['result']); // Convert balance from hex to decimal
+            $balance = hexdec($result['result']); // Convert balance from hex to decimal (in Wei)
             return $balance;
         } catch (Exception $e) {
             Log::error('Error fetching balance from Blockscout', ['error' => $e->getMessage()]);
             return null;
         }
+    }
+
+    // Convert Wei to Ether (or more readable form)
+    private function weiToEther($weiAmount)
+    {
+        return bcdiv($weiAmount, bcpow('10', '18'), 18); // Convert from Wei (smallest unit of ETH) to ETH
     }
 
     public function failed(Exception $exception)
