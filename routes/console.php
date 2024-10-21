@@ -9,5 +9,5 @@ use Illuminate\Support\Facades\Schedule;
 //})->purpose('Display an inspiring quote')->hourly();
 
 
-Schedule::command('utxos:check-and-prepare')->hourly();
+Schedule::command('utxos:check-and-prepare')->everyFiveMinutes();
 // Schedule::command('queue:work --sleep=3 --tries=3')->withoutOverlapping()->everyMinute(); // TODO AF - doesn't seem to run locally
