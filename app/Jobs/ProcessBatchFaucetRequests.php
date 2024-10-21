@@ -340,7 +340,9 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
     private function selectUtxos($availableUtxos, $faucetRequests)
     {
-        $totalAmountNeeded = array_sum(array_column($faucetRequests->toArray(), 'amount'));
+        // Corrected line:
+        $totalAmountNeeded = array_sum(array_map(fn($req) => $req->amount, $faucetRequests));
+
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
