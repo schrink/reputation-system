@@ -101,17 +101,19 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $txOuts = [];
             $totalAmount = 0;
 
-            // Build metadata for the batch (ensure top-level is a numeric key)
-            $metadata = [
-                "0" => [
-                    'source' => 'Apex Fusion faucet',
-                    'requests' => []
-                ]
+            // Ensure metadata is a JSON object (with a numeric key "0")
+            $metadata = new \stdClass();
+            $metadata->{'0'} = (object)[
+                'source' => 'Apex Fusion faucet',
+                'requests' => []
             ];
 
-
             foreach ($faucetRequests as $faucetRequest) {
-                $metadata["0"]['requests'][] = [
+                $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
+                $totalAmount += $faucetRequest->amount;
+
+                // Add each request to the metadata
+                $metadata->{'0'}->requests[] = [
                     'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id,
                     'amount' => $faucetRequest->amount,
                 ];
@@ -129,10 +131,15 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $metadataDockerPath = "$containerKeysDir/metadata_$uniqueId.json";
             file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
-            Log::info("Metadata file created with content: " . json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-            // Log the paths for debugging
-            Log::info("Metadata file created at host path: $metadataFilePath");
-            Log::info("Metadata file Docker path: $metadataDockerPath");
+            // Ensure the metadata is correctly structured as an object
+            $metadataContent = json_decode(file_get_contents($metadataFilePath), true);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($metadataContent) || isset($metadataContent[0])) {
+                throw new Exception('Invalid metadata structure, it must be a JSON object.');
+            }
+
+            Log::info('Metadata file created with content: ' . json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            Log::info('Metadata file created at host path: ' . $metadataFilePath);
+            Log::info('Metadata file Docker path: ' . $metadataDockerPath);
 
             // Build raw transaction (draft) with fee = 0
             Log::info('Building raw batch transaction...');
@@ -158,7 +165,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             throw $e;
         } finally {
             // Cleanup temporary files
-            // @unlink($metadataFilePath);
+            @unlink($metadataFilePath);
         }
     }
 
