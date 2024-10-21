@@ -50,12 +50,9 @@ class ProcessFaucetRequest implements ShouldQueue
                 // Stavi zahtev u Redis queue za batch
                 Redis::rpush('batch_faucet_queue', $this->faucetRequest->id);
 
-                // Pokreni batch job ako je batch već spreman ili čekaj timeout
-                if (Redis::llen('batch_faucet_queue') >= $this->maxQueueSize) {
-                    ProcessBatchFaucetRequests::dispatch(); // Pokrećemo odmah batch
-                } else {
-                    // Čekaj batch timeout da se skupi dovoljno zahteva
-                    ProcessBatchFaucetRequests::dispatch()->delay(now()->addSeconds($this->batchTimeout));
+                // Pokreni batch job samo ako ima dovoljno zahteva
+                if (Redis::llen('batch_faucet_queue') >= $this->maxBatchSize) {
+                    ProcessBatchFaucetRequests::dispatch();
                 }
             }
         } catch (Exception $e) {

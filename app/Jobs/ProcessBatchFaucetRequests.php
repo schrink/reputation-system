@@ -89,10 +89,11 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         }
 
         $changeAddress = $paymentAddress;  // Povraćaj na svoju adresu (ako ostane kusur)
+        // Calculate remaining amount
         $remainingAmount = $this->calculateRemainingAmount($selectedUtxos, $this->batchFee, $totalAmount);
 
-        // Izgradnja transakcije sa više izlaza
-        $txInStr = implode(' ', array_map(fn($utxo) => "--tx-in $utxo", $selectedUtxos));
+        // Build transaction inputs
+        $txInStr = implode(' ', array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos));
         $txOutStr = implode(' ', array_map(fn($out) => "--tx-out $out", $txOuts));
 
         $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
@@ -166,46 +167,39 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
     private function selectUtxos($utxos, $faucetRequests)
     {
-        // Ukupna količina koju treba poslati
-        $totalAmount = array_sum(array_column($faucetRequests, 'amount')) + $this->batchFee;
+        $totalAmountNeeded = array_sum(array_column($faucetRequests, 'amount')) + $this->batchFee;
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
-        // Iteracija kroz dostupne UTxO-e
         foreach ($utxos as $utxo) {
             if (strpos($utxo, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $utxo);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amount = (int)$parts[2];
 
-                // Dodaj UTxO u selektovane UTxO-e
-                $selectedUtxos[] = $txIn;
+                $selectedUtxos[] = [
+                    'txIn' => $txIn,
+                    'amount' => $amount,
+                ];
                 $accumulatedAmount += $amount;
 
-                // Ako smo sakupili dovoljno UTxO-a za pokrivanje ukupnog iznosa, prekidamo
-                if ($accumulatedAmount >= $totalAmount) {
+                if ($accumulatedAmount >= $totalAmountNeeded) {
                     break;
                 }
             }
         }
 
-        return $accumulatedAmount >= $totalAmount ? $selectedUtxos : null;
+        return $accumulatedAmount >= $totalAmountNeeded ? $selectedUtxos : null;
     }
 
     private function calculateRemainingAmount($selectedUtxos, $fee, $totalAmount)
     {
-        // Ukupna suma UTxO-ova
         $totalUtxoAmount = array_reduce($selectedUtxos, function ($carry, $utxo) {
-            // Uzmi iznos iz UTxO-ova
-            $parts = explode('#', $utxo);
-            $amount = (int)preg_replace('/[^0-9]/', '', $parts[1]); // Očisti string od nebrojnih znakova
-            return $carry + $amount;
+            return $carry + $utxo['amount'];
         }, 0);
 
-        // Računanje promene
         $remainingAmount = $totalUtxoAmount - $fee - $totalAmount;
 
-        // Proveri da li je preostala suma pozitivna
         if ($remainingAmount < 0) {
             throw new Exception('Insufficient funds to cover the fee and transaction outputs.');
         }
