@@ -166,19 +166,23 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
     private function selectUtxos($utxos, $faucetRequests)
     {
-        $totalAmount = array_sum(array_column($faucetRequests->toArray(), 'amount')) + $this->batchFee;
+        // Ukupna količina koju treba poslati
+        $totalAmount = array_sum(array_column($faucetRequests, 'amount')) + $this->batchFee;
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
+        // Iteracija kroz dostupne UTxO-e
         foreach ($utxos as $utxo) {
             if (strpos($utxo, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $utxo);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amount = (int)$parts[2];
 
+                // Dodaj UTxO u selektovane UTxO-e
                 $selectedUtxos[] = $txIn;
                 $accumulatedAmount += $amount;
 
+                // Ako smo sakupili dovoljno UTxO-a za pokrivanje ukupnog iznosa, prekidamo
                 if ($accumulatedAmount >= $totalAmount) {
                     break;
                 }
