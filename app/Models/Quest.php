@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Browsershot\Browsershot;
+use Spatie\Image\Image;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Quest extends Model implements HasMedia
 {
@@ -17,6 +22,13 @@ class Quest extends Model implements HasMedia
         'expiry_date' => 'datetime',
         'badge' => 'array'
     ];
+
+    protected static function booted()
+    {
+        static::saved(function ($model) {
+            $model->generateBadge();
+        });
+    }
 
     public function reputationScoreCategory()
     {
@@ -42,5 +54,81 @@ class Quest extends Model implements HasMedia
     public function userCompletions()
     {
         return $this->hasMany(QuestUserCompletion::class);
+    }
+
+
+    public function generateBadge()
+{
+    $badgeData = $this->badge;
+
+    if ($badgeData) {
+        $backgroundElement = BadgeElement::find($badgeData['background_id']);
+        $figureElement = BadgeElement::find($badgeData['figure_id']);
+
+        $backgroundUrl = $backgroundElement
+            ? Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path)
+            : '';
+        $figureUrl = $figureElement
+            ? Storage::disk('badge_elements_figures')->url($figureElement->file_path)
+            : '';
+
+        $badgeData = array_merge($badgeData, [
+            'background_url' => $backgroundUrl,
+            'figure_url' => $figureUrl,
+        ]);
+
+        $badgeDataJson = json_encode($badgeData);
+        $filename = uniqid() . '.png';
+        $outputPath = storage_path('app/public/badges/' . $filename);
+
+        $url = env('APP_URL') . '/badge/render?badgeData=' . urlencode($badgeDataJson);
+
+        Log::info("Rendering badge from URL: {$url}");
+
+        try {
+            Browsershot::url($url)
+                ->windowSize(200, 200)
+                ->waitUntilNetworkIdle()
+                ->setOption('omitBackground', true) // Transparent background
+                ->save($outputPath);
+
+            if (file_exists($outputPath)) {
+                $this->addMedia($outputPath)->toMediaCollection('badge');
+                unlink($outputPath);
+            } else {
+                Log::error("Badge image could not be created at: {$outputPath}");
+            }
+        } catch (\Exception $e) {
+            Log::error("Badge generation failed: " . $e->getMessage());
+        }
+    }
+}
+
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('badge')
+            ->singleFile(); // Ensures only one badge image is kept at a time
+    }
+
+    public function registerMediaConversions(Media $media = null): void
+    {
+        $this->addMediaConversion('large')
+            ->width(200)
+            ->height(200)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('badge');
+
+        $this->addMediaConversion('medium')
+            ->width(100)
+            ->height(100)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('badge');
+
+        $this->addMediaConversion('small')
+            ->width(50)
+            ->height(50)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('badge');
     }
 }

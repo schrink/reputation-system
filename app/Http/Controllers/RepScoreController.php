@@ -4,13 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\BadgeElement;
 use App\Models\Quest;
+use App\Services\IdentityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class RepScoreController extends Controller
 {
+    public $identityService;
+
+    public function __construct()
+    {
+        $this->identityService = new IdentityService();
+    }
+
     public function index()
     {
         return Inertia::render('RepScore/HomePage', [
@@ -22,9 +31,13 @@ class RepScoreController extends Controller
     {
         $user = Auth::user();
         $user['reputationScore'] = $user->getReputationCategoryData();
+
+
         return Inertia::render('RepScore/Dashboard', [
             'title' => 'Reputation System Dashboard',
-            'user' => $user
+            'user' => $user,
+            'badges' => [1, 2, 3],
+            'badges_total' => 20,
         ]);
     }
 
@@ -175,30 +188,76 @@ class RepScoreController extends Controller
 
         $domainName = $request->input('name');
 
+        $user = Auth::user();
+
         // Send a POST request to the external API
         $response = Http::post('http://localhost:8888/domains', [
             'domainName' => $domainName,
             'initValues' => [
                 [
-                    'key' => 'PRIME_ADDRESS',
-                    'value' => '0x11e6c90a5923713af5786963dee0fdffd830ca7e0c86a041d9e5833e91d1cab4c2ac9d0019707c5347e9d4b95f8525486542f6e178bc227b1d',
-                    'valueType' => 'BLAKE2B_ADDRESS',
+                    'key' => 'OPERATIONAL',
+                    'value' => $user->wallet_address,
+                    'valueType' => 'EVM_ADDRESS',
                 ],
             ],
         ]);
 
+
+        $exists = $this->identityService->checkIdentityExists($user->wallet_address);
+
+        if ($exists) $this->identityService->updateHandle($user->wallet_address, $domainName);
+
+
         // Check if the API request was successful
         if ($response->successful()) {
             // Update the afns of the currently logged-in user
-            $user = Auth::user();
+
             $user->afns = $domainName;
             $user->save();
+            if ($exists) {
+                return redirect()->route('rep.selectRole')->with('success', 'Domain registered successfully.');
+            }
 
-            return redirect()->route('rep.selectRole')->with('success', 'Domain registered successfully.');
+            return redirect()->route('rep.generateIdentity')->with('success', 'Domain registered successfully.');
         }
 
         // If the request failed, return with an error
-        return back()->withErrors(['api_error' => 'Failed to register domain. Please try again later.']);
+        return back()->withErrors(['error' => 'Failed to register domain. Please try again later.']);
+    }
+
+    public function generateIdentity()
+    {
+        $user = Auth::user();
+        $nodeScriptPath = base_path('node-scripts/mvpw-utilities/utility.js');
+        $bigintsJson = exec("node {$nodeScriptPath} generateBigints");
+        $bigints = json_decode($bigintsJson, true);
+        $ssk1 = $bigints['ssk1'];
+        $ssk2 = $bigints['ssk2'];
+
+
+        $poseidonHash = exec("node {$nodeScriptPath} generatePsk {$ssk1} {$ssk2}");
+        $walletHash = exec("node {$nodeScriptPath} generateH0 {$user->wallet_address} {$poseidonHash}");
+
+        $merkleRootTree = $this->identityService->getInitialMerkleRootTree($walletHash);
+
+        return Inertia::render('RepScore/GenerateIdentity', [
+            'title' => 'Generate Identity',
+            'merkleRootTree' => $merkleRootTree,
+            'h0' => $walletHash,  // Wallet hash (h0)
+            'psk' => $poseidonHash,  // Poseidon secret key (psk)
+            'ssk1' => $ssk1,  // ssk1 - first random bigint
+            'ssk2' => $ssk2,  // ssk2 - second random bigint
+        ]);
+    }
+
+    public function generateIdentityPost(Request $request)
+    {
+//        $user = Auth::user();
+//        $user->profile->update([
+//            'profile->profile_address' => $request->input('profile_address'),
+//        ]);
+
+        return redirect()->route('rep.selectRole')->with('success', 'Identity generated successfully.');
     }
 
     public function selectRole()
@@ -258,5 +317,20 @@ class RepScoreController extends Controller
         ]);
 
         return redirect()->route('rep.profile')->with('success', 'Bio updated successfully.');
+    }
+
+    public function registerProfile(Request $request)
+    {
+        $response = $this->identityService->registerIdentity($request->payload);
+
+        return $response;
+    }
+
+    public function updateUser(Request $request)
+    {
+
+        $response = $this->identityService->updateUser($request->address, $request->payload);
+
+        return $response;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Nova;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Laravel\Nova\Fields\BelongsToMany;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
@@ -14,8 +15,13 @@ use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\HasMany;
 
+use Laravel\Nova\Http\Requests\NovaRequest;
+use Spatie\Image\Image;
+use Illuminate\Support\Facades\Storage;
+
 use Laravel\Nova\Panel;
 use ZiffMedia\NovaSelectPlus\SelectPlus;
+
 
 class Quest extends Resource
 {
@@ -57,14 +63,13 @@ class Quest extends Resource
             BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
 
 
-
         ];
     }
 
     protected function questManagementFields()
     {
         return [
-   //Number::make('Score')->required(),
+            //Number::make('Score')->required(),
 
 
             Text::make('YouTube Video', 'media_embed')->rules('nullable')

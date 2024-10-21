@@ -8,7 +8,7 @@ const form = reactive({
 })
 
 function submit() {
-    router.post('/name-service', form) // Adjust the route and field accordingly
+    router.post('/name-service', form)
 }
 
 // Define states for validation

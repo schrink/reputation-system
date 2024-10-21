@@ -38,7 +38,7 @@ const backgroundImage = inject('backgroundImage', '')
 </script>
 
 <template>
-    <div :style="{ backgroundImage: `url(${backgroundImage})` }" class=" bg-repeat bg-top min-h-screen">
+    <div :style="{ backgroundImage: `url(${backgroundImage})` }" class=" bg-[#161616] bg-repeat bg-top min-h-screen">
 
 
         <nav class="">
@@ -102,7 +102,7 @@ const backgroundImage = inject('backgroundImage', '')
         </RepModal>
 
         <main class="">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 pb-16">
                 <slot/>
             </div>
         </main>

@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
+
+class IdentityService
+{
+    protected $apiBaseUrl;
+    protected $apiKey;
+
+    public function __construct()
+    {
+        $this->apiBaseUrl = config('services.mvp.base_url');
+        $this->apiKey = config('services.mvp.api_key');
+    }
+
+    /**
+     * Check if identity exists for a wallet address.
+     */
+    public function checkIdentityExists($walletAddress)
+    {
+        $response = Http::withHeaders([
+            'X-API-KEY' => $this->apiKey,
+        ])->get("{$this->apiBaseUrl}/identity/getUser", [
+            'wallet_address' => $walletAddress,
+        ]);
+
+        $response->status() === 200 ? $exists = true : $exists = false;
+
+        return $exists;
+    }
+
+    /**
+     * Update the user's handle (AFNS).
+     */
+    public function updateHandle($walletAddress, $newHandle)
+    {
+        $response = Http::withHeaders([
+            'X-API-KEY' => $this->apiKey,
+        ])->put("{$this->apiBaseUrl}/identity/updateUser", [
+            'wallet_address' => $walletAddress,
+            'handle' => $newHandle,
+        ]);
+
+        return $response->json();
+    }
+
+    /**
+     * Get Merkle root for identity creation.
+     */
+    public function getInitialMerkleRootTree($walletHash)
+    {
+        //The hash needs to be poseidon2([poseidon1([addresss]), poseidon2([ssk1, ssk2])]).
+        $response = Http::withHeaders([
+            'X-API-KEY' => $this->apiKey,
+        ])->get("{$this->apiBaseUrl}/identity/merkle-tree/{$walletHash}");
+
+        return $response->json();
+    }
+
+    /**
+     * Register the deployed contract address.
+     */
+    public function registerIdentity($payload)
+    {
+        $response = Http::withHeaders([
+            'X-API-KEY' => $this->apiKey,
+        ])->post("{$this->apiBaseUrl}/identity/register", $payload);
+
+        Log::info($payload);
+
+        if ($response->successful()) {
+            Log::info($response->json());
+            return $response->json();  // Return response if successful
+        } else {
+            // Handle error if not successful, log the error details
+            Log::error("API Error: " . $response->status() . " - " . $response->body());
+            return response()->json(['error' => 'Registration failed', 'details' => $response->body()], $response->status());
+        }
+    }
+
+
+    public function updateUser($wallet, $payload)
+    {
+        $response = Http::withHeaders([
+            'X-API-KEY' => $this->apiKey,
+        ])->patch("{$this->apiBaseUrl}/identity/{$wallet}", $payload);
+
+        Log::info($payload);
+        if ($response->successful()) {
+            Log::info($response->json());
+            return $response->json();  // Return response if successful
+        } else {
+            // Handle error if not successful, log the error details
+            Log::error("API Error: " . $response->status() . " - " . $response->body());
+            return response()->json(['error' => 'User profile update failed', 'details' => $response->body()], $response->status());
+        }
+    }
+
+
+    /**
+     * Generate cryptographic parameters and Merkle root.
+     */
+    public function prepareContractDeployment($walletAddress)
+    {
+        $nodeScriptPath = base_path('node-scripts/mvpw-utilities/utility.js');
+
+        // Generate ssk1 and ssk2 using Node.js script
+        $bigintsJson = exec("node {$nodeScriptPath} generateBigints");
+        $bigints = json_decode($bigintsJson, true);
+        $ssk1 = $bigints['ssk1'];
+        $ssk2 = $bigints['ssk2'];
+
+        // Hash the wallet address with ssk2 using Node.js script
+        $walletHash = exec("node {$nodeScriptPath} generateH0 {$walletAddress} {$ssk2}");
+
+        // Get initial Merkle root tree
+        $merkleRoot = $this->getInitialMerkleRootTree($walletHash, $ssk2);
+        $root = $merkleRoot['root'];
+
+        return [
+            'ssk1' => $ssk1,
+            'ssk2' => $ssk2,
+            'root' => $root,
+        ];
+    }
+
+    /**
+     * Encrypt sensitive data.
+     */
+    public function encryptData($data)
+    {
+        return Crypt::encrypt($data);
+    }
+}

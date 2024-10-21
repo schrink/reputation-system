@@ -186,3 +186,16 @@
     50%   {transform:scaleY(-1) rotate(0deg)}
     100%  {transform:scaleY(-1) rotate(-135deg)}
   }
+
+
+  .svgMap-map-wrapper {
+    background-color: transparent !important;
+}
+
+.svgMap-map-controls-wrapper {
+    display: none !important;
+}
+
+.svgMap-map-wrapper .svgMap-country {
+    stroke: transparent !important;
+}
