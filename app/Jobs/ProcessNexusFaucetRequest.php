@@ -123,15 +123,13 @@ class ProcessNexusFaucetRequest implements ShouldQueue
             // Update status to 'submitted'
             $this->faucetRequest->update(['status' => 'submitted']);
 
-            // Check transaction status
-            $this->waitForTransaction($address, $amount, $uniqueId, "$keysDir/tx_$uniqueId.signed");
-
-            // Cleanup temporary files
-            unlink($rawTxFilePath);
-            unlink(base_path("keys/tx_$uniqueId.signed"));
-
-            // Notify the user (optional)
-            // You can use a notification mechanism to inform the user about the successful transaction here.
+            // Dispatch confirmation job
+            ConfirmNexusTransaction::dispatch(
+                $this->faucetRequest,
+                $txHash,
+                $amount,
+                $address
+            )->onQueue('confirmations');
 
         } catch (Exception $e) {
             Log::error('Job ProcessNexusFaucetRequest failed', ['error' => $e->getMessage()]);
@@ -140,82 +138,10 @@ class ProcessNexusFaucetRequest implements ShouldQueue
         }
     }
 
-    private function waitForTransaction($address, $amount, $uniqueId, $signedTxFile)
-    {
-        $retries = 0;
-
-        // Get the transaction ID
-        $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $signedTxFile";
-        $txIdProcess = new Process(explode(' ', $getTxIdCommand));
-        $txIdProcess->setWorkingDirectory(base_path());
-        $txIdProcess->run();
-
-        if (!$txIdProcess->isSuccessful()) {
-            Log::error('Failed to get transaction ID', ['output' => $txIdProcess->getErrorOutput()]);
-            throw new ProcessFailedException($txIdProcess);
-        }
-
-        $txId = trim($txIdProcess->getOutput());
-        Log::info('Transaction ID obtained', ['txId' => $txId]);
-
-        while ($retries < $this->maxRetries) {
-            // Check UTXO again to see if the transaction output exists at the destination address
-            $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 3311 --socket-path /ipc/node.socket";
-            $process = new Process(explode(' ', $checkUtxosCommand));
-            $process->setWorkingDirectory(base_path());
-            $process->run();
-
-            if ($process->isSuccessful()) {
-                $output = $process->getOutput();
-
-                // Split the output into lines and parse each line
-                $lines = explode("\n", trim($output));
-                foreach ($lines as $line) {
-                    if (strpos($line, 'lovelace') !== false) {
-                        $parts = preg_split('/\s+/', $line);
-                        $utxoTxId = $parts[0];
-                        $txIx = $parts[1];
-                        $amountReceived = (int)$parts[2];
-
-                        // Check if the txId and amount matches the expected output
-                        if ($utxoTxId === $txId && $amountReceived === $amount) {
-                            Log::info('Transaction confirmed', [
-                                'address' => $address,
-                                'amount' => $amount,
-                                'txId' => $utxoTxId,
-                                'txIx' => $txIx,
-                                'uniqueId' => $uniqueId
-                            ]);
-                            $this->faucetRequest->update(['status' => 'finished']);
-                            return;
-                        }
-                    }
-                }
-            }
-
-            Log::info('Waiting for transaction confirmation', [
-                'retries' => $retries,
-                'address' => $address,
-                'amount' => $amount,
-                'uniqueId' => $uniqueId
-            ]);
-            sleep($this->retryInterval);
-            $retries++;
-        }
-
-        Log::error('Transaction confirmation timeout', [
-            'address' => $address,
-            'amount' => $amount,
-            'uniqueId' => $uniqueId
-        ]);
-        throw new Exception('Transaction confirmation timeout');
-    }
-
     public function failed(Exception $exception)
     {
-        // Send user notification of failure, etc...
+        // Log the failure
         Log::error('Job ProcessNexusFaucetRequest failed', ['error' => $exception->getMessage()]);
-
         $this->faucetRequest->update(['status' => 'failed']);
     }
 }
