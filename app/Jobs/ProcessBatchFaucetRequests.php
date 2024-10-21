@@ -194,13 +194,23 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
     private function calculateRemainingAmount($selectedUtxos, $fee, $totalAmount)
     {
+        // Ukupna suma UTxO-ova
         $totalUtxoAmount = array_reduce($selectedUtxos, function ($carry, $utxo) {
+            // Uzmi iznos iz UTxO-ova
             $parts = explode('#', $utxo);
-            $amount = (int)preg_replace('/[^0-9]/', '', $parts[1]);
+            $amount = (int)preg_replace('/[^0-9]/', '', $parts[1]); // Očisti string od nebrojnih znakova
             return $carry + $amount;
         }, 0);
 
-        return $totalUtxoAmount - $fee - $totalAmount;
+        // Računanje promene
+        $remainingAmount = $totalUtxoAmount - $fee - $totalAmount;
+
+        // Proveri da li je preostala suma pozitivna
+        if ($remainingAmount < 0) {
+            throw new Exception('Insufficient funds to cover the fee and transaction outputs.');
+        }
+
+        return $remainingAmount;
     }
 
     public function failed(Exception $exception)
