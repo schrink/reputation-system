@@ -131,12 +131,6 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $metadataDockerPath = "$containerKeysDir/metadata_$uniqueId.json";
             file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
-            // Ensure the metadata is correctly structured as an object
-            $metadataContent = json_decode(file_get_contents($metadataFilePath), true);
-            if (json_last_error() !== JSON_ERROR_NONE || !is_array($metadataContent) || isset($metadataContent[0])) {
-                throw new Exception('Invalid metadata structure, it must be a JSON object.');
-            }
-
             Log::info('Metadata file created with content: ' . json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
             Log::info('Metadata file created at host path: ' . $metadataFilePath);
             Log::info('Metadata file Docker path: ' . $metadataDockerPath);
