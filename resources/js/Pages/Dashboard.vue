@@ -46,7 +46,7 @@ import Faucet from '@/Components/Faucet.vue';
 
                 <dt>Can registered users receive more tokens?</dt>
                 <dd>Yes, registered users can request test tokens up to <span
-                    class="text-tertiary">5 times per hour</span>.
+                    class="text-tertiary">5 times per day</span>.
                 </dd>
 
                 <dt>Is test delegation available for stake pool operators?</dt>
