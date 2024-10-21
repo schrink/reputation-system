@@ -38,6 +38,9 @@ class ProcessFaucetRequest implements ShouldQueue
     {
         try {
             // Use Redis to count current immediate processing jobs
+            Log::info('Checking Redis for immediate jobs and batch scheduling.');
+            Log::info('Immediate jobs count: ' . Redis::get('immediate_processing_jobs'));
+            Log::info('Batch job scheduled: ' . Redis::get('batch_job_scheduled'));
             $currentImmediateJobs = (int)Redis::get('immediate_processing_jobs') ?? 0;
 
             if ($currentImmediateJobs < $this->maxQueueSize) {
@@ -49,6 +52,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 } finally {
                     // Decrement the counter regardless of success or failure
                     Redis::decr('immediate_processing_jobs');
+                    Log::info('Decrementing immediate jobs count. Current count: ' . Redis::get('immediate_processing_jobs'));
                 }
             } else {
                 // Batch the request
@@ -62,6 +66,9 @@ class ProcessFaucetRequest implements ShouldQueue
 
                     // Dispatch the batch job with a delay of 30 seconds
                     ProcessBatchFaucetRequests::dispatch()->delay(now()->addSeconds($this->batchTimeout))->onQueue('faucet_batch');
+                    Log::info('Batch job dispatched with a delay of ' . $this->batchTimeout . ' seconds.');
+                } else {
+                    Log::info('Batch job already scheduled, skipping dispatch.');
                 }
             }
         } catch (Exception $e) {
