@@ -70,35 +70,31 @@ class CheckAndPrepareUtxos extends Command
         $this->info("Number of Fee UTxOs (2 ADA): $feeUtxoCount");
         $this->info("Selected UTxO for splitting: $largestUtxo with amount: $largestUtxoAmount");
 
-        $needToCreateUtxos = false;
+        // Calculate the number of UTxOs needed, ensuring they are not negative
+        $feeUtxosNeeded = max(0, 10 - $feeUtxoCount);
+        $utxosNeeded = max(0, 50 - $utxoCount);
 
-        if ($utxoCount < 50 || $feeUtxoCount < 10) {
-            $needToCreateUtxos = true;
+        $totalOutputs = $feeUtxosNeeded + $utxosNeeded;
+
+        if ($totalOutputs == 0) {
+            $this->info('No new UTxOs needed.');
+            return;
         }
 
-        if ($needToCreateUtxos && $largestUtxo) {
+        if ($largestUtxo) {
             $this->info('Creating new UTxOs...');
             $outputs = "";
 
             // Create Fee UTxOs (2 ADA)
             $feeUtxoAmount = 2000000; // 2 ADA in Lovelace
-            $feeUtxosNeeded = 10 - $feeUtxoCount;
             for ($i = 0; $i < $feeUtxosNeeded; $i++) {
                 $outputs .= " --tx-out $address+$feeUtxoAmount";
             }
 
             // Create 100 ADA UTxOs
             $utxoAmount = 100000000; // 100 ADA in Lovelace
-            $utxosNeeded = 50 - $utxoCount;
             for ($i = 0; $i < $utxosNeeded; $i++) {
                 $outputs .= " --tx-out $address+$utxoAmount";
-            }
-
-            $totalOutputs = $feeUtxosNeeded + $utxosNeeded;
-
-            if ($totalOutputs == 0) {
-                $this->info('No new UTxOs needed.');
-                return;
             }
 
             $uniqueId = uniqid();
@@ -208,7 +204,7 @@ class CheckAndPrepareUtxos extends Command
             @unlink("$keysDir/tx_$uniqueId.signed");
             @unlink("$keysDir/protocol_$uniqueId.json");
         } else {
-            $this->info('Sufficient UTxOs available.');
+            $this->info('No suitable UTxO found for splitting.');
         }
     }
 }
