@@ -131,7 +131,6 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $metadataDockerPath = "$containerKeysDir/metadata_$uniqueId.json";
             file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
-            Log::info('Metadata file created with content: ' . json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
             Log::info('Metadata file created at host path: ' . $metadataFilePath);
             Log::info('Metadata file Docker path: ' . $metadataDockerPath);
 
