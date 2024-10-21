@@ -133,7 +133,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         // Build raw transaction (draft) with fee = 0
-        $this->info('Building raw batch transaction...');
+        Log::info('Building raw batch transaction...');
         $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
             . "$txInsStr "
             . "$txOutStr "
