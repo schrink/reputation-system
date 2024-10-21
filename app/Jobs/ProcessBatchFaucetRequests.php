@@ -168,7 +168,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee "
                 . "--tx-body-file $containerKeysDir/tx_$uniqueId.draft "
                 . "--tx-in-count " . count($selectedUtxos) . " "
-                . "--tx-out-count " . count($faucetRequests) . " "
+                . "--tx-out-count " . (count($faucetRequests) + 1) . " " // Include change output
                 . "--witness-count 1 "
                 . "--testnet-magic 3311 "
                 . "--protocol-params-file $containerKeysDir/protocol_$uniqueId.json";
@@ -275,7 +275,8 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             ConfirmBatchTransaction::dispatch(
                 $faucetRequests,
                 $uniqueId,
-                $txId
+                $txId,
+                $selectedUtxos  // Pass the used UTxOs
             )->onQueue('confirmations');
 
         } catch (Exception $e) {
@@ -295,7 +296,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         }
     }
 
-    private function fetchUtxos($paymentAddress)
+    private function fetchUtxos($paymentAddress, $excludeLocked = true)
     {
         $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo "
             . "--address $paymentAddress "
@@ -322,7 +323,10 @@ class ProcessBatchFaucetRequests implements ShouldQueue
                 $amount = (int)$parts[2];
 
                 // Check if UTxO is locked or pending
-                if (!$this->isUtxoLocked($txIn) && !$this->isUtxoPending($txIn)) {
+                $isLocked = $this->isUtxoLocked($txIn);
+                $isPending = $this->isUtxoPending($txIn);
+
+                if ((!$isLocked || !$excludeLocked) && !$isPending) {
                     $availableUtxos[] = [
                         'txIn' => $txIn,
                         'amount' => $amount,
@@ -406,7 +410,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
     private function validateSelectedUtxos($selectedUtxos)
     {
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
-        $currentUtxos = $this->fetchUtxos($paymentAddress);
+        $currentUtxos = $this->fetchUtxos($paymentAddress, false); // Include locked UTxOs
 
         $currentUtxoMap = [];
         foreach ($currentUtxos as $utxo) {

@@ -127,7 +127,7 @@ class ProcessFaucetRequest implements ShouldQueue
         }
     }
 
-    private function fetchUtxos()
+    private function fetchUtxos($excludeLocked = true)
     {
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
         $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo "
@@ -155,7 +155,10 @@ class ProcessFaucetRequest implements ShouldQueue
                 $amount = (int)$parts[2];
 
                 // Check if UTxO is locked or pending
-                if (!$this->isUtxoLocked($txIn) && !$this->isUtxoPending($txIn)) {
+                $isLocked = $this->isUtxoLocked($txIn);
+                $isPending = $this->isUtxoPending($txIn);
+
+                if ((!$isLocked || !$excludeLocked) && !$isPending) {
                     $availableUtxos[] = [
                         'txIn' => $txIn,
                         'amount' => $amount,
@@ -221,8 +224,8 @@ class ProcessFaucetRequest implements ShouldQueue
 
     private function validateSelectedUtxos($selectedUtxos)
     {
-        $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
-        $currentUtxos = $this->fetchUtxos();
+        // Fetch UTxOs including locked ones
+        $currentUtxos = $this->fetchUtxos(false); // Include locked UTxOs
 
         $currentUtxoMap = [];
         foreach ($currentUtxos as $utxo) {
