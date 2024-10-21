@@ -80,41 +80,57 @@ class ProcessFaucetRequest implements ShouldQueue
         Log::info('Processing immediate transaction for: ' . $this->faucetRequest->address);
         $this->faucetRequest->update(['status' => 'processing']);
 
-        // Fetch an available UTxO
-        $utxo = $this->getAvailableUtxo();
-
-        if (!$utxo) {
-            Log::error('No available UTxO for immediate transaction.');
-            $this->release(10); // Delay job and retry later
-            return;
-        }
-
-        // Lock the UTxO in Redis
-        Redis::set('locked_utxo:' . $utxo, true, 'EX', 300); // Lock UTxO for 5 minutes
-
         try {
+            // Fetch UTxOs and select suitable ones
+            $utxos = $this->fetchUtxos();
+            if (!$utxos) {
+                Log::error('No UTxOs available for immediate transaction.');
+                $this->release(10); // Delay job and retry later
+                return;
+            }
+
+            // Select UTxOs: one for sending amount, one (largest) for fee
+            $selectedUtxos = $this->selectUtxos($utxos);
+
+            if (!$selectedUtxos) {
+                Log::error('No suitable UTxOs found for immediate transaction.');
+                throw new Exception('No suitable UTxOs found.');
+            }
+
+            // Lock the UTxOs in Redis
+            foreach ($selectedUtxos as $utxo) {
+                Redis::set('locked_utxo:' . $utxo['txIn'], true, 'EX', 300); // Lock UTxO for 5 minutes
+            }
+
             // Perform the transaction
-            $this->sendTransaction($utxo);
+            $this->sendTransaction($selectedUtxos);
+
             // Update request status to 'submitted'
             $this->faucetRequest->update(['status' => 'submitted']);
         } catch (Exception $e) {
             Log::error('Failed to process immediate transaction', [
                 'error' => $e->getMessage(),
-                'utxo' => $utxo
             ]);
             // Update request status to 'failed'
             $this->faucetRequest->update(['status' => 'failed']);
             throw $e; // Rethrow exception to fail the job
         } finally {
-            // Release the UTxO lock
-            Redis::del('locked_utxo:' . $utxo);
+            // Release the UTxO locks
+            if (isset($selectedUtxos)) {
+                foreach ($selectedUtxos as $utxo) {
+                    Redis::del('locked_utxo:' . $utxo['txIn']);
+                }
+            }
         }
     }
 
-    private function getAvailableUtxo()
+    private function fetchUtxos()
     {
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
-        $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 3311 --socket-path /ipc/node.socket";
+        $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo "
+            . "--address $paymentAddress "
+            . "--testnet-magic 3311 "
+            . "--socket-path /ipc/node.socket";
         $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->setWorkingDirectory(base_path());
         $process->run();
@@ -124,25 +140,73 @@ class ProcessFaucetRequest implements ShouldQueue
             return null;
         }
 
-        $utxos = explode("\n", trim($process->getOutput()));
+        $output = $process->getOutput();
+        $utxos = explode("\n", trim($output));
 
-        // Find the first available UTxO not locked in Redis
+        $availableUtxos = [];
+
         foreach ($utxos as $utxo) {
             if (strpos($utxo, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $utxo);
                 $txIn = $parts[0] . "#" . $parts[1];
+                $amount = (int)$parts[2];
 
                 // Check if UTxO is already locked
                 if (!Redis::get('locked_utxo:' . $txIn)) {
-                    return $txIn; // Available UTxO found
+                    $availableUtxos[] = [
+                        'txIn' => $txIn,
+                        'amount' => $amount,
+                    ];
                 }
             }
         }
 
-        return null; // No available UTxOs
+        return $availableUtxos;
     }
 
-    private function sendTransaction($utxo)
+    private function selectUtxos($availableUtxos)
+    {
+        $amountNeeded = $this->faucetRequest->amount;
+
+        $selectedTxIn = null;
+        $selectedTxInAmount = 0;
+        $largestUtxo = null;
+        $largestUtxoAmount = 0;
+
+        foreach ($availableUtxos as $utxo) {
+            $txIn = $utxo['txIn'];
+            $amount = $utxo['amount'];
+
+            // Select the first UTxO with exact amount needed
+            if ($amount === $amountNeeded && !$selectedTxIn) {
+                $selectedTxIn = $txIn;
+                $selectedTxInAmount = $amount;
+            }
+
+            // Select the largest UTxO for fee
+            if ($amount > $largestUtxoAmount) {
+                $largestUtxo = $txIn;
+                $largestUtxoAmount = $amount;
+            }
+        }
+
+        if ($selectedTxIn && $largestUtxo) {
+            return [
+                [
+                    'txIn' => $selectedTxIn,
+                    'amount' => $selectedTxInAmount,
+                ],
+                [
+                    'txIn' => $largestUtxo,
+                    'amount' => $largestUtxoAmount,
+                ],
+            ];
+        } else {
+            return null;
+        }
+    }
+
+    private function sendTransaction($selectedUtxos)
     {
         $keysDir = '/keys';
         $address = $this->faucetRequest->address;
@@ -165,8 +229,11 @@ class ProcessFaucetRequest implements ShouldQueue
 
         try {
             // Build transaction (draft)
+            $txIns = array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos);
+            $txInsStr = implode(' ', $txIns);
+
             $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
-                . "--tx-in $utxo "
+                . "$txInsStr "
                 . "--tx-out $address+$amount "
                 . "--tx-out $paymentAddress+0 "
                 . "--fee 0 "
@@ -202,9 +269,9 @@ class ProcessFaucetRequest implements ShouldQueue
             // Calculate fee
             $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee "
                 . "--tx-body-file $keysDir/tx_$uniqueId.draft "
-                . "--tx-in-count 1 "
+                . "--tx-in-count " . count($selectedUtxos) . " "
                 . "--tx-out-count 2 "
-                . "--witness-count 1 "
+                . "--witness-count " . count($selectedUtxos) . " "
                 . "--testnet-magic 3311 "
                 . "--protocol-params-file $keysDir/protocol_$uniqueId.json";
             $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
@@ -223,17 +290,15 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Calculated fee: ' . $fee);
 
             // Build final transaction with fee
-            // Fetch the amount in the UTxO
-            $utxoAmount = $this->getUtxoAmount($utxo);
-
-            $remainingAmount = $utxoAmount - $fee - $amount;
+            $totalInputAmount = array_sum(array_column($selectedUtxos, 'amount'));
+            $remainingAmount = $totalInputAmount - $fee - $amount;
 
             if ($remainingAmount < 0) {
-                throw new Exception('Insufficient funds in UTxO to cover the transaction and fee.');
+                throw new Exception('Insufficient funds in UTxOs to cover the transaction and fee.');
             }
 
             $buildFinalCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
-                . "--tx-in $utxo "
+                . "$txInsStr "
                 . "--tx-out $address+$amount "
                 . "--tx-out $paymentAddress+$remainingAmount "
                 . "--fee $fee "
@@ -283,7 +348,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Transaction submitted successfully');
         } catch (Exception $e) {
-            Log::error('Error occurred during transaction', ['error' => $e->getMessage(), 'utxo' => $utxo]);
+            Log::error('Error occurred during transaction', ['error' => $e->getMessage()]);
             throw $e;
         } finally {
             // Clean up files
@@ -293,39 +358,6 @@ class ProcessFaucetRequest implements ShouldQueue
             @unlink(base_path("keys/protocol_$uniqueId.json"));
             @unlink($metadataFilePath);
         }
-    }
-
-    private function getUtxoAmount($utxo)
-    {
-        $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
-        $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo "
-            . "--address $paymentAddress "
-            . "--testnet-magic 3311 "
-            . "--socket-path /ipc/node.socket";
-        $process = Process::fromShellCommandline($checkUtxosCommand);
-        $process->setWorkingDirectory(base_path());
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            Log::error('Failed to fetch UTXOs', ['output' => $process->getErrorOutput()]);
-            throw new ProcessFailedException($process);
-        }
-
-        $utxos = explode("\n", trim($process->getOutput()));
-
-        foreach ($utxos as $line) {
-            if (strpos($line, 'lovelace') !== false) {
-                $parts = preg_split('/\s+/', $line);
-                $txIn = $parts[0] . "#" . $parts[1];
-                $amount = (int)$parts[2];
-
-                if ($txIn === $utxo) {
-                    return $amount;
-                }
-            }
-        }
-
-        throw new Exception('UTxO amount not found.');
     }
 
     public function failed(Exception $exception)
