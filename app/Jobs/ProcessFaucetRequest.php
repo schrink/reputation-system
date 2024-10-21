@@ -61,7 +61,7 @@ class ProcessFaucetRequest implements ShouldQueue
                     Redis::set('batch_job_scheduled', true, 'EX', 60); // Expires in 60 seconds
 
                     // Dispatch the batch job with a delay of 30 seconds
-                    ProcessBatchFaucetRequests::dispatch()->delay(now()->addSeconds($this->batchTimeout));
+                    ProcessBatchFaucetRequests::dispatch()->delay(now()->addSeconds($this->batchTimeout))->onQueue('faucet_batch');
                 }
             }
         } catch (Exception $e) {
