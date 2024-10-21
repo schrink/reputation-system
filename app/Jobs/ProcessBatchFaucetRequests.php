@@ -18,21 +18,21 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $maxBatchSize = 10;  // Maksimalan broj transakcija po batch-u
-    protected $batchFee = 2000000; // Hardcoded fee for batch (2 ADA, adjust as needed)
+    protected $maxBatchSize = 10;  // Maximum number of transactions per batch
+    protected $batchFee = 2000000; // Hardcoded fee for batch (2 ADA)
 
     public $tries = 3;  // Retry 3 times for batch jobs
 
     public function backoff()
     {
-        return [120];  // Backoff period (120 sekundi između pokušaja)
+        return [120];  // Backoff period (120 seconds between attempts)
     }
 
     public function handle()
     {
         $batchRequests = [];
 
-        // Izvuci do 10 zahteva iz Redis queue-a za batch
+        // Extract up to maxBatchSize requests from Redis batch queue
         while (Redis::llen('batch_faucet_queue') > 0 && count($batchRequests) < $this->maxBatchSize) {
             $faucetRequestId = Redis::lpop('batch_faucet_queue');
             $faucetRequest = FaucetRequest::find($faucetRequestId);
@@ -46,16 +46,24 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             Log::info('Processing batch with ' . count($batchRequests) . ' transactions');
             try {
                 $this->sendBatchTransaction($batchRequests);
+                // Update statuses to 'submitted'
+                foreach ($batchRequests as $faucetRequest) {
+                    $faucetRequest->update(['status' => 'submitted']);
+                }
             } catch (Exception $e) {
                 Log::error('Batch transaction failed: ' . $e->getMessage());
-                // Ako batch ne uspe, označi sve zahteve u batch-u kao failed
+                // Mark all requests in the batch as failed
                 foreach ($batchRequests as $faucetRequest) {
                     $faucetRequest->update(['status' => 'failed']);
                 }
+                throw $e; // Rethrow to fail the job
             }
         } else {
             Log::info('No requests to process in batch.');
         }
+
+        // Clear the batch job scheduled flag
+        Redis::del('batch_job_scheduled');
     }
 
     private function sendBatchTransaction($faucetRequests)
@@ -65,7 +73,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
         $uniqueId = uniqid();
 
-        // UTxO za plaćanje transakcije
+        // Fetch UTxOs for payment
         $utxos = $this->fetchUtxos($paymentAddress);
 
         if (!$utxos) {
@@ -88,22 +96,24 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $totalAmount += $faucetRequest->amount;
         }
 
-        $changeAddress = $paymentAddress;  // Povraćaj na svoju adresu (ako ostane kusur)
+        $changeAddress = $paymentAddress;  // Return any change to the payment address
         // Calculate remaining amount
         $remainingAmount = $this->calculateRemainingAmount($selectedUtxos, $this->batchFee, $totalAmount);
 
-        // Build transaction inputs
+        // Build transaction inputs and outputs
         $txInStr = implode(' ', array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos));
         $txOutStr = implode(' ', array_map(fn($out) => "--tx-out $out", $txOuts));
+
+        if ($remainingAmount > 0) {
+            $txOutStr .= " --tx-out $changeAddress+$remainingAmount";
+        }
 
         $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
             . "$txInStr "
             . "$txOutStr "
-            . "--tx-out $changeAddress+$remainingAmount "
             . "--fee {$this->batchFee} "
             . "--out-file $keysDir/tx_$uniqueId.raw";
-
-        $buildProcess = new Process(explode(' ', $buildRawCommand));
+        $buildProcess = Process::fromShellCommandline($buildRawCommand);
         $buildProcess->setWorkingDirectory(base_path());
         $buildProcess->run();
 
@@ -116,7 +126,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
         // Sign transaction
         $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
-        $signProcess = new Process(explode(' ', $signCommand));
+        $signProcess = Process::fromShellCommandline($signCommand);
         $signProcess->setWorkingDirectory(base_path());
         $signProcess->run();
 
@@ -129,7 +139,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
         // Submit transaction
         $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311";
-        $submitProcess = new Process(explode(' ', $submitCommand));
+        $submitProcess = Process::fromShellCommandline($submitCommand);
         $submitProcess->setWorkingDirectory(base_path());
         $submitProcess->run();
 
@@ -140,20 +150,15 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
         Log::info('Batch transaction submitted successfully');
 
-        // Ažuriranje statusa zahteva
-        foreach ($faucetRequests as $faucetRequest) {
-            $faucetRequest->update(['status' => 'submitted']);
-        }
-
         // Cleanup temporary files
-        unlink(base_path("keys/tx_$uniqueId.raw"));
-        unlink(base_path("keys/tx_$uniqueId.signed"));
+        @unlink(base_path("keys/tx_$uniqueId.raw"));
+        @unlink(base_path("keys/tx_$uniqueId.signed"));
     }
 
     private function fetchUtxos($paymentAddress)
     {
         $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 3311 --socket-path /ipc/node.socket";
-        $process = new Process(explode(' ', $checkUtxosCommand));
+        $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->setWorkingDirectory(base_path());
         $process->run();
 

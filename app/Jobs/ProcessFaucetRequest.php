@@ -19,14 +19,14 @@ class ProcessFaucetRequest implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $faucetRequest;
-    protected $maxQueueSize = 3; // Prag za batch-ovanje
-    protected $batchTimeout = 5; // Vreme čekanja za batch (sekunde)
+    protected $maxQueueSize = 3; // Threshold for batching
+    protected $batchTimeout = 30; // Batch waiting time in seconds
 
     public $tries = 3; // Retry 3 times if the job fails
 
     public function backoff()
     {
-        return [90];  // Backoff period (90 sekundi između pokušaja)
+        return [90];  // Backoff period (90 seconds between attempts)
     }
 
     public function __construct(FaucetRequest $faucetRequest)
@@ -37,26 +37,40 @@ class ProcessFaucetRequest implements ShouldQueue
     public function handle()
     {
         try {
-            // Proveri koliko zahteva trenutno čeka u queue-u
-            $pendingRequests = FaucetRequest::where('status', 'pending')->count();
+            // Use Redis to count current immediate processing jobs
+            $currentImmediateJobs = (int)Redis::get('immediate_processing_jobs') ?? 0;
 
-            if ($pendingRequests < $this->maxQueueSize) {
-                // Ako nema gužve, procesiraj zahtev odmah
-                $this->processImmediate();
+            if ($currentImmediateJobs < $this->maxQueueSize) {
+                // Increment the counter
+                Redis::incr('immediate_processing_jobs');
+
+                try {
+                    $this->processImmediate();
+                } finally {
+                    // Decrement the counter regardless of success or failure
+                    Redis::decr('immediate_processing_jobs');
+                }
             } else {
-                // Ako ima gužve, batch-uj
-                Log::info('Queue has more than ' . $this->maxQueueSize . ' requests, batching...');
-
-                // Stavi zahtev u Redis queue za batch
+                // Batch the request
+                Log::info('Too many immediate jobs, batching request...');
                 Redis::rpush('batch_faucet_queue', $this->faucetRequest->id);
 
-                // Pokreni batch job samo ako ima dovoljno zahteva
-                if (Redis::llen('batch_faucet_queue') >= $this->maxBatchSize) {
-                    ProcessBatchFaucetRequests::dispatch();
+                // Check if a batch job is already scheduled
+                if (!Redis::get('batch_job_scheduled')) {
+                    // Set a flag to indicate a batch job is scheduled
+                    Redis::set('batch_job_scheduled', true, 'EX', 60); // Expires in 60 seconds
+
+                    // Dispatch the batch job with a delay of 30 seconds
+                    ProcessBatchFaucetRequests::dispatch()->delay(now()->addSeconds($this->batchTimeout));
                 }
             }
         } catch (Exception $e) {
-            Log::error('Failed to process faucet request', ['error' => $e->getMessage(), 'request_id' => $this->faucetRequest->id]);
+            Log::error('Failed to process faucet request', [
+                'error' => $e->getMessage(),
+                'request_id' => $this->faucetRequest->id
+            ]);
+            // Update request status to 'failed'
+            $this->faucetRequest->update(['status' => 'failed']);
             throw $e;
         }
     }
@@ -66,26 +80,33 @@ class ProcessFaucetRequest implements ShouldQueue
         Log::info('Processing immediate transaction for: ' . $this->faucetRequest->address);
         $this->faucetRequest->update(['status' => 'processing']);
 
-        // Pokupi slobodan UTxO
+        // Fetch an available UTxO
         $utxo = $this->getAvailableUtxo();
 
         if (!$utxo) {
             Log::error('No available UTxO for immediate transaction.');
-            $this->release(10); // Odloži job i pusti da pokuša ponovo kasnije
+            $this->release(10); // Delay job and retry later
             return;
         }
 
-        // Obeleži UTxO kao zauzet u Redis-u
-        Redis::set('locked_utxo:' . $utxo, true, 'EX', 300); // Zaključaj UTxO na 300 sekundi (5 minuta)
+        // Lock the UTxO in Redis
+        Redis::set('locked_utxo:' . $utxo, true, 'EX', 300); // Lock UTxO for 5 minutes
 
         try {
-            // Izvrši transakciju koristeći zauzeti UTxO
+            // Perform the transaction
             $this->sendTransaction($utxo);
+            // Update request status to 'submitted'
+            $this->faucetRequest->update(['status' => 'submitted']);
         } catch (Exception $e) {
-            Log::error('Failed to process immediate transaction', ['error' => $e->getMessage(), 'utxo' => $utxo]);
-            throw $e;
+            Log::error('Failed to process immediate transaction', [
+                'error' => $e->getMessage(),
+                'utxo' => $utxo
+            ]);
+            // Update request status to 'failed'
+            $this->faucetRequest->update(['status' => 'failed']);
+            throw $e; // Rethrow exception to fail the job
         } finally {
-            // Oslobodi UTxO nakon što je transakcija završena ili ako je job propao
+            // Release the UTxO lock
             Redis::del('locked_utxo:' . $utxo);
         }
     }
@@ -94,7 +115,7 @@ class ProcessFaucetRequest implements ShouldQueue
     {
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
         $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $paymentAddress --testnet-magic 3311 --socket-path /ipc/node.socket";
-        $process = new Process(explode(' ', $checkUtxosCommand));
+        $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->setWorkingDirectory(base_path());
         $process->run();
 
@@ -105,20 +126,20 @@ class ProcessFaucetRequest implements ShouldQueue
 
         $utxos = explode("\n", trim($process->getOutput()));
 
-        // Pronađi prvi slobodan UTxO koji nije zaključan u Redis-u
+        // Find the first available UTxO not locked in Redis
         foreach ($utxos as $utxo) {
             if (strpos($utxo, 'lovelace') !== false) {
                 $parts = preg_split('/\s+/', $utxo);
                 $txIn = $parts[0] . "#" . $parts[1];
 
-                // Proveri da li je UTxO već zauzet
+                // Check if UTxO is already locked
                 if (!Redis::get('locked_utxo:' . $txIn)) {
-                    return $txIn; // Pronađen slobodan UTxO
+                    return $txIn; // Available UTxO found
                 }
             }
         }
 
-        return null; // Nema slobodnih UTxO-a
+        return null; // No available UTxOs
     }
 
     private function sendTransaction($utxo)
@@ -128,7 +149,7 @@ class ProcessFaucetRequest implements ShouldQueue
         $amount = $this->faucetRequest->amount;
         $paymentSkeyPath = "$keysDir/payment.skey";
         $paymentAddress = trim(file_get_contents(base_path('keys/payment.addr')));
-        $uniqueId = uniqid(); // Jedinstveni ID za transakciju
+        $uniqueId = uniqid(); // Unique ID for the transaction
 
         try {
             // Build transaction
@@ -136,7 +157,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 . "--tx-in $utxo "
                 . "--tx-out $address+$amount "
                 . "--fee 0 --out-file $keysDir/tx_$uniqueId.raw";
-            $buildProcess = new Process(explode(' ', $buildRawCommand));
+            $buildProcess = Process::fromShellCommandline($buildRawCommand);
             $buildProcess->setWorkingDirectory(base_path());
             $buildProcess->run();
 
@@ -149,7 +170,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             // Get protocol parameters for fee calculation
             $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file $keysDir/protocol_$uniqueId.json";
-            $protocolProcess = new Process(explode(' ', $protocolParamsCommand));
+            $protocolProcess = Process::fromShellCommandline($protocolParamsCommand);
             $protocolProcess->setWorkingDirectory(base_path());
             $protocolProcess->run();
 
@@ -165,7 +186,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 . "--tx-body-file $keysDir/tx_$uniqueId.raw "
                 . "--tx-in-count 1 --tx-out-count 1 --witness-count 1 --testnet-magic 3311 "
                 . "--protocol-params-file $keysDir/protocol_$uniqueId.json";
-            $feeProcess = new Process(explode(' ', $calculateFeeCommand));
+            $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
             $feeProcess->setWorkingDirectory(base_path());
             $feeProcess->run();
 
@@ -181,14 +202,19 @@ class ProcessFaucetRequest implements ShouldQueue
             Log::info('Calculated fee: ' . $fee);
 
             // Build final transaction with fee
-            $remainingAmount = 100000000 - $fee; // Assuming 100 ADA UTxO
+            $utxoAmount = 100000000; // Assuming 100 ADA UTxO
+            $remainingAmount = $utxoAmount - $fee - $amount;
+
+            if ($remainingAmount < 0) {
+                throw new Exception('Insufficient funds in UTxO to cover the transaction and fee.');
+            }
 
             $buildFinalCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
                 . "--tx-in $utxo "
                 . "--tx-out $address+$amount "
                 . "--tx-out $paymentAddress+$remainingAmount "
                 . "--fee $fee --out-file $keysDir/tx_$uniqueId.final.raw";
-            $finalProcess = new Process(explode(' ', $buildFinalCommand));
+            $finalProcess = Process::fromShellCommandline($buildFinalCommand);
             $finalProcess->setWorkingDirectory(base_path());
             $finalProcess->run();
 
@@ -203,7 +229,7 @@ class ProcessFaucetRequest implements ShouldQueue
             $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign "
                 . "--signing-key-file $paymentSkeyPath --tx-body-file $keysDir/tx_$uniqueId.final.raw "
                 . "--out-file $keysDir/tx_$uniqueId.signed";
-            $signProcess = new Process(explode(' ', $signCommand));
+            $signProcess = Process::fromShellCommandline($signCommand);
             $signProcess->setWorkingDirectory(base_path());
             $signProcess->run();
 
@@ -216,7 +242,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             // Submit transaction
             $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311";
-            $submitProcess = new Process(explode(' ', $submitCommand));
+            $submitProcess = Process::fromShellCommandline($submitCommand);
             $submitProcess->setWorkingDirectory(base_path());
             $submitProcess->run();
 
@@ -226,24 +252,25 @@ class ProcessFaucetRequest implements ShouldQueue
             }
 
             Log::info('Transaction submitted successfully');
-
-            // Update request status to 'submitted'
-            $this->faucetRequest->update(['status' => 'submitted']);
-
         } catch (Exception $e) {
             Log::error('Error occurred during transaction', ['error' => $e->getMessage(), 'utxo' => $utxo]);
             throw $e;
         } finally {
             // Clean up files
-            unlink(base_path("keys/tx_$uniqueId.raw"));
-            unlink(base_path("keys/tx_$uniqueId.final.raw"));
-            unlink(base_path("keys/tx_$uniqueId.signed"));
+            @unlink(base_path("keys/tx_$uniqueId.raw"));
+            @unlink(base_path("keys/tx_$uniqueId.final.raw"));
+            @unlink(base_path("keys/tx_$uniqueId.signed"));
+            @unlink(base_path("keys/protocol_$uniqueId.json"));
         }
     }
 
     public function failed(Exception $exception)
     {
-        // Logic when the job fails after all retries
-        Log::error('Job ProcessFaucetRequest failed', ['error' => $exception->getMessage(), 'request_id' => $this->faucetRequest->id]);
+        // Update the request status to 'failed'
+        $this->faucetRequest->update(['status' => 'failed']);
+        Log::error('Job ProcessFaucetRequest failed', [
+            'error' => $exception->getMessage(),
+            'request_id' => $this->faucetRequest->id
+        ]);
     }
 }
