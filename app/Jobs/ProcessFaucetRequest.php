@@ -89,7 +89,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 return;
             }
 
-            // Select UTxOs: one for sending amount, one (largest) for fee
+            // Select UTxOs: one for sending amount, one for fee
             $selectedUtxos = $this->selectUtxos($utxos);
 
             if (!$selectedUtxos) {
@@ -97,9 +97,9 @@ class ProcessFaucetRequest implements ShouldQueue
                 throw new Exception('No suitable UTxOs found.');
             }
 
-            // Lock the UTxOs in Redis
+            // Lock the UTxOs
             foreach ($selectedUtxos as $utxo) {
-                Redis::set('locked_utxo:' . $utxo['txIn'], true, 'EX', 300); // Lock UTxO for 5 minutes
+                $this->lockUtxo($utxo['txIn']);
             }
 
             // Perform the transaction
@@ -118,7 +118,7 @@ class ProcessFaucetRequest implements ShouldQueue
             // Release the UTxO locks
             if (isset($selectedUtxos)) {
                 foreach ($selectedUtxos as $utxo) {
-                    Redis::del('locked_utxo:' . $utxo['txIn']);
+                    $this->unlockUtxo($utxo['txIn']);
                 }
             }
         }
@@ -152,7 +152,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 $amount = (int)$parts[2];
 
                 // Check if UTxO is already locked
-                if (!Redis::get('locked_utxo:' . $txIn)) {
+                if (!$this->isUtxoLocked($txIn)) {
                     $availableUtxos[] = [
                         'txIn' => $txIn,
                         'amount' => $amount,
@@ -168,42 +168,52 @@ class ProcessFaucetRequest implements ShouldQueue
     {
         $amountNeeded = $this->faucetRequest->amount;
 
-        $selectedTxIn = null;
-        $selectedTxInAmount = 0;
-        $largestUtxo = null;
-        $largestUtxoAmount = 0;
+        $selectedUtxos = [];
+        $accumulatedAmount = 0;
 
+        // Select a 100 ADA UTxO for sending amount
         foreach ($availableUtxos as $utxo) {
-            $txIn = $utxo['txIn'];
-            $amount = $utxo['amount'];
-
-            // Select the first UTxO with exact amount needed
-            if ($amount === $amountNeeded && !$selectedTxIn) {
-                $selectedTxIn = $txIn;
-                $selectedTxInAmount = $amount;
-            }
-
-            // Select the largest UTxO for fee
-            if ($amount > $largestUtxoAmount) {
-                $largestUtxo = $txIn;
-                $largestUtxoAmount = $amount;
+            if ($utxo['amount'] == $amountNeeded && $this->lockUtxo($utxo['txIn'])) {
+                $selectedUtxos[] = $utxo;
+                $accumulatedAmount += $utxo['amount'];
+                break;
             }
         }
 
-        if ($selectedTxIn && $largestUtxo) {
-            return [
-                [
-                    'txIn' => $selectedTxIn,
-                    'amount' => $selectedTxInAmount,
-                ],
-                [
-                    'txIn' => $largestUtxo,
-                    'amount' => $largestUtxoAmount,
-                ],
-            ];
-        } else {
+        if (empty($selectedUtxos)) {
+            Log::error('No 100 ADA UTxO available for sending amount.');
             return null;
         }
+
+        // Select a fee-paying UTxO (e.g., 2 ADA)
+        $feeUtxo = $this->selectFeeUtxo($availableUtxos);
+        if (!$feeUtxo) {
+            Log::error('No fee UTxO available.');
+            // Release any locked UTxOs
+            foreach ($selectedUtxos as $utxo) {
+                $this->unlockUtxo($utxo['txIn']);
+            }
+            return null;
+        }
+
+        // Add the fee UTxO to selected UTxOs
+        $selectedUtxos[] = $feeUtxo;
+
+        return $selectedUtxos;
+    }
+
+    private function selectFeeUtxo($availableUtxos)
+    {
+        // Filter fee UTxOs (e.g., 2 ADA UTxOs)
+        $feeUtxos = array_filter($availableUtxos, fn($utxo) => $utxo['amount'] == 2000000);
+
+        foreach ($feeUtxos as $utxo) {
+            if ($this->lockUtxo($utxo['txIn'])) {
+                return $utxo;
+            }
+        }
+
+        return null;
     }
 
     private function sendTransaction($selectedUtxos)
@@ -348,7 +358,7 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Transaction submitted successfully');
 
-            // **Obtain the transaction ID before deleting the signed transaction file**
+            // Obtain the transaction ID before deleting the signed transaction file
             $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $keysDir/tx_$uniqueId.signed";
             $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
             $txIdProcess->setWorkingDirectory(base_path());
@@ -381,6 +391,29 @@ class ProcessFaucetRequest implements ShouldQueue
             @unlink(base_path("keys/protocol_$uniqueId.json"));
             @unlink($metadataFilePath);
         }
+    }
+
+    private function lockUtxo($txIn)
+    {
+        $lockKey = 'locked_utxo:' . $txIn;
+        $isLocked = Redis::setnx($lockKey, true);
+        if ($isLocked) {
+            Redis::expire($lockKey, 300); // Lock expires in 5 minutes
+            return true;
+        }
+        return false;
+    }
+
+    private function unlockUtxo($txIn)
+    {
+        $lockKey = 'locked_utxo:' . $txIn;
+        Redis::del($lockKey);
+    }
+
+    private function isUtxoLocked($txIn)
+    {
+        $lockKey = 'locked_utxo:' . $txIn;
+        return Redis::exists($lockKey);
     }
 
     public function failed(Exception $exception)

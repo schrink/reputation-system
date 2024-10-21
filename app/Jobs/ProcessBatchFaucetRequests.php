@@ -90,7 +90,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
         // Lock the selected UTxOs
         foreach ($selectedUtxos as $utxo) {
-            Redis::set('locked_utxo:' . $utxo['txIn'], true, 'EX', 300); // Lock UTxO for 5 minutes
+            $this->lockUtxo($utxo['txIn']);
         }
 
         $txOuts = [];
@@ -275,7 +275,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         } finally {
             // Release the UTxO locks
             foreach ($selectedUtxos as $utxo) {
-                Redis::del('locked_utxo:' . $utxo['txIn']);
+                $this->unlockUtxo($utxo['txIn']);
             }
             // Cleanup temporary files
             @unlink(base_path("keys/tx_$uniqueId.draft"));
@@ -313,7 +313,7 @@ class ProcessBatchFaucetRequests implements ShouldQueue
                 $amount = (int)$parts[2];
 
                 // Check if UTxO is already locked
-                if (!Redis::get('locked_utxo:' . $txIn)) {
+                if (!$this->isUtxoLocked($txIn)) {
                     $availableUtxos[] = [
                         'txIn' => $txIn,
                         'amount' => $amount,
@@ -331,19 +331,61 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $selectedUtxos = [];
         $accumulatedAmount = 0;
 
-        // Sort UTxOs by amount in descending order
-        usort($availableUtxos, fn($a, $b) => $b['amount'] <=> $a['amount']);
+        // Select 100 ADA UTxOs for sending amounts
+        $utxos100ADA = array_filter($availableUtxos, fn($utxo) => $utxo['amount'] == 100000000);
 
-        foreach ($availableUtxos as $utxo) {
-            $selectedUtxos[] = $utxo;
-            $accumulatedAmount += $utxo['amount'];
+        foreach ($utxos100ADA as $utxo) {
+            if ($this->lockUtxo($utxo['txIn'])) {
+                $selectedUtxos[] = $utxo;
+                $accumulatedAmount += $utxo['amount'];
 
-            if ($accumulatedAmount >= $totalAmountNeeded) {
-                break;
+                if ($accumulatedAmount >= $totalAmountNeeded) {
+                    break;
+                }
             }
         }
 
-        return $accumulatedAmount >= $totalAmountNeeded ? $selectedUtxos : null;
+        if ($accumulatedAmount < $totalAmountNeeded) {
+            Log::error('Insufficient 100 ADA UTxOs to cover the batch transaction.', [
+                'needed' => $totalAmountNeeded,
+                'available' => $accumulatedAmount
+            ]);
+            // Release any locked UTxOs
+            foreach ($selectedUtxos as $utxo) {
+                $this->unlockUtxo($utxo['txIn']);
+            }
+            return null;
+        }
+
+        // Select a fee-paying UTxO (e.g., 2 ADA)
+        $feeUtxo = $this->selectFeeUtxo($availableUtxos);
+        if (!$feeUtxo) {
+            Log::error('No fee UTxO available.');
+            // Release any locked UTxOs
+            foreach ($selectedUtxos as $utxo) {
+                $this->unlockUtxo($utxo['txIn']);
+            }
+            return null;
+        }
+
+        // Add the fee UTxO to selected UTxOs
+        $selectedUtxos[] = $feeUtxo;
+
+        return $selectedUtxos;
+    }
+
+    private function selectFeeUtxo($availableUtxos)
+    {
+        // Filter fee UTxOs (e.g., 2 ADA UTxOs)
+        $feeUtxos = array_filter($availableUtxos, fn($utxo) => $utxo['amount'] == 2000000);
+
+        foreach ($feeUtxos as $utxo) {
+            if ($this->lockUtxo($utxo['txIn'])) {
+                return $utxo;
+            }
+        }
+
+        return null;
     }
 
     private function calculateRemainingAmount($selectedUtxos, $totalAmount, $fee = 0)
@@ -355,6 +397,29 @@ class ProcessBatchFaucetRequests implements ShouldQueue
         $remainingAmount = $totalInputAmount - $fee - $totalAmount;
 
         return $remainingAmount;
+    }
+
+    private function lockUtxo($txIn)
+    {
+        $lockKey = 'locked_utxo:' . $txIn;
+        $isLocked = Redis::setnx($lockKey, true);
+        if ($isLocked) {
+            Redis::expire($lockKey, 300); // Lock expires in 5 minutes
+            return true;
+        }
+        return false;
+    }
+
+    private function unlockUtxo($txIn)
+    {
+        $lockKey = 'locked_utxo:' . $txIn;
+        Redis::del($lockKey);
+    }
+
+    private function isUtxoLocked($txIn)
+    {
+        $lockKey = 'locked_utxo:' . $txIn;
+        return Redis::exists($lockKey);
     }
 
     public function failed(Exception $exception)
