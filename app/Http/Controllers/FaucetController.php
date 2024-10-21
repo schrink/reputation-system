@@ -69,7 +69,7 @@ class FaucetController extends Controller
 
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
         if ($isNexus) {
-            ProcessNexusFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0, true);
+            ProcessNexusFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0, true)->onQueue('faucet');
         } else {
             ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0)->onQueue('faucet');
         }
