@@ -74,7 +74,7 @@ class FaucetController extends Controller
         if ($isNexus) {
            // ProcessNexusFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0, true);
         } else {
-            ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0);
+            ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0)->onQueue('faucet');
         }
 
         $status = 'Request submitted successfully! Transaction takes couple of minutes to complete.';
