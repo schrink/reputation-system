@@ -126,9 +126,7 @@ class ProcessNexusFaucetRequest implements ShouldQueue
             // Dispatch confirmation job
             ConfirmNexusTransaction::dispatch(
                 $this->faucetRequest,
-                $txHash,
-                $amount,
-                $address
+                $amount
             )->onQueue('confirmations');
 
         } catch (Exception $e) {

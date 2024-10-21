@@ -40,7 +40,8 @@
         "web3p/ethereum-tx": "^0.4.3",
         "web3p/web3.php": "^0.1.6",
         "whitecube/nova-flexible-content": "^1.1",
-        "ziffmedia/nova-select-plus": "^2.0"
+        "ziffmedia/nova-select-plus": "^2.0",
+        "ext-bcmath": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
