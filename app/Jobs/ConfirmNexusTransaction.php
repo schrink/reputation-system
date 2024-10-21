@@ -19,20 +19,26 @@ class ConfirmNexusTransaction implements ShouldQueue
     protected $faucetRequest;
     protected $initialBalance;
     protected $txAmount;
-    protected $maxRetries = 12; // Max retries (120 seconds total waiting time)
-    protected $retryInterval = 10; // Retry every 10 seconds
+    protected $maxRetries = 12; // Max retries (240 seconds total waiting time)
+    protected $retryInterval = 20; // Retry every 20 seconds
 
     public function __construct(FaucetRequest $faucetRequest, $txAmount, $initialBalance)
     {
         $this->faucetRequest = $faucetRequest;
-        $this->txAmount = $txAmount;
-        $this->initialBalance = $initialBalance;
+        $this->txAmount = $txAmount; // This amount is in Lovelace (Ada's smallest unit)
+        $this->initialBalance = $initialBalance; // This should be the balance before the transaction starts
     }
 
     public function handle()
     {
         $retries = 0;
         $destinationAddress = $this->faucetRequest->address;
+
+        Log::info('Starting Nexus transaction confirmation', [
+            'address' => $destinationAddress,
+            'txAmount' => $this->txAmount,
+            'initialBalance' => $this->initialBalance
+        ]);
 
         while ($retries < $this->maxRetries) {
             try {
@@ -56,9 +62,16 @@ class ConfirmNexusTransaction implements ShouldQueue
                     'txAmount' => $this->txAmount
                 ]);
 
-                // Check if balance has increased by at least the transaction amount
-                if (($currentBalance - $this->initialBalance) >= $this->txAmount) {
-                    Log::info('Transaction confirmed on Nexus network via balance change', ['txAmount' => $this->txAmount]);
+                // Convert the amount from Lovelace (Ada smallest unit) to WEI (EVM smallest unit)
+                $txAmountInWei = bcmul($this->txAmount, bcpow('10', '12')); // 1 ADA = 10^12 Wei
+
+                // Check if the balance has increased by at least the transaction amount minus bridging fees
+                if (($currentBalance - $this->initialBalance) >= ($txAmountInWei - $this->estimateBridgingFees())) {
+                    Log::info('Transaction confirmed on Nexus network via balance change', [
+                        'txAmount' => $this->txAmount,
+                        'txAmountInWei' => $txAmountInWei,
+                        'bridgingFees' => $this->estimateBridgingFees()
+                    ]);
 
                     $this->faucetRequest->update(['status' => 'finished']);
                     return;
@@ -81,6 +94,12 @@ class ConfirmNexusTransaction implements ShouldQueue
         // If max retries exceeded, mark as failed
         Log::error('Transaction confirmation timeout via balance check', ['destinationAddress' => $destinationAddress]);
         $this->faucetRequest->update(['status' => 'failed']);
+    }
+
+    // Function to estimate bridging fees (this can be customized based on the actual fees from the bridge)
+    private function estimateBridgingFees()
+    {
+        return bcmul('2', bcpow('10', '18')); // Example: 1 Nexus token (1 * 10^18 Wei)
     }
 
     public function failed(Exception $exception)
