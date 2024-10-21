@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'mainMenu' => nova_get_menu_by_slug('header'),
             'flash' => [
+                'status' => Session::get('status'),
                 'success' => Session::get('success'),
                 'error' => Session::get('error'),
             ]
