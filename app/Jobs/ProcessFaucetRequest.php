@@ -348,14 +348,28 @@ class ProcessFaucetRequest implements ShouldQueue
 
             Log::info('Transaction submitted successfully');
 
-            // Dispatch the confirmation job
+            // **Obtain the transaction ID before deleting the signed transaction file**
+            $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $keysDir/tx_$uniqueId.signed";
+            $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
+            $txIdProcess->setWorkingDirectory(base_path());
+            $txIdProcess->run();
+
+            if (!$txIdProcess->isSuccessful()) {
+                Log::error('Failed to get transaction ID', ['output' => $txIdProcess->getErrorOutput()]);
+                throw new ProcessFailedException($txIdProcess);
+            }
+
+            $txId = trim($txIdProcess->getOutput());
+            Log::info('Transaction ID obtained', ['txId' => $txId]);
+
+            // Dispatch the confirmation job with the transaction ID
             ConfirmTransaction::dispatch(
                 $this->faucetRequest->id,
                 $address,
                 $amount,
                 $uniqueId,
-                $keysDir . "/tx_$uniqueId.signed"
-            )->onQueue('confirmations');
+                $txId
+            );
         } catch (Exception $e) {
             Log::error('Error occurred during transaction', ['error' => $e->getMessage()]);
             throw $e;

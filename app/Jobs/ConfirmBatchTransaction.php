@@ -6,7 +6,6 @@ use App\Models\FaucetRequest;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Symfony\Component\Process\Exception\ProcessFailedException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +18,7 @@ class ConfirmBatchTransaction implements ShouldQueue
 
     protected $faucetRequestIds;
     protected $uniqueId;
-    protected $signedTxFile;
+    protected $txId;
 
     protected $maxRetries = 60; // Max retries for checking transaction status
     protected $retryInterval = 10; // Interval in seconds between retries
@@ -31,15 +30,17 @@ class ConfirmBatchTransaction implements ShouldQueue
         return [120];  // Backoff period between attempts
     }
 
-    public function __construct($faucetRequests, $uniqueId, $signedTxFile)
+    public function __construct($faucetRequests, $uniqueId, $txId)
     {
+        // Store the IDs of the faucet requests for later retrieval
         $this->faucetRequestIds = $faucetRequests->pluck('id')->toArray();
         $this->uniqueId = $uniqueId;
-        $this->signedTxFile = $signedTxFile;
+        $this->txId = $txId;
     }
 
     public function handle()
     {
+        // Retrieve the faucet requests from the database
         $faucetRequests = FaucetRequest::whereIn('id', $this->faucetRequestIds)->get();
 
         if ($faucetRequests->isEmpty()) {
@@ -49,26 +50,16 @@ class ConfirmBatchTransaction implements ShouldQueue
 
         $retries = 0;
 
-        // Get the transaction ID
-        $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file {$this->signedTxFile}";
-        $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
-        $txIdProcess->setWorkingDirectory(base_path());
-        $txIdProcess->run();
-
-        if (!$txIdProcess->isSuccessful()) {
-            Log::error('Failed to get transaction ID', ['output' => $txIdProcess->getErrorOutput()]);
-            throw new ProcessFailedException($txIdProcess);
-        }
-
-        $txId = trim($txIdProcess->getOutput());
-        Log::info('Batch transaction ID obtained', ['txId' => $txId]);
+        // Use the transaction ID passed to the job
+        $txId = $this->txId;
+        Log::info('Using provided batch transaction ID', ['txId' => $txId]);
 
         while ($retries < $this->maxRetries) {
             $allConfirmed = true;
 
             foreach ($faucetRequests as $faucetRequest) {
                 if ($faucetRequest->status != 'submitted') {
-                    continue;
+                    continue; // Skip if the request is not in 'submitted' status
                 }
 
                 $address = $faucetRequest->address;
@@ -118,6 +109,10 @@ class ConfirmBatchTransaction implements ShouldQueue
                     }
                 } else {
                     $allConfirmed = false;
+                    Log::error('Failed to query UTxO for address', [
+                        'address' => $address,
+                        'error' => $process->getErrorOutput()
+                    ]);
                 }
             }
 

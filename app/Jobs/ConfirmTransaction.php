@@ -9,7 +9,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use Exception;
 
@@ -21,7 +20,7 @@ class ConfirmTransaction implements ShouldQueue
     protected $address;
     protected $amount;
     protected $uniqueId;
-    protected $signedTxFile;
+    protected $txId;
 
     protected $maxRetries = 60; // Max retries for checking transaction status
     protected $retryInterval = 10; // Interval in seconds between retries
@@ -33,13 +32,13 @@ class ConfirmTransaction implements ShouldQueue
         return [120];  // Backoff period between attempts
     }
 
-    public function __construct($faucetRequestId, $address, $amount, $uniqueId, $signedTxFile)
+    public function __construct($faucetRequestId, $address, $amount, $uniqueId, $txId)
     {
         $this->faucetRequestId = $faucetRequestId;
         $this->address = $address;
         $this->amount = $amount;
         $this->uniqueId = $uniqueId;
-        $this->signedTxFile = $signedTxFile;
+        $this->txId = $txId;
     }
 
     public function handle()
@@ -53,20 +52,9 @@ class ConfirmTransaction implements ShouldQueue
 
         $retries = 0;
 
-        // Get the transaction ID
-        $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file {$this->signedTxFile}";
-        $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
-        $txIdProcess->setWorkingDirectory(base_path());
-        $txIdProcess->run();
-
-        if (!$txIdProcess->isSuccessful()) {
-            Log::error('Failed to get transaction ID', ['output' => $txIdProcess->getErrorOutput()]);
-            throw new ProcessFailedException($txIdProcess);
-
-        }
-
-        $txId = trim($txIdProcess->getOutput());
-        Log::info('Transaction ID obtained', ['txId' => $txId]);
+        // **Use the transaction ID passed to the job**
+        $txId = $this->txId;
+        Log::info('Using provided transaction ID', ['txId' => $txId]);
 
         while ($retries < $this->maxRetries) {
             // Check UTxO again to see if the transaction output exists at the destination address

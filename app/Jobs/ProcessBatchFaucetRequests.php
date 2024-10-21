@@ -249,11 +249,25 @@ class ProcessBatchFaucetRequests implements ShouldQueue
 
             Log::info('Batch transaction submitted successfully');
 
+            // Obtain the transaction ID before deleting the signed transaction file
+            $getTxIdCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction txid --tx-file $keysDir/tx_$uniqueId.signed";
+            $txIdProcess = Process::fromShellCommandline($getTxIdCommand);
+            $txIdProcess->setWorkingDirectory(base_path());
+            $txIdProcess->run();
+
+            if (!$txIdProcess->isSuccessful()) {
+                Log::error('Failed to get transaction ID', ['output' => $txIdProcess->getErrorOutput()]);
+                throw new ProcessFailedException($txIdProcess);
+            }
+
+            $txId = trim($txIdProcess->getOutput());
+            Log::info('Batch transaction ID obtained', ['txId' => $txId]);
+
             // Dispatch the confirmation job
             ConfirmBatchTransaction::dispatch(
-                $faucetRequests, // Use $faucetRequests instead of $batchRequests
+                $faucetRequests,
                 $uniqueId,
-                $keysDir . "/tx_$uniqueId.signed"
+                $txId
             )->onQueue('confirmations');
         } catch (Exception $e) {
             Log::error('Error occurred during batch transaction', ['error' => $e->getMessage()]);
