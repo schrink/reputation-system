@@ -23,20 +23,20 @@ class CheckAndPrepareUtxos extends Command
         $paymentSkeyPath = "$keysDir/payment.skey";
         $address = trim(file_get_contents($paymentAddrPath));
 
-        // Fetch UTXOs
-        $this->info('Fetching UTXOs...');
+        // Fetch UTxOs
+        $this->info('Fetching UTxOs...');
         $checkUtxosCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query utxo --address $address --testnet-magic 3311 --socket-path /ipc/node.socket";
         $process = Process::fromShellCommandline($checkUtxosCommand);
         $process->run();
 
         if (!$process->isSuccessful()) {
-            $this->error('Failed to fetch UTXOs.');
+            $this->error('Failed to fetch UTxOs.');
             throw new ProcessFailedException($process);
         }
 
-        $this->info('UTXOs fetched successfully.');
+        $this->info('UTxOs fetched successfully.');
 
-        // Parse the UTXO count and select the largest UTxO for splitting
+        // Parse the UTxO count and select the largest UTxO for splitting
         $output = $process->getOutput();
         $lines = explode("\n", trim($output));
         $utxoCount = 0;
@@ -51,7 +51,7 @@ class CheckAndPrepareUtxos extends Command
             if (strpos($line, '2000000 lovelace') !== false) {
                 $feeUtxoCount++;
             }
-            if (strpos($line, 'lovelace') !== false) {
+            if (strpos($line, 'lovelace') !== false && strpos($line, 'TxHash') === false) {
                 $parts = preg_split('/\s+/', $line);
                 $txIn = $parts[0] . "#" . $parts[1];
                 $amount = (int)$parts[2];
@@ -66,9 +66,9 @@ class CheckAndPrepareUtxos extends Command
             }
         }
 
-        $this->info("Number of 100 ADA UTXOs: $utxoCount");
-        $this->info("Number of Fee UTXOs (2 ADA): $feeUtxoCount");
-        $this->info("Selected UTXO for splitting: $largestUtxo with amount: $largestUtxoAmount");
+        $this->info("Number of 100 ADA UTxOs: $utxoCount");
+        $this->info("Number of Fee UTxOs (2 ADA): $feeUtxoCount");
+        $this->info("Selected UTxO for splitting: $largestUtxo with amount: $largestUtxoAmount");
 
         $needToCreateUtxos = false;
 
@@ -77,17 +77,17 @@ class CheckAndPrepareUtxos extends Command
         }
 
         if ($needToCreateUtxos && $largestUtxo) {
-            $this->info('Creating new UTXOs...');
+            $this->info('Creating new UTxOs...');
             $outputs = "";
 
-            // Create Fee UTXOs (2 ADA)
+            // Create Fee UTxOs (2 ADA)
             $feeUtxoAmount = 2000000; // 2 ADA in Lovelace
             $feeUtxosNeeded = 10 - $feeUtxoCount;
             for ($i = 0; $i < $feeUtxosNeeded; $i++) {
                 $outputs .= " --tx-out $address+$feeUtxoAmount";
             }
 
-            // Create 100 ADA UTXOs
+            // Create 100 ADA UTxOs
             $utxoAmount = 100000000; // 100 ADA in Lovelace
             $utxosNeeded = 50 - $utxoCount;
             for ($i = 0; $i < $utxosNeeded; $i++) {
@@ -97,13 +97,15 @@ class CheckAndPrepareUtxos extends Command
             $totalOutputs = $feeUtxosNeeded + $utxosNeeded;
 
             if ($totalOutputs == 0) {
-                $this->info('No new UTXOs needed.');
+                $this->info('No new UTxOs needed.');
                 return;
             }
 
-            // Build raw transaction
+            $uniqueId = uniqid();
+
+            // Build the draft transaction with fee = 0
             $this->info("Building raw transaction with $totalOutputs outputs...");
-            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --fee 0 --out-file tx.draft";
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --fee 0 --out-file $keysDir/tx_$uniqueId.draft";
             $buildProcess = Process::fromShellCommandline($buildRawCommand);
             $buildProcess->run();
 
@@ -116,7 +118,7 @@ class CheckAndPrepareUtxos extends Command
 
             // Fetch protocol parameters
             $this->info('Querying protocol parameters...');
-            $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file protocol.json --socket-path /ipc/node.socket";
+            $protocolParamsCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli query protocol-parameters --testnet-magic 3311 --out-file $keysDir/protocol_$uniqueId.json --socket-path /ipc/node.socket";
             $protocolProcess = Process::fromShellCommandline($protocolParamsCommand);
             $protocolProcess->run();
 
@@ -129,7 +131,7 @@ class CheckAndPrepareUtxos extends Command
 
             // Calculate fee
             $this->info("Calculating minimum fee for transaction...");
-            $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file tx.draft --tx-in-count 1 --tx-out-count $totalOutputs --witness-count 1 --testnet-magic 3311 --protocol-params-file protocol.json";
+            $calculateFeeCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction calculate-min-fee --tx-body-file $keysDir/tx_$uniqueId.draft --tx-in-count 1 --tx-out-count $totalOutputs --witness-count 1 --testnet-magic 3311 --protocol-params-file $keysDir/protocol_$uniqueId.json";
             $feeProcess = Process::fromShellCommandline($calculateFeeCommand);
             $feeProcess->run();
 
@@ -153,9 +155,16 @@ class CheckAndPrepareUtxos extends Command
                 return;
             }
 
-            // Build final transaction
+            // Rebuild the transaction with the correct fee and outputs
+            // Include the change output if there's any remaining amount
+            $outputsFinal = $outputs;
+            if ($remainingAmount > 0) {
+                $outputsFinal .= " --tx-out $address+$remainingAmount";
+                $totalOutputs += 1;
+            }
+
             $this->info("Building final transaction...");
-            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputs --tx-out $address+$remainingAmount --fee $fee --out-file tx.raw";
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw --tx-in $largestUtxo $outputsFinal --fee $fee --out-file $keysDir/tx_$uniqueId.raw";
             $buildProcess = Process::fromShellCommandline($buildRawCommand);
             $buildProcess->run();
 
@@ -168,7 +177,7 @@ class CheckAndPrepareUtxos extends Command
 
             // Sign transaction
             $this->info("Signing transaction...");
-            $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file /keys/payment.skey --testnet-magic 3311 --tx-body-file tx.raw --out-file tx.signed";
+            $signCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction sign --signing-key-file /keys/payment.skey --testnet-magic 3311 --tx-body-file $keysDir/tx_$uniqueId.raw --out-file $keysDir/tx_$uniqueId.signed";
             $signProcess = Process::fromShellCommandline($signCommand);
             $signProcess->run();
 
@@ -181,7 +190,7 @@ class CheckAndPrepareUtxos extends Command
 
             // Submit transaction
             $this->info("Submitting transaction...");
-            $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file tx.signed --testnet-magic 3311 --socket-path /ipc/node.socket";
+            $submitCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction submit --tx-file $keysDir/tx_$uniqueId.signed --testnet-magic 3311 --socket-path /ipc/node.socket";
             $submitProcess = Process::fromShellCommandline($submitCommand);
             $submitProcess->run();
 
@@ -191,9 +200,15 @@ class CheckAndPrepareUtxos extends Command
             }
 
             $this->info("Transaction submitted successfully.");
-            $this->info('Created new UTXOs.');
+            $this->info('Created new UTxOs.');
+
+            // Clean up temporary files
+            @unlink("$keysDir/tx_$uniqueId.draft");
+            @unlink("$keysDir/tx_$uniqueId.raw");
+            @unlink("$keysDir/tx_$uniqueId.signed");
+            @unlink("$keysDir/protocol_$uniqueId.json");
         } else {
-            $this->info('Sufficient UTXOs available.');
+            $this->info('Sufficient UTxOs available.');
         }
     }
 }
