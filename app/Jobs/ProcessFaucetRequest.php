@@ -19,7 +19,7 @@ class ProcessFaucetRequest implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $faucetRequest;
-    protected $maxQueueSize = 3; // Threshold for batching
+    protected $maxQueueSize = 1; // Threshold for batching
     protected $batchTimeout = 30; // Batch waiting time in seconds
 
     public $tries = 3; // Retry 3 times if the job fails
@@ -369,7 +369,7 @@ class ProcessFaucetRequest implements ShouldQueue
                 $amount,
                 $uniqueId,
                 $txId
-            );
+            )->onQueue('confirmations');
         } catch (Exception $e) {
             Log::error('Error occurred during transaction', ['error' => $e->getMessage()]);
             throw $e;
