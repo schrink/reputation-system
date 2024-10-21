@@ -347,6 +347,15 @@ class ProcessFaucetRequest implements ShouldQueue
             }
 
             Log::info('Transaction submitted successfully');
+
+            // Dispatch the confirmation job
+            ConfirmTransaction::dispatch(
+                $this->faucetRequest->id,
+                $address,
+                $amount,
+                $uniqueId,
+                $keysDir . "/tx_$uniqueId.signed"
+            )->onQueue('confirmations');
         } catch (Exception $e) {
             Log::error('Error occurred during transaction', ['error' => $e->getMessage()]);
             throw $e;
