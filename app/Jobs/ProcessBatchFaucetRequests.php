@@ -101,18 +101,22 @@ class ProcessBatchFaucetRequests implements ShouldQueue
             $txOuts = [];
             $totalAmount = 0;
 
-            // Build metadata for each transaction
-            $metadata = [];
+            // Build metadata for the batch
+            $metadata = [
+                0 => [
+                    'source' => 'Apex Fusion faucet',
+                    'requests' => array_map(function ($faucetRequest) {
+                        return [
+                            'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id,
+                            'amount' => $faucetRequest->amount
+                        ];
+                    }, $faucetRequests)
+                ]
+            ];
 
             foreach ($faucetRequests as $index => $faucetRequest) {
                 $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
                 $totalAmount += $faucetRequest->amount;
-
-                // Build metadata entry
-                $metadata[$index] = [
-                    'source' => 'Apex Fusion faucet',
-                    'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id
-                ];
             }
 
             $changeAddress = $paymentAddress;  // Return any change to the payment address
