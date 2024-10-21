@@ -66,100 +66,104 @@ class ProcessBatchFaucetRequests implements ShouldQueue
     }
 
     private function sendBatchTransaction($faucetRequests)
-{
-    $hostKeysDir = base_path('keys'); // Host path
-    $containerKeysDir = '/keys'; // Container path (ensure this is correct)
-    $paymentSkeyPath = "$containerKeysDir/payment.skey";
-    $paymentAddress = trim(file_get_contents($hostKeysDir . '/payment.addr'));
-    $uniqueId = uniqid();
+    {
+        $hostKeysDir = base_path('keys'); // Host path
+        $containerKeysDir = '/keys'; // Container path (ensure this is correct)
+        $paymentSkeyPath = "$containerKeysDir/payment.skey";
+        $paymentAddress = trim(file_get_contents($hostKeysDir . '/payment.addr'));
+        $uniqueId = uniqid();
 
-    // Fetch UTxOs for payment
-    $availableUtxos = $this->fetchUtxos($paymentAddress);
+        // Fetch UTxOs for payment
+        $availableUtxos = $this->fetchUtxos($paymentAddress);
 
-    if (!$availableUtxos) {
-        Log::error('No UTxOs available to cover the batch.');
-        throw new Exception('No UTxOs available to cover the batch.');
-    }
+        if (!$availableUtxos) {
+            Log::error('No UTxOs available to cover the batch.');
+            throw new Exception('No UTxOs available to cover the batch.');
+        }
 
-    // Select UTxOs needed for the batch
-    $selectedUtxos = $this->selectUtxos($availableUtxos, $faucetRequests);
+        // Select UTxOs needed for the batch
+        $selectedUtxos = $this->selectUtxos($availableUtxos, $faucetRequests);
 
-    if (!$selectedUtxos) {
-        Log::error('Not enough UTxOs to cover batch request.');
-        throw new Exception('Not enough UTxOs to cover batch request.');
-    }
+        if (!$selectedUtxos) {
+            Log::error('Not enough UTxOs to cover batch request.');
+            throw new Exception('Not enough UTxOs to cover batch request.');
+        }
 
-    // Lock the selected UTxOs
-    foreach ($selectedUtxos as $utxo) {
-        $this->lockUtxo($utxo['txIn']);
-    }
+        // Lock the selected UTxOs
+        foreach ($selectedUtxos as $utxo) {
+            $this->lockUtxo($utxo['txIn']);
+        }
 
-    try {
-        // Re-validate selected UTxOs before proceeding
-        $this->validateSelectedUtxos($selectedUtxos);
+        try {
+            // Re-validate selected UTxOs before proceeding
+            $this->validateSelectedUtxos($selectedUtxos);
 
-        $txOuts = [];
-        $totalAmount = 0;
+            $txOuts = [];
+            $totalAmount = 0;
 
-        // Build metadata for the batch (ensure top-level is a numeric key)
-        $metadata = [
-            0 => [
-                'source' => 'Apex Fusion faucet',
-                'requests' => []
-            ]
-        ];
-
-        foreach ($faucetRequests as $faucetRequest) {
-            $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
-            $totalAmount += $faucetRequest->amount;
-
-            // Add each request to the metadata
-            $metadata[0]['requests'][] = [
-                'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string) $faucetRequest->user_id,
-                'amount' => $faucetRequest->amount,
+            // Build metadata for the batch (ensure top-level is a map/object, not an array)
+            $metadata = [
+                "0" => [
+                    'source' => 'Apex Fusion faucet',
+                    'requests' => []
+                ]
             ];
+
+            foreach ($faucetRequests as $faucetRequest) {
+                $txOuts[] = "--tx-out {$faucetRequest->address}+{$faucetRequest->amount}";
+                $totalAmount += $faucetRequest->amount;
+
+                // Add each request to the metadata
+                $metadata["0"]['requests'][] = [
+                    'user_id' => $faucetRequest->user_id == 0 ? 'anonymous' : (string)$faucetRequest->user_id,
+                    'amount' => $faucetRequest->amount,
+                ];
+            }
+
+            $changeAddress = $paymentAddress;  // Return any change to the payment address
+
+            // Build transaction inputs and outputs
+            $txIns = array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos);
+            $txInsStr = implode(' ', $txIns);
+            $txOutStr = implode(' ', $txOuts);
+
+            // Create metadata JSON file
+            $metadataFilePath = $hostKeysDir . "/metadata_$uniqueId.json";
+            $metadataDockerPath = "$containerKeysDir/metadata_$uniqueId.json";
+            file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+            // Build raw transaction (draft) with fee = 0
+            Log::info('Building raw batch transaction...');
+            $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
+                . "$txInsStr "
+                . "$txOutStr "
+                . "--fee 0 "
+                . "--metadata-json-file $metadataDockerPath "
+                . "--out-file $containerKeysDir/tx_$uniqueId.draft";
+            $buildProcess = Process::fromShellCommandline($buildRawCommand);
+            $buildProcess->setWorkingDirectory(base_path());
+            $buildProcess->run();
+
+            if (!$buildProcess->isSuccessful()) {
+                Log::error('Failed to build raw batch transaction', ['output' => $buildProcess->getErrorOutput()]);
+                throw new ProcessFailedException($buildProcess);
+            }
+
+            Log::info('Raw batch transaction built successfully');
+
+            // Clean up locked UTxOs after successful transaction
+            foreach ($selectedUtxos as $utxo) {
+                $this->unlockUtxo($utxo['txIn']);
+            }
+
+        } catch (Exception $e) {
+            Log::error('Error occurred during batch transaction', ['error' => $e->getMessage()]);
+            throw $e;
+        } finally {
+            // Cleanup temporary files
+            @unlink($metadataFilePath);
         }
-
-        $changeAddress = $paymentAddress;  // Return any change to the payment address
-
-        // Build transaction inputs and outputs
-        $txIns = array_map(fn($utxo) => "--tx-in {$utxo['txIn']}", $selectedUtxos);
-        $txInsStr = implode(' ', $txIns);
-        $txOutStr = implode(' ', $txOuts);
-
-        // Create metadata JSON file
-        $metadataFilePath = $hostKeysDir . "/metadata_$uniqueId.json";
-        $metadataDockerPath = "$containerKeysDir/metadata_$uniqueId.json";
-        file_put_contents($metadataFilePath, json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-
-        // Build raw transaction (draft) with fee = 0
-        Log::info('Building raw batch transaction...');
-        $buildRawCommand = "docker exec -i prime-public-testnet-tools-v4-apex-relay-1 cardano-cli transaction build-raw "
-            . "$txInsStr "
-            . "$txOutStr "
-            . "--fee 0 "
-            . "--metadata-json-file $metadataDockerPath "
-            . "--out-file $containerKeysDir/tx_$uniqueId.draft";
-        $buildProcess = Process::fromShellCommandline($buildRawCommand);
-        $buildProcess->setWorkingDirectory(base_path());
-        $buildProcess->run();
-
-        if (!$buildProcess->isSuccessful()) {
-            Log::error('Failed to build raw batch transaction', ['output' => $buildProcess->getErrorOutput()]);
-            throw new ProcessFailedException($buildProcess);
-        }
-
-        Log::info('Raw batch transaction built successfully');
-
-        // Rest of your function logic...
-    } catch (Exception $e) {
-        Log::error('Error occurred during batch transaction', ['error' => $e->getMessage()]);
-        throw $e;
-    } finally {
-        // Cleanup temporary files
-        @unlink($metadataFilePath);
     }
-}
 
     private function fetchUtxos($paymentAddress, $excludeLocked = true)
     {
