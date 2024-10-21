@@ -59,20 +59,17 @@ class FaucetController extends Controller
             }
         }
 
-        if(!$isNexus) {
-            $faucetRequest = FaucetRequest::create([
-                'address' => $address,
-                'user_id' => auth()->check() ? auth()->id() : 0,
-                'amount' => 100 * 1000000, // 100 ADA
-            ]);
-        } else {
-            $faucetRequest = "SKIPPED";
-        }
+
+        $faucetRequest = FaucetRequest::create([
+            'address' => $address,
+            'user_id' => auth()->check() ? auth()->id() : 0,
+            'amount' => 100 * 1000000, // 100 ADA
+        ]);
 
 
         Log::info('Faucet request submitted', ['request' => $faucetRequest]);
         if ($isNexus) {
-           ProcessNexusFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0, true);
+            ProcessNexusFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0, true);
         } else {
             ProcessFaucetRequest::dispatch($faucetRequest, auth()->check() ? auth()->id() : 0)->onQueue('faucet');
         }
