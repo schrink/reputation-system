@@ -72,8 +72,8 @@ class CheckAndPrepareUtxos extends Command
         $this->info("Selected UTxO for splitting: $largestUtxo with amount: $largestUtxoAmount");
 
         // Calculate the number of UTxOs needed, ensuring they are not negative
-        $feeUtxosNeeded = max(0, 200 - $feeUtxoCount);
-        $utxosNeeded = max(0, 200 - $utxoCount);
+        $feeUtxosNeeded = max(0, 100 - $feeUtxoCount);
+        $utxosNeeded = max(0, 100 - $utxoCount);
 
         $totalOutputs = $feeUtxosNeeded + $utxosNeeded;
 
