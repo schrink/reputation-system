@@ -67,7 +67,7 @@ class FaucetController extends Controller
             ->whereDate('created_at', '>', now()->subDay())
             ->count();
 
-        if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin()) {
+        if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin() && !$isApi) {
             if ($requestsToday >= 5) {
                 $error = 'Registered users can only make 5 faucet requests every 24 hours!';
                 return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
