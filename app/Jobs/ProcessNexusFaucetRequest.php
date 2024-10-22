@@ -22,7 +22,7 @@ class ProcessNexusFaucetRequest implements ShouldQueue
     protected $maxRetries = 10; // Max retries for checking transaction status
     protected $retryInterval = 10; // Interval in seconds between retries
 
-    public function __construct(FaucetRequest $faucetRequest)
+    public function __construct(FaucetRequest $faucetRequest, $turbo = true)
     {
         $this->faucetRequest = $faucetRequest;
     }
