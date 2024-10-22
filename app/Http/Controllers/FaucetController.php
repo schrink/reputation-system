@@ -36,12 +36,14 @@ class FaucetController extends Controller
 
     $client = new Client();
 
-    try {
-        $response = $client->get('http://localhost:3033/addresses/' . $address);
-    } catch (RequestException $e) {
-        if ($e->getResponse()->getStatusCode() == 400) {
-            $error = 'Invalid address for this network or malformed address format.';
-            return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+    if($network == 'prime') {
+        try {
+            $response = $client->get('http://localhost:3033/addresses/' . $address);
+        } catch (RequestException $e) {
+            if ($e->getResponse()->getStatusCode() == 400) {
+                $error = 'Invalid address for this network or malformed address format.';
+                return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+            }
         }
     }
 
