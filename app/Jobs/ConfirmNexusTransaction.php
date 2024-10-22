@@ -101,7 +101,7 @@ class ConfirmNexusTransaction implements ShouldQueue
     {
         try {
             // API URL to check balance on Nexus
-            $apiUrl = "https://explorer-testnet.af.route3.dev/api/?module=account&action=eth_get_balance&address={$address}";
+            $apiUrl = "https://explorer.nexus.testnet.apexfusion.org/api/?module=account&action=eth_get_balance&address={$address}";
 
             // Send GET request to Blockscout API
             $response = Http::get($apiUrl);
