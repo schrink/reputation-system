@@ -179,13 +179,13 @@ return [
     |
     */
 
-    'defaults' => [
+  'defaults' => [
         'supervisor-1' => [
             'connection' => 'redis',
             'queue' => ['default', 'faucet', 'faucet_batch', 'confirmations'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
+            'maxProcesses' => 1, // Default for all queues in default supervisor
             'maxTime' => 86400,
             'maxJobs' => 1000,
             'memory' => 128,
@@ -198,15 +198,16 @@ return [
     'environments' => [
         'production' => [
             'supervisor-1' => [
-                'maxProcesses' => 10,
+                'maxProcesses' => 10, // Override for production for default queues
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
             'supervisor-faucet-slow' => [
                 'connection' => 'redis',
-                'queue' => ['faucet_slow'], // Apply specific settings for the faucet queue
+                'queue' => ['faucet_slow'], // Separate supervisor for faucet_slow queue
+                'balance' => 'auto',
                 'autoScalingStrategy' => 'time',
-                'maxProcesses' => 1,
+                'maxProcesses' => 1, // Specific to faucet_slow queue
                 'maxTime' => 86400,
                 'maxJobs' => 1000,
                 'memory' => 128,
@@ -218,7 +219,20 @@ return [
 
         'local' => [
             'supervisor-1' => [
-                'maxProcesses' => 3,
+                'maxProcesses' => 3, // Default supervisor settings for local environment
+            ],
+            'supervisor-faucet-slow' => [
+                'connection' => 'redis',
+                'queue' => ['faucet_slow'], // Ensure separate supervisor for faucet_slow in local
+                'balance' => 'auto',
+                'autoScalingStrategy' => 'time',
+                'maxProcesses' => 1, // Max processes for faucet_slow in local
+                'maxTime' => 86400,
+                'maxJobs' => 1000,
+                'memory' => 128,
+                'tries' => 3,
+                'timeout' => 200,
+                'nice' => 0,
             ],
         ],
     ],
