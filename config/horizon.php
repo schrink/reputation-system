@@ -56,7 +56,7 @@ return [
 
     'prefix' => env(
         'HORIZON_PREFIX',
-        Str::slug(env('APP_NAME', 'laravel'), '_').'_horizon:'
+        Str::slug(env('APP_NAME', 'laravel'), '_') . '_horizon:'
     ),
 
     /*
@@ -182,7 +182,7 @@ return [
     'defaults' => [
         'supervisor-1' => [
             'connection' => 'redis',
-            'queue' => ['default', 'faucet', 'faucet_batch', 'confirmations', 'faucet_slow'],
+            'queue' => ['default', 'faucet', 'faucet_batch', 'confirmations'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,
@@ -205,10 +205,14 @@ return [
             'supervisor-faucet-slow' => [
                 'connection' => 'redis',
                 'queue' => ['faucet_slow'], // Apply specific settings for the faucet queue
-                'balance' => 'auto',
-                'maxProcesses' => 1, // Override for faucet queue in production
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
+                'autoScalingStrategy' => 'time',
+                'maxProcesses' => 1,
+                'maxTime' => 86400,
+                'maxJobs' => 1000,
+                'memory' => 128,
+                'tries' => 3,
+                'timeout' => 200,
+                'nice' => 0,
             ],
         ],
 
