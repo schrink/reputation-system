@@ -56,7 +56,7 @@ class FaucetController extends Controller
             ->where('created_at', '>', now()->subDay())
             ->first();
 
-        if ($lastFaucetRequest) {
+        if ($lastFaucetRequest && !$isApi) {
             $error = 'Unregistered users can only make a faucet request once every 24 hours!';
             return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
         }
