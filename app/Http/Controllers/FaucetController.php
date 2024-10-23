@@ -88,9 +88,9 @@ class FaucetController extends Controller
     if ($network === 'prime') {
         ProcessFaucetRequest::dispatch($faucetRequest)->onQueue('faucet');
     } elseif ($network === 'vector') {
-        ProcessVectorFaucetRequest::dispatch($faucetRequest)->onQueue('faucet');
+        ProcessVectorFaucetRequest::dispatch($faucetRequest)->onQueue('faucet_slow');
     } elseif ($network === 'nexus') {
-        ProcessNexusFaucetRequest::dispatch($faucetRequest, true)->onQueue('faucet');
+        ProcessNexusFaucetRequest::dispatch($faucetRequest, true)->onQueue('faucet_slow');
     }
 
     $status = 'Request submitted successfully! Transaction takes some time to complete. Please check your wallet.';

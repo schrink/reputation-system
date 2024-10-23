@@ -202,6 +202,14 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'supervisor-faucet-slow' => [
+                'connection' => 'redis',
+                'queue' => ['faucet_slow'], // Apply specific settings for the faucet queue
+                'balance' => 'auto',
+                'maxProcesses' => 1, // Override for faucet queue in production
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 3,
+            ],
         ],
 
         'local' => [
