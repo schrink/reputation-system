@@ -52,13 +52,23 @@ class RepScoreController extends Controller
     {
         $user = Auth::user();
         $userId = $user->id;
-
-        // Use the reputationCategoryData from the User model
         $reputationScoreCategory = $user->getReputationCategoryData();
 
-        $badgeElementIds = [];
+        $quests = $this->getQuests($userId);
+        $badgeElements = $this->getBadgeElements($quests);
 
-        $quests = Quest::query()
+        $quests = $this->formatQuests($quests, $userId, $badgeElements);
+
+        return Inertia::render('RepScore/Quests', [
+            'title' => 'Quests',
+            'reputationScoreCategory' => $reputationScoreCategory,
+            'quests' => $quests,
+        ]);
+    }
+
+    private function getQuests($userId)
+    {
+        return Quest::query()
             ->whereDoesntHave('userCompletions', function ($query) use ($userId) {
                 $query->where('user_id', $userId);
             })
@@ -70,37 +80,32 @@ class RepScoreController extends Controller
                 },
                 'questActivities.reputationScoreCategory',
             ])
-            ->get()
-            ->each(function ($quest) use (&$badgeElementIds) {
-                if ($quest->badge) {
-                    $badgeElementIds[] = $quest->badge['background_id'] ?? null;
-                    $badgeElementIds[] = $quest->badge['figure_id'] ?? null;
-                }
-            });
+            ->get();
+    }
+
+    private function getBadgeElements($quests)
+    {
+        $badgeElementIds = [];
+
+        $quests->each(function ($quest) use (&$badgeElementIds) {
+            if ($quest->badge) {
+                $badgeElementIds[] = $quest->badge['background_id'] ?? null;
+                $badgeElementIds[] = $quest->badge['figure_id'] ?? null;
+            }
+        });
 
         $badgeElementIds = array_filter(array_unique($badgeElementIds));
-        $badgeElements = BadgeElement::whereIn('id', $badgeElementIds)->get()->keyBy('id');
+        return BadgeElement::whereIn('id', $badgeElementIds)->get()->keyBy('id');
+    }
 
-        $quests = $quests->flatMap(function ($quest) use ($userId, $badgeElements) {
+    private function formatQuests($quests, $userId, $badgeElements)
+    {
+        return $quests->flatMap(function ($quest) use ($userId, $badgeElements) {
             $isQuestFinished = $quest->steps->every(function ($step) {
                 return $step->stepCompletions->isNotEmpty();
             });
 
-            $badgeData = $quest->badge;
-
-            if ($badgeData) {
-                $background = $badgeElements->get($badgeData['background_id']);
-                $figure = $badgeElements->get($badgeData['figure_id']);
-
-                $badgeData['background'] = $background ? $background->url : null;
-                $badgeData['figure'] = $figure ? $figure->url : null;
-                $badgeData['figure_position'] = (int)$badgeData['figure_position'];
-                $badgeData['text_scale'] = (int)$badgeData['text_scale'];
-                $badgeData['text_glow_amount'] = (int)$badgeData['text_glow_amount'];
-                $badgeData['figure_scale'] = (int)$badgeData['figure_scale'];
-
-                unset($badgeData['background_id'], $badgeData['figure_id']);
-            }
+            $badgeData = $this->formatBadgeData($quest->badge, $badgeElements);
 
             return $quest->questActivities->map(function ($activity) use ($quest, $isQuestFinished, $badgeData, $userId) {
                 return [
@@ -111,59 +116,88 @@ class RepScoreController extends Controller
                     'activity_id' => $activity->id,
                     'activity_name' => $activity->name,
                     'badge' => $badgeData,
-                    'category' => [
-                        'id' => $activity->reputationScoreCategory->id,
-                        'name' => $activity->reputationScoreCategory->name,
-                        'description' => $activity->reputationScoreCategory->description,
-                        'identifier' => $activity->reputationScoreCategory->identifier,
-                        'color' => $activity->reputationScoreCategory->color,
-                        'weight' => $activity->reputationScoreCategory->weight,
-                    ],
+                    'category' => $this->formatCategoryData($activity->reputationScoreCategory),
                     'finished' => $isQuestFinished,
-                    'steps' => $quest->steps->map(function ($step) use ($userId) {
-                        $completion = $step->stepCompletions->first();
-
-                        $status = 'not_started';
-                        $isLocked = false;
-
-                        if ($completion) {
-                            $status = $completion->status;
-                            if ($completion->locked_at && $completion->locked_at->diffInHours(now()) < 24) {
-                                $status = 'locked';
-                                $isLocked = true;
-                            }
-                        }
-
-                        $scriptParams = $step->script_params;
-                        foreach ($scriptParams as &$param) {
-                            if ($param['layout'] === 'quiz' && isset($param['attributes']['questions'])) {
-                                foreach ($param['attributes']['questions'] as &$question) {
-                                    foreach ($question['attributes']['answers'] as &$answer) {
-                                        unset($answer['attributes']['is_correct']);
-                                    }
-                                }
-                            }
-                        }
-
-                        return [
-                            'step_id' => $step->id,
-                            'title' => $step->name,
-                            'description' => $step->description,
-                            'script_params' => $scriptParams,
-                            'status' => $status,
-                            'locked' => $isLocked,
-                            'finished' => $status === 'completed',
-                        ];
-                    }),
+                    'steps' => $this->formatSteps($quest->steps, $userId),
                 ];
             });
         });
+    }
 
-        return Inertia::render('RepScore/Quests', [
-            'title' => 'Quests',
-            'reputationScoreCategory' => $reputationScoreCategory,
-            'quests' => $quests,
-        ]);
+    private function formatBadgeData($badgeData, $badgeElements)
+    {
+        if ($badgeData) {
+            $background = $badgeElements->get($badgeData['background_id']);
+            $figure = $badgeElements->get($badgeData['figure_id']);
+
+            $badgeData['background'] = $background ? $background->url : null;
+            $badgeData['figure'] = $figure ? $figure->url : null;
+            $badgeData['figure_position'] = (int)$badgeData['figure_position'];
+            $badgeData['text_scale'] = (int)$badgeData['text_scale'];
+            $badgeData['text_glow_amount'] = (int)$badgeData['text_glow_amount'];
+            $badgeData['figure_scale'] = (int)$badgeData['figure_scale'];
+
+            unset($badgeData['background_id'], $badgeData['figure_id']);
+        }
+
+        return $badgeData;
+    }
+
+    private function formatCategoryData($category)
+    {
+        return [
+            'id' => $category->id,
+            'name' => $category->name,
+            'description' => $category->description,
+            'identifier' => $category->identifier,
+            'color' => $category->color,
+            'weight' => $category->weight,
+        ];
+    }
+
+    private function formatSteps($steps, $userId)
+    {
+        return $steps->map(function ($step) use ($userId) {
+            $completion = $step->stepCompletions->first();
+
+            $status = 'not_started';
+            $isLocked = false;
+
+            if ($completion) {
+                $status = $completion->status;
+                if ($completion->locked_at && $completion->locked_at->diffInHours(now()) < 24) {
+                    $status = 'locked';
+                    $isLocked = true;
+                }
+            }
+
+            $scriptParams = $this->sanitizeScriptParams($step->script_params);
+
+            return [
+                'step_id' => $step->id,
+                'title' => $step->name,
+                'description' => $step->description,
+                'script_params' => $scriptParams,
+                'status' => $status,
+                'locked' => $isLocked,
+                'finished' => $status === 'completed',
+            ];
+        });
+    }
+
+    private function sanitizeScriptParams($scriptParams)
+    {
+        foreach ($scriptParams as &$param) {
+            if ($param['layout'] === 'quiz' && isset($param['attributes']['questions'])) {
+                foreach ($param['attributes']['questions'] as &$question) {
+                    foreach ($question['attributes']['answers'] as &$answer) {
+                        unset($answer['attributes']['is_correct']);
+                    }
+                }
+            }
+        }
+
+        return $scriptParams;
     }
 
     public function leaderboard()
@@ -252,6 +286,7 @@ class RepScoreController extends Controller
 
     public function generateIdentityPost(Request $request)
     {
+
 //        $user = Auth::user();
 //        $user->profile->update([
 //            'profile->profile_address' => $request->input('profile_address'),

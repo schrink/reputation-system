@@ -38,7 +38,7 @@ class FaucetController extends Controller
 
     if($network == 'prime') {
         try {
-            $response = $client->get('http://localhost:3033/addresses/' . $address);
+            $client->get('http://localhost:3033/addresses/' . $address);
         } catch (RequestException $e) {
             if ($e->getResponse()->getStatusCode() == 400) {
                 $error = 'Invalid address for this network or malformed address format.';
