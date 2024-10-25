@@ -10,6 +10,7 @@ use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Resource;
+use Whitecube\NovaFlexibleContent\Flexible;
 
 class ReputationScoreCategory extends Resource
 {
@@ -30,6 +31,13 @@ class ReputationScoreCategory extends Resource
                 ->rules('required', 'max:255'),
 
             Textarea::make('Description')->alwaysShow(),
+
+            Flexible::make('Metadata')
+                ->addLayout('Roles', 'roles', [
+                    Text::make('Role Name'),
+//                    Text::make('Role Description'),
+                ])
+                ->button('Add Role'),
 
             Number::make('Weight')
                 ->sortable()

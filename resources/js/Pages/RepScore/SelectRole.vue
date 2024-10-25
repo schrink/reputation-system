@@ -13,7 +13,6 @@ provide('backgroundImage', backgroundImage);
 
 const cards = ref(props.cards)
 
-
 import {router} from '@inertiajs/vue3'
 
 const form = reactive({

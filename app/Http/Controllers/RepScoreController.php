@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BadgeElement;
 use App\Models\Quest;
+use App\Models\ReputationScoreCategory;
 use App\Services\IdentityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -297,11 +298,8 @@ class RepScoreController extends Controller
 
     public function selectRole()
     {
-        $user = Auth::user();
 
-        // Get reputation categories from the User model
-        $repCat = $user->getReputationCategories();
-
+        $repCat = ReputationScoreCategory::all();
         return Inertia::render('RepScore/SelectRole', [
             'title' => 'Select Preferred Role',
             'cards' => $repCat,
