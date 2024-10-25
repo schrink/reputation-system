@@ -15,7 +15,12 @@ class RepRedirectIfCompleted
             return redirect()->route('rep.index');
         }
 
-        if (!empty($user->afns) && !empty($user->profile['preferredRole'])) {
+        if($user && $user->wallet_address == null) {
+            Auth::logout();
+            return redirect()->route('rep.index');
+        }
+
+        if (!empty($user->afns) && !empty($user->wallet_address) && !empty($user->profile['preferredRole'])) {
             return redirect('/profile');
         }
 

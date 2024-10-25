@@ -46,6 +46,7 @@ Route::domain('rep.apex-faucet.test')->group(function () {
     Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
         Route::get('/dashboard', [RepScoreController::class, 'dashboard'])->name('rep.dashboard');
         Route::get('/profile', [RepScoreController::class, 'profile'])->name('rep.profile');
+        Route::get('/profile/edit', [RepScoreController::class, 'profileEdit'])->name('rep.profile.edit');
         Route::post('/profile', [RepScoreController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::get('/quests', [RepScoreController::class, 'quests'])->name('rep.quests');
     });

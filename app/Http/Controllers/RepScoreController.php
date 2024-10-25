@@ -336,6 +336,24 @@ class RepScoreController extends Controller
         ]);
     }
 
+    public function profileEdit()
+    {
+        $user = Auth::user();
+
+        // Use the reputationCategoryData from the User model
+        $reputationScoreCategory = $user->getReputationCategoryData();
+
+        // Get all reputation categories from the User model
+        $categories = $user->getReputationCategories();
+
+        return Inertia::render('RepScore/Profile/Edit', [
+            'title' => 'Edit Profile',
+//            'user' => $user,
+            'reputationScoreCategory' => $reputationScoreCategory,
+            'categories' => $categories,
+        ]);
+    }
+
     public function updateBio(Request $request)
     {
         // Validate the input
