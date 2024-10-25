@@ -123,11 +123,12 @@ class ProcessNexusFaucetRequest implements ShouldQueue
             // Update status to 'submitted'
             $this->faucetRequest->update(['status' => 'submitted']);
 
-            // Dispatch confirmation job
-            ConfirmNexusTransaction::dispatch(
-                $this->faucetRequest,
-                $amount
-            )->onQueue('confirmations');
+            //TODO: Uncomment the following code once the job works as expected
+//            // Dispatch confirmation job
+//            ConfirmNexusTransaction::dispatch(
+//                $this->faucetRequest,
+//                $amount
+//            )->onQueue('confirmations');
 
         } catch (Exception $e) {
             Log::error('Job ProcessNexusFaucetRequest failed', ['error' => $e->getMessage()]);

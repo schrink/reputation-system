@@ -21,3 +21,4 @@ yarn-error.log
 /keys
 .DS_Store
 /ethereum-sender/node_modules/
+/qodana.yaml
