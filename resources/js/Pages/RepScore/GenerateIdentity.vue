@@ -11,7 +11,7 @@ import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 
 provide('backgroundImage', backgroundImage);
 
-const props = usePage().props;  //  h0, ssk1, ssk2, and psk come from here
+const props = usePage().props; // h0, ssk1, ssk2, and psk come from here
 
 const form = reactive({
     profile_address: ''
@@ -19,30 +19,64 @@ const form = reactive({
 
 // To track steps progress
 const steps = reactive([
-    {title: "Connect MetaMask", description: "Connect to MetaMask for wallet authentication.", completed: false},
-    {title: "Deploy Contract", description: "Deploy a contract for your identity on the blockchain.", completed: false},
+    {title: "Connect Wallet", description: "Connect to wallet for <br> authentication.", completed: false},
+    {
+        title: "Deploy Contract",
+        description: "Deploy a contract for your<br> identity on the blockchain.",
+        completed: false
+    },
     {
         title: "Sign Merkle Root",
-        description: "Sign the Merkle root (your unique cryptographic identity) using EIP-712.",
+        description: "Sign the Merkle root (your unique cryptographic identity)<br> using ECDSA signature.",
         completed: false
     },
     {
         title: "Sign Contract Address",
-        description: "Sign the address of your deployed identity contract.",
+        description: "Sign the address of<br> your deployed identity contract.",
         completed: false
     },
     {
         title: "Register Identity",
-        description: "Submit and register your identity on the decentralized network.",
+        description: "Submit and register your <br> identity on the decentralized network.",
         completed: false
     },
-    {title: "Complete", description: "You have successfully registered your decentralized identity.", completed: false},
+    // {title: "Complete", description: "You have successfully registered your decentralized identity.", completed: false},
 ]);
+
+const faqs = reactive([
+    {
+        question: "How do I generate my decentralized identity?",
+        answer: "To generate your decentralized identity (DiD) on Apex Fusion, simply connect your wallet, deploy a contract, and register your identity. The process is fully automated and takes less than a minute to complete.",
+        expanded: false
+    },
+    {
+        question: "Why a Decentralized Identity?",
+        answer: "A Decentralized Identity (DiD) is a self-owned identity that allows you to maintain complete control over your personal data. In Apex Fusion's Reputation System, your DiD allows you to prove your on-chain activities and contributions while keeping your wallet and private data hidden. This enables you to build trust and credibility within the network without compromising your privacy.",
+        expanded: false
+    },
+    {
+        question: "How do Zero-Knowledge Proofs ensure my privacy?",
+        answer: "Zero-Knowledge Proofs (ZK) allow you to demonstrate ownership of specific actions or credentials without revealing your wallet addresses or personal information. This ensures that while your participation is verified, your identity remains anonymous, providing more privacy and security on the blockchain. Only your operational wallet will be visible for signatures and identity management.",
+        expanded: false
+    },
+    {
+        question: "What happens to my identifiable data?",
+        answer: "Any identifiable data you connect (such as social media handles or emails) can be hidden from view on Apex Fusion's Reputation System. You can also delete your account at any time, and all personal data linked to your operational wallet and decentralized identity will be removed, ensuring control over your personal information.",
+        expanded: false
+    }
+]);
+
+const toggleFaq = (index) => {
+    faqs.forEach((faq, i) => {
+        faq.expanded = i === index ? !faq.expanded : false;
+    });
+};
 
 // Minimal ABI for the factory contract
 const factoryContractAbi = [
     {
         "inputs": [
+            {"internalType": "address", "name": "_userAddress", "type": "address"},
             {"internalType": "uint256", "name": "_initTreeRoot", "type": "uint256"}
         ],
         "name": "deployContract",
@@ -62,23 +96,22 @@ const factoryContractAbi = [
         "type": "event"
     }
 ];
-
 let provider = null;
 let signer = null;
 
 onMounted(async () => {
     if (window.ethereum) {
         provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send('eth_requestAccounts', []);  // Request account access
+        await provider.send('eth_requestAccounts', []); // Request account access
         signer = await provider.getSigner();
-        steps[0].completed = true;  // Mark the first step as complete
+        steps[0].completed = true; // Mark the first step as complete
     } else {
         alert("Please install MetaMask");
     }
 });
 
 async function deployContract() {
-    const factoryContractAddress = '0x5E68CB897Cf4589D072eda456c0FB3Cdfe9C44e9';  // Your factory contract address
+    const factoryContractAddress = '0x8Fde052D7979A172DeA2265B0E8cA6eaE9A12341'; // Your factory contract address
 
     try {
         if (!signer) {
@@ -92,20 +125,15 @@ async function deployContract() {
             return;
         }
 
-        // Extract the root from the object
         const merkleRoot = props.merkleRootTree.root;
         const rootBigInt = BigInt(merkleRoot);
 
-        // Create the contract instance with the factory contract address, ABI, and signer
         const factoryContract = new ethers.Contract(factoryContractAddress, factoryContractAbi, signer);
 
-        // Call the deployContract function with the Merkle root
-        const tx = await factoryContract.deployContract(rootBigInt);
+        const tx = await factoryContract.deployContract(signer.address, rootBigInt);
 
-        // Wait for the transaction to be mined
         const receipt = await tx.wait();
 
-        // Decode the logs using ethers.Interface for Deployed event
         const iface = new ethers.Interface(factoryContractAbi);
         const logDescription = receipt.logs.map((log) => {
             try {
@@ -117,8 +145,7 @@ async function deployContract() {
 
         if (logDescription) {
             const deployedContractAddress = logDescription.args.contractAddress;
-            steps[1].completed = true;  // Mark the deploy step as complete
-            console.log('Deployed contract address:', deployedContractAddress);
+            steps[1].completed = true; // Mark the deploy step as complete
 
             await getSignature({
                 h0: props.h0,
@@ -134,25 +161,22 @@ async function deployContract() {
     }
 }
 
-async function getSignature({ h0, psk, scAddress }) {
+async function getSignature({h0, psk, scAddress}) {
     try {
         const walletAddress = await signer.getAddress();
 
-        // Step 1: Sign the Merkle root (h0) using ECDSA
-        const s0 = await signer.signMessage(h0);  // ECDSA signature for h0 (Merkle root)
-        steps[2].completed = true;  // Mark the sign Merkle root step as complete
+        const s0 = await signer.signMessage(h0); // ECDSA signature for h0 (Merkle root)
+        steps[2].completed = true; // Mark the sign Merkle root step as complete
 
-        // Step 2: Sign the deployed contract address using ECDSA
-        const cryptSignature = await signer.signMessage(scAddress);  // ECDSA signature for the deployed contract address
+        const cryptSignature = await signer.signMessage(scAddress); // ECDSA signature for the deployed contract address
         steps[3].completed = true;
 
         if (s0) {
-            // Step 3: Prepare the payload for API registration
             const updatedData = {
                 ssk1: props.ssk1,
                 ssk2: props.ssk2,
                 addresses: [walletAddress],
-                verifyResponse: { [walletAddress]: {} }
+                verifyResponse: {[walletAddress]: {}}
             };
 
             const payload = {
@@ -163,19 +187,17 @@ async function getSignature({ h0, psk, scAddress }) {
                 profile_address: scAddress
             };
 
-            // Call your backend API to register the profile (/api/identity/register)
             try {
-                const response = await axios.post('/api/identity/register-profile', { payload: payload });
+                const response = await axios.post('/api/identity/register-profile', {payload: payload});
 
                 if (response.status !== 200) {
                     throw new Error(`Error while registering the profile. Status code: ${response.status}`);
                 }
 
-                steps[4].completed = true;  // Mark the register identity step as complete
+                steps[4].completed = true; // Mark the register identity step as complete
 
                 const verifyResponse = response.data;
 
-                // Step 5: Update verify response
                 updatedData.verifyResponse = {
                     [walletAddress]: {
                         ...verifyResponse,
@@ -185,15 +207,11 @@ async function getSignature({ h0, psk, scAddress }) {
                     }
                 };
 
-                // Get initial leaves and root from ZkWalletRegistration
-                const { leaves } = ZkWalletRegistration.getInitialRoot(walletAddress, props.ssk2);
-
-                // Get the leaves of the Merkle tree (already calculated in ZkWalletRegistration)
+                const {leaves} = ZkWalletRegistration.getInitialRoot(walletAddress, props.ssk2);
                 updatedData.leaves = leaves;
 
                 const dataEncrypt = securityService.encrypt(cryptSignature, updatedData);
 
-                // Update the user profile by calling (PATCH /api/identity/{wallet_address})
                 const updateResponse = await axios.post('/api/identity/update-user', {
                     address: walletAddress,
                     payload: {
@@ -213,7 +231,7 @@ async function getSignature({ h0, psk, scAddress }) {
                 }
 
                 form.profile_address = scAddress;
-                steps[5].completed = true;  // Mark the final step complete
+                steps[5].completed = true; // Mark the final step complete
                 setTimeout(() => {
                     router.post('/generate-identity', form);
                 }, 800);
@@ -236,89 +254,108 @@ async function getSignature({ h0, psk, scAddress }) {
         alert(error.message);
     }
 }
+
+
 </script>
 
-
 <template>
-    <rep-score-layout title="Reputation Score">
+    <rep-score-layout>
         <Head>
             <title>Reputation Score</title>
         </Head>
 
-        <div class="container mx-auto py-6">
+        <div class="mx-auto py-6 font-secondary">
             <div class="flex justify-center font-secondary">
-                <div class="w-full max-w-3xl bg-dark-900 rounded-lg p-8 text-white shadow-md">
+                <div class="w-full bg-dark-900 rounded-lg p-8 text-white shadow-md">
                     <!-- Main Title -->
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-2xl font-semibold">Generate Your Reputation Identity</h2>
+                        <h2 class="text-3xl font-semibold">Generate Your Reputation Identity</h2>
+                        <div class="flex justify-center items-center">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <g clip-path="url(#clip0_709_888)">
+                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                          d="M6 12C9.3137 12 12 9.3137 12 6C12 2.68629 9.3137 0 6 0C2.68629 0 0 2.68629 0 6C0 9.3137 2.68629 12 6 12ZM5.25 2V6C5.25 6.4142 5.5858 6.75 6 6.75H9.5V5.25H6.75V2H5.25Z"
+                                          fill="#A1B3A0"/>
+                                </g>
+                                <defs>
+                                    <clipPath id="clip0_709_888">
+                                        <rect width="12" height="12" fill="white"/>
+                                    </clipPath>
+                                </defs>
+                            </svg>
+
+                            <span class="text-sm text-gray-300 ml-2">~ Less than a minute</span>
+
+                        </div>
                     </div>
 
-                    <!-- Introductory Paragraph -->
-                    <p class="text-sm mb-4">
-                        Your decentralized identity (DiD) is essential for participating in Apex Fusion's Reputation
-                        System.
-                        With this identity, you can securely prove your on-chain activities without revealing your
-                        wallets—even to us.
-                        This ensures your privacy while allowing you to build your reputation in the ecosystem. Using
-                        Zero-Knowledge Proofs,
-                        you can validate your achievements and participation while keeping your personal information and
-                        wallet details private.
-                        The entire process is <span class="font-bold">fully automated</span> and will take less than a
-                        minute to complete.
-                    </p>
+                    <!-- Subheading -->
+                    <p class=" text-base mb-4">The whole process is fully automated. <br></br>Here's how it works:</p>
 
-                    <!-- Steps to register identity -->
-                    <div class="steps-container">
-                        <h3 class="text-lg font-semibold mb-2">Steps to register your identity:</h3>
-                        <ul class="space-y-4">
-                            <li v-for="step in steps" :key="step.title" class="flex items-start space-x-3">
-                                <input type="checkbox" :checked="step.completed" disabled class="mt-1">
-                                <div>
-                                    <span class="font-medium text-sm">{{ step.title }}</span>
-                                    <p class="text-xs text-gray-400">{{ step.description }}</p>
+                    <!-- Step Progress Bar -->
+                    <div class="flex justify-center mb-20">
+                        <ul class="flex text-center">
+                            <li v-for="(step, index) in steps" :key="index" class="text-sm">
+                                <div class="flex items-center flex-col mt-[112px]">
+                                    <!-- Check if it's the first, last, or an in-between step -->
+                                    <div :class="[
+                                      index === 0 ? 'clip-arrow-first' :
+                                      index === steps.length - 1 ? 'clip-arrow-last' :
+                                      'clip-arrow-full',
+                                      step.completed ? 'bg-white text-black' :
+                                      (steps[index - 1] && steps[index - 1].completed ? 'bg-rep_primary text-white' : 'bg-black text-gray-400'),
+                                      'w-[250px] h-[64px] flex items-center justify-between p-6'
+                                    ]"
+                                    >
+                                        <span class="">{{ step.title }}</span>
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
+                                             v-tooltip="{content: step.description, html: true, theme: 'my-theme'}"
+                                             class="w-6 h-6 cursor-pointer">
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M11 17H13V11H11V17ZM12 9C12.2833 9 12.5208 8.90417 12.7125 8.7125C12.9042 8.52083 13 8.28333 13 8C13 7.71667 12.9042 7.47917 12.7125 7.2875C12.5208 7.09583 12.2833 7 12 7C11.7167 7 11.4792 7.09583 11.2875 7.2875C11.0958 7.47917 11 7.71667 11 8C11 8.28333 11.0958 8.52083 11.2875 8.7125C11.4792 8.90417 11.7167 9 12 9ZM12 22C10.6167 22 9.31667 21.7375 8.1 21.2125C6.88333 20.6875 5.825 19.975 4.925 19.075C4.025 18.175 3.3125 17.1167 2.7875 15.9C2.2625 14.6833 2 13.3833 2 12C2 10.6167 2.2625 9.31667 2.7875 8.1C3.3125 6.88333 4.025 5.825 4.925 4.925C5.825 4.025 6.88333 3.3125 8.1 2.7875C9.31667 2.2625 10.6167 2 12 2C13.3833 2 14.6833 2.2625 15.9 2.7875C17.1167 3.3125 18.175 4.025 19.075 4.925C19.975 5.825 20.6875 6.88333 21.2125 8.1C21.7375 9.31667 22 10.6167 22 12C22 13.3833 21.7375 14.6833 21.2125 15.9C20.6875 17.1167 19.975 18.175 19.075 19.075C18.175 19.975 17.1167 20.6875 15.9 21.2125C14.6833 21.7375 13.3833 22 12 22ZM12 20C14.2333 20 16.125 19.225 17.675 17.675C19.225 16.125 20 14.2333 20 12C20 9.76667 19.225 7.875 17.675 6.325C16.125 4.775 14.2333 4 12 4C9.76667 4 7.875 4.775 6.325 6.325C4.775 7.875 4 9.76667 4 12C4 14.2333 4.775 16.125 6.325 17.675C7.875 19.225 9.76667 20 12 20Z"
+                                            />
+                                        </svg>
+
+                                    </div>
                                 </div>
                             </li>
                         </ul>
                     </div>
 
-                    <div class="flex justify-center mt-8">
+                    <!-- Register Button -->
+                    <div class="flex justify-center mb-8">
                         <button @click="deployContract"
-                                class="w-full px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition duration-300">
-                            Generate My Identity
+                                class=" max-w-xs px-10 py-3 bg-rep_primary text-white text-sm font-mono rounded-lg hover:bg-red-700 transition duration-300">
+                            Register My Identity
                         </button>
                     </div>
 
-                    <!-- Explanation Section -->
-                    <div class="mt-6">
-                        <h3 class="text-xl font-medium mb-3">Why a Decentralized Identity?</h3>
-                        <p class="text-sm leading-relaxed mb-4">
-                            A Decentralized Identity (DiD) is a self-owned identity that allows you to maintain complete
-                            control over your personal data. In Apex Fusion's Reputation System, your DiD allows you to
-                            prove your on-chain activities and contributions while keeping your wallet and private data
-                            hidden. With this approach, you can build trust, credibility, and influence within the
-                            network without compromising your privacy.
-                        </p>
+                    <!-- FAQ Section -->
 
-                        <h3 class="text-xl font-medium mb-3">Zero-Knowledge Proofs for Privacy</h3>
-                        <p class="text-sm leading-relaxed mb-4">
-                            Zero-Knowledge Proofs (ZK) enable you to demonstrate ownership of specific actions or
-                            credentials without disclosing your wallet addresses. This ensures that while your
-                            participation is verified, your identity remains anonymous, giving you more privacy and
-                            security on the blockchain.
-                        </p>
+                    <h2 class="mb-8 ml-2">Things you need to know</h2>
+                    <div class="grid grid-cols-2 gap-4 text-sm mb-10">
 
-                        <p class="text-sm leading-relaxed mb-4">
-                            Only your <span class="font-bold">Operational Wallet</span> will be visible, so we recommend
-                            using a new wallet with no
-                            previous activity. This wallet will only be used for signatures and managing your identity.
-                            Any other wallets you connect to your identity will not be visible to us or the public.
-                        </p>
+                        <div v-for="(faq, index) in faqs" :key="faq.question" class="bg-dark-800  rounded-lg">
+                            <div class="flex justify-between items-center bg-[#262626] px-4 py-4 cursor-pointer" @click="toggleFaq(index)">
+                                <h3 class="font-medium text-white">{{ faq.question }}</h3>
+                                <button class="text-white" @click="toggleFaq(index)">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                         xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="12" r="12" fill="#A1B3A0"/>
+                                        <path
+                                            d="M6.81623 12.8162H11.1838V17.1838C11.1838 17.6277 11.5489 18 12 18C12.4511 18 12.8162 17.6277 12.8162 17.1838V12.8162H17.1838C17.6277 12.8162 18 12.4511 18 12C18 11.5489 17.6277 11.1838 17.1838 11.1838H12.8162V6.81623C12.8162 6.37232 12.4511 6 12 6C11.5489 6 11.1838 6.37232 11.1838 6.81623V11.1838H6.81623C6.37232 11.1838 6 11.5489 6 12C6 12.4511 6.37232 12.8162 6.81623 12.8162Z"
+                                            fill="#161616"/>
+                                    </svg>
 
-                        <p class="text-sm leading-relaxed mb-4">
-                            Additionally, any identifiable data you connect (such as social media handles, emails, etc.)
-                            can be hidden from view. You can also delete your account at any time, and all personal data
-                            linked to your operational wallet and DiD will be removed.
-                        </p>
+                                </button>
+                            </div>
+                            <!-- Expandable content -->
+                            <transition name="faq-slide">
+                                <p v-if="faq.expanded" class="mt-2 p-4 bg-[#262626]">{{ faq.answer }}</p>
+                            </transition>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -326,3 +363,46 @@ async function getSignature({ h0, psk, scAddress }) {
 
     </rep-score-layout>
 </template>
+
+<style>
+
+.clip-arrow-full {
+    clip-path: polygon(0% 0%, 87% 0%, 100% 50%, 87% 100%, 0% 100%, 13% 50%);
+    border-radius: 3px;
+    margin-left: -20px;
+}
+
+.clip-arrow-full span, .clip-arrow-last span {
+    margin-left: 20px;
+}
+
+.clip-arrow-first {
+    clip-path: polygon(0 0, 87% 0, 100% 50%, 87% 100%, 0 100%);
+    border-radius: 3px;
+}
+
+.clip-arrow-last {
+    clip-path: polygon(0% 0%, 87% 0%, 87% 100%, 0% 100%, 13% 50%);
+    border-radius: 3px;
+    margin-left: -20px;
+    padding-right: 45px;
+}
+
+.faq-slide-enter-active,
+.faq-slide-leave-active {
+  transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+  overflow: hidden;
+}
+
+.faq-slide-enter-from,
+.faq-slide-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+
+.faq-slide-enter-to,
+.faq-slide-leave-from {
+  max-height: 500px; /* Adjust as needed */
+  opacity: 1;
+}
+</style>

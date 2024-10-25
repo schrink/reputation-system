@@ -199,3 +199,25 @@
 .svgMap-map-wrapper .svgMap-country {
     stroke: transparent !important;
 }
+
+
+/* Style */
+.v-popper--theme-my-theme .v-popper__inner {
+    background: #ffffff !important;
+    padding: 8px 18px !important;
+    border: 1px #000000 solid !important;
+    border-radius: 4px !important;
+    color: #161616 !important;
+    text-align: center !important;
+    font-size: 12px !important;
+}
+
+.v-popper--theme-my-theme .v-popper__arrow-outer {
+    border: 1px #000000 solid !important;
+
+}
+
+.v-popper--theme-my-theme .v-popper__arrow-inner {
+    visibility: visible !important;
+    border-color: #ffffff !important;
+}

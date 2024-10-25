@@ -38,7 +38,7 @@ const backgroundImage = inject('backgroundImage', '')
 </script>
 
 <template>
-    <div :style="{ backgroundImage: `url(${backgroundImage})` }" class="bg-cover bg-background bg-center min-h-screen">
+    <div :style="{ backgroundImage: `url(${backgroundImage})` }" class="bg-[#161616] bg-repeat bg-top min-h-screen">
 
 
         <div class="hidden sm:flex sm:items-center sm:ml-6 justify-end pt-4 pr-8" v-if="page.props.auth.user">
