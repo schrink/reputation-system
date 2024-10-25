@@ -111,7 +111,7 @@ onMounted(async () => {
 });
 
 async function deployContract() {
-    const factoryContractAddress = '0x8Fde052D7979A172DeA2265B0E8cA6eaE9A12341'; // Your factory contract address
+    const factoryContractAddress = '0x5E68CB897Cf4589D072eda456c0FB3Cdfe9C44e9'; // Your factory contract address
 
     try {
         if (!signer) {
@@ -130,7 +130,7 @@ async function deployContract() {
 
         const factoryContract = new ethers.Contract(factoryContractAddress, factoryContractAbi, signer);
 
-        const tx = await factoryContract.deployContract(signer.address, rootBigInt);
+        const tx = await factoryContract.deployContract(rootBigInt);
 
         const receipt = await tx.wait();
 
