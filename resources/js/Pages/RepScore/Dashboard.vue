@@ -49,7 +49,7 @@ const formattedCountriesData = formatCountryData(rawData);
             <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px]" :style="{
              boxShadow: `0 -34px 54px -26px rgba(${user.reputationScore.color_rgb}, 0.49)`,
          }">
-                <h1 class="text-4xl relative z-10">Hi, {{ page.props.auth.user.afns }}.apex!</h1>
+                <h1 class="text-2xl relative z-10 w-full">Hi, Citizen {{ page.props.auth.user.name }}!</h1>
 
                 <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">You have completed <span
                     class="font-semibold"

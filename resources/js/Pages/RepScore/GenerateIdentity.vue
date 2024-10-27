@@ -46,7 +46,7 @@ const steps = reactive([
 const faqs = reactive([
     {
         question: "How do I generate my decentralized identity?",
-        answer: "To generate your decentralized identity (DiD) on Apex Fusion, simply connect your wallet, deploy a contract, and register your identity. The process is fully automated and takes less than a minute to complete.",
+        answer: "To generate your decentralized identity (DiD) on Apex Fusion, simply connect your wallet, deploy a contract, and register your identity. The process is fully automated and takes less than 30s to complete.",
         expanded: false
     },
     {
@@ -285,7 +285,7 @@ async function getSignature({h0, psk, scAddress}) {
                                 </defs>
                             </svg>
 
-                            <span class="text-sm text-gray-300 ml-2">~ Less than a minute</span>
+                            <span class="text-sm text-gray-300 ml-2">~ Less than 30 seconds</span>
 
                         </div>
                     </div>

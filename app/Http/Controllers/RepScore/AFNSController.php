@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\RepScore;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Inertia\Inertia;
+
+class AFNSController extends Controller
+{
+    public function index()
+    {
+        return Inertia::render('RepScore/Afns', [
+            'title' => 'Register Name Service',
+        ]);
+    }
+
+    public function register(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|min:8|alpha_dash',
+        ]);
+
+        $domainName = $request->input('name');
+        $user = Auth::user();
+
+        $response = Http::post('http://localhost:8888/domains', [
+            'domainName' => $domainName,
+            'initValues' => [
+                [
+                    'key' => 'OPERATIONAL',
+                    'value' => $user->wallet_address,
+                    'valueType' => 'EVM_ADDRESS',
+                ],
+            ],
+        ]);
+
+        if ($response->successful()) {
+            $user->afns = $domainName;
+            $user->save();
+
+            return redirect()->route('rep.generateIdentity')->with('success', 'Domain registered successfully.');
+        }
+
+        return back()->withErrors(['error' => 'Failed to register domain. Please try again later.']);
+    }
+}
+

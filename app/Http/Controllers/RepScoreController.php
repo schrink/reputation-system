@@ -8,9 +8,12 @@ use App\Models\ReputationScoreCategory;
 use App\Services\IdentityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
 use Inertia\Inertia;
+use Laravel\Jetstream\Agent;
 
 class RepScoreController extends Controller
 {
@@ -336,22 +339,58 @@ class RepScoreController extends Controller
         ]);
     }
 
-    public function profileEdit()
+    public function profileEdit(Request $request)
     {
         $user = Auth::user();
 
-        // Use the reputationCategoryData from the User model
-        $reputationScoreCategory = $user->getReputationCategoryData();
-
-        // Get all reputation categories from the User model
-        $categories = $user->getReputationCategories();
+        $reputationScoreCategory = $this->getReputationCategoryData($user);
+        $categories = $this->getAllReputationCategories();
+        $sessions = $this->getUserSessions($user, $request);
+        $countries = $this->getCountriesWithFlags();
 
         return Inertia::render('RepScore/Profile/Edit', [
             'title' => 'Edit Profile',
-//            'user' => $user,
             'reputationScoreCategory' => $reputationScoreCategory,
             'categories' => $categories,
+            'sessions' => $sessions,
+            'countries' => $countries,
         ]);
+    }
+
+    private function getReputationCategoryData($user)
+    {
+        // Use the reputationCategoryData from the User model
+        return $user->getReputationCategoryData(true);
+    }
+
+    private function getAllReputationCategories()
+    {
+        // Get all reputation categories
+        return ReputationScoreCategory::all();
+    }
+
+    private function getUserSessions($user, $request)
+    {
+        $rawSessions = DB::table('sessions')->where('user_id', $user->id)->get();
+        $sessions = [];
+
+        foreach ($rawSessions as $session) {
+            $agent = new Agent();
+            $agent->setUserAgent($session->user_agent);
+
+            $sessions[] = [
+                'agent' => [
+                    'is_desktop' => $agent->isDesktop(),
+                    'platform' => $agent->platform(),
+                    'browser' => $agent->browser(),
+                ],
+                'ip_address' => $session->ip_address,
+                'is_current_device' => $session->id === $request->session()->getId(),
+                'last_active' => \Carbon\Carbon::createFromTimestamp($session->last_activity)->diffForHumans(),
+            ];
+        }
+
+        return $sessions;
     }
 
     public function updateBio(Request $request)
@@ -383,5 +422,18 @@ class RepScoreController extends Controller
         $response = $this->identityService->updateUser($request->address, $request->payload);
 
         return $response;
+    }
+
+    private function getCountriesWithFlags()
+    {
+        $countries = countries()->map(function ($country) {
+            return [
+                'name' => $country->get('name.common'),
+                'iso' => strtolower($country->get('iso_3166_1_alpha2')),
+                'flag' => $country->get('extra.flag'), // Get the flag URL from the package
+            ];
+        })->values();
+
+        return $countries;
     }
 }

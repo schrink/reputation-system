@@ -20,7 +20,7 @@ class RepRedirectIfCompleted
             return redirect()->route('rep.index');
         }
 
-        if (!empty($user->afns) && !empty($user->wallet_address) && !empty($user->profile['preferredRole'])) {
+        if (!empty($user->afns) && !empty($user->wallet_address) && !empty($user->profile['preferredRole'] && !empty($user->profile['profile_address']))) {
             return redirect('/profile');
         }
 

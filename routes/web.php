@@ -17,43 +17,52 @@ use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\DownloadController;
 
+use App\Http\Controllers\RepScore\HomeController;
+use App\Http\Controllers\RepScore\DashboardController;
+use App\Http\Controllers\RepScore\QuestController;
+use App\Http\Controllers\RepScore\AFNSController;
+use App\Http\Controllers\RepScore\IdentityController;
+use App\Http\Controllers\RepScore\LeaderboardController;
+use App\Http\Controllers\RepScore\ProfileController;
+use App\Http\Controllers\RepScore\RoleController;
+
 
 Route::domain('rep.apex-faucet.test')->group(function () {
     // Root route accessible to unauthenticated users
-    Route::get('/', [RepScoreController::class, 'index'])
+    Route::get('/', [HomeController::class, 'index'])
         ->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
+    Route::post('/link-account', [WalletLoginController::class, 'linkAccount']);
+    Route::get('/account-exists', [WalletLoginController::class, 'accountExists']);
+    Route::post('/create-account', [WalletLoginController::class, 'createAccount']);
 
     Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
     Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
 
-
     // Setup routes, accessible to authenticated users who haven't completed their profile
     Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
-        Route::get('/name-service', [RepScoreController::class, 'afns'])->name('rep.afns');
-        Route::post('/name-service', [RepScoreController::class, 'registerAfns'])->name('rep.registerAfns');
-        Route::get('/generate-identity', [RepScoreController::class, 'generateIdentity'])->name('rep.generateIdentity');
-        Route::post('/generate-identity', [RepScoreController::class, 'generateIdentityPost'])->name('rep.generateIdentityPost');
+        Route::get('/name-service', [AFNSController::class, 'index'])->name('rep.afns');
+        Route::post('/name-service', [AFNSController::class, 'register'])->name('rep.registerAfns');
+        Route::get('/generate-identity', [IdentityController::class, 'generate'])->name('rep.generateIdentity');
+        Route::post('/generate-identity', [IdentityController::class, 'store'])->name('rep.generateIdentityPost');
 
-        Route::get('/select-role', [RepScoreController::class, 'selectRole'])->name('rep.selectRole');
-        Route::post('/select-role', [RepScoreController::class, 'setRole'])->name('rep.setRole');
-
+        Route::get('/select-role', [RoleController::class, 'select'])->name('rep.selectRole');
+        Route::post('/select-role', [RoleController::class, 'store'])->name('rep.setRole');
     });
 
     // Protected routes, accessible to authenticated users with a complete profile
     Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
-        Route::get('/dashboard', [RepScoreController::class, 'dashboard'])->name('rep.dashboard');
-        Route::get('/profile', [RepScoreController::class, 'profile'])->name('rep.profile');
-        Route::get('/profile/edit', [RepScoreController::class, 'profileEdit'])->name('rep.profile.edit');
-        Route::post('/profile', [RepScoreController::class, 'updateBio'])->name('rep.profile.updateBio');
-        Route::get('/quests', [RepScoreController::class, 'quests'])->name('rep.quests');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('rep.dashboard');
+        Route::get('/profile', [ProfileController::class, 'index'])->name('rep.profile');
+        Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
+        Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
+        Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
     });
 
     // Public route, accessible to all users
-    Route::get('/hall-of-fame', [RepScoreController::class, 'leaderboard'])->name('rep.leaderboard');
-
+    Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
 });
 
 Route::get('/badge/render', function (Request $request) {

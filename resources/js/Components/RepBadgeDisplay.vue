@@ -1,14 +1,16 @@
 <template>
     <div
         class="badge-display"
-        @mouseenter="highlightBadge"
-        @mouseleave="resetBadge"
-        @click="drawAnimate"
-        @dblclick="drawAnimate"
+        @mouseenter="badgeData ? highlightBadge : null"
+        @mouseleave="badgeData ? resetBadge : null"
+        @click="badgeData ? drawAnimate : null"
+        @dblclick="badgeData ? drawAnimate : null"
         ref="badgeElement"
+        v-if="badgeData"
     >
         <BadgePreview
             ref="badgePreview"
+            v-if="badgeData"
             :background="badgeData.background"
             :figure="badgeData.figure"
             :text="badgeData.text"
@@ -32,7 +34,8 @@ export default {
     props: {
         badgeData: {
             type: Object,
-            required: true,
+            required: false,
+            default: null, // default to null to indicate no badgeData is available
         },
     },
     components: {
@@ -40,6 +43,7 @@ export default {
     },
     methods: {
         highlightBadge() {
+            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
             anime({
                 targets: this.$refs.badgeElement,
                 scale: 1.05,
@@ -48,6 +52,7 @@ export default {
             });
         },
         resetBadge() {
+            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
             anime({
                 targets: this.$refs.badgeElement,
                 scale: 1,
@@ -56,6 +61,7 @@ export default {
             });
         },
         animateBadge() {
+            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
             anime({
                 targets: this.$refs.badgeElement,
                 rotateY: '1turn',
@@ -68,6 +74,7 @@ export default {
             });
         },
         launchConfetti() {
+            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
             import('canvas-confetti').then((confetti) => {
                 confetti.default({
                     particleCount: 100,
@@ -77,9 +84,13 @@ export default {
             });
         },
         drawAnimate() {
+            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
+
             // Ensure the SVGs have been loaded
             this.$refs.badgePreview.$nextTick(() => {
                 const badgePreview = this.$refs.badgePreview;
+                if (!badgePreview) return; // Guard in case badgePreview is not present
+
                 const svgElements = badgePreview.$el.querySelectorAll('svg');
 
                 if (svgElements.length === 0) {

@@ -8,11 +8,12 @@ const page = usePage();
 let formattedAddress = '';
 
 if (page.props.auth.user) {
-    const address = page.props.auth.user.afns ?? page.props.auth.user.name;
+    const address = page.props.auth.user.afns ?? page.props.auth.user.wallet_address;
     if (page.props.auth.user.afns) {
         formattedAddress = address + '.apex';
     } else {
-        formattedAddress = address.slice(0, 6) + '...' + address.slice(-4);
+        formattedAddress = address.slice(0, 6) + '...' + address.slice(-6);
+        // formattedAddress = address;
     }
 
 }

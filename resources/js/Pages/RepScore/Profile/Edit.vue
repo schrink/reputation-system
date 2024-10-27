@@ -1,9 +1,15 @@
 <script setup>
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import UpdateProfileInformationForm from "@/Pages/RepScore/Profile/Partials/UpdateProfileInformationForm.vue";
+import RepLogoutOtherBrowserSessionsForm from "@/Pages/Profile/Partials/RepLogoutOtherBrowserSessionsForm.vue";
+import RepDeleteUserForm from "@/Pages/Profile/Partials/RepDeleteUserForm.vue";
+import SelectPreferredCategory from "@/Pages/RepScore/Profile/Partials/SelectPreferredCategory.vue";
+
 
 defineProps({
     reputationScoreCategory: Object,
+    sessions: Array,
+    categories: Array,
 });
 </script>
 
@@ -11,11 +17,8 @@ defineProps({
 <template>
     <RepScoreLayoutFullMenu title="Header">
 
-        <Head>
-            <title>Edit profile</title>
-        </Head>
 
-        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm pb-24"
+        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm pb-24 font-secondary"
              :style="{
           boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
           borderColor: reputationScoreCategory.color,
@@ -24,8 +27,23 @@ defineProps({
         >
             <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
 
-                <UpdateProfileInformationForm :user="$page.props.auth.user"/>
+                <div class="mb-8">
+                    <UpdateProfileInformationForm :user="$page.props.auth.user"
+                                                  :reputation-score-category="reputationScoreCategory"/>
+                </div>
 
+                <div class="mb-8">
+                    <SelectPreferredCategory :categories="categories" :reputation-score-category="reputationScoreCategory"/>
+                </div>
+
+                <div class="mb-8">
+                    <RepLogoutOtherBrowserSessionsForm :sessions="sessions" :reputation-score-category="reputationScoreCategory" class="mt-10 sm:mt-0"/>
+                </div>
+
+
+                <div class="mb-8">
+                    <RepDeleteUserForm class="mt-10 sm:mt-0"/>
+                </div>
 
             </div>
         </div>

@@ -23,6 +23,10 @@ class RepCheckUserCompletion
             return redirect('/select-role');
         }
 
+          if (empty($user->profile['profile_address'])) {
+            return redirect('/generate-identity');
+        }
+
         return $next($request);
     }
 }
