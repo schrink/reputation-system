@@ -37,11 +37,11 @@ import Faucet from '@/Components/Faucet.vue';
                     before deploying them on the mainnet.
                 </dd>
                 <dt>How does it work?</dt>
-                <dd>Simply enter your address on Prime, and you will receive <span class="text-tertiary">100 test APEX tokens</span>.
+                <dd>Simply enter your address on Prime, and you will receive <span class="text-tertiary">10 test APEX tokens</span>.
                 </dd>
 
                 <dt>What is the daily limit for unregistered users?</dt>
-                <dd>Unregistered users can receive up to 100 test APEX tokens <span class="text-tertiary">per day</span>.
+                <dd>Unregistered users can receive up to 10 test APEX tokens <span class="text-tertiary">per day</span>.
                 </dd>
 
                 <dt>Can registered users receive more tokens?</dt>
