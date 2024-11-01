@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\ProcessDelegationRequest;
 use App\Jobs\ProcessFaucetRequest;
 use App\Jobs\ProcessNexusFaucetRequest;
+use App\Jobs\ProcessTurboNexusTransaction;
 use App\Jobs\ProcessVectorFaucetRequest;
 use App\Models\DelegationRequest;
 use App\Models\FaucetRequest;
@@ -90,7 +91,7 @@ class FaucetController extends Controller
     } elseif ($network === 'vector') {
         ProcessVectorFaucetRequest::dispatch($faucetRequest)->onQueue('faucet_slow');
     } elseif ($network === 'nexus') {
-        ProcessNexusFaucetRequest::dispatch($faucetRequest, true)->onQueue('faucet_slow');
+        ProcessTurboNexusTransaction::dispatch($faucetRequest)->onQueue('faucet');
     }
 
     $status = 'Request submitted successfully! Transaction takes some time to complete. Please check your wallet.';
