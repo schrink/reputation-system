@@ -44,6 +44,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
                     'destinationAddress' => $this->faucetRequest->address,
                     'amount' => $this->faucetRequest->amount,
                     'transactionHash' => $this->transactionHash,
+                    'job' => 'ProcessTurboNexusTransaction',
+                    'tag' => 'TurboNexus'
                 ]);
 
                 // Check for confirmation
@@ -54,6 +56,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
                     'amount' => $this->faucetRequest->amount,
                     'output' => $output,
                     'returnCode' => $returnVar,
+                    'job' => 'ProcessTurboNexusTransaction',
+                    'tag' => 'TurboNexus'
                 ]);
                 throw new Exception('Transaction failed with return code ' . $returnVar);
             }
@@ -62,6 +66,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
                 'error' => $e->getMessage(),
                 'destinationAddress' => $this->faucetRequest->address,
                 'amount' => $this->faucetRequest->amount,
+                'job' => 'ProcessTurboNexusTransaction',
+                'tag' => 'TurboNexus'
             ]);
             $this->faucetRequest->update(['status' => 'failed']);
             throw $e;
@@ -81,6 +87,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
             if ($transactionStatus === 'success') {
                 Log::info('Transaction confirmed successfully', [
                     'transactionHash' => $this->transactionHash,
+                    'job' => 'ProcessTurboNexusTransaction',
+                    'tag' => 'TurboNexus'
                 ]);
 
                 $this->faucetRequest->update(['status' => 'finished']);
@@ -90,6 +98,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
             Log::info('Transaction pending confirmation, retrying...', [
                 'transactionHash' => $this->transactionHash,
                 'attempt' => $retries + 1,
+                'job' => 'ProcessTurboNexusTransaction',
+                'tag' => 'TurboNexus'
             ]);
 
             $retries++;
@@ -98,6 +108,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
 
         Log::error('Transaction confirmation timed out', [
             'transactionHash' => $this->transactionHash,
+            'job' => 'ProcessTurboNexusTransaction',
+            'tag' => 'TurboNexus'
         ]);
         $this->faucetRequest->update(['status' => 'failed']);
         throw new Exception('Transaction confirmation timed out');
@@ -114,6 +126,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
                 Log::error('Failed to query Blockscout API for transaction status', [
                     'transactionHash' => $this->transactionHash,
                     'response' => $response->body(),
+                    'job' => 'ProcessTurboNexusTransaction',
+                    'tag' => 'TurboNexus'
                 ]);
                 return 'pending';
             }
@@ -124,6 +138,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
                 Log::error('Unexpected response structure from Blockscout API', [
                     'transactionHash' => $this->transactionHash,
                     'response' => $result,
+                    'job' => 'ProcessTurboNexusTransaction',
+                    'tag' => 'TurboNexus'
                 ]);
                 return 'pending';
             }
@@ -133,6 +149,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
             Log::error('Error fetching transaction status from Blockscout', [
                 'transactionHash' => $this->transactionHash,
                 'error' => $e->getMessage(),
+                'job' => 'ProcessTurboNexusTransaction',
+                'tag' => 'TurboNexus'
             ]);
             return 'pending';
         }
@@ -144,6 +162,8 @@ class ProcessTurboNexusTransaction implements ShouldQueue
             'error' => $exception->getMessage(),
             'destinationAddress' => $this->faucetRequest->address,
             'amount' => $this->faucetRequest->amount,
+            'job' => 'ProcessTurboNexusTransaction',
+            'tag' => 'TurboNexus'
         ]);
 
         // Update status in the database to 'failed'
