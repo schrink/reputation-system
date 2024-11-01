@@ -61,6 +61,13 @@ class ProcessNexusFaucetRequest implements ShouldQueue
             }
 
             $transactionData = $response->json();
+
+            if (!isset($transactionData['txRaw'], $transactionData['txHash'], $transactionData['txFee'], $transactionData['bridgingFee'])) {
+                Log::error('Missing keys in transaction data', ['response' => $transactionData]);
+                throw new Exception('Missing keys in transaction data');
+            }
+
+
             $txRaw = $transactionData['txRaw'];
             $txHash = $transactionData['txHash'];
             $txFee = $transactionData['txFee'];
