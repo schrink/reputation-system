@@ -16,10 +16,12 @@ class ConfirmNexusTransaction implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public $tries = 3; // Set the number of retry attempts
+
     protected $faucetRequest;
     protected $txAmount; // Expected transaction amount in Lovelace (smallest unit of ADA)
-    protected $maxRetries = 12; // Max retries
-    protected $retryInterval = 20; // Retry every 20 seconds
+    protected $maxRetries = 12; // Max retries within the job
+    protected $retryInterval = 20; // Retry every 20 seconds within the job
 
     public function __construct(FaucetRequest $faucetRequest, $txAmount)
     {
@@ -49,54 +51,48 @@ class ConfirmNexusTransaction implements ShouldQueue
         ]);
 
         while ($retries < $this->maxRetries) {
-            try {
-                // Fetch current balance
-                $currentBalance = $this->getBalanceFromBlockscout($destinationAddress);
+            // Fetch current balance
+            $currentBalance = $this->getBalanceFromBlockscout($destinationAddress);
 
-                if ($currentBalance === null) {
-                    Log::error('Failed to fetch current balance from Blockscout');
-                    throw new Exception('Failed to fetch current balance from Blockscout');
-                }
-
-                $txAmountInWei = bcmul($this->txAmount, bcpow('10', '12')); // Convert Lovelace (ADA) to Wei (ETH)
-
-                Log::info('Current balance fetched from Blockscout', [
-                    'currentBalance' => $this->weiToEther($currentBalance) . ' ETH',
-                    'initialBalance' => $this->weiToEther($initialBalance) . ' ETH',
-                    'txAmountInWei' => $txAmountInWei . ' Wei'
-                ]);
-
-                // Check if the balance increased by at least the transaction amount
-                if (bccomp(bcsub($currentBalance, $initialBalance), $txAmountInWei) >= 0) {
-                    Log::info('Transaction confirmed on Nexus network via balance change', [
-                        'txAmount' => $this->weiToEther($txAmountInWei) . ' ETH'
-                    ]);
-
-                    $this->faucetRequest->update(['status' => 'finished']);
-                    return;
-                }
-
-                Log::info('Waiting for transaction confirmation via balance change', [
-                    'retries' => $retries,
-                    'destinationAddress' => $destinationAddress,
-                    'txAmount' => $this->txAmount,
-                ]);
-
-                $retries++;
-                sleep($this->retryInterval); // Wait before retrying
-            } catch (Exception $e) {
-                Log::error('Transaction confirmation failed', ['error' => $e->getMessage()]);
-                throw $e;
+            if ($currentBalance === null) {
+                Log::error('Failed to fetch current balance from Blockscout');
+                throw new Exception('Failed to fetch current balance from Blockscout');
             }
+
+            $txAmountInWei = bcmul($this->txAmount, bcpow('10', '12')); // Convert Lovelace (ADA) to Wei (ETH)
+
+            Log::info('Current balance fetched from Blockscout', [
+                'currentBalance' => $this->weiToEther($currentBalance) . ' ETH',
+                'initialBalance' => $this->weiToEther($initialBalance) . ' ETH',
+                'txAmountInWei' => $txAmountInWei . ' Wei'
+            ]);
+
+            // Check if the balance increased by at least the transaction amount
+            if (bccomp(bcsub($currentBalance, $initialBalance), $txAmountInWei) >= 0) {
+                Log::info('Transaction confirmed on Nexus network via balance change', [
+                    'txAmount' => $this->weiToEther($txAmountInWei) . ' ETH'
+                ]);
+
+                $this->faucetRequest->update(['status' => 'finished']);
+                return;
+            }
+
+            Log::info('Waiting for transaction confirmation via balance change', [
+                'retries' => $retries,
+                'destinationAddress' => $destinationAddress,
+                'txAmount' => $this->txAmount,
+            ]);
+
+            $retries++;
+            sleep($this->retryInterval); // Wait before retrying
         }
 
-        // If max retries exceeded, mark as failed
+        // If max retries within the job exceeded, throw an exception to let Laravel handle it
         Log::error('Transaction confirmation timeout via balance check', ['destinationAddress' => $destinationAddress]);
-        $this->faucetRequest->update(['status' => 'failed']);
+        throw new Exception('Transaction confirmation timed out');
     }
 
     // Fetch the balance from Blockscout API
-// Fetch the balance from Blockscout API
     private function getBalanceFromBlockscout($address)
     {
         try {
@@ -122,7 +118,7 @@ class ConfirmNexusTransaction implements ShouldQueue
         }
     }
 
-// Convert Wei to Ether (or more readable form)
+    // Convert Wei to Ether (or more readable form)
     private function weiToEther($weiAmount)
     {
         // Use bcdiv for high precision division (18 decimal places for ETH conversion)
@@ -131,44 +127,15 @@ class ConfirmNexusTransaction implements ShouldQueue
 
     public function failed(Exception $exception)
     {
+        // Log the error
+        Log::error('Job ConfirmNexusTransaction failed', ['error' => $exception->getMessage()]);
+
+        // Update the faucetRequest status, handling any exceptions
         try {
-            Log::error('Job ConfirmNexusTransaction failed', ['error' => $exception->getMessage()]);
             $this->faucetRequest->update(['status' => 'failed']);
-        } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->errorInfo[1] == 1062) {
-                // Duplicate entry error, generate a new UUID and retry
-                $newUuid = (string)\Illuminate\Support\Str::uuid();
-                \DB::table('failed_jobs')->insert([
-                    'uuid' => $newUuid,
-                    'connection' => 'redis',
-                    'queue' => 'confirmations',
-                    'payload' => json_encode([
-                        'pushedAt' => now()->timestamp,
-                        'uuid' => $newUuid,
-                        'timeout' => null,
-                        'tags' => ["App\\Models\\FaucetRequest:{$this->faucetRequest->id}"],
-                        'id' => $newUuid,
-                        'displayName' => 'App\\Jobs\\ConfirmNexusTransaction',
-                        'backoff' => null,
-                        'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
-                        'maxTries' => null,
-                        'type' => 'job',
-                        'failOnTimeout' => false,
-                        'silenced' => false,
-                        'retryUntil' => null,
-                        'data' => [
-                            'command' => serialize($this),
-                            'commandName' => 'App\\Jobs\\ConfirmNexusTransaction'
-                        ],
-                        'maxExceptions' => null,
-                        'attempts' => 3
-                    ]),
-                    'exception' => $exception->getMessage(),
-                    'failed_at' => now()
-                ]);
-            } else {
-                throw $e;
-            }
+        } catch (Exception $e) {
+            Log::error('Failed to update faucetRequest status', ['error' => $e->getMessage()]);
+            // You can decide if further action is needed
         }
     }
 }
