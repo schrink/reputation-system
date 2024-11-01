@@ -70,13 +70,11 @@ class ProcessNexusFaucetRequest implements ShouldQueue
 
             $txRaw = $transactionData['txRaw'];
             $txHash = $transactionData['txHash'];
-            $txFee = $transactionData['txFee'];
             $bridgingFee = $transactionData['bridgingFee'];
 
             Log::info('Received transaction data from external service', [
                 'txRaw' => $txRaw,
                 'txHash' => $txHash,
-                'txFee' => $txFee,
                 'bridgingFee' => $bridgingFee
             ]);
 
