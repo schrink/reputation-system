@@ -131,7 +131,44 @@ class ConfirmNexusTransaction implements ShouldQueue
 
     public function failed(Exception $exception)
     {
-        Log::error('Job ConfirmNexusTransaction failed', ['error' => $exception->getMessage()]);
-        $this->faucetRequest->update(['status' => 'failed']);
+        try {
+            Log::error('Job ConfirmNexusTransaction failed', ['error' => $exception->getMessage()]);
+            $this->faucetRequest->update(['status' => 'failed']);
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->errorInfo[1] == 1062) {
+                // Duplicate entry error, generate a new UUID and retry
+                $newUuid = (string)\Illuminate\Support\Str::uuid();
+                \DB::table('failed_jobs')->insert([
+                    'uuid' => $newUuid,
+                    'connection' => 'redis',
+                    'queue' => 'confirmations',
+                    'payload' => json_encode([
+                        'pushedAt' => now()->timestamp,
+                        'uuid' => $newUuid,
+                        'timeout' => null,
+                        'tags' => ["App\\Models\\FaucetRequest:{$this->faucetRequest->id}"],
+                        'id' => $newUuid,
+                        'displayName' => 'App\\Jobs\\ConfirmNexusTransaction',
+                        'backoff' => null,
+                        'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+                        'maxTries' => null,
+                        'type' => 'job',
+                        'failOnTimeout' => false,
+                        'silenced' => false,
+                        'retryUntil' => null,
+                        'data' => [
+                            'command' => serialize($this),
+                            'commandName' => 'App\\Jobs\\ConfirmNexusTransaction'
+                        ],
+                        'maxExceptions' => null,
+                        'attempts' => 3
+                    ]),
+                    'exception' => $exception->getMessage(),
+                    'failed_at' => now()
+                ]);
+            } else {
+                throw $e;
+            }
+        }
     }
 }
