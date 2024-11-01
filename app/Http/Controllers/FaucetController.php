@@ -79,7 +79,7 @@ class FaucetController extends Controller
     $faucetRequest = FaucetRequest::create([
         'address' => $address,
         'user_id' => auth()->check() ? auth()->id() : 0,
-        'amount' => 10 * 1000000, // 10 APEX
+        'amount' => 100 * 1000000, // 10 APEX
     ]);
 
     Log::info('Faucet request submitted', ['request' => $faucetRequest]);
