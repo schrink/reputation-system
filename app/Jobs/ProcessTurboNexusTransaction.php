@@ -119,7 +119,16 @@ class ProcessTurboNexusTransaction implements ShouldQueue
             }
 
             $result = $response->json();
-            return $result['result']['status'] === '1' ? 'success' : 'pending';
+
+            if (!isset($result['status'])) {
+                Log::error('Unexpected response structure from Blockscout API', [
+                    'transactionHash' => $this->transactionHash,
+                    'response' => $result,
+                ]);
+                return 'pending';
+            }
+
+            return $result['status'] === '1' ? 'success' : 'pending';
         } catch (Exception $e) {
             Log::error('Error fetching transaction status from Blockscout', [
                 'transactionHash' => $this->transactionHash,
