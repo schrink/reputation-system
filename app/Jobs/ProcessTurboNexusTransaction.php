@@ -134,6 +134,14 @@ class ProcessTurboNexusTransaction implements ShouldQueue
 
             $result = $response->json();
 
+            // Log the entire response for debugging
+            Log::info('Blockscout API response', [
+                'transactionHash' => $this->transactionHash,
+                'response' => $result,
+                'job' => 'ProcessTurboNexusTransaction',
+                'tag' => 'TurboNexus'
+            ]);
+
             if (!isset($result['status'])) {
                 Log::error('Unexpected response structure from Blockscout API', [
                     'transactionHash' => $this->transactionHash,
