@@ -18,6 +18,7 @@
         "ebess/advanced-nova-media-library": "^4.2",
         "enshrined/svg-sanitize": "^0.20.0",
         "hal8/badgebuilder": "@dev",
+        "imnpc/nest-tool": "dev-master",
         "inertiajs/inertia-laravel": "^1.0",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.24",
@@ -35,6 +36,7 @@
         "sendgrid/sendgrid": "^8.1",
         "sereny/nova-permissions": "^1.6",
         "simplito/elliptic-php": "^1.0",
+        "socialiteproviders/telegram": "^4.1",
         "spatie/browsershot": "^4.3",
         "spatie/image": "^3.7",
         "spatie/laravel-medialibrary": "^11.9",
@@ -109,6 +111,10 @@
         "0": {
             "type": "path",
             "url": "./nova-components/Badgebuilder"
+        },
+        "1": {
+            "type": "vcs",
+            "url": "https://github.com/imnpc/nest-tool"
         }
     }
 }

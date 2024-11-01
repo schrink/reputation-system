@@ -28,7 +28,7 @@ class RoleController extends Controller
             ]);
         }
 
-        return redirect()->route('rep.profile')->with('success', 'Role updated successfully.');
+        return redirect()->route('rep.dashboard')->with('success', 'Role updated successfully.');
     }
 }
 

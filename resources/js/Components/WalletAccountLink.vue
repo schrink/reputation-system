@@ -1,5 +1,5 @@
 <script setup>
-import {ref, watch, defineEmits, defineProps} from 'vue';
+import {ref, watch} from 'vue';
 import {useAccount} from '@/Composables/useAccount';
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 

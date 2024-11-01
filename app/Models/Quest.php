@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
 use Spatie\Image\Image;
 use Spatie\MediaLibrary\HasMedia;
@@ -16,18 +17,42 @@ class Quest extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['name', 'description', 'score', 'media_embed', 'expiry_date', 'badge'];
+    protected $fillable = ['name', 'description', 'score', 'media_embed', 'expiry_date', 'badge', 'badge_type'];
 
     protected $casts = [
         'expiry_date' => 'datetime',
         'badge' => 'array'
     ];
 
+    protected $appends = ['display_name'];
+
     protected static function booted()
     {
         static::saved(function ($model) {
             $model->generateBadge();
         });
+    }
+
+    public function getDisplayNameAttribute()
+    {
+        return $this->name . ' - ' . Str::limit($this->description, 150);
+    }
+
+
+    public function canAccess($userId)
+    {
+        // If the quest has no parent, it's accessible
+        if (is_null($this->parent_id)) {
+            return true;
+        }
+
+        // Check if the user has completed the parent quest
+        $parentCompletion = QuestUserCompletion::where('user_id', $userId)
+            ->where('quest_id', $this->parent_id)
+            ->where('completed', true)
+            ->exists();
+
+        return $parentCompletion;
     }
 
     public function reputationScoreCategory()
@@ -58,51 +83,51 @@ class Quest extends Model implements HasMedia
 
 
     public function generateBadge()
-{
-    $badgeData = $this->badge;
+    {
+        $badgeData = $this->badge;
 
-    if ($badgeData) {
-        $backgroundElement = BadgeElement::find($badgeData['background_id']);
-        $figureElement = BadgeElement::find($badgeData['figure_id']);
+        if ($badgeData) {
+            $backgroundElement = BadgeElement::find($badgeData['background_id']);
+            $figureElement = BadgeElement::find($badgeData['figure_id']);
 
-        $backgroundUrl = $backgroundElement
-            ? Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path)
-            : '';
-        $figureUrl = $figureElement
-            ? Storage::disk('badge_elements_figures')->url($figureElement->file_path)
-            : '';
+            $backgroundUrl = $backgroundElement
+                ? Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path)
+                : '';
+            $figureUrl = $figureElement
+                ? Storage::disk('badge_elements_figures')->url($figureElement->file_path)
+                : '';
 
-        $badgeData = array_merge($badgeData, [
-            'background_url' => $backgroundUrl,
-            'figure_url' => $figureUrl,
-        ]);
+            $badgeData = array_merge($badgeData, [
+                'background_url' => $backgroundUrl,
+                'figure_url' => $figureUrl,
+            ]);
 
-        $badgeDataJson = json_encode($badgeData);
-        $filename = uniqid() . '.png';
-        $outputPath = storage_path('app/public/badges/' . $filename);
+            $badgeDataJson = json_encode($badgeData);
+            $filename = uniqid() . '.png';
+            $outputPath = storage_path('app/public/badges/' . $filename);
 
-        $url = env('APP_URL') . '/badge/render?badgeData=' . urlencode($badgeDataJson);
+            $url = env('APP_URL') . '/badge/render?badgeData=' . urlencode($badgeDataJson);
 
-        Log::info("Rendering badge from URL: {$url}");
+            Log::info("Rendering badge from URL: {$url}");
 
-        try {
-            Browsershot::url($url)
-                ->windowSize(200, 200)
-                ->waitUntilNetworkIdle()
-                ->setOption('omitBackground', true) // Transparent background
-                ->save($outputPath);
+            try {
+                Browsershot::url($url)
+                    ->windowSize(200, 200)
+                    ->waitUntilNetworkIdle()
+                    ->setOption('omitBackground', true) // Transparent background
+                    ->save($outputPath);
 
-            if (file_exists($outputPath)) {
-                $this->addMedia($outputPath)->toMediaCollection('badge');
-                unlink($outputPath);
-            } else {
-                Log::error("Badge image could not be created at: {$outputPath}");
+                if (file_exists($outputPath)) {
+                    $this->addMedia($outputPath)->toMediaCollection('badge');
+                    unlink($outputPath);
+                } else {
+                    Log::error("Badge image could not be created at: {$outputPath}");
+                }
+            } catch (\Exception $e) {
+                Log::error("Badge generation failed: " . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            Log::error("Badge generation failed: " . $e->getMessage());
         }
     }
-}
 
 
     public function registerMediaCollections(): void
@@ -130,5 +155,15 @@ class Quest extends Model implements HasMedia
             ->height(50)
             ->keepOriginalImageFormat()
             ->performOnCollections('badge');
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(Quest::class, 'parent_id');
+    }
+
+    public function children()
+    {
+        return $this->hasMany(Quest::class, 'parent_id')->orderBy('order')->with('children');
     }
 }

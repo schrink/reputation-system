@@ -7,50 +7,57 @@ const form = reactive({
     name: ''
 })
 
-function submit() {
-    router.post('/name-service', form)
+const loading = ref(false);
+
+async function submit() {
+    loading.value = true;
+    try {
+        await router.post('/name-service', form);
+    } catch (error) {
+        console.error('Request failed', error);
+    }
 }
 
 // Define states for validation
-const isValidLength = ref(false);
-const isLowercase = ref(false);
-const isValidCharacters = ref(false);
-const isNameAvailable = ref(false);
+    const isValidLength = ref(false);
+    const isLowercase = ref(false);
+    const isValidCharacters = ref(false);
+    const isNameAvailable = ref(false);
 
 
 // Validation checks
-const validateLength = (input) => input.length >= 8;
-const validateLowercase = (input) => /^[a-z]+$/.test(input.replace(/[._-]/g, ''));
-const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
+    const validateLength = (input) => input.length >= 8;
+    const validateLowercase = (input) => /^[a-z]+$/.test(input.replace(/[._-]/g, ''));
+    const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
 
 // Backend validation for name availability
-const checkNameAvailability = async () => {
-    try {
-        const response = await axios.get('http://localhost:8888/domains/' + form.name);
-        isNameAvailable.value = response.data.data.error === 'domain_not_found';
-    } catch (error) {
-        isNameAvailable.value = false;
-    }
-};
+    const checkNameAvailability = async () => {
+        try {
+            const response = await axios.get('http://localhost:8888/domains/' + form.name);
+            isNameAvailable.value = response.data.data.error === 'domain_not_found';
+        } catch (error) {
+            isNameAvailable.value = false;
+        }
+    };
 
 // Validate name when user types
-const validateName = () => {
-    isValidLength.value = validateLength(form.name);
-    isLowercase.value = validateLowercase(form.name);
-    isValidCharacters.value = validateCharacters(form.name);
+    const validateName = () => {
+        isValidLength.value = validateLength(form.name);
+        isLowercase.value = validateLowercase(form.name);
+        isValidCharacters.value = validateCharacters(form.name);
 
-    // Check availability only if all frontend validations pass
-    if (isValidLength.value && isLowercase.value && isValidCharacters.value) {
-        checkNameAvailability();
-    } else {
-        isNameAvailable.value = false;
-    }
-};
+        // Check availability only if all frontend validations pass
+        if (isValidLength.value && isLowercase.value && isValidCharacters.value) {
+            checkNameAvailability();
+        } else {
+            isNameAvailable.value = false;
+        }
+    };
 
 // Check if all validations are successful
-const allValidationsPass = computed(() =>
-    isValidLength.value && isLowercase.value && isValidCharacters.value && isNameAvailable.value
-);
+    const allValidationsPass = computed(() =>
+        isValidLength.value && isLowercase.value && isValidCharacters.value && isNameAvailable.value
+    );
 </script>
 
 <template>
@@ -165,11 +172,33 @@ const allValidationsPass = computed(() =>
                 <button
                     type="submit"
                     v-if="allValidationsPass"
-                    class="mt-5 px-4 py-2 bg-red-500 text-white rounded-md"
+                    :disabled="loading"
+                    class="mt-5 px-4 py-2 bg-red-500 text-white rounded-md flex items-center"
+                    :class="{ 'opacity-80 cursor-not-allowed': loading }"
                 >
+                    <span v-if="loading" class="loader mr-2"></span>
                     Continue
                 </button>
             </div>
         </form>
     </div>
 </template>
+<style>
+.loader {
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #f1036e;
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+</style>

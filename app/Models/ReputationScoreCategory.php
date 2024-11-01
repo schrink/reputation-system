@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ReputationScoreCategory extends Model implements HasMedia
 {
@@ -56,5 +57,63 @@ class ReputationScoreCategory extends Model implements HasMedia
         $b = hexdec(substr($hex, 4, 2));
 
         return "$r, $g, $b";
+    }
+
+
+    public function registerMediaCollections(): void
+    {
+        $this
+            ->addMediaCollection('avatar');
+//        ->useFallbackUrl('/images/anonymous-user.jpg')
+//        ->useFallbackPath(public_path('/images/anonymous-user.jpg'));
+    }
+
+    public function registerMediaConversions(Media $media = null): void
+{
+    $this->addMediaConversion('40px')
+        ->width(40)
+        ->height(40)
+        ->format('png')
+        ->performOnCollections('avatar');
+
+    $this->addMediaConversion('422px')
+        ->width(422)
+        ->format('png')
+        ->performOnCollections('avatar');
+
+    $this->addMediaConversion('146px')
+        ->width(146)
+        ->format('png')
+        ->performOnCollections('avatar');
+
+    $this->addMediaConversion('400px')
+        ->width(400)
+        ->format('png')
+        ->performOnCollections('avatar');
+
+    $this->addMediaConversion('240px')
+        ->width(240)
+        ->format('png')
+        ->performOnCollections('avatar');
+}
+
+    public function getAvatarUrlsAttribute()
+    {
+        $media = $this->getFirstMedia('avatar');
+        if (!$media) {
+            return null;
+        }
+
+        $conversions = ['40px', '422px', '146px', '400px', '240px'];
+        $urls = [];
+
+        foreach ($conversions as $conversion) {
+            $urls[$conversion] = $media->getUrl($conversion);
+        }
+
+        // Add the original URL
+        $urls['original'] = $media->getUrl();
+
+        return $urls;
     }
 }

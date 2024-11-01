@@ -1,0 +1,149 @@
+<template>
+    <div class="min-h-60 pt-12">
+        <h2 class="text-3xl text-center font-mono">{{ step.title }}</h2>
+        <div class="text-sm mt-4 mb-8 text-center w-3/4 m-auto">{{ step.description }}</div>
+
+        <!-- Progress Dots -->
+        <div class="flex justify-center m-4" v-if="screens.length > 1">
+            <span
+                v-for="(screen, index) in screens"
+                :key="index"
+                class="w-3 h-3 rounded-full mx-1"
+                :style="{
+                    backgroundColor: currentScreenIndex === index ? reputationScoreCategory.color : '#94a3b8',
+                    boxShadow: currentScreenIndex === index ? `0 0 10px ${reputationScoreCategory.color}` : 'none'
+                }"
+            ></span>
+        </div>
+
+        <!-- Display the current set of input fields in the current screen -->
+        <div v-for="(field, index) in currentFields" :key="index" class="mb-4 w-5/6 m-auto">
+            <component
+                :is="getFieldComponent(field.attributes.type)"
+                v-model="formData[field.key]"
+                :placeholder="field.attributes.label"
+                :field="field"
+                class="w-full p-2 mb-2 rounded"
+            />
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex mt-4 space-x-5" :class="currentScreenIndex > 0 ? 'justify-center' : 'justify-center'">
+            <RepPrimaryButton
+                v-if="currentScreenIndex > 0"
+                @click="previousScreen"
+                :disabled="currentScreenIndex === 0"
+                :color="reputationScoreCategory.color"
+                :inversed="true"
+            >
+                Back
+            </RepPrimaryButton>
+
+            <RepPrimaryButton
+                v-if="isLastScreen"
+                @click="submitAllData"
+                :disabled="!allFieldsFilled"
+                :color="reputationScoreCategory.color"
+            >
+                Submit
+            </RepPrimaryButton>
+
+            <RepPrimaryButton
+                v-else
+                @click="nextScreen"
+                :color="reputationScoreCategory.color"
+            >
+                Next
+            </RepPrimaryButton>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import {ref, computed, inject} from 'vue';
+import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
+import {usePage} from '@inertiajs/vue3';
+
+const $page = usePage();
+const reputationScoreCategory = $page.props.reputationScoreCategory;
+
+import TextInput from '@/Components/RepScore/Inputs/TextInput.vue';
+import TextareaInput from '@/Components/RepScore/Inputs/TextareaInput.vue';
+import FileInput from '@/Components/RepScore/Inputs/FileInput.vue';
+import ImageInput from '@/Components/RepScore/Inputs/ImageInput.vue';
+import CodeInput from '@/Components/RepScore/Inputs/CodeInput.vue';
+
+const backgroundImage = inject('backgroundImage', '');
+const props = defineProps({
+    step: Object,
+    isPreview: Boolean,
+});
+
+const emit = defineEmits(['stepCompleted']);
+const screens = ref(props.step.script_params[0].attributes.screens);
+const currentScreenIndex = ref(0);
+const formData = ref({});
+
+// Initialize formData with keys from all fields across screens
+screens.value.forEach(screen => {
+    screen.attributes.fields.forEach(field => {
+        formData.value[field.key] = ''; // Empty initial value for each field
+    });
+});
+
+const currentFields = computed(() => screens.value[currentScreenIndex.value].attributes.fields);
+const isLastScreen = computed(() => currentScreenIndex.value === screens.value.length - 1);
+
+const allFieldsFilled = computed(() => {
+    return Object.values(formData.value).every(value => value.trim() !== '');
+});
+
+const nextScreen = () => {
+    if (currentScreenIndex.value < screens.value.length - 1) {
+        currentScreenIndex.value += 1;
+    }
+};
+
+const previousScreen = () => {
+    if (currentScreenIndex.value > 0) {
+        currentScreenIndex.value -= 1;
+    }
+};
+
+const submitAllData = async () => {
+    try {
+        const response = await axios.post('/api/quests/input-data', {
+            script_path: props.step.script_path,
+            step_id: props.step.step_id,
+            inputs: formData.value
+        });
+
+        if (response.data.status === 'completed') {
+            emit('stepCompleted'); // Emit to notify parent
+        } else {
+            alert('Step was rejected.');
+        }
+
+    } catch (error) {
+        console.error('Error submitting form data:', error);
+    }
+};
+
+// Get the component based on the field type
+const getFieldComponent = (type) => {
+    switch (type) {
+        case 'text':
+            return TextInput;
+        case 'textarea':
+            return TextareaInput;
+        case 'file':
+            return FileInput;
+        case 'image':
+            return ImageInput;
+        case 'code':
+            return CodeInput;
+        default:
+            return TextInput;
+    }
+};
+</script>

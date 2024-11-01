@@ -15,13 +15,13 @@ class RepRedirectIfCompleted
             return redirect()->route('rep.index');
         }
 
-        if($user && $user->wallet_address == null) {
+        if ($user && $user->wallet_address == null) {
             Auth::logout();
             return redirect()->route('rep.index');
         }
 
-        if (!empty($user->afns) && !empty($user->wallet_address) && !empty($user->profile['preferredRole'] && !empty($user->profile['profile_address']))) {
-            return redirect('/profile');
+        if (!empty($user->afns) && !empty($user->wallet_address) && isset($user->profile['preferredRole']) && !empty($user->profile['preferredRole']) && isset($user->profile['profile_address']) && !empty($user->profile['profile_address'])) {
+            return redirect('/dashboard');
         }
 
         return $next($request);

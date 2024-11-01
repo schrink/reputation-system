@@ -4,7 +4,7 @@ use App\Http\Controllers\BadgeElementController;
 use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
-use App\Http\Controllers\QuestController;
+use App\Http\Controllers\RepScore\QuestController;
 use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScoreController;
 use Illuminate\Http\Request;
@@ -24,10 +24,16 @@ Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements'
 
 Route::domain('rep.apex-faucet.test')->middleware(['auth:sanctum'])->group(function () {
     Route::post('/quests/check-answer', [QuestController::class, 'checkAnswer']);
+    Route::post('/quests/input-data', [QuestController::class, 'inputData']);
+    Route::post('/quests/video-watched', [QuestController::class, 'videoWatched']);
+    Route::post('/quests/connect-wallet', [QuestController::class, 'connectWallet']);
+    Route::post('/quests/connect-eternl-wallet', [QuestController::class, 'connectEternlWallet']);
+    Route::post('/quests/execute-action', [QuestController::class, 'executeAction']);
+    Route::post('/identity/verify-and-deploy', [IdentityController::class, 'verifyAndDeployContract']);
     Route::post('/identity/register-profile', [IdentityController::class, 'registerProfile']);
     Route::post('/identity/update-user', [IdentityController::class, 'updateUser']);
 });
 
-Route::get('documentation/search',[DocumentationController::class,'search']);
+Route::get('documentation/search', [DocumentationController::class, 'search']);
 
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);

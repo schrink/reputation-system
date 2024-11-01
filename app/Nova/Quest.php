@@ -2,13 +2,19 @@
 
 namespace App\Nova;
 
+
+use Aiman\NestTool\NestTool;
+use App\Nova\Actions\PreviewQuestAction;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Laravel\Nova\Actions\Action;
+use Laravel\Nova\Fields\Badge;
 use Laravel\Nova\Fields\BelongsToMany;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Number;
@@ -35,11 +41,24 @@ class Quest extends Resource
 
         return [
             ID::make()->sortable(),
+
+
             Text::make('Name')
                 ->sortable()
                 ->rules('required', 'max:255'),
 
             Textarea::make('Description')->rules('nullable'),
+
+            Select::make('Status')->options([
+                'draft' => 'Draft',
+                'published' => 'Published',
+            ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail(),
+
+            Badge::make('Status')
+                ->map([
+                    'published' => 'success',
+                    'draft' => 'danger',
+                ])->hideWhenCreating()->hideWhenUpdating(),
 
 
             SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
@@ -53,6 +72,16 @@ class Quest extends Resource
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
 
+            Select::make('Badge Type', 'badge_type')
+                ->options([
+                    'badge' => 'Badge',
+                    'nft' => 'NFT',
+                    'soulbound' => 'Soulbound NFT',
+                ])
+                ->displayUsingLabels()
+                ->default('badge')
+                ->rules('nullable'),
+
             Badgebuilder::make('Badge')->rules('nullable'),
 
 
@@ -62,9 +91,18 @@ class Quest extends Resource
 
             BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
 
+            NestTool::make()
+                ->usingModel(\App\Models\Quest::class)
+//                ->slug('id') // Adjust if you have a different slug field
+                ->orderColumn('order')
+                ->parentColumn('parent_id')
+                ->displayName('display_name') // Field to display in the hierarchy
+                ->disable(false),
+
 
         ];
     }
+
 
     protected function questManagementFields()
     {
@@ -90,5 +128,12 @@ class Quest extends Resource
     {
         preg_match('/[\\?\\&]v=([^\\?\\&]+)/', $url, $matches);
         return $matches[1] ?? $url;
+    }
+
+    public function actions(NovaRequest $request)
+    {
+        return [
+            new PreviewQuestAction,
+        ];
     }
 }

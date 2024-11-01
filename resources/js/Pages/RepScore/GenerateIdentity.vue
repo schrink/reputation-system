@@ -1,5 +1,5 @@
 <script setup>
-import {onMounted, provide, reactive} from 'vue';
+import {onMounted, provide, reactive, ref, nextTick} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
@@ -66,36 +66,14 @@ const faqs = reactive([
     }
 ]);
 
+const loading = ref(false);
+
 const toggleFaq = (index) => {
     faqs.forEach((faq, i) => {
         faq.expanded = i === index ? !faq.expanded : false;
     });
 };
 
-// Minimal ABI for the factory contract
-const factoryContractAbi = [
-    {
-        "inputs": [
-            {"internalType": "address", "name": "_userAddress", "type": "address"},
-            {"internalType": "uint256", "name": "_initTreeRoot", "type": "uint256"}
-        ],
-        "name": "deployContract",
-        "outputs": [
-            {"internalType": "address", "name": "contractAddress", "type": "address"}
-        ],
-        "stateMutability": "nonpayable",
-        "type": "function"
-    },
-    {
-        "anonymous": false,
-        "inputs": [
-            {"indexed": false, "internalType": "address", "name": "contractAddress", "type": "address"},
-            {"indexed": false, "internalType": "bytes32", "name": "salt", "type": "bytes32"}
-        ],
-        "name": "Deployed",
-        "type": "event"
-    }
-];
 let provider = null;
 let signer = null;
 
@@ -111,9 +89,10 @@ onMounted(async () => {
 });
 
 async function deployContract() {
-    const factoryContractAddress = '0x5E68CB897Cf4589D072eda456c0FB3Cdfe9C44e9'; // Your factory contract address
 
     try {
+        loading.value = true;
+        await nextTick()
         if (!signer) {
             alert('MetaMask is not connected. Please connect MetaMask.');
             return;
@@ -128,41 +107,43 @@ async function deployContract() {
         const merkleRoot = props.merkleRootTree.root;
         const rootBigInt = BigInt(merkleRoot);
 
-        const factoryContract = new ethers.Contract(factoryContractAddress, factoryContractAbi, signer);
+        const walletAddress = await signer.getAddress();
+        const signature = await signer.signMessage(merkleRoot);
 
-        const tx = await factoryContract.deployContract(rootBigInt);
+        const payload = {
+            wallet_address: walletAddress,
+            merkle_root: rootBigInt.toString(),
+            signature: signature,
+        };
 
-        const receipt = await tx.wait();
+        const response = await axios.post('/api/identity/verify-and-deploy', payload);
 
-        const iface = new ethers.Interface(factoryContractAbi);
-        const logDescription = receipt.logs.map((log) => {
-            try {
-                return iface.parseLog(log);
-            } catch (e) {
-                return null;
-            }
-        }).find(log => log && log.name === 'Deployed');
-
-        if (logDescription) {
-            const deployedContractAddress = logDescription.args.contractAddress;
+        if (response.status === 200) {
+            const {contractAddress} = response.data;
             steps[1].completed = true; // Mark the deploy step as complete
+            loading.value = false;
 
+            // Continue with signature and registration steps
             await getSignature({
                 h0: props.h0,
                 psk: props.psk,
-                scAddress: deployedContractAddress
+                scAddress: contractAddress
             });
         } else {
-            console.log('Deployed event not found in logs');
+            steps[1].completed = true;
+            console.error('Deployment failed on the backend');
+            alert('Deployment failed.');
         }
     } catch (error) {
         console.error('Error deploying contract:', error);
+        loading.value = false;
         alert('There was an error deploying the contract.');
     }
 }
 
 async function getSignature({h0, psk, scAddress}) {
     try {
+
         const walletAddress = await signer.getAddress();
 
         const s0 = await signer.signMessage(h0); // ECDSA signature for h0 (Merkle root)
@@ -188,6 +169,9 @@ async function getSignature({h0, psk, scAddress}) {
             };
 
             try {
+                loading.value = true;
+                await nextTick();
+
                 const response = await axios.post('/api/identity/register-profile', {payload: payload});
 
                 if (response.status !== 200) {
@@ -195,6 +179,8 @@ async function getSignature({h0, psk, scAddress}) {
                 }
 
                 steps[4].completed = true; // Mark the register identity step as complete
+
+                loading.value = false;
 
                 const verifyResponse = response.data;
 
@@ -212,6 +198,8 @@ async function getSignature({h0, psk, scAddress}) {
 
                 const dataEncrypt = securityService.encrypt(cryptSignature, updatedData);
 
+                loading.value = true;
+                await nextTick();
                 const updateResponse = await axios.post('/api/identity/update-user', {
                     address: walletAddress,
                     payload: {
@@ -231,7 +219,7 @@ async function getSignature({h0, psk, scAddress}) {
                 }
 
                 form.profile_address = scAddress;
-                steps[5].completed = true; // Mark the final step complete
+                //steps[5].completed = true; // Mark the final step complete
                 setTimeout(() => {
                     router.post('/generate-identity', form);
                 }, 800);
@@ -327,7 +315,10 @@ async function getSignature({h0, psk, scAddress}) {
                     <!-- Register Button -->
                     <div class="flex justify-center mb-8">
                         <button @click="deployContract"
-                                class=" max-w-xs px-10 py-3 bg-rep_primary text-white text-sm font-mono rounded-lg hover:bg-red-700 transition duration-300">
+                                :disabled="loading"
+                                class="max-w-xs px-10 py-3 bg-rep_primary text-white text-sm font-mono rounded-lg hover:bg-red-700 transition duration-300"
+                                :class="{ 'opacity-80 cursor-not-allowed': loading }">
+                            <span v-if="loading" class="loader mr-2"></span>
                             Register My Identity
                         </button>
                     </div>
@@ -338,7 +329,8 @@ async function getSignature({h0, psk, scAddress}) {
                     <div class="grid grid-cols-2 gap-4 text-sm mb-10">
 
                         <div v-for="(faq, index) in faqs" :key="faq.question" class="bg-dark-800  rounded-lg">
-                            <div class="flex justify-between items-center bg-[#262626] px-4 py-4 cursor-pointer" @click="toggleFaq(index)">
+                            <div class="flex justify-between items-center bg-[#262626] px-4 py-4 cursor-pointer"
+                                 @click="toggleFaq(index)">
                                 <h3 class="font-medium text-white">{{ faq.question }}</h3>
                                 <button class="text-white" @click="toggleFaq(index)">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -390,19 +382,36 @@ async function getSignature({h0, psk, scAddress}) {
 
 .faq-slide-enter-active,
 .faq-slide-leave-active {
-  transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
-  overflow: hidden;
+    transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+    overflow: hidden;
 }
 
 .faq-slide-enter-from,
 .faq-slide-leave-to {
-  max-height: 0;
-  opacity: 0;
+    max-height: 0;
+    opacity: 0;
 }
 
 .faq-slide-enter-to,
 .faq-slide-leave-from {
-  max-height: 500px; /* Adjust as needed */
-  opacity: 1;
+    max-height: 500px; /* Adjust as needed */
+    opacity: 1;
 }
+
+
+.loader {
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #f1036e;
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
 </style>

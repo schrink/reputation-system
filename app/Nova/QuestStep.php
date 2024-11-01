@@ -4,13 +4,19 @@ namespace App\Nova;
 
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Laravel\Nova\Fields\Boolean;
+use Laravel\Nova\Fields\Code;
+use Laravel\Nova\Fields\FormData;
 use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Resource;
 use Whitecube\NovaFlexibleContent\Flexible;
+use Whitecube\NovaFlexibleContent\Layouts\Preset;
 
 class QuestStep extends Resource
 {
@@ -36,46 +42,148 @@ class QuestStep extends Resource
 
             Textarea::make('Description')->rules('nullable'),
 
-            Text::make('Script Path', 'script_path')
+//            Text::make('Script Path', 'script_path')
+//                ->nullable()
+//                ->rules('nullable'),
+
+            Select::make('Validation Type', 'validation_type')
+                ->options([
+                    'script' => 'Automatic',
+                    'manual' => 'Manual',
+                ])
+                ->default('script')
+                ->rules('required'),
+
+            Select::make('Script', 'script_path')
+                ->options(function () {
+                    // Fetch options from the Verification Service API
+                    try {
+                        $response = Http::get('http://your-verification-service-url/api/scripts');
+                        if ($response->successful()) {
+                            $scripts = $response->json();
+                            // Assuming scripts are returned as an array of objects with 'name' and 'description'
+                            return collect($scripts)->pluck('name', 'name')->toArray();
+                        }
+                    } catch (\Exception $e) {
+                        // Handle exceptions or return empty array
+                        return [];
+                    }
+                    return [];
+                })
+                ->displayUsingLabels()
                 ->nullable()
-                ->rules('nullable'),
+                ->rules('nullable')
+                ->dependsOn(['validation_type'], function (Select $field, NovaRequest $request, FormData $formData) {
+                    if ($formData->validation_type === 'script') {
+                        $field->show();
+                    } else {
+                        $field->hide();
+                    }
+                }),
+
 
             Flexible::make('Parameters', 'script_params')
-                ->addLayout('Input Fields', 'input_fields', [
-                    Textarea::make('Description')->rules('nullable')->fullWidth(),
+                ->preset(new class extends Preset {
+                    public function handle(Flexible $field)
+                    {
+                        $field->addLayout('Social Login', 'social_login', [
+                            Select::make('Provider')
+                                ->options([
+                                    'discord' => 'Discord',
+                                    'telegram' => 'Telegram',
+                                    'twitter' => 'X',
+                                    'linkedin' => 'LinkedIn',
+                                ])
+                                ->rules('required'),
+                            Code::make('Widget Code'),
+                        ]);
 
-                    Flexible::make('Fields', 'fields')
-                        ->addLayout('Field', 'field', [
-                            Text::make('Label')->fullWidth()
-                                ->rules('required', 'max:255'),
-                            Text::make('Key')
-                                ->rules('required', 'max:255')->fullWidth(),
-                        ])
-                        ->fullWidth()
-                        ->button('Add Input Field')
-                ])
-                ->addLayout('Quiz', 'quiz', [
-                    Textarea::make('Description')->rules('nullable'),
+                        $field->addLayout('Input Fields', 'input_fields', [
+                            Textarea::make('Description')->rules('nullable')->fullWidth(),
 
-                    Flexible::make('Questions', 'questions')
-                        ->addLayout('Question', 'question', [
-                            Text::make('Question Text')
-                                ->rules('required', 'max:255')->fullWidth(),
+                            Flexible::make('Screens', 'screens')
+                                ->addLayout('Screen', 'screen', [
+                                    Flexible::make('', 'fields')
+                                        ->addLayout('Field', 'field', [
+                                            Text::make('Label')->fullWidth()
+                                                ->rules('required', 'max:255'),
+                                            Text::make('Key')
+                                                ->rules('required', 'max:255')->fullWidth(),
+                                            Select::make('Type')->options([
+                                                'text' => 'Text',
+                                                'textarea' => 'Textarea',
+                                                'file' => 'File',
+                                                'image' => 'Image',
+//                                        'email' => 'Email',
+                                                'code' => 'Code',
 
-                            Flexible::make('Answers', 'answers')
-                                ->addLayout('Answer', 'answer', [
-                                    Text::make('Answer Text')
-                                        ->rules('required', 'max:255')->fullWidth(),
-
-                                    Boolean::make('Is Correct')
+//                                        'number' => 'Number',
+//                                        'password' => 'Password',
+                                            ])->rules('required')->default('text'),
+                                        ])
+                                        ->fullWidth()
+                                        ->button('Add Input Field')
                                 ])
                                 ->fullWidth()
-                                ->button('Add Answer')
-                        ])
-                        ->fullWidth()
-                        ->button('Add Question')
-                ])
-                ->button('Add Script Parameter')
+                                ->button('Add Screen')
+                        ])->limit(1);
+
+                        $field->addLayout('Quiz', 'quiz', [
+                            Textarea::make('Description')->rules('nullable'),
+
+                            Flexible::make('Questions', 'questions')
+                                ->addLayout('Question', 'question', [
+                                    Text::make('Question Text')
+                                        ->rules('required', 'max:255')->fullWidth(),
+
+                                    Flexible::make('Answers', 'answers')
+                                        ->addLayout('Answer', 'answer', [
+                                            Text::make('Answer Text')
+                                                ->rules('required', 'max:255')->fullWidth(),
+
+                                            Boolean::make('Is Correct')
+                                        ])
+                                        ->limit(4)
+                                        ->fullWidth()
+                                        ->button('Add Answer')
+                                ])
+                                ->fullWidth()
+                                ->button('Add Question')
+                        ]);
+
+                        $field->addLayout('Interact with a post', 'interact_social', [
+                            Textarea::make('Description')->rules('nullable')->fullWidth(),
+                            Text::make('Post URL', 'post_url')
+                                ->rules('required', 'url')->fullWidth(),
+                            Code::make('Embed Code')
+                                ->rules('nullable')
+                                ->help('You can paste embed code here (e.g., YouTube, LinkedIn, X).')
+                                ->hideFromIndex()->fullWidth(),
+                        ]);
+
+                        $field->addLayout('Watch Video', 'watch_video', [
+                            Textarea::make('Description')->rules('nullable')->fullWidth(),
+                            Text::make('Video URL', 'video_url')
+                                ->rules('required', 'url')->fullWidth(),
+                        ]);
+
+                        $field->addLayout('Connect EVM Wallet', 'connect_evm_wallet', [
+                            Textarea::make('Description')->rules('nullable')->fullWidth(),
+                        ]);
+
+                        $field->addLayout('Connect UTXO Wallet', 'connect_utxo_wallet', [
+                            Textarea::make('Description')->rules('nullable')->fullWidth(),
+                        ]);
+
+                        $field->addLayout('Execute Action', 'execute_action', [
+                            Textarea::make('Description')->rules('nullable')->fullWidth(),
+                            // Additional parameters if needed
+                        ]);
+
+
+                    }
+                })
+                ->button('Add Widget Type')
                 ->rules('nullable'),
 
             Media::make('Media File')->rules('nullable'), // Optional media field

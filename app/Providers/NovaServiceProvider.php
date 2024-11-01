@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Aiman\NestTool\NestTool;
 use App\Nova\Activity;
 use App\Nova\BadgeElement;
 use App\Nova\Quest;
@@ -58,7 +59,6 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
         Nova::mainMenu(function (Request $request) {
             return [
                 MenuSection::dashboard(Main::class)->icon('chart-bar'),
-
 
                 MenuSection::make('Tools', [
                     MenuItem::resource(Tool::class),

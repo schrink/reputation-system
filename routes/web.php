@@ -10,7 +10,9 @@ use App\Http\Middleware\RepAuthenticate;
 use App\Http\Middleware\RepCheckUserCompletion;
 use App\Http\Middleware\RepRedirectIfAuthenticated;
 use App\Http\Middleware\RepRedirectIfCompleted;
+use App\Models\SocialAccount;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
@@ -25,9 +27,10 @@ use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\LeaderboardController;
 use App\Http\Controllers\RepScore\ProfileController;
 use App\Http\Controllers\RepScore\RoleController;
+use Laravel\Socialite\Facades\Socialite;
 
 
-Route::domain('rep.apex-faucet.test')->group(function () {
+Route::domain(env('REP_DOMAIN'))->group(function () {
     // Root route accessible to unauthenticated users
     Route::get('/', [HomeController::class, 'index'])
         ->name('rep.index')
@@ -59,8 +62,10 @@ Route::domain('rep.apex-faucet.test')->group(function () {
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
-    });
+        Route::get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
 
+    });
+ Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
 });
@@ -112,7 +117,7 @@ Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 Route::get('/download/{filename}', [DownloadController::class, 'download'])->name('download.image');
 
 
-Route::domain('apps.apex-faucet.test')->middleware(['auth', 'web'])->group(function () {
+Route::domain(env('APPS_DOMAIN'))->middleware(['auth', 'web'])->group(function () {
     Route::get('/', [AppStoreController::class, 'apps'])->name('appstore.apps');
     Route::get('/submit', [AppStoreController::class, 'submit'])->name('appstore.submit');
     Route::get('/apps/{app}', [AppStoreController::class, 'single'])->name('apps.single');
@@ -127,3 +132,46 @@ Route::get('/', function () {
     // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
     return Inertia::render('Welcome');
 })->name('home');
+
+
+//Route::get('auth/telegram', function () {
+//    return Socialite::driver('telegram')->redirect();
+//});
+
+Route::get('auth/telegram', function () {
+    return Socialite::driver('telegram')->stateless()->redirect();
+});
+
+// Handle callback
+Route::get('auth/telegram/callback', function () {
+    // Retrieve user data from Socialite
+    $socialUser = Socialite::driver('telegram')->stateless()->user();
+
+    Auth::login(\App\Models\User::first());
+    // Get the currently authenticated user (assuming they are logged in)
+    $user = Auth::user();
+
+    if ($user) {
+        // Create or update the social account record
+        SocialAccount::updateOrCreate(
+            [
+                'user_id' => $user->id,
+                'provider' => 'telegram',
+                'provider_id' => $socialUser->getId(),
+            ],
+            [
+                'access_token' => $socialUser->token,
+                'refresh_token' => $socialUser->refreshToken ?? null,
+            ]
+        );
+
+        return response()->json([
+            'message' => 'Telegram account linked successfully!',
+        ]);
+    } else {
+        // Optionally handle the case if no user is logged in
+        return response()->json([
+            'error' => 'User not authenticated.',
+        ], 401);
+    }
+});

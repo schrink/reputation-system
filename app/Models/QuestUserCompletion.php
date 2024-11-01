@@ -9,7 +9,12 @@ class QuestUserCompletion extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['wallet_address', 'quest_id', 'completed'];
+    protected $fillable = ['user_id', 'quest_id', 'completed', 'completed_at', 'scores'];
+
+    protected $casts = [
+        'completed_at' => 'datetime',
+        'scores' => 'array',
+    ];
 
     public function quest()
     {

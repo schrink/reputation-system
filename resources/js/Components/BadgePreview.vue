@@ -113,7 +113,8 @@ export default {
     methods: {
         async loadSvg(url, target, setWidthHeight = true) {
             try {
-                const secureUrl = url.replace(/^http:/, window.location.protocol);
+                const encodedUrl = encodeURIComponent(url);
+const secureUrl = `/fetch-svg?url=${encodedUrl}`;
                 const response = await fetch(secureUrl);
                 if (response.ok) {
                     let svgContent = await response.text();
@@ -166,8 +167,8 @@ export default {
 }
 
 .badge-medium {
-    width: 100px;
-    height: 100px;
+    width: 120px;
+    height: 120px;
 }
 
 .badge-large {

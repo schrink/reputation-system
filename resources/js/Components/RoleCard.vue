@@ -1,5 +1,5 @@
 <script setup>
-import {defineProps, defineEmits, ref, watch, computed} from 'vue'
+import { ref, watch, computed} from 'vue'
 
 const props = defineProps({
     cardData: {

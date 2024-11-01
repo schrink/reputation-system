@@ -1,19 +1,28 @@
 <script setup>
-import {ref, nextTick, onMounted} from 'vue';
+import {ref, nextTick, computed} from 'vue';
 import RepBadgeDisplay from './RepBadgeDisplay.vue';
 
 const props = defineProps({
     quest: Object,
     index: Number,
+    isPreview: Boolean,
 });
 
 const emit = defineEmits(['openModal']);
 const expanded = ref(false);
 const expansionPanel = ref(null);
 
+const uniqueCategories = computed(() => {
+    const categories = props.quest.activities.map(activity => activity.category);
 
-const claim = () => {
-    emit('openModal', props.quest);
+    // Filter for unique categories based on their IDs
+    return categories.filter((category, index, self) =>
+        index === self.findIndex(c => c.id === category.id)
+    );
+});
+
+const claim = (stepIndex) => {
+    emit('openModal', props.quest, stepIndex);
 };
 
 const toggleExpand = () => {
@@ -45,6 +54,19 @@ const leave = (el, done) => {
     });
     el.addEventListener('transitionend', done);
 };
+
+// Computed property to find the first incomplete step
+const firstIncompleteStepIndex = computed(() => {
+    if (props.isPreview) {
+        return 0;
+    }
+    return props.quest.steps.findIndex(step => step.status !== 'completed');
+});
+
+// Computed property to determine the class for the step title
+const stepTitleClass = (step) => {
+    return (step.status === 'completed' && !props.isPreview) ? 'line-through' : '';
+};
 </script>
 
 <template>
@@ -52,29 +74,26 @@ const leave = (el, done) => {
         <!-- Quest Header -->
         <div class="flex justify-between items-center cursor-pointer" @click="toggleExpand">
             <div class="flex items-center space-x-4 font-secondary">
-                <div
-                    class="flex items-center justify-center w-6 h-6 text-white rounded-full">
+                <div class="flex items-center justify-center w-6 h-6 text-white rounded-full">
                     {{ index + 1 }}
                 </div>
                 <div>
                     <h3 class="text-base text-white">{{ quest.title }}</h3>
                 </div>
             </div>
-            <div class="flex items-center text-sm space-x-8">
-                <span>{{ quest.points }} pts</span>
-                <p>{{ quest.steps.length }} steps</p>
+            <div class="flex items-center text-sm space-x-5">
+                <div v-for="activity in quest.activities" class="flex items-center">
+                    <div class="w-10 h-10 rounded-full overflow-hidden flex items-right justify-center pt-1"
+                         :style="{ backgroundColor: activity.category.color }">
+                        <img :src="activity.category.avatar['40px']" alt="">
+                    </div>
+                    <div class="min-w-[67px] text-right">{{ activity.points }} pts</div>
+                </div>
+                <p>{{ quest.steps?.length }} steps</p>
                 <!-- SVG Icon -->
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    :class="[
-                        'w-6 h-6 ml-4 transition-transform duration-300',
-                        expanded ? 'rotate-180 text-primary' : 'rotate-0 text-white'
-                    ]"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     :class="['w-6 h-6 ml-4 transition-transform duration-300', expanded ? 'rotate-180 text-primary' : 'rotate-0 text-white']"
+                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
                 </svg>
             </div>
@@ -82,125 +101,61 @@ const leave = (el, done) => {
 
         <!-- Expandable Section -->
         <transition @enter="enter" @leave="leave">
-            <div
-                v-show="expanded"
-                ref="expansionPanel"
-                class="mt-4 p-4 rounded-lg overflow-hidden"
-            >
+            <div v-show="expanded" ref="expansionPanel" class="mt-4 p-4 rounded-lg overflow-hidden">
                 <!-- badge -->
-
-                <div class="mb-4">
-                    <RepBadgeDisplay :badge-data="quest.badge"/>
+                <div class="mb-4 flex justify-between">
+                    <RepBadgeDisplay :badge-data="quest.badge" :size="`medium`"
+                                     :animations="{ mouseenter: 'highlightBadge' }"/>
+                    <div class="flex items-center">
+                        <div class="bg-[#262626] p-2 rounded">
+                            <div class="text-sm">Activities</div>
+                            <div>
+                                <span class="text-sm">{{
+                                        quest.activities.map(activity => activity.name).join(', ')
+                                    }}</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex justify-between mb-4 items-start space-x-8">
                     <p class="text-gray-300 w-full">{{ quest.description }}</p>
-                    <div class="flex flex-col text-sm justify-start items-center space-y-4">
-                        <div class="flex justify-center">
-                            <h3 class="mr-1 font-secondary">Activity</h3>
-
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                 stroke="currentColor"
-                                 class="size-5 text-[#5F6368] hover:text-white cursor-pointer transition-all relative z-10">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
-                            </svg>
-
-
-                        </div>
-                        <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
-                             :style="{
-                                background: '#1d59a3',
-                            }">{{ quest.activity_name }}
-                        </div>
-                    </div>
-                    <div class="flex flex-col text-sm justify-start items-center space-y-4">
-                        <div class="flex justify-center">
-                            <h3 class="mr-1 font-secondary">Category</h3>
-
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                 stroke="currentColor"
-                                 class="size-5 text-[#5F6368] hover:text-white cursor-pointer transition-all relative z-10">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
-                            </svg>
-
-                        </div>
-                        <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
-                             :style="{
-                                background: quest.category.color,
-                            }">{{ quest.category.name }}
-                        </div>
-                    </div>
                 </div>
                 <!-- Steps -->
                 <div class="text-base font-secondary text-[#A1B3A0] mb-4 mt-8">
                     Steps:
                 </div>
-                <div class="p-6 py-0 bg-[#262626] rounded-lg ">
-                    <div
-                        v-for="(step, stepIndex) in quest.steps"
-                        :key="stepIndex"
-                        class="relative flex items-center py-6">
+                <div class="p-6 py-0 bg-[#262626] rounded-lg">
+                    <div v-for="(step, stepIndex) in quest.steps" :key="stepIndex"
+                         class="relative flex items-center py-6">
                         <!-- Connector Lines -->
                         <!-- Top Connector Line -->
-                        <div
-                            v-if="stepIndex !== 0"
-                            class="absolute left-3 w-[2px] border-l border-dashed border-white/40"
-                            :style="{ top: '0', bottom: '50%' }"
-                        ></div>
-
+                        <div v-if="stepIndex !== 0"
+                             class="absolute left-3 w-[2px] border-l border-dashed border-white/40"
+                             :style="{ top: '0', bottom: '50%' }"></div>
                         <!-- Bottom Connector Line -->
-                        <div
-                            v-if="stepIndex !== quest.steps.length - 1"
-                            class="absolute left-3 w-[2px] border-l border-dashed border-white/40 my-[2px] "
-                            :style="{ top: '50%', bottom: '0' }"
-                        ></div>
-
+                        <div v-if="stepIndex !== quest.steps.length - 1"
+                             class="absolute left-3 w-[2px] border-l border-dashed border-white/40 my-[2px]"
+                             :style="{ top: '50%', bottom: '0' }"></div>
                         <!-- Step Number -->
                         <div
-                            class="flex items-center justify-center w-6 h-6 bg-[#F5841F] text-white font-bold rounded-full z-10"
-                        >
+                            class="flex items-center justify-center w-6 h-6 bg-[#F5841F] text-white font-bold rounded-full z-10">
                             {{ stepIndex + 1 }}
                         </div>
-
                         <!-- Step Content -->
                         <div class="ml-4 flex justify-between items-center w-full">
                             <!-- Step Title -->
-                            <span class="text-gray-200">{{ step.title }}</span>
-
+                            <span :class="stepTitleClass(step)" class="text-gray-200">{{ step.title }}</span>
                             <!-- Claim Button -->
-                            <button @click="claim"
-                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1 ">
+                            <button v-if="stepIndex === firstIncompleteStepIndex || isPreview"
+                                    @click="claim(stepIndex)"
+                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1">
                                 Claim
                             </button>
-
                         </div>
-                        <div
-                            class="absolute bottom-0 h-px bg-[#353535]"
-                            style="left: 40px; right: 0;"
-                        ></div>
+                        <div class="absolute bottom-0 h-px bg-[#353535]" style="left: 40px; right: 0;"></div>
                     </div>
                 </div>
             </div>
         </transition>
-
-
     </div>
-
-
 </template>
-
-
-<style scoped>
-.rotate-180 {
-    transform: rotate(180deg);
-}
-
-.rotate-0 {
-    transform: rotate(0deg);
-}
-
-.transition-transform {
-    transition: transform 0.3s ease;
-}
-</style>

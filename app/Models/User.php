@@ -34,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'profile',
         'profile->preferredRole',
+        'profile->profile_address',
         'profile->bio',
         'wallet_address',
         'afns',

@@ -1,32 +1,30 @@
 <template>
     <div
         class="badge-display"
-        @mouseenter="badgeData ? highlightBadge : null"
-        @mouseleave="badgeData ? resetBadge : null"
-        @click="badgeData ? drawAnimate : null"
-        @dblclick="badgeData ? drawAnimate : null"
         ref="badgeElement"
         v-if="badgeData"
+        v-on="boundEvents"
     >
         <BadgePreview
             ref="badgePreview"
-            v-if="badgeData"
-            :background="badgeData.background"
-            :figure="badgeData.figure"
-            :text="badgeData.text"
-            :text-position="badgeData.text_position"
-            :figure-position="badgeData.figure_position"
-            :figure-scale="badgeData.figure_scale"
-            :text-color="badgeData.text_color"
-            :text-glow-color="badgeData.text_glow_color"
-            :text-glow-amount="badgeData.text_glow_amount"
-            :text-scale="badgeData.text_scale"
-            size="large"
+            :background="computedBadgeData.background"
+            :figure="computedBadgeData.figure"
+            :text="computedBadgeData.text"
+            :text-position="computedBadgeData.text_position"
+            :figure-position="computedBadgeData.figure_position"
+            :figure-scale="computedBadgeData.figure_scale"
+            :text-color="computedBadgeData.text_color"
+            :text-glow-color="computedBadgeData.text_glow_color"
+            :text-glow-amount="computedBadgeData.text_glow_amount"
+            :text-scale="computedBadgeData.text_scale"
+            :size="size"
+            class="cursor-pointer"
         />
     </div>
 </template>
 
 <script>
+import {nextTick} from "vue";
 import BadgePreview from './BadgePreview.vue';
 import anime from 'animejs';
 
@@ -35,33 +33,91 @@ export default {
         badgeData: {
             type: Object,
             required: false,
-            default: null, // default to null to indicate no badgeData is available
+            default: () => ({}),
+        },
+        size: {
+            type: String,
+            required: false,
+            default: 'large',
+        },
+        animations: {
+            type: Object,
+            required: false,
+            default: () => ({}),
         },
     },
     components: {
         BadgePreview,
     },
+    data() {
+        return {
+            isAnimating: false,
+        };
+    },
+    mounted() {
+        setTimeout(() => {
+            if (this.animations.mounted && typeof this[this.animations.mounted] === 'function') {
+                this[this.animations.mounted]();
+            }
+        }, 100);
+    },
+    computed: {
+        computedBadgeData() {
+            return {
+                background: this.badgeData.background || 'path/to/default/background.svg',
+                figure: this.badgeData.figure || 'path/to/default/figure.svg',
+                text: this.badgeData.text || '',
+                text_position: this.badgeData.text_position || {x: 50, y: 50},
+                figure_position: this.badgeData.figure_position || 50,
+                figure_scale: this.badgeData.figure_scale || 100,
+                text_color: this.badgeData.text_color || '#FFFFFF',
+                text_glow_color: this.badgeData.text_glow_color || '#FF0000',
+                text_glow_amount: this.badgeData.text_glow_amount || 10,
+                text_scale: this.badgeData.text_scale || 100,
+            };
+        },
+        boundEvents() {
+            const events = {};
+            for (const [event, method] of Object.entries(this.animations)) {
+                events[event] = () => this.runAnimation(event);
+            }
+            return events;
+        },
+    },
     methods: {
+        runAnimation(event) {
+            if (this.isAnimating) return;
+            const animationMethod = this.animations[event];
+            if (animationMethod && typeof this[animationMethod] === 'function') {
+                this[animationMethod]();
+            }
+        },
         highlightBadge() {
-            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
+            if (this.isAnimating) return;
+            this.isAnimating = true;
             anime({
                 targets: this.$refs.badgeElement,
-                scale: 1.05,
+                rotateY: '360deg',
                 duration: 300,
-                easing: 'easeInOutQuad',
+                easing: 'spring(1, 50, 100, 0)',
+                complete: () => {
+                    this.resetBadge();
+                    this.isAnimating = false;
+                },
             });
         },
         resetBadge() {
-            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
             anime({
                 targets: this.$refs.badgeElement,
                 scale: 1,
-                duration: 300,
-                easing: 'easeInOutQuad',
+                rotateY: '0deg',
+                duration: 1,
+                easing: 'easeInOutExpo',
             });
         },
         animateBadge() {
-            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
+            if (this.isAnimating) return;
+            this.isAnimating = true;
             anime({
                 targets: this.$refs.badgeElement,
                 rotateY: '1turn',
@@ -70,11 +126,11 @@ export default {
                 easing: 'easeInOutExpo',
                 complete: () => {
                     this.launchConfetti();
+                    this.isAnimating = false;
                 },
             });
         },
         launchConfetti() {
-            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
             import('canvas-confetti').then((confetti) => {
                 confetti.default({
                     particleCount: 100,
@@ -84,59 +140,32 @@ export default {
             });
         },
         drawAnimate() {
-            if (!this.badgeData) return; // Guard clause to prevent errors if badgeData is missing
-
-            // Ensure the SVGs have been loaded
+            // console.log('Animation triggered');
+            if (this.isAnimating) return;
+            this.isAnimating = true;
             this.$refs.badgePreview.$nextTick(() => {
                 const badgePreview = this.$refs.badgePreview;
-                if (!badgePreview) return; // Guard in case badgePreview is not present
-
                 const svgElements = badgePreview.$el.querySelectorAll('svg');
-
-                if (svgElements.length === 0) {
-                    console.error('SVG elements not found');
-                    return;
-                }
-
-                // Hide the text initially
                 const textElement = badgePreview.$el.querySelector('.badge-text');
                 if (textElement) {
                     textElement.style.opacity = '0';
                 }
-
-                // Variables to calculate total animation duration
                 let maxAnimationEndTime = 0;
-
+                    this.launchConfetti();
                 svgElements.forEach((svgElement) => {
                     const paths = svgElement.querySelectorAll('path');
-
-                    if (paths.length === 0) {
-                        console.error('No SVG paths found for animation');
-                        return;
-                    }
-
                     paths.forEach((path) => {
-                        // Store original fill and stroke
                         path.setAttribute('data-original-fill', path.getAttribute('fill') || '');
                         path.setAttribute('data-original-stroke', path.getAttribute('stroke') || '');
-                        // Set fill to none and stroke to white
                         path.setAttribute('fill', 'none');
                         path.setAttribute('stroke', path.getAttribute('stroke') || '#fff');
                         path.setAttribute('stroke-width', path.getAttribute('stroke-width') || '1');
-                        // Ensure opacity is 1
                         path.style.opacity = '1';
                     });
-
                     const animationDuration = 1500;
                     const pathDelay = 200;
-
-                    // Calculate total duration for this SVG's paths
                     const svgAnimationTime = animationDuration + pathDelay * (paths.length - 1);
-
-                    // Update max animation end time
                     maxAnimationEndTime = Math.max(maxAnimationEndTime, svgAnimationTime);
-
-                    // Animate the drawing of paths
                     anime({
                         targets: paths,
                         strokeDasharray: [anime.setDashoffset, 0],
@@ -147,7 +176,6 @@ export default {
                         direction: 'normal',
                         loop: false,
                         complete: () => {
-                            // After drawing animation completes, fade out the strokes
                             anime({
                                 targets: paths,
                                 opacity: [1, 0],
@@ -155,22 +183,16 @@ export default {
                                 easing: 'linear',
                                 complete: () => {
                                     paths.forEach((path) => {
-                                        // Restore original fill and stroke
                                         const originalFill = path.getAttribute('data-original-fill');
                                         const originalStroke = path.getAttribute('data-original-stroke');
                                         path.setAttribute('fill', originalFill);
                                         path.setAttribute('stroke', originalStroke);
-                                        // Clean up data attributes
                                         path.removeAttribute('data-original-fill');
                                         path.removeAttribute('data-original-stroke');
-                                        // Remove strokeDasharray and strokeDashoffset
                                         path.style.strokeDasharray = '';
                                         path.style.strokeDashoffset = '';
-                                        // Reset opacity
                                         path.style.opacity = '';
                                     });
-
-                                    // Fade in the fills
                                     anime({
                                         targets: paths,
                                         opacity: [0, 1],
@@ -182,10 +204,7 @@ export default {
                         },
                     });
                 });
-
-                // After all animations are complete, fade in the text
-                // Delay is the maximum animation time plus the fade durations
-                const totalDelay = maxAnimationEndTime + 500; // 500ms for strokes fade-out
+                const totalDelay = maxAnimationEndTime + 500;
                 if (textElement) {
                     anime({
                         targets: textElement,
@@ -193,7 +212,12 @@ export default {
                         duration: 500,
                         easing: 'linear',
                         delay: totalDelay,
+                        complete: () => {
+                            this.isAnimating = false;
+                        },
                     });
+                } else {
+                    this.isAnimating = false;
                 }
             });
         },

@@ -3,7 +3,9 @@
 
 namespace App\Nova;
 
+use DateTime;
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\Code;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\Text;
@@ -21,15 +23,17 @@ class QuestUserCompletion extends Resource
         return [
             ID::make()->sortable(),
 
-            Text::make('Wallet Address')
-                ->sortable()
-                ->rules('required', 'max:255'),
+            BelongsTo::make('User'),
 
             BelongsTo::make('Quest'),
 
             Boolean::make('Completed'),
 
-            HasMany::make('Step Completions', 'stepCompletions', QuestStepCompletion::class),
+            DateTime::make('Completed At')->nullable(),
+
+            Code::make('Scores')->json(),
+
+            //HasMany::make('Step Completions', 'stepCompletions', QuestStepCompletion::class),
         ];
     }
 }

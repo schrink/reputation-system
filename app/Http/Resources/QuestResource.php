@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\BadgeElement;
+
+class QuestResource extends JsonResource
+{
+
+    protected $isPreview;
+
+    public function __construct($resource, $isPreview = false)
+    {
+        parent::__construct($resource);
+        $this->isPreview = $isPreview;
+    }
+
+    public function toArray($request)
+    {
+        $userId = $request->user()->id;
+
+        return [
+            'id' => $this->id,
+            'title' => $this->name,
+            'description' => $this->description,
+            'badge' => $this->formatBadgeData(),
+            'activities' => $this->formatActivities($userId),
+            'steps' => $this->formatSteps($userId),
+        ];
+    }
+
+    private function formatBadgeData()
+    {
+        $badgeData = $this->badge;
+        if ($badgeData) {
+            $badgeElements = BadgeElement::whereIn('id', [
+                $badgeData['background_id'] ?? null,
+                $badgeData['figure_id'] ?? null,
+            ])->get()->keyBy('id');
+
+            return [
+                'background' => optional($badgeElements->get($badgeData['background_id']))->url,
+                'figure' => optional($badgeElements->get($badgeData['figure_id']))->url,
+                'figure_position' => (int)$badgeData['figure_position'],
+                'text_scale' => (int)$badgeData['text_scale'],
+                'text_glow_amount' => (int)$badgeData['text_glow_amount'],
+                'figure_scale' => (int)$badgeData['figure_scale'],
+                'text' => $badgeData['text'],
+                'text_color' => $badgeData['text_color'],
+                'text_glow_color' => $badgeData['text_glow_color'],
+                'text_position' => $badgeData['text_position'],
+            ];
+        }
+
+        return null;
+    }
+
+    private function formatActivities($userId)
+    {
+        if (!$this->relationLoaded('questActivities')) {
+            return [];
+        }
+        return $this->questActivities->map(function ($activity) use ($userId) {
+            return [
+                'id' => $activity->id,
+                'name' => $activity->name,
+                'points' => $activity->pivot->weight,
+                'category' => [
+                    'id' => $activity->reputationScoreCategory->id,
+                    'name' => $activity->reputationScoreCategory->name,
+//                    'description' => $activity->reputationScoreCategory->description,
+//                    'identifier' => $activity->reputationScoreCategory->identifier,
+                    'color' => $activity->reputationScoreCategory->color,
+                    'color_rgb' => $activity->reputationScoreCategory->color_rgb,
+                    'avatar' => $activity->reputationScoreCategory->avatar_urls,
+//                    'weight' => $activity->reputationScoreCategory->weight,
+                ],
+            ];
+        });
+    }
+
+
+    private function formatSteps($userId)
+    {
+        return $this->steps->map(function ($step) use ($userId) {
+            if ($this->isPreview) {
+                $status = 'not_started';
+                $isLocked = false;
+            } else {
+                $completion = $step->stepCompletions->firstWhere('user_id', $userId);
+
+                $status = 'not_started';
+                $isLocked = false;
+                if ($completion) {
+                    $status = $completion->status;
+                    if ($completion->locked_at && $completion->locked_at->diffInHours(now()) < 24) {
+                        $status = 'locked';
+                        $isLocked = true;
+                    }
+                }
+            }
+
+            return [
+                'step_id' => $step->id,
+                'title' => $step->name,
+                'description' => $step->description,
+                'script_params' => $this->sanitizeScriptParams($step->script_params),
+                'script_path' => $step->script_path,
+                'status' => $status,
+                'locked' => $isLocked,
+                'finished' => $status === 'completed',
+            ];
+        });
+    }
+
+    private function sanitizeScriptParams($scriptParams)
+    {
+        foreach ($scriptParams as &$param) {
+            if ($param['layout'] === 'quiz' && isset($param['attributes']['questions'])) {
+                foreach ($param['attributes']['questions'] as &$question) {
+                    foreach ($question['attributes']['answers'] as &$answer) {
+                        unset($answer['attributes']['is_correct']);
+                    }
+                }
+            }
+        }
+        return $scriptParams;
+    }
+}

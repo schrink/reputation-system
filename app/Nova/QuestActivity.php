@@ -36,9 +36,12 @@ class QuestActivity extends Resource
                 ->rules('required', 'max:255'),
 
 
-            Text::make('Identifier')
+            Number::make('Weight')->default(1.00)
                 ->sortable()
-                ->rules('required', 'max:255'),
+                ->rules('required', 'numeric', 'min:0', 'max:1'),
+            Text::make('Identifier')
+                ->readonly()
+                ->sortable(),
 
             BelongsTo::make('Reputation Score Category', 'reputationScoreCategory', 'App\Nova\ReputationScoreCategory')
                 ->sortable()

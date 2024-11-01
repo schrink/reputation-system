@@ -44,7 +44,8 @@ class ReputationScoreCategory extends Resource
                 ->rules('required', 'numeric'),
             Color::make('Color')->required(),
 
-            Media::make('Avatar')->rules('nullable'),
+            Media::make('Avatar')->rules('nullable')
+
         ];
     }
 }

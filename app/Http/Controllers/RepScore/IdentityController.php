@@ -3,12 +3,22 @@
 namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
+use App\Services\IdentityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IdentityController extends Controller
 {
+    public $identityService;
+
+    public function __construct()
+    {
+        $this->identityService = new IdentityService();
+    }
+
     public function generate()
     {
         $user = Auth::user();
@@ -41,5 +51,61 @@ class IdentityController extends Controller
             'profile->profile_address' => $request->input('profile_address')
         ]);
         return redirect()->route('rep.selectRole')->with('success', 'Identity generated successfully.');
+    }
+
+
+    public function verifyAndDeployContract(Request $request)
+    {
+        $message = $request->input('merkle_root');
+        $signature = $request->input('signature');
+        $user = $request->input('wallet_address');
+
+        if (!$message || !$signature || !$user) {
+            return response()->json(['success' => false, 'error' => 'Missing required fields'], 400);
+        }
+
+        // Step 1: Call the external API to verify the signature
+        $verificationResponse = Http::post(env('REPSCORE_API_SERVICES') . '/signatures/verify-signature', [
+            'message' => $message,
+            'signature' => $signature,
+            'user' => $user,
+        ]);
+
+        if (!$verificationResponse->successful() || !$verificationResponse->json()['success']) {
+            return response()->json(['success' => false, 'message' => 'Invalid signature'], 400);
+        }
+
+        // Step 2: Call Node.js API to deploy the contract
+        $deployResponse = Http::post(env('REPSCORE_API_SERVICES') . '/contracts/identity-contract-deploy', [
+            'userAddress' => $user,
+            'initTreeRoot' => $message
+        ]);
+
+        if ($deployResponse->successful() && $deployResponse->json()['success']) {
+            $contractAddress = $deployResponse->json()['contractAddress'];
+            return response()->json(['success' => true, 'contractAddress' => $contractAddress]);
+        } else {
+            Log::error('Contract deployment failed.');
+            return response()->json(['success' => false, 'message' => 'Deployment failed.'], 500);
+        }
+    }
+
+    public function registerProfile(Request $request)
+    {
+        $response = $this->identityService->registerIdentity($request->payload);
+
+        return $response;
+    }
+
+    public function updateUser(Request $request)
+    {
+
+        $user = Auth::user();
+        $user->update([
+            'profile->profile_address' => $request->payload['profile_address']
+        ]);
+        $response = $this->identityService->updateUser($request->address, $request->payload);
+
+        return $response;
     }
 }

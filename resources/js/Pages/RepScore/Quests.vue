@@ -1,33 +1,69 @@
 <script setup>
-import {computed, provide, ref} from 'vue';
-import {Head, usePage} from '@inertiajs/vue3';
+import {computed, provide, ref, watch, nextTick} from 'vue';
+import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 import StepProgressIndicator from '@/Components/StepProgressIndicator.vue';
 import RepQuestRow from "@/Components/RepQuestRow.vue";
-import InputStep from '@/Components/InputStep.vue';
-import QuizStep from '@/Components/QuizStep.vue';
+import InputStep from '@/Components/RepScore/Steps/InputStep.vue';
+import QuizStep from '@/Components/RepScore/Steps/QuizStep.vue';
+import SocialLoginStep from '@/Components/RepScore/Steps/SocialLoginStep.vue';
+import QuestCompleted from "@/Components/RepScore/Steps/QuestCompleted.vue";
+import StepVerificationPending from "@/Components/RepScore/Steps/StepVerificationPending.vue";
+import RejectedStep from "@/Components/RepScore/Steps/RejectedStep.vue";
+import LockedStep from "@/Components/RepScore/Steps/LockedStep.vue";
+import {differenceInHours} from 'date-fns';
 
 provide('backgroundImage', backgroundImage);
 
 const page = usePage();
-const reputationScoreCategory = ref(page.props.reputationScoreCategory);
 
-
-const quests = ref(page.props.quests);
-
-const selectedQuest = ref(null); // Store quest data for modal
-
+const reputationScoreCategory = computed(() => page.props.reputationScoreCategory);
+const quests = computed(() => page.props.quests);
+const selectedQuest = ref(null);
 const currentStepIndex = ref(0);
 
 const currentStepComponent = computed(() => {
+    if (!selectedQuest.value || !selectedQuest.value.steps || currentStepIndex.value === -1) {
+        return QuestCompleted;
+    }
+
+    if (currentStepIndex.value >= selectedQuest.value.steps.length) {
+        return QuestCompleted;
+    }
+
     const step = selectedQuest.value.steps[currentStepIndex.value];
-    return step.script_params[0].layout === 'quiz' ? QuizStep : InputStep;
+
+    if (step.locked) {
+        return LockedStep;
+    }
+
+    if (step.status === 'completed') {
+        return QuestCompleted;
+    } else if (step.status === 'pending') {
+        return StepVerificationPending;
+    } else if (step.status === 'rejected') {
+        return RejectedStep;
+    } else if (step.script_params[0]?.layout === 'quiz') {
+        return QuizStep;
+    } else if (step.script_params[0]?.layout === 'social_login') {
+        return SocialLoginStep;
+    } else {
+        return InputStep;
+    }
+});
+
+// Computed property to find the first incomplete step index
+const firstIncompleteStepIndex = computed(() => {
+    if (!selectedQuest.value || !selectedQuest.value.steps) return -1;
+    const index = selectedQuest.value.steps.findIndex(step => step.status !== 'completed');
+    return index !== -1 ? index : selectedQuest.value.steps.length;
 });
 
 // Open modal method
 const openModal = (quest) => {
-    selectedQuest.value = quest; // Set the quest data
+    selectedQuest.value = quest;
+    currentStepIndex.value = firstIncompleteStepIndex.value;
     window.dispatchEvent(new CustomEvent('open-modal', {
         detail: {
             hasOverlay: true,
@@ -36,17 +72,31 @@ const openModal = (quest) => {
     }));
 };
 
-
 // Function to go to the next step
 const goToNextStep = () => {
-    if (currentStepIndex.value < selectedQuest.value.steps.length - 1) {
-        currentStepIndex.value += 1;
-    } else {
-        // Optional: Handle completion of the quest
-        alert('You have completed all steps!');
-    }
-};
 
+
+        router.reload({
+            only: ['quests'],
+            onSuccess: () => {
+
+                // Find and update selectedQuest with the reloaded data
+                const updatedQuest = quests.value.find(quest => quest.id === selectedQuest.value.id);
+
+                if (updatedQuest) {
+                    selectedQuest.value = updatedQuest; // Replace the entire object
+                }
+
+                // Recalculate currentStepIndex
+                currentStepIndex.value = firstIncompleteStepIndex.value;
+                if (currentStepIndex.value === selectedQuest.value.steps.length) {
+                    // All steps are completed
+                }
+            }
+        });
+
+
+};
 </script>
 
 <template>
@@ -56,42 +106,34 @@ const goToNextStep = () => {
         </Head>
         <div class="flex justify-start items-end ml-1 mb-6">
             <h2 class="mt-[130px] text-xl font-semibold mr-2">All Quests:</h2>
-
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor"
-                 class="size-6 text-[#5F6368] hover:text-white cursor-pointer transition-all relative z-10">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
-            </svg>
+            <!-- Your SVG icon -->
         </div>
-        <div class="relative  rounded-sm "
-             :style="{
-          boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
-          borderColor: reputationScoreCategory.color,
-
-        }"
-        >
-
-
+        <div class="relative rounded-sm" :style="{
+      boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
+      borderColor: reputationScoreCategory.color,
+    }">
             <div v-for="(quest, index) in quests" :key="index">
                 <RepQuestRow :quest="quest" :index="index" @openModal="openModal"/>
             </div>
-
         </div>
 
         <template v-slot:modal-content>
-            <div v-if="selectedQuest">
+            <div v-if="selectedQuest?.steps">
+                <h2 class="text-xl font-semibold mb-4" v-if="currentStepIndex.value">{{ selectedQuest.title }}</h2>
                 <StepProgressIndicator
-                    :steps="['Step 1', 'Step 2', 'Success!']"
+                    v-if="selectedQuest.steps.length > 1 && currentStepIndex.value"
+                    :steps="selectedQuest.steps"
                     :currentStepIndex="currentStepIndex"
                 />
 
-                <component
-                    :is="currentStepComponent"
-                    :step="selectedQuest.steps[currentStepIndex]"
-                    @stepCompleted="goToNextStep"
-                ></component>
-                {{selectedQuest}}
+                <div class="min-h-48">
+                    <component
+                        :is="currentStepComponent"
+                        :step="selectedQuest.steps[currentStepIndex]"
+                        :selectedQuest="selectedQuest"
+                        @stepCompleted="goToNextStep"
+                    ></component>
+                </div>
             </div>
         </template>
     </rep-score-layout-full-menu>

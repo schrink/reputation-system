@@ -29,6 +29,10 @@ onMounted(() => {
         const {hasClose} = event.detail;
         openModal(hasOverlay, hasClose);
     });
+
+     window.addEventListener('close-modal', (event) => {
+        closeModal();
+    });
 });
 
 

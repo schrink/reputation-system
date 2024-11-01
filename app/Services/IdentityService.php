@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\QuestActivity;
+use App\Models\ReputationScoreCategory;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
@@ -134,5 +138,91 @@ class IdentityService
     public function encryptData($data)
     {
         return Crypt::encrypt($data);
+    }
+
+
+    public function syncAddQuestActivity($activity)
+    {
+        return DB::transaction(function () use ($activity) {
+            $data = $this->transformQuestActivityData($activity);
+            $category = ReputationScoreCategory::find($activity->reputation_score_category_id);
+
+            $response = Http::withHeaders([
+                'X-API-KEY' => $this->apiKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ])->post("{$this->apiBaseUrl}/category/activity/{$category->identifier}", $data);
+
+            if (!$response->successful()) {
+                Log::error("API sync failed: " . $response->body());
+                throw new \Illuminate\Http\Client\RequestException($response);
+            }
+
+            // Save the identifier from the response in the local database without firing events
+            $responseData = $response->json();
+            $activity->identifier = $responseData['id'];
+            $activity->saveQuietly();
+
+            Log::info("QuestActivity added and synced successfully.");
+            return $responseData;
+        });
+    }
+
+    public function syncUpdateQuestActivity($activity)
+    {
+        return DB::transaction(function () use ($activity) {
+            $data = $this->transformQuestActivityData($activity);
+
+            $response = Http::withHeaders([
+                'X-API-KEY' => $this->apiKey,
+                'Content-Type' => 'application/json',
+            ])->patch("{$this->apiBaseUrl}/category/activity/{$activity->identifier}", $data);
+
+            if (!$response->successful()) {
+                Log::error("QuestActivity update failed: " . $response->body());
+                throw new \Exception("QuestActivity update sync failed");
+            }
+
+            // Save locally without triggering events
+            $activity->fill($data);
+            $activity->saveQuietly();
+
+            Log::info("QuestActivity updated and synced successfully.");
+
+            return $response->json();
+        });
+    }
+
+    public function syncDeleteQuestActivity($activity)
+    {
+        return DB::transaction(function () use ($activity) {
+            $response = Http::withHeaders([
+                'X-API-KEY' => $this->apiKey,
+                'Content-Type' => 'application/json',
+            ])->delete("{$this->apiBaseUrl}/category/activity/{$activity->identifier}");
+
+            if (!$response->successful()) {
+                Log::error("QuestActivity deletion failed: " . $response->body());
+                throw new \Exception("QuestActivity delete sync failed");
+            }
+
+            // Delete locally without triggering events
+            $activity->deleteQuietly();
+
+            Log::info("QuestActivity deleted successfully from local and remote.");
+
+            return $response->json();
+        });
+    }
+
+    private function transformQuestActivityData($activity)
+    {
+
+        return [
+            'name' => $activity['name'],
+            'coef' => (float)$activity['weight'] ?? 0,
+            'description' => '',
+            'expirationDate' => now()->utc()->format('Y-m-d\TH:i:s.v\Z'),
+        ];
     }
 }
