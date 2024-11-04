@@ -33,7 +33,7 @@ async function submit() {
 // Backend validation for name availability
     const checkNameAvailability = async () => {
         try {
-            const response = await axios.get('http://localhost:8888/domains/' + form.name);
+            const response = await axios.get('http://37.27.45.213:8888/domains/' + form.name);
             isNameAvailable.value = response.data.data.error === 'domain_not_found';
         } catch (error) {
             isNameAvailable.value = false;
