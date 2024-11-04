@@ -19,45 +19,47 @@ async function submit() {
 }
 
 // Define states for validation
-    const isValidLength = ref(false);
-    const isLowercase = ref(false);
-    const isValidCharacters = ref(false);
-    const isNameAvailable = ref(false);
+const isValidLength = ref(false);
+const isLowercase = ref(false);
+const isValidCharacters = ref(false);
+const isNameAvailable = ref(false);
 
 
 // Validation checks
-    const validateLength = (input) => input.length >= 8;
-    const validateLowercase = (input) => /^[a-z]+$/.test(input.replace(/[._-]/g, ''));
-    const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
+const validateLength = (input) => input.length >= 8;
+const validateLowercase = (input) => /^[a-z]+$/.test(input.replace(/[._-]/g, ''));
+const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
 
 // Backend validation for name availability
-    const checkNameAvailability = async () => {
-        try {
-            const response = await axios.get('http://37.27.45.213:8888/domains/' + form.name);
-            isNameAvailable.value = response.data.data.error === 'domain_not_found';
-        } catch (error) {
-            isNameAvailable.value = false;
-        }
-    };
+const checkNameAvailability = async () => {
+    try {
+        const response = await axios.get('/check-domain-availability', {
+            params: {name: form.name}
+        });
+        isNameAvailable.value = response.data.available;
+    } catch (error) {
+        isNameAvailable.value = false;
+    }
+};
 
 // Validate name when user types
-    const validateName = () => {
-        isValidLength.value = validateLength(form.name);
-        isLowercase.value = validateLowercase(form.name);
-        isValidCharacters.value = validateCharacters(form.name);
+const validateName = () => {
+    isValidLength.value = validateLength(form.name);
+    isLowercase.value = validateLowercase(form.name);
+    isValidCharacters.value = validateCharacters(form.name);
 
-        // Check availability only if all frontend validations pass
-        if (isValidLength.value && isLowercase.value && isValidCharacters.value) {
-            checkNameAvailability();
-        } else {
-            isNameAvailable.value = false;
-        }
-    };
+    // Check availability only if all frontend validations pass
+    if (isValidLength.value && isLowercase.value && isValidCharacters.value) {
+        checkNameAvailability();
+    } else {
+        isNameAvailable.value = false;
+    }
+};
 
 // Check if all validations are successful
-    const allValidationsPass = computed(() =>
-        isValidLength.value && isLowercase.value && isValidCharacters.value && isNameAvailable.value
-    );
+const allValidationsPass = computed(() =>
+    isValidLength.value && isLowercase.value && isValidCharacters.value && isNameAvailable.value
+);
 </script>
 
 <template>

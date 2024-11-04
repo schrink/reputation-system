@@ -17,6 +17,24 @@ class AFNSController extends Controller
         ]);
     }
 
+     public function checkNameAvailability(Request $request)
+    {
+        $name = $request->input('name');
+
+        try {
+            $response = Http::get(('services.afns.base_url') . '/domains/' . $name);
+            $isAvailable = $response->json('data.error') === 'domain_not_found';
+
+            return response()->json([
+                'available' => $isAvailable,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'available' => false,
+                'message' => 'An error occurred while checking the domain availability.',
+            ], 500);
+        }
+    }
     public function register(Request $request)
     {
         $request->validate([

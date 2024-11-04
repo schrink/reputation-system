@@ -4,6 +4,7 @@ use App\Http\Controllers\BadgeElementController;
 use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
+use App\Http\Controllers\RepScore\AFNSController;
 use App\Http\Controllers\RepScore\QuestController;
 use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
@@ -24,6 +25,7 @@ Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements'
 
 
 Route::domain('rep.apex-faucet.test')->middleware(['auth:sanctum'])->group(function () {
+    Route::get('/check-domain-availability', [AFNSController::class, 'checkNameAvailability']);
     Route::post('/quests/check-answer', [QuestController::class, 'checkAnswer']);
     Route::post('/quests/input-data', [QuestController::class, 'inputData']);
     Route::post('/quests/video-watched', [QuestController::class, 'videoWatched']);
