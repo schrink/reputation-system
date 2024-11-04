@@ -64,9 +64,11 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
-        Route::get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
 
     });
+
+    Route::get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
+
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
