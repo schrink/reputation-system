@@ -66,7 +66,7 @@ const props = defineProps({
 
 const reputationScoreCategory = computed(() => {
     const categories = page.props.repScoreCategories;
-    const preferredRoleId = page.props.auth.user.profile['preferredRole'];
+    const preferredRoleId = 1;
     return categories.find(category => category.id === preferredRoleId) || {};
 });
 
