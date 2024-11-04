@@ -1,6 +1,6 @@
 <template>
-    <div :style="{ ...avatarStyle, backgroundColor: categoryData?.color }">
-        <img :src="avatarUrl" alt="Avatar" class="pt-1">
+    <div :style="avatarContainerStyle" class="avatar-container">
+        <img :src="avatarUrl" alt="Avatar" :class="imageClass" />
     </div>
 </template>
 
@@ -20,6 +20,10 @@ const props = defineProps({
     score: {
         type: Number,
         default: null // Optional score to determine avatar range
+    },
+    gradient: {
+        type: Boolean,
+        default: false // Determines if gradient background should be used
     }
 });
 
@@ -46,19 +50,32 @@ const avatarUrl = computed(() => {
     return avatarUrls['9_10'] || avatarUrls['default'];
 });
 
-const avatarStyle = computed(() => {
+// Set the style for the avatar container with optional gradient
+const avatarContainerStyle = computed(() => {
+    const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
     return {
         width: `${props.size}px`,
         height: `${props.size}px`,
         borderRadius: '50%',
         position: 'relative',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        background: props.gradient
+            ? `linear-gradient(to bottom, rgb(0,0,0), rgba(${categoryData.value.color_rgb}, 1))`
+            : defaultColor
     };
+});
+
+// Dynamically apply padding based on gradient
+const imageClass = computed(() => {
+    return props.gradient ? 'pt-10 object-cover  w-full' : 'pt-4 object-cover w-full';
 });
 </script>
 
 <style scoped>
-.pt-1 {
-    padding-top: 0.25rem;
+.avatar-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%; /* Ensure container is circular */
 }
 </style>

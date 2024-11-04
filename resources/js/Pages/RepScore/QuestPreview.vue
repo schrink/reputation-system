@@ -45,7 +45,7 @@
 
 <script setup>
 import {ref, computed} from 'vue';
-import {router} from '@inertiajs/vue3';
+import {router, usePage} from '@inertiajs/vue3';
 import RepQuestRow from "@/Components/RepQuestRow.vue";
 import StepProgressIndicator from '@/Components/StepProgressIndicator.vue';
 import QuestCompleted from '@/Components/RepScore/Steps/QuestCompleted.vue';
@@ -58,11 +58,18 @@ import InputStep from '@/Components/RepScore/Steps/InputStep.vue';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import WatchVideoStep from '@/Components/RepScore/Steps/WatchVideoStep.vue';
 
+const page = usePage();
 const props = defineProps({
     isPreview: Boolean,
     quest: Object,
-    reputationScoreCategory: Object,
 });
+
+const reputationScoreCategory = computed(() => {
+    const categories = page.props.repScoreCategories;
+    const preferredRoleId = page.props.auth.user.profile['preferredRole'];
+    return categories.find(category => category.id === preferredRoleId) || {};
+});
+
 
 const selectedQuest = ref(props.quest);
 const currentStepIndex = ref(0);

@@ -7,8 +7,10 @@ import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 import RepProfile from "@/Components/RepProfile.vue";
 provide('backgroundImage', backgroundImage);
 
-
-
+defineProps({
+    user: Object,
+    scores: Object,
+});
 
 </script>
 
@@ -18,7 +20,7 @@ provide('backgroundImage', backgroundImage);
             <title>Reputation Score</title>
         </Head>
 
-        <rep-profile/>
+        <rep-profile :user="user" :scores="scores"/>
 
     </rep-score-layout-full-menu>
 </template>

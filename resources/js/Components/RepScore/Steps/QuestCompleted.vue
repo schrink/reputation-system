@@ -36,11 +36,18 @@
     </div>
 </template>
 <script setup>
+import {computed} from 'vue';
 import RepBadgeDisplay from "@/Components/RepBadgeDisplay.vue";
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 import {usePage, router} from "@inertiajs/vue3";
-const $page = usePage();
-const reputationScoreCategory = $page.props.reputationScoreCategory;
+const page = usePage();
+
+const reputationScoreCategory = computed(() => {
+    const categories = page.props.repScoreCategories;
+    const preferredRoleId = page.props.auth.user.profile['preferredRole'];
+    return categories.find(category => category.id === preferredRoleId) || {};
+});
+
 import loginImage from '../../../../assets/rep-score/confeti.png';
 
 const props = defineProps({

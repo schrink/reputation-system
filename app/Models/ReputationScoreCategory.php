@@ -129,7 +129,12 @@ class ReputationScoreCategory extends Model implements HasMedia
             ->format('png')
             ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
 
-        $this->addMediaConversion('240px')
+        $this->addMediaConversion('180px')
+            ->width(180)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
+
+          $this->addMediaConversion('240px')
             ->width(240)
             ->format('png')
             ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
@@ -142,7 +147,7 @@ class ReputationScoreCategory extends Model implements HasMedia
             return null;
         }
 
-        $conversions = ['40px', '422px', '146px', '400px', '240px', '30px'];
+        $conversions = ['40px', '422px', '146px', '400px', '240px', '30px', '180px'];
         $urls = [];
 
         foreach ($conversions as $conversion) {

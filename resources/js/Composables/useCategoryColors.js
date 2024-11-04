@@ -13,10 +13,10 @@ export default function useCategoryColors() {
         const numericCategoryId = Number(categoryId);
         const category = repScoreCategories.value.find(cat => cat.id === numericCategoryId);
 
-        // Return default color if category not found or if `color`/`color_rgb` are missing
         return {
-            color: category?.color || '#000000',       // Default to black if undefined
-            color_rgb: category?.color_rgb || '0,0,0'  // Default to black RGB if undefined
+            color: category?.color || '#000000',
+            color_rgb: category?.color_rgb || '0,0,0',
+            name: category?.name || 'Unknown'
         };
     };
 

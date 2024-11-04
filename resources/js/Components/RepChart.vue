@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import {defineComponent, ref, onMounted} from 'vue';
+import {defineComponent, ref, computed, onMounted} from 'vue';
 import {use} from 'echarts/core';
 import {PieChart} from 'echarts/charts';
 import {TooltipComponent, GraphicComponent} from 'echarts/components';
@@ -22,10 +22,20 @@ export default defineComponent({
     components: {
         VChart,
     },
+    props: {
+        data: {
+            type: Array,
+            required: true
+        },
+        totalScore: {
+            type: Number,
+            required: true
+        }
+    },
     setup(props, {emit}) {
         const chartRef = ref(null);
 
-        const chartOptions = {
+        const chartOptions = computed(() => ({
             tooltip: {
                 show: false,
             },
@@ -57,19 +67,7 @@ export default defineComponent({
                             width: 2,
                         },
                     },
-                    emphasis: {
-                        // focus: 'self',
-                    },
-                    blur: {
-                        // show: true,
-                        //opacity: 0.9,
-                    },
-                    data: [
-                        {value: 8.7, name: 'Citizen', itemStyle: {color: '#ee4946'}},
-                        {value: 4, name: 'Sentinel', itemStyle: {color: '#f5841f'}},
-                        {value: 3, name: 'Mason', itemStyle: {color: '#077368'}},
-                        {value: 2, name: 'Senator', itemStyle: {color: '#1087c9'}},
-                    ],
+                    data: props.data
                 },
             ],
             graphic: [
@@ -78,7 +76,7 @@ export default defineComponent({
                     left: 'center',
                     top: 'center',
                     style: {
-                        text: '4.5',
+                        text: props.totalScore.toFixed(1),
                         textAlign: 'center',
                         fill: '#fff',
                         fontSize: 40,
@@ -100,26 +98,19 @@ export default defineComponent({
                     z: 100,
                 },
             ],
-        };
+        }));
 
         // Function to convert hex color to grayscale
         function toGrayscale(hexColor) {
-            // Remove the '#' if present
             hexColor = hexColor.replace('#', '');
-            // Parse the hex color
-            let bigint = parseInt(hexColor, 16);
-            let r = (bigint >> 16) & 255; // Extract red component
-            let g = (bigint >> 8) & 255;  // Extract green component
-            let b = bigint & 255;         // Extract blue component
-            // Calculate grayscale value using luminance formula
+            const bigint = parseInt(hexColor, 16);
+            const r = (bigint >> 16) & 255;
+            const g = (bigint >> 8) & 255;
+            const b = bigint & 255;
             let gray = Math.round(r * 0.3 + g * 0.59 + b * 0.11);
-            // Darken the gray value by multiplying by a factor less than 1
-            gray = Math.floor(gray * 0.6); // Darken by 30%
-            // Ensure the grayscale value is within 0-255
+            gray = Math.floor(gray * 0.6);
             gray = Math.min(255, Math.max(0, gray));
-            // Convert back to hex
-            let grayHex = gray.toString(16).padStart(2, '0');
-            // Create the grayscale hex color code
+            const grayHex = gray.toString(16).padStart(2, '0');
             return `#${grayHex}${grayHex}${grayHex}`;
         }
 
@@ -129,8 +120,7 @@ export default defineComponent({
             chartInstance.on('mouseover', (params) => {
                 if (params.componentType === 'series' && params.seriesType === 'pie') {
                     const hoveredIndex = params.dataIndex;
-                    const data = chartOptions.series[0].data;
-                    const updatedData = data.map((item, index) => {
+                    const data = props.data.map((item, index) => {
                         if (index !== hoveredIndex) {
                             return {
                                 ...item,
@@ -144,21 +134,17 @@ export default defineComponent({
                         }
                     });
                     chartInstance.setOption({
-                        series: [{data: updatedData}],
+                        series: [{data}],
                     });
                     emit('hover-section', hoveredIndex);
                 }
             });
 
-            chartInstance.on('mouseout', (params) => {
-                if (params.componentType === 'series' && params.seriesType === 'pie') {
-                    // Reset data to original colors
-                    const data = chartOptions.series[0].data;
-                    chartInstance.setOption({
-                        series: [{data: data}],
-                    });
-                    emit('unhover-section', params.dataIndex);
-                }
+            chartInstance.on('mouseout', () => {
+                chartInstance.setOption({
+                    series: [{data: props.data}],
+                });
+                emit('unhover-section');
             });
         });
 

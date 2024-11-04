@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReputationScoreCategory;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,23 @@ class ProfileController extends Controller
 {
     public function index()
     {
+        $user = Auth::user();
+        $scores = $user->getReputationScores();
+
+
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
+            'scores' => $scores,
+        ]);
+    }
+
+
+    public function otherProfile(Request $request)
+    {
+        $user = User::find($request->id);
+        return Inertia::render('RepScore/Profile', [
+            'title' => 'Reputation Score Profile',
+            'user' => $user,
         ]);
     }
 

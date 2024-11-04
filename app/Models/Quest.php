@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Scopes\PublishedScope;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -31,6 +32,12 @@ class Quest extends Model implements HasMedia
         static::saved(function ($model) {
             $model->generateBadge();
         });
+
+        if (!app()->runningInConsole() && request()->is('nova-api/*')) {
+            // Don't apply the global scope for Nova requests
+            return;
+        }
+        static::addGlobalScope(new PublishedScope);
     }
 
     public function getDisplayNameAttribute()

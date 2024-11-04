@@ -3,10 +3,11 @@ import {ref, computed, watch} from 'vue';
 import {usePage, router} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
+import Avatar from "@/Components/RepScore/Avatar.vue";
 
 const page = usePage();
 const reputationScoreCategories = ref(page.props.repScoreCategories);
-const { getCategoryColors } = useCategoryColors();
+const {getCategoryColors} = useCategoryColors();
 
 const hoveredSectionIndex = ref(null);
 
@@ -14,14 +15,39 @@ const handleHoverSection = (index) => {
     hoveredSectionIndex.value = index;
 };
 
+const props = defineProps({
+    user: Object,
+    default: {},
+    scores: Array,
+});
+
+const totalScore = computed(() => {
+    const scoreValues = Object.values(props.scores);
+
+    // If there are no scores, return 0 to avoid division by zero
+    if (scoreValues.length === 0) return 0;
+
+    // Calculate the average score
+    const sumOfScores = scoreValues.reduce((acc, score) => acc + score, 0);
+    return sumOfScores / scoreValues.length;
+});
+
 const handleUnhoverSection = () => {
     hoveredSectionIndex.value = null;
 };
 
 const editingBio = ref(false);
 const errors = ref({});
+let profile;
+let user;
+if (!props.user) {
+    profile = computed(() => page.props.auth.user.profile || {});
+    user = computed(() => page.props.auth.user || {});
+} else {
+    profile = computed(() => props.user.profile || {});
+    user = computed(() => props.user || {});
+}
 
-const profile = computed(() => page.props.auth.user.profile || {});
 
 const bio = ref(profile.value.bio ?? '');
 
@@ -135,41 +161,53 @@ function cancelEditingBio() {
 watch(() => profile.value.bio, (newBio) => {
     bio.value = newBio ?? '';
 });
+
+const chartData = computed(() => {
+    return Object.entries(props.scores).map(([categoryId, score]) => {
+        const categoryColor = getCategoryColors(categoryId);
+        return {
+            value: score,
+            name: categoryColor.name,
+            itemStyle: {
+                color: categoryColor.color,
+            },
+        };
+    });
+});
+
 </script>
+
 
 <template>
 
     <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm px-[70px] pb-24"
          :style="{
-          boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(page.props.auth.user.profile['preferredRole']).color_rgb}, 0.49)`,
-          borderColor: getCategoryColors(page.props.auth.user.profile['preferredRole']).color,
+          boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
+          borderColor: getCategoryColors(profile['preferredRole']).color,
 
         }"
     >
 
         <div
             class="absolute flex justify-center left-[90px] top-[-90px] rounded-full w-[180px] h-[180px] overflow-hidden border border-1 border-[#524D4D]">
-            <img :src="getCategoryColors(page.props.auth.user.profile['preferredRole']).avatar" :alt="reputationScoreCategories[page.props.auth.user.profile['preferredRole'] - 1].name"
-                 :style="{
-                    background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${getCategoryColors(page.props.auth.user.profile['preferredRole']).color_rgb}, 1))`
-                 }"
-                 class="h-[300px] pl-0 pt-4 pb-0 object-cover"/>
+
+            <Avatar :categoryId="profile['preferredRole']" :size="180" :gradient="true"/>
         </div>
 
         <div class="mt-36">
             <div class="flex justify-between items-start">
                 <div>
                     <div class="flex justify-left items-center mb-6">
-                        <h2 class="text-3xl font-mono font-bold mr-2">{{ page.props.auth.user.afns }}.apex</h2>
+                        <h2 class="text-3xl font-mono font-bold mr-2">{{ user.afns }}.apex</h2>
                         <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
                              :style="{
-                    background: getCategoryColors(page.props.auth.user.profile['preferredRole']).color
-                }">{{ reputationScoreCategories[page.props.auth.user.profile['preferredRole'] - 1].name }}
+                    background: getCategoryColors(profile['preferredRole']).color
+                }">{{ reputationScoreCategories[profile['preferredRole'] - 1].name }}
                         </div>
                     </div>
 
                     <div class="flex justify-start space-x-2">
-                        <p class="text-white font-mono text-sm">{{ page.props.auth.user.formatted_address }}</p>
+                        <p class="text-white font-mono text-sm">{{ user.formatted_address }}</p>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                              stroke="currentColor"
                              class="size-4 cursor-pointer text-[#5F6368] hover:text-white transition-all">
@@ -180,7 +218,7 @@ watch(() => profile.value.bio, (newBio) => {
                     </div>
                 </div>
                 <div class="text-[87px] font-medium font-secondary m-0 p-0 leading-none">
-                    4.5
+                    {{ totalScore.toFixed(1) }}
                 </div>
             </div>
         </div>
@@ -188,6 +226,7 @@ watch(() => profile.value.bio, (newBio) => {
         <div class="relative bg-[#262626] mt-12 p-8 rounded-md">
             <!-- Edit Icon -->
             <svg
+                v-if="user.id === page.props.auth.user.id"
                 @click="toggleEditingBio"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -209,7 +248,7 @@ watch(() => profile.value.bio, (newBio) => {
                 <textarea
                     v-model="bio"
                     class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded p-2 text-white"
-                    :style="{borderColor: getCategoryColors(page.props.auth.user.profile['preferredRole']).color,}"
+                    :style="{borderColor: getCategoryColors(profile['preferredRole']).color,}"
                     rows="4"
                 ></textarea>
                 <div v-if="errors.bio" class="text-red-500 mt-1">
@@ -220,7 +259,7 @@ watch(() => profile.value.bio, (newBio) => {
                         @click="saveBio"
                         class="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition"
                         :style="{
-                            background: getCategoryColors(page.props.auth.user.profile['preferredRole']).color,
+                            background: getCategoryColors(profile['preferredRole']).color,
 
                         }"
                     >
@@ -253,6 +292,8 @@ watch(() => profile.value.bio, (newBio) => {
 
                 </div>
                 <RepChart
+                    :data="chartData"
+                    :totalScore="totalScore"
                     @hover-section="handleHoverSection"
                     @unhover-section="handleUnhoverSection"
                     class="-mt-[120px] ml-[30px] relative z-0"
@@ -275,7 +316,9 @@ watch(() => profile.value.bio, (newBio) => {
                     </div>
 
                     <div class="flex justify-start items-center h-full">
-                        <div class="text-white text-3xl font-mono">2.8</div>
+                        <div class="text-white text-3xl font-mono">
+                            {{ scores[category.id] ? scores[category.id].toFixed(1) : '-' }}
+                        </div>
                     </div>
 
                 </div>

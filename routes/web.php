@@ -58,6 +58,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     // Protected routes, accessible to authenticated users with a complete profile
     Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('rep.dashboard');
+        Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
         Route::get('/profile', [ProfileController::class, 'index'])->name('rep.profile');
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');

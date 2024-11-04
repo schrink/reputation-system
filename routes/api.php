@@ -6,6 +6,7 @@ use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\RepScore\QuestController;
 use App\Http\Controllers\RepScore\IdentityController;
+use App\Http\Controllers\RepScore\UserFollowController;
 use App\Http\Controllers\RepScoreController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,7 @@ Route::domain('rep.apex-faucet.test')->middleware(['auth:sanctum'])->group(funct
     Route::post('/identity/verify-and-deploy', [IdentityController::class, 'verifyAndDeployContract']);
     Route::post('/identity/register-profile', [IdentityController::class, 'registerProfile']);
     Route::post('/identity/update-user', [IdentityController::class, 'updateUser']);
+    Route::post('/users/{user}/follow', [UserFollowController::class, 'toggleFollow'])->name('users.follow');
 });
 
 Route::get('documentation/search', [DocumentationController::class, 'search']);
