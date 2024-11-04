@@ -22,7 +22,7 @@ class AFNSController extends Controller
         $name = $request->input('name');
 
         try {
-            $response = Http::get(('services.afns.base_url') . '/domains/' . $name);
+            $response = Http::get(config('services.afns.base_url') . '/domains/' . $name);
             $isAvailable = $response->json('data.error') === 'domain_not_found';
 
             return response()->json([
