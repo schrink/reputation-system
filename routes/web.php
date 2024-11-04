@@ -31,7 +31,7 @@ use App\Http\Controllers\RepScore\RoleController;
 use Laravel\Socialite\Facades\Socialite;
 
 
-Route::domain(env('REP_DOMAIN'))->group(function () {
+Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Root route accessible to unauthenticated users
     Route::get('/', [HomeController::class, 'index'])
         ->name('rep.index')
@@ -70,7 +70,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
-})->middleware([RedirectIfStageFrontIsEnabled::class]);
+});
 
 Route::get('/badge/render', function (Request $request) {
     // List of allowed IP addresses, including localhost
