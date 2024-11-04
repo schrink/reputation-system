@@ -86,7 +86,7 @@ class DashboardController extends Controller
         // Top user by each category based on total score, displaying score in preferred category
         $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
         $topCharacters = $categories->map(function ($category) {
-            return User::all()
+            return User::where('afns', '!=', null)->get()
                 ->filter(function ($user) use ($category) {
                     return $user->profile['preferredRole'] == $category->id;
                 })
