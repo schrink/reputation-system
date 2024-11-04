@@ -57,7 +57,7 @@ function toggleEditingBio() {
 
 function darkenAndDesaturateColor(hex, darkenPercent, desaturatePercent) {
     // Convert hex to HSL
-    const hsl = this.hexToHSL(hex);
+    const hsl = hexToHSL(hex);
     // Decrease lightness by darkenPercent and decrease saturation by desaturatePercent
     hsl.l = Math.max(0, hsl.l - darkenPercent);  // Darken by decreasing lightness
     hsl.s = Math.max(0, hsl.s - desaturatePercent);  // Desaturate by decreasing saturation
