@@ -1,0 +1,73 @@
+<script setup>
+import { computed } from 'vue';
+import Avatar from '@/Components/RepScore/Avatar.vue';
+import ProgressBar from '@/Components/ProgressBar.vue';
+import ProfileButton from "@/Components/RepButton.vue";
+import RepQuestProgressChart from "@/Components/RepQuestProgressChart.vue";
+
+const props = defineProps({
+    user: Object,
+    preferredCategory: Object,
+    level: Number,
+    quests: Array,
+    weeklyQuestsCompleted: Number,
+    averageScore: Number,
+    questsByDay: Array
+});
+</script>
+
+<template>
+    <!-- User Greeting Section -->
+    <div class="flex space-x-2 font-secondary mt-[160px]">
+        <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px]" :style="{
+             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
+         }">
+            <h1 class="text-2xl relative z-10 w-full">Hi, Citizen {{ user.name }}!</h1>
+
+            <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">
+                <span v-if="weeklyQuestsCompleted === 0">Let's complete your first quest this week!</span>
+                <span v-else>You have completed <span class="font-semibold" :style="{color: preferredCategory.color}">{{ weeklyQuestsCompleted }} quests</span> this week!</span>
+            </p>
+
+            <img class="w-[422px] absolute right-0 bottom-0 z-0"
+                 :style="{ filter: `drop-shadow(0 -20px 30px rgba(${preferredCategory.color_rgb}, 0.49)` }"
+                 :src="preferredCategory.avatar" alt="">
+
+            <div v-if="quests.length > 0" class="flex ml-[20px] items-center">
+                <div
+                    class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-25px] flex justify-center items-center"
+                    v-for="(quest, index) in quests.slice(0, 4)" :key="index">
+                    <img :src="quest.badge.image_urls['small']" alt="">
+                </div>
+                <div v-if="quests.length > 4" class="ml-4 text-xs">+ {{ quests.length - 4 }} more</div>
+            </div>
+
+            <div class="z-10 relative max-w-[300px] mt-[50px] text-base">
+                <div class="flex justify-between mb-2">
+                    <span>{{ preferredCategory.name }}</span>
+                    <span class="">Level {{ level }}<span class="opacity-50">/5</span></span>
+                </div>
+                <ProgressBar :level="level" :maxLevel="5" :color="preferredCategory.color"/>
+            </div>
+        </div>
+
+        <div class="w-1/3 bg-[#1B1B1B] border-[#353535] border" :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
+            <div class="flex items-start justify-between p-6 text-white w-full max-w-md">
+                <div>
+                    <p class="text-lg font-light">Total Score</p>
+                    <p class="text-6xl font-bold">{{ averageScore.toFixed(1) }}</p>
+                </div>
+                <ProfileButton :color="preferredCategory.color" link="/profile">
+                    Visit Profile
+                </ProfileButton>
+            </div>
+
+            <div>
+                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :data="questsByDay" :color="preferredCategory.color"/>
+                <div v-else class="h-[200px] m-6 border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
+                    Start some quests<br> to see data
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

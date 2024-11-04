@@ -9,8 +9,8 @@
                  :key="index"
                  class="w-3 h-3 rounded-full mx-1"
                  :style="{
-                    backgroundColor: currentQuestionIndex === index ? reputationScoreCategory.color : '#94a3b8',
-                    boxShadow: currentQuestionIndex === index ? `0 0 10px ${reputationScoreCategory.color}` : 'none'
+                    backgroundColor: currentQuestionIndex === index ? getCategoryColors($page.props.auth.user.profile.preferredRole).color : '#94a3b8',
+                    boxShadow: currentQuestionIndex === index ? `0 0 10px ${getCategoryColors($page.props.auth.user.profile.preferredRole).color}` : 'none'
                 }"
              ></span>
         </div>
@@ -18,7 +18,7 @@
         <p
             class="text-white mb-4 p-6 mt-6 rounded"
             :style="{
-                    background: `linear-gradient(rgba(${reputationScoreCategory.color_rgb}, 0.7), rgba(${reputationScoreCategory.color_rgb}, 0.5)), url(${backgroundImage})`,
+                    background: `linear-gradient(rgba(${getCategoryColors($page.props.auth.user.profile.preferredRole).color_rgb}, 0.7), rgba(${getCategoryColors($page.props.auth.user.profile.preferredRole).color_rgb}, 0.5)), url(${backgroundImage})`,
                     backgroundSize: 'cover',
                     backgroundRepeat: 'no-repeat',
                     backgroundPosition: 'center',
@@ -47,7 +47,7 @@
                 v-if="currentQuestionIndex > 0"
                 @click="previousQuestion"
                 :disabled="currentQuestionIndex === 0"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
                 :inversed="true"
             >
                 Back
@@ -57,7 +57,7 @@
                 v-if="questions.length === 1"
                 @click="submitAllAnswers"
                 :disabled="!allQuestionsAnswered"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
             >
                 Submit Answer
             </RepPrimaryButton>
@@ -66,7 +66,7 @@
                 v-else-if="isLastQuestion"
                 @click="submitAllAnswers"
                 :disabled="!allQuestionsAnswered"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
             >
                 Submit Answers
             </RepPrimaryButton>
@@ -74,7 +74,7 @@
             <RepPrimaryButton
                 v-else
                 @click="nextQuestion"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
             >
                 Next
             </RepPrimaryButton>
@@ -89,6 +89,8 @@ import {ref, computed, inject} from 'vue';
 import {usePage} from "@inertiajs/vue3";
 import axios from 'axios';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
+import useCategoryColors from '@/Composables/useCategoryColors';
+const { getCategoryColors } = useCategoryColors();
 
 const backgroundImage = inject('backgroundImage', '')
 

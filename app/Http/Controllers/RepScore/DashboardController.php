@@ -193,25 +193,28 @@ class DashboardController extends Controller
                 ];
             });
 
-        $newsResponse = Http::get('https://thefusenews.com/api/public-news', [
-            'query' => 'Apex Fusion',
-            'limit' => 3,
-        ]);
+        $latestNews = Cache::remember('latest_news', 120, function () {
+            $response = Http::get('https://thefusenews.com/api/public-news', [
+                'query' => 'Apex Fusion',
+                'limit' => 3,
+            ]);
 
-        $latestNews = collect();
+            if ($response->successful()) {
+                return $response->json('articles');
+            } else {
+                Log::error("Error fetching news: " . $response->body());
+                return []; // Return an empty array if the request fails
+            }
+        });
 
-        if ($newsResponse->successful()) {
-            $latestNews = collect($newsResponse->json('articles'))->map(function ($article) {
-                return [
-                    'title' => $article['title'],
-                    'thumbnail_image' => $article['thumbnail_image'],
-                    'resource_href' => $article['resource_href'],
-                ];
-            });
-        } else {
-            Log::error("Error fetching news: " . $newsResponse->body());
-        }
-
+        // Ensure $latestNews is a collection
+        $latestNews = collect($latestNews)->map(function ($article) {
+            return [
+                'title' => $article['title'],
+                'thumbnail_image' => $article['thumbnail_image'],
+                'resource_href' => $article['resource_href'],
+            ];
+        });
         return Inertia::render('RepScore/Dashboard', [
             'title' => 'Reputation System Dashboard',
             'user' => $user,

@@ -19,7 +19,6 @@ class QuestController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $reputationScoreCategory = $user->getReputationCategoryData();
 
         $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
             $query->where('user_id', $user->id);
@@ -36,14 +35,12 @@ class QuestController extends Controller
 
         return Inertia::render('RepScore/Quests', [
             'title' => 'Quests',
-            'reputationScoreCategory' => $reputationScoreCategory,
             'quests' => QuestResource::collection($quests)->toArray(request()),
         ]);
     }
 
     public function preview(Quest $quest)
     {
-        $reputationScoreCategory = Auth::user()->getReputationCategoryData();
 
         // Ensure all necessary relationships are loaded
         $quest->load([
@@ -56,7 +53,6 @@ class QuestController extends Controller
 
         return Inertia::render('RepScore/QuestPreview', [
             'quest' => (new QuestResource($quest))->toArray(request()), // Convert to array
-            'reputationScoreCategory' => $reputationScoreCategory,
             'isPreview' => true,
         ]);
     }

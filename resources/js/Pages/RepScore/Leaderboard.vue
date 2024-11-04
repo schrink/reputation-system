@@ -1,5 +1,5 @@
 <script setup>
-import {ref, provide} from 'vue';
+import {ref, provide, computed} from 'vue';
 import {Head, usePage} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 
@@ -7,8 +7,12 @@ import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 
 provide('backgroundImage', backgroundImage);
 
+import useCategoryColors from '@/Composables/useCategoryColors';
+const { getCategoryColors } = useCategoryColors();
+
 const page = usePage();
-const reputationScoreCategory = ref(page.props.reputationScoreCategory);
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
+
 
 // Array of data to populate the rows
 const rows = ref([

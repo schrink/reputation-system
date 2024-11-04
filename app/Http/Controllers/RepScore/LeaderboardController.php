@@ -10,12 +10,9 @@ class LeaderboardController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        $reputationScoreCategory = $user->getReputationCategoryData();
 
         return Inertia::render('RepScore/Leaderboard', [
-            'title' => 'Hall of Fame',
-            'reputationScoreCategory' => $reputationScoreCategory,
+            'title' => 'Hall of Fame'
         ]);
     }
 }

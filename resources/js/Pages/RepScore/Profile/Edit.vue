@@ -1,15 +1,19 @@
 <script setup>
+import { computed } from 'vue';
+import { usePage } from "@inertiajs/vue3";
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import UpdateProfileInformationForm from "@/Pages/RepScore/Profile/Partials/UpdateProfileInformationForm.vue";
 import RepLogoutOtherBrowserSessionsForm from "@/Pages/Profile/Partials/RepLogoutOtherBrowserSessionsForm.vue";
 import RepDeleteUserForm from "@/Pages/Profile/Partials/RepDeleteUserForm.vue";
 import SelectPreferredCategory from "@/Pages/RepScore/Profile/Partials/SelectPreferredCategory.vue";
-
+import useCategoryColors from '@/Composables/useCategoryColors';
+const { getCategoryColors } = useCategoryColors();
+const page = usePage();
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
+const categories = page.props.repScoreCategories;
 
 defineProps({
-    reputationScoreCategory: Object,
-    sessions: Array,
-    categories: Array,
+    sessions: Array
 });
 </script>
 

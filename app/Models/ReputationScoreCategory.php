@@ -100,6 +100,14 @@ class ReputationScoreCategory extends Model implements HasMedia
 
     public function registerMediaConversions(Media $media = null): void
     {
+
+         $this->addMediaConversion('30px')
+            ->width(30)
+            ->height(30)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
+
+
         $this->addMediaConversion('40px')
             ->width(40)
             ->height(40)

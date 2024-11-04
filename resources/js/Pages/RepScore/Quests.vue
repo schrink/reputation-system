@@ -18,7 +18,7 @@ provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 
-const reputationScoreCategory = computed(() => page.props.reputationScoreCategory);
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
 const quests = computed(() => page.props.quests);
 const selectedQuest = ref(null);
 const currentStepIndex = ref(0);

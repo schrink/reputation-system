@@ -2,10 +2,11 @@
 import {ref, computed, watch} from 'vue';
 import {usePage, router} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
+import useCategoryColors from '@/Composables/useCategoryColors';
 
 const page = usePage();
-const reputationScoreCategory = ref(page.props.reputationScoreCategory);
-const reputationScoreCategories = ref(page.props.categories);
+const reputationScoreCategories = ref(page.props.repScoreCategories);
+const { getCategoryColors } = useCategoryColors();
 
 const hoveredSectionIndex = ref(null);
 
@@ -140,17 +141,17 @@ watch(() => profile.value.bio, (newBio) => {
 
     <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm px-[70px] pb-24"
          :style="{
-          boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
-          borderColor: reputationScoreCategory.color,
+          boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(page.props.auth.user.profile['preferredRole']).color_rgb}, 0.49)`,
+          borderColor: getCategoryColors(page.props.auth.user.profile['preferredRole']).color,
 
         }"
     >
 
         <div
             class="absolute flex justify-center left-[90px] top-[-90px] rounded-full w-[180px] h-[180px] overflow-hidden border border-1 border-[#524D4D]">
-            <img :src="reputationScoreCategory.avatar" :alt="reputationScoreCategory.name"
+            <img :src="getCategoryColors(page.props.auth.user.profile['preferredRole']).avatar" :alt="reputationScoreCategories[page.props.auth.user.profile['preferredRole'] - 1].name"
                  :style="{
-                    background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${reputationScoreCategory.color_rgb}, 1))`
+                    background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${getCategoryColors(page.props.auth.user.profile['preferredRole']).color_rgb}, 1))`
                  }"
                  class="h-[300px] pl-0 pt-4 pb-0 object-cover"/>
         </div>
@@ -162,8 +163,8 @@ watch(() => profile.value.bio, (newBio) => {
                         <h2 class="text-3xl font-mono font-bold mr-2">{{ page.props.auth.user.afns }}.apex</h2>
                         <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
                              :style="{
-                    background: reputationScoreCategory.color
-                }">{{ reputationScoreCategory.name }}
+                    background: getCategoryColors(page.props.auth.user.profile['preferredRole']).color
+                }">{{ reputationScoreCategories[page.props.auth.user.profile['preferredRole'] - 1].name }}
                         </div>
                     </div>
 
@@ -208,7 +209,7 @@ watch(() => profile.value.bio, (newBio) => {
                 <textarea
                     v-model="bio"
                     class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded p-2 text-white"
-                    :style="{borderColor: reputationScoreCategory.color,}"
+                    :style="{borderColor: getCategoryColors(page.props.auth.user.profile['preferredRole']).color,}"
                     rows="4"
                 ></textarea>
                 <div v-if="errors.bio" class="text-red-500 mt-1">
@@ -219,7 +220,7 @@ watch(() => profile.value.bio, (newBio) => {
                         @click="saveBio"
                         class="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition"
                         :style="{
-                            background: reputationScoreCategory.color,
+                            background: getCategoryColors(page.props.auth.user.profile['preferredRole']).color,
 
                         }"
                     >

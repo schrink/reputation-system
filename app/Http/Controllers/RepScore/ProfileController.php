@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
+use App\Models\ReputationScoreCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +15,8 @@ class ProfileController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        $reputationScoreCategory = $user->getReputationCategoryData();
-        $categories = $user->getReputationCategories();
-
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
-            'reputationScoreCategory' => $reputationScoreCategory,
-            'categories' => $categories,
         ]);
     }
 
@@ -31,12 +26,10 @@ class ProfileController extends Controller
         $sessions = $this->getUserSessions($user, $request);
         $countries = $this->getCountriesWithFlags();
 
-        $reputationScoreCategory = $user->getReputationCategoryData();
 
         return Inertia::render('RepScore/Profile/Edit', [
             'title' => 'Edit Profile',
             'sessions' => $sessions,
-            'reputationScoreCategory' => $reputationScoreCategory,
             'countries' => $countries,
         ]);
     }
