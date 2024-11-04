@@ -96,7 +96,6 @@ class ReputationScoreCategory extends Model implements HasMedia
         foreach ($sizes as $label => $dimension) {
             $this->addMediaConversion($label)
                 ->width($dimension)
-//                ->height($dimension)
                 ->format('webp')
                 ->quality(90)
                 ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');

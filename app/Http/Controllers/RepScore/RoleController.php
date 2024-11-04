@@ -12,7 +12,10 @@ class RoleController extends Controller
 {
     public function select()
     {
-        $categories = ReputationScoreCategory::all();
+        $categories = ReputationScoreCategory::all()->map(function ($category) {
+            $category->avatar_urls = $category->getAvatarConversionUrls(); // Use default avatar or specify a range if needed
+            return $category;
+        });
         return Inertia::render('RepScore/SelectRole', [
             'title' => 'Select Preferred Role',
             'cards' => $categories,

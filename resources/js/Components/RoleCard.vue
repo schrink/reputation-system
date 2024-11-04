@@ -68,7 +68,7 @@ const roles = computed(() => {
         <!-- Card Image -->
         <div class="bg-[#1B1B1B] flex justify-center transition-colors duration-300 ease-in-out"
              :class="isSelected ? 'bg-[#3B3B3B]' : ''">
-            <img :src="cardData.avatar" :alt="cardData.name" class="h-[300px] p-4 pb-0 object-cover rounded-lg"
+            <img :src="cardData.avatar_urls['400px']" :alt="cardData.name" class="h-[300px] p-4 pb-0 object-cover rounded-lg"
                  :class="isLastCard ? 'grayscale' : ''"/>
             <div v-if="isLastCard" class="absolute top bg-[#063345] w-[90%] rounded m-2 p-2 flex items-center justify-center text-white font-semibold ">
                 Coming Soon
