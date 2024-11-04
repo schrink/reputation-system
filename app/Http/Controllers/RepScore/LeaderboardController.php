@@ -17,7 +17,7 @@ class LeaderboardController extends Controller
             ->map(function ($user) {
 
                 $scores = $user->getReputationScores();
-                $totalScore = array_sum($scores);
+                $totalScore = array_sum($scores) / count($scores);
 
                 return [
                     'id' => $user->id,
