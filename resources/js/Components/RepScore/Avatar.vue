@@ -52,7 +52,7 @@ const avatarUrl = computed(() => {
 
     if (!avatarUrls) return null;
 
-    // Determine the conversion size based on props.size, defaulting to 'original'
+    // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';
 
     // Determine avatar range based on score
@@ -66,8 +66,8 @@ const avatarUrl = computed(() => {
         ? '7_8'
         : '9_10';
 
-    // Access the avatar URL based on the range and conversion size
-    return avatarUrls[rangeKey][conversionKey] || avatarUrls[rangeKey]['original'] || avatarUrls['default'];
+    // Access the avatar URL based on the range and conversion size, with fallbacks
+    return avatarUrls[rangeKey]?.[conversionKey] || avatarUrls[rangeKey]?.original || avatarUrls.default || null;
 });
 
 // Style for avatar container with optional gradient

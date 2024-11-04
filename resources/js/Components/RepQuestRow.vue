@@ -1,6 +1,7 @@
 <script setup>
 import {ref, nextTick, computed} from 'vue';
 import RepBadgeDisplay from './RepBadgeDisplay.vue';
+import Avatar from "@/Components/RepScore/Avatar.vue";
 
 const props = defineProps({
     quest: Object,
@@ -85,7 +86,7 @@ const stepTitleClass = (step) => {
                 <div v-for="activity in quest.activities" class="flex items-center">
                     <div class="w-10 h-10 rounded-full overflow-hidden flex items-right justify-center pt-1"
                          :style="{ backgroundColor: activity.category.color }">
-                        <img :src="activity.category.avatar['40px']" alt="">
+                        <Avatar :category-id="activity.category.id" :size="40"/>
                     </div>
                     <div class="min-w-[67px] text-right">{{ activity.points }} pts</div>
                 </div>

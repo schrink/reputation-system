@@ -49,21 +49,25 @@ class ReputationScoreCategory extends Model implements HasMedia
      * @param string $range
      * @return array|null
      */
-    public function getAvatarConversionUrls($range)
+    public function getAvatarConversionUrls($range = null)
     {
         $conversions = ['30px', '40px', '146px', '180px', '240px', '400px', '422px'];
         $urls = [];
 
-        $media = $this->getFirstMedia("avatar_{$range}");
+        // Check for media in the specified range collection; if not found, use the default avatar collection
+        $media = $range ? $this->getFirstMedia("avatar_{$range}") : $this->getFirstMedia('avatar');
+
         if ($media) {
             foreach ($conversions as $conversion) {
                 $urls[$conversion] = $media->getUrl($conversion);
             }
             // Add the original URL as a fallback
             $urls['original'] = $media->getUrl();
+        } else {
+            return null; // Return null if no media found for both the range and default avatar
         }
 
-        return $urls ?: null;
+        return $urls;
     }
 
     /**
@@ -120,8 +124,8 @@ class ReputationScoreCategory extends Model implements HasMedia
 
         if (strlen($hex) === 3) {
             $hex = str_repeat(substr($hex, 0, 1), 2) .
-                   str_repeat(substr($hex, 1, 1), 2) .
-                   str_repeat(substr($hex, 2, 1), 2);
+                str_repeat(substr($hex, 1, 1), 2) .
+                str_repeat(substr($hex, 2, 1), 2);
         }
 
         $r = hexdec(substr($hex, 0, 2));
