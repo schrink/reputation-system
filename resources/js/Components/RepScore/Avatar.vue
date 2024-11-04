@@ -115,9 +115,9 @@ const imageClass = computed(() => {
     if (props.size <= 100) {
         paddingClass = 'pt-4'; // 1rem
     } else if (props.size > 100 && props.size <= 240) {
-        paddingClass = 'pt-12'; // 2rem
+        paddingClass = 'pt-20'; // 2rem
     } else {
-        paddingClass = 'pt-12'; // 3rem
+        paddingClass = 'pt-24'; // 3rem
     }
 
     return `${paddingClass} object-cover w-full ${props.size === 422 ? 'w-[422px]' : ''}`;
