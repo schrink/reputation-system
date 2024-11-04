@@ -42,17 +42,15 @@ class HandleInertiaRequests extends Middleware
             'mainMenu' => nova_get_menu_by_slug('header'),
             'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
                 return ReputationScoreCategory::all()->map(function ($category) {
-                    // Add avatar URLs based on score ranges
                     $category->avatarUrls = [
-                        'default' => $category->getFirstMediaUrl('avatar'), // Default avatar
-                        '1_2' => $category->getFirstMediaUrl('avatar_1_2') ?: $category->getFirstMediaUrl('avatar'),
-                        '3_4' => $category->getFirstMediaUrl('avatar_3_4') ?: $category->getFirstMediaUrl('avatar'),
-                        '5_6' => $category->getFirstMediaUrl('avatar_5_6') ?: $category->getFirstMediaUrl('avatar'),
-                        '7_8' => $category->getFirstMediaUrl('avatar_7_8') ?: $category->getFirstMediaUrl('avatar'),
-                        '9_10' => $category->getFirstMediaUrl('avatar_9_10') ?: $category->getFirstMediaUrl('avatar'),
+                        'default' => $category->getFirstMediaUrl('avatar'),
+                        '1_2' => $category->getAvatarConversionUrls('1_2'),
+                        '3_4' => $category->getAvatarConversionUrls('3_4'),
+                        '5_6' => $category->getAvatarConversionUrls('5_6'),
+                        '7_8' => $category->getAvatarConversionUrls('7_8'),
+                        '9_10' => $category->getAvatarConversionUrls('9_10'),
                     ];
 
-                    // Return the modified category with avatar URLs
                     return $category;
                 });
             }),

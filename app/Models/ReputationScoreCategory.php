@@ -42,35 +42,78 @@ class ReputationScoreCategory extends Model implements HasMedia
         return $this->hasMany(QuestActivity::class);
     }
 
-    public function getAvatarAttribute()
+    /**
+     * Get the avatar URL for a specific score range, including all size conversions.
+     * This method returns an array of URLs for each registered conversion size.
+     *
+     * @param string $range
+     * @return array|null
+     */
+    public function getAvatarConversionUrls($range)
     {
-        $media = $this->getFirstMedia('avatar');
-        return $media ? $media->getUrl() : null;
+        $conversions = ['30px', '40px', '146px', '180px', '240px', '400px', '422px'];
+        $urls = [];
+
+        $media = $this->getFirstMedia("avatar_{$range}");
+        if ($media) {
+            foreach ($conversions as $conversion) {
+                $urls[$conversion] = $media->getUrl($conversion);
+            }
+            // Add the original URL as a fallback
+            $urls['original'] = $media->getUrl();
+        }
+
+        return $urls ?: null;
     }
 
-    public function getAvatarUrlForScore($score)
+    /**
+     * Register avatar collections for score ranges.
+     */
+    public function registerMediaCollections(): void
     {
-        $avatarRange = $this->getAvatarRange($score);
-        $media = $this->getFirstMedia("avatar_{$avatarRange}");
+        $ranges = ['1_2', '3_4', '5_6', '7_8', '9_10'];
+        foreach ($ranges as $range) {
+            $this->addMediaCollection("avatar_{$range}");
+        }
 
-        return $media ? $media->getUrl() : $this->getFirstMediaUrl('avatar'); // Fallback to main avatar if no specific range
+        $this->addMediaCollection('avatar'); // Default avatar collection
     }
 
-    private function getAvatarRange($score)
+    /**
+     * Define media conversions for various avatar sizes.
+     * Conversions are performed on each score range and the default avatar collection.
+     *
+     * @param Media|null $media
+     */
+    public function registerMediaConversions(Media $media = null): void
     {
-        if ($score >= 1 && $score <= 2) return '1_2';
-        if ($score >= 3 && $score <= 4) return '3_4';
-        if ($score >= 5 && $score <= 6) return '5_6';
-        if ($score >= 7 && $score <= 8) return '7_8';
-        return '9_10'; // Default for highest score range
+        $sizes = ['30px' => 30, '40px' => 40, '146px' => 146, '180px' => 180, '240px' => 240, '400px' => 400, '422px' => 422];
+
+        foreach ($sizes as $label => $dimension) {
+            $this->addMediaConversion($label)
+                ->width($dimension)
+                ->height($dimension)
+                ->format('png')
+                ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
+        }
     }
 
+    /**
+     * Generate an RGB color value from the hex color attribute.
+     *
+     * @return string|null
+     */
     public function getColorRgbAttribute()
     {
-        $rgbColor = $this->hexToRgb($this->color);
-        return $rgbColor;
+        return $this->color ? $this->hexToRgb($this->color) : null;
     }
 
+    /**
+     * Convert hex color to RGB format.
+     *
+     * @param string $hex
+     * @return string
+     */
     private function hexToRgb($hex)
     {
         $hex = str_replace('#', '', $hex);
@@ -88,75 +131,14 @@ class ReputationScoreCategory extends Model implements HasMedia
         return "$r, $g, $b";
     }
 
-    public function registerMediaCollections(): void
-    {
-        $ranges = ['1_2', '3_4', '5_6', '7_8', '9_10'];
-        foreach ($ranges as $range) {
-            $this->addMediaCollection("avatar_{$range}");
-        }
-
-        $this->addMediaCollection('avatar'); // Default avatar collection
-    }
-
-    public function registerMediaConversions(Media $media = null): void
-    {
-
-         $this->addMediaConversion('30px')
-            ->width(30)
-            ->height(30)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-
-
-        $this->addMediaConversion('40px')
-            ->width(40)
-            ->height(40)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-
-        $this->addMediaConversion('422px')
-            ->width(422)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-
-        $this->addMediaConversion('146px')
-            ->width(146)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-
-        $this->addMediaConversion('400px')
-            ->width(400)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-
-        $this->addMediaConversion('180px')
-            ->width(180)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-
-          $this->addMediaConversion('240px')
-            ->width(240)
-            ->format('png')
-            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
-    }
-
-    public function getAvatarUrlsAttribute()
+    /**
+     * Get the default avatar URL.
+     *
+     * @return string|null
+     */
+    public function getAvatarAttribute()
     {
         $media = $this->getFirstMedia('avatar');
-        if (!$media) {
-            return null;
-        }
-
-        $conversions = ['40px', '422px', '146px', '400px', '240px', '30px', '180px'];
-        $urls = [];
-
-        foreach ($conversions as $conversion) {
-            $urls[$conversion] = $media->getUrl($conversion);
-        }
-
-        // Add the original URL
-        $urls['original'] = $media->getUrl();
-
-        return $urls;
+        return $media ? $media->getUrl() : null;
     }
 }

@@ -35,22 +35,42 @@ const categoryData = computed(() => {
     return repScoreCategories.value.find(category => category.id === numericCategoryId);
 });
 
-// Determine the appropriate avatar URL based on score, with fallbacks for missing properties
+// Conversion mapping based on avatar sizes
+const conversionSizes = {
+    30: '30px',
+    40: '40px',
+    146: '146px',
+    180: '180px',
+    240: '240px',
+    400: '400px',
+    422: '422px',
+};
+
 const avatarUrl = computed(() => {
     if (!categoryData.value) return null;
     const { avatarUrls } = categoryData.value;
 
     if (!avatarUrls) return null;
 
-    // Set a fallback to the 'default' avatar if the specific range is missing
-    if (props.score >= 1 && props.score <= 2) return avatarUrls['1_2'] || avatarUrls['default'];
-    if (props.score >= 3 && props.score <= 4) return avatarUrls['3_4'] || avatarUrls['default'];
-    if (props.score >= 5 && props.score <= 6) return avatarUrls['5_6'] || avatarUrls['default'];
-    if (props.score >= 7 && props.score <= 8) return avatarUrls['7_8'] || avatarUrls['default'];
-    return avatarUrls['9_10'] || avatarUrls['default'];
+    // Determine the conversion size based on props.size, defaulting to 'original'
+    const conversionKey = conversionSizes[props.size] || 'original';
+
+    // Determine avatar range based on score
+    const rangeKey = props.score >= 1 && props.score <= 2
+        ? '1_2'
+        : props.score >= 3 && props.score <= 4
+        ? '3_4'
+        : props.score >= 5 && props.score <= 6
+        ? '5_6'
+        : props.score >= 7 && props.score <= 8
+        ? '7_8'
+        : '9_10';
+
+    // Access the avatar URL based on the range and conversion size
+    return avatarUrls[rangeKey][conversionKey] || avatarUrls[rangeKey]['original'] || avatarUrls['default'];
 });
 
-// Set the style for the avatar container with optional gradient
+// Style for avatar container with optional gradient
 const avatarContainerStyle = computed(() => {
     const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
     return {
@@ -65,9 +85,8 @@ const avatarContainerStyle = computed(() => {
     };
 });
 
-// Dynamically apply padding based on gradient
 const imageClass = computed(() => {
-    return props.gradient ? 'pt-10 object-cover  w-full' : 'pt-4 object-cover w-full';
+    return props.gradient ? 'pt-10 object-cover w-full' : 'pt-4 object-cover w-full';
 });
 </script>
 
