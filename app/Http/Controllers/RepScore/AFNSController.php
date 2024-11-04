@@ -26,7 +26,7 @@ class AFNSController extends Controller
         $domainName = $request->input('name');
         $user = Auth::user();
 
-        $response = Http::post('http://localhost:8888/domains', [
+        $response = Http::post(config('services.afns.base_url') .'/domains', [
             'domainName' => $domainName,
             'initValues' => [
                 [
