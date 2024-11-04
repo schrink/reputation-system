@@ -1,23 +1,44 @@
 <script setup>
-import {onMounted, provide, ref} from 'vue';
-import {Head, usePage, router} from '@inertiajs/vue3';
+import {computed, provide, ref} from 'vue';
+import {Head, usePage, Link} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import ProfileButton from "@/Components/RepButton.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import RepCountriesMap from '@/Components/RepScore/RepCountriesMap.vue';
+import Avatar from '@/Components/RepScore/Avatar.vue';
+import useCategoryColors from '@/Composables/useCategoryColors';
+
 
 provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 
 const user = ref(page.props.user);
-const badges = ref(page.props.badges);
+const {getCategoryColors} = useCategoryColors();
+
+
+const repScoreCategories = ref(page.props.repScoreCategories);
+
+const preferredCategory = computed(() => {
+    const profile = user.value.profile;
+    const preferredRole = parseInt(profile.preferredRole, 10);
+    return repScoreCategories.value.find(category => category.id === preferredRole);
+});
+const quests = ref(page.props.allQuestsCompleted.data);
+const topUsers = ref(page.props.topUsers);
+const topCharacters = ref(page.props.topCharacters);
+const recentActions = ref(page.props.recentActions);
+const chartData = ref(page.props.chartData);
+const userCount = ref(page.props.userCount);
+const uncompletedQuests = ref(page.props.uncompletedQuests);
+const latestNews = ref(page.props.latestNews);
+
+
 import ProgressBar from '@/Components/ProgressBar.vue';
 import RepQuestProgressChart from "@/Components/RepQuestProgressChart.vue";
 import RepCategoriesChart from "@/Components/RepScore/RepCategoriesChart.vue";
 
 const currentLevel = ref(4);
-const questsCompleted = ref(12);
 
 const rawData = [
     {country: 'United States', score: 80},
@@ -35,6 +56,15 @@ const formatCountryData = (data) => {
 };
 
 const formattedCountriesData = formatCountryData(rawData);
+
+const level = computed(() => {
+    const score = page.props.preferredCategoryScore;
+    if (score < 3) return 1;
+    if (score < 5) return 2;
+    if (score < 7) return 3;
+    if (score < 9) return 4;
+    return 5;
+});
 </script>
 
 <template>
@@ -47,54 +77,64 @@ const formattedCountriesData = formatCountryData(rawData);
         <div class="flex space-x-2 font-secondary mt-[160px]">
 
             <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px]" :style="{
-             boxShadow: `0 -34px 54px -26px rgba(${user.reputationScore.color_rgb}, 0.49)`,
+             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
          }">
                 <h1 class="text-2xl relative z-10 w-full">Hi, Citizen {{ page.props.auth.user.name }}!</h1>
 
-                <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">You have completed <span
-                    class="font-semibold"
-                    :style="{color: user.reputationScore.color}">12 quests</span>
-                    this week!</p>
-
+                <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">
+                    <span
+                        v-if="page.props.weeklyQuestsCompleted === 0">Let's complete your first quest this week!</span>
+                    <span v-else>You have completed <span class="font-semibold"
+                                                          :style="{color: preferredCategory.color}">{{
+                            page.props.weeklyQuestsCompleted
+                        }} quests</span> this week!</span>
+                </p>
 
                 <img class="w-[422px] absolute right-0 bottom-0 z-0"
                      :style="{
-                     filter: `drop-shadow(0 -20px 30px rgba(${user.reputationScore.color_rgb}, 0.49)`
+                     filter: `drop-shadow(0 -20px 30px rgba(${preferredCategory.color_rgb}, 0.49)`
                       }"
-                     :src="user.reputationScore.avatar" alt="">
-                <div class="flex ml-[20px] items-center">
+                     :src="preferredCategory.avatar" alt="">
+                <div v-if="quests.length > 0" class="flex ml-[20px] items-center">
                     <div
                         class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-25px] flex justify-center items-center"
-                        v-for="(badge, index) in badges">
-                        <img src="/badge.png" alt="">
+                        v-for="(quest, index) in quests.slice(0, 4)" :key="index">
+                        <img :src="quest.badge.image_urls['small']" alt="">
+                        <!--                        <RepBadgeDisplay :badge-data="quest.badge" :size="`small`"-->
+                        <!--                                         />-->
                     </div>
-                    <div class="ml-4 text-xs">+ 20 more</div>
+                    <div v-if="quests.length >4" class="ml-4 text-xs">+ {{ quests.length - 4 }} more</div>
                 </div>
                 <div class="z-10 relative max-w-[300px] mt-[50px] text-base">
                     <div class="flex justify-between mb-2">
-                        <span>{{ user.reputationScore.name }}</span>
-                        <span class="">Level 4<span class="opacity-50">/5</span></span>
+                        <span>{{ preferredCategory.name }}</span>
+                        <span class="">Level {{ (level) }}<span class="opacity-50">/5</span></span>
                     </div>
-                    <ProgressBar :level="currentLevel" :maxLevel="5" :color="user.reputationScore.color"/>
+                    <ProgressBar :level="level" :maxLevel="5" :color="preferredCategory.color"/>
                 </div>
             </div>
 
             <div class="w-1/3 bg-[#1B1B1B] border-[#353535] border" :style="{
-             boxShadow: `0 -34px 54px -26px rgba(${user.reputationScore.color_rgb}, 0.49)`,
+             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
                }">
                 <div
                     class="flex items-start justify-between p-6 text-white w-full max-w-md">
                     <div>
                         <p class="text-lg font-light">Total Score</p>
-                        <p class="text-6xl font-bold">4.6</p>
+                        <p class="text-6xl font-bold">{{ page.props.averageScore.toFixed(1) }}</p>
                     </div>
-                    <ProfileButton :color="user.reputationScore.color" link="/profile">
+                    <ProfileButton :color="preferredCategory.color" link="/profile">
                         Visit Profile
                     </ProfileButton>
                 </div>
 
                 <div>
-                    <RepQuestProgressChart :color="user.reputationScore.color"/>
+                    <RepQuestProgressChart v-if="page.props.weeklyQuestsCompleted" :data="page.props.questsByDay"
+                                           :color="preferredCategory.color"/>
+                    <div v-else
+                         class="h-[200px] m-6 border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
+                        Start some quests<br> to see data
+                    </div>
                 </div>
             </div>
 
@@ -117,109 +157,47 @@ const formattedCountriesData = formatCountryData(rawData);
 
                 <div class="w-full max-w-md mx-auto  p-4 pl-0 text-sm">
                     <!-- Item 1 -->
-                    <div class="flex items-center py-2 border-b border-gray-700">
-                        <span class="text-white text-sm w-8">01</span>
-                        <div class="w-8 h-8 rounded-full overflow-hidden mx-3">
-                            <img :src="user.reputationScore.avatar" alt="Avatar 1" class="w-full h-full object-cover">
-                        </div>
-                        <span class="text-[#F5841F] flex-1">sava.apex</span>
-                        <span class="text-white text-sm">10.0</span>
+                    <div v-for="(topUser, index) in topUsers" :key="topUser.id"
+                         class="flex items-center py-2 border-b border-gray-700">
+                        <span class="text-white text-sm w-8">0{{ index + 1 }}</span>
+                        <Avatar :category-id="topUser.categoryId" :score="topUser.totalScore" :size="30"
+                                class="mr-3"/>
+                        <span class="flex-1" :style="{color: getCategoryColors(topUser.categoryId).color}">{{
+                                topUser.afns
+                            }}.apex</span>
+                        <span class="text-white text-sm">{{ topUser.totalScore.toFixed(1) }}</span>
                     </div>
 
-                    <!-- Item 2 -->
-                    <div class="flex items-center py-2 border-b border-gray-700">
-                        <span class="text-white text-sm w-8">02</span>
-                        <div class="w-8 h-8 rounded-full overflow-hidden mx-3">
-                            <img :src="user.reputationScore.avatar" alt="Avatar 2" class="w-full h-full object-cover">
-                        </div>
-                        <span class="text-[#075159] flex-1">alfred.apex</span>
-                        <span class="text-white text-sm">9.9</span>
-                    </div>
 
-                    <!-- Item 3 -->
-                    <div class="flex items-center py-2 border-b border-gray-700">
-                        <span class="text-white text-sm w-8">03</span>
-                        <div class="w-8 h-8 rounded-full overflow-hidden mx-3">
-                            <img :src="user.reputationScore.avatar" alt="Avatar 3" class="w-full h-full object-cover">
-                        </div>
-                        <span class="text-[#1087C9] flex-1">juani.apex</span>
-                        <span class="text-white text-sm">9.8</span>
-                    </div>
-
-                    <!-- Item 4 -->
-                    <div class="flex items-center py-2 border-b border-gray-700">
-                        <span class="text-white text-sm w-8">04</span>
-                        <div class="w-8 h-8 rounded-full overflow-hidden mx-3">
-                            <img :src="user.reputationScore.avatar" alt="Avatar 4" class="w-full h-full object-cover">
-                        </div>
-                        <span class="text-[#F53731] flex-1">nemanja.apex</span>
-                        <span class="text-white text-sm">9.4</span>
-                    </div>
-
-                    <!-- Item 5 -->
-                    <div class="flex items-center py-2 border-b border-gray-700">
-                        <span class="text-white text-sm w-8">05</span>
-                        <div class="w-8 h-8 rounded-full overflow-hidden mx-3">
-                            <img :src="user.reputationScore.avatar" alt="Avatar 4" class="w-full h-full object-cover">
-                        </div>
-                        <span class="text-[#1087C9] flex-1">luz.apex</span>
-                        <span class="text-white text-sm">9.4</span>
-                    </div>
                 </div>
             </div>
 
             <div class="w-2/3">
                 <div class="flex justify-between">
                     <!-- First Box -->
-                    <div
-                        class="w-1/3 min-h-[350px] flex pt-24 pb-6 items-center flex-col relative bg-[linear-gradient(180deg,rgba(27,27,27,0.7)_16.92%,rgba(245,132,31,0.7)_80.77%)]">
-                        <p class="absolute left-8 top-9">Top Characters</p>
+                    <div v-for="(topCharacter, ind) in topCharacters" :key="topCharacter.id"
+                         class="w-1/3 min-h-[350px] flex pt-24 pb-6 items-center flex-col relative" :style="{
+        background: `linear-gradient(180deg, rgba(27, 27, 27, 0.7) 16.92%, rgba(${getCategoryColors(topCharacter.categoryId).color_rgb}, 0.7) 80.77%)`
+    }">
+                        <p v-if="ind < 1" class="absolute left-8 top-9">Top Characters</p>
 
-                        <div class="w-[147px] h-[147px] rounded-full bg-[#F5841F] relative overflow-hidden">
-                            <img :src="user.reputationScore.avatar" alt="" class="pt-1">
-                        </div>
-                        <!-- Number Circle Positioned Outside of the Overflow Hidden Container -->
+                        <Avatar :category-id="topCharacter.categoryId" :score="topCharacter.totalScore" :size="147"
+                                class="mb-4"/>
+
+                        <!-- Display number 1, 2, 3 using ind + 1 -->
                         <div
                             class="w-8 h-8 top-[225px] left-1/2 transform -translate-x-1/2 rounded-full flex justify-center items-center absolute bg-[#F5841F] text-black font-mono">
-                            1
+                            {{ (ind + 1).toString() }}
                         </div>
 
-                        <h2 class="text-xl mt-6">sava.apex</h2>
-                        <p class="text-3xl font-bold">10.0</p>
-                        <p class="text-xs">Sentinel</p>
+                        <h2 class="text-xl mt-6">{{ topCharacter.afns }}.apex</h2>
+                        <p class="text-3xl font-bold">{{ topCharacter.totalScore.toFixed(1) }}</p>
+                        <p class="text-xs">{{ topCharacter.categoryName }} {{
+                                topCharacter.scoreInCategory.toFixed(1)
+                            }}</p>
                     </div>
 
-                    <!-- Second Box -->
-                    <div
-                        class="w-1/3 min-h-[350px] flex flex-col items-center pt-24 pb-6 relative bg-[linear-gradient(180deg,rgba(27,27,27,0.7)_16.92%,rgba(7,81,89,0.7)_80.77%)]">
-                        <div class="w-[147px] h-[147px] rounded-full bg-[#075159] relative overflow-hidden">
-                            <img :src="user.reputationScore.avatar" alt="" class="pt-1">
-                        </div>
-                        <div
-                            class="w-8 h-8 top-[225px] left-1/2 transform -translate-x-1/2 rounded-full flex justify-center items-center absolute bg-[#075159] text-black font-mono">
-                            2
-                        </div>
 
-                        <h2 class="text-xl mt-6">alfred.apex</h2>
-                        <p class="text-3xl font-bold">9.2</p>
-                        <p class="text-xs">Mason</p>
-                    </div>
-
-                    <!-- Third Box -->
-                    <div
-                        class="w-1/3 min-h-[350px] flex flex-col items-center pt-24 pb-6 relative bg-[linear-gradient(180deg,rgba(27,27,27,0.7)_16.92%,rgba(16,135,201,0.7)_80.77%)]">
-                        <div class="w-[147px] h-[147px] rounded-full bg-[#1087C9] relative overflow-hidden">
-                            <img :src="user.reputationScore.avatar" alt="" class="pt-1">
-                        </div>
-                        <div
-                            class="w-8 h-8 top-[225px] left-1/2 transform -translate-x-1/2 rounded-full flex justify-center items-center absolute bg-[#1087C9] text-black font-mono">
-                            3
-                        </div>
-
-                        <h2 class="text-xl mt-6">juani.apex</h2>
-                        <p class="text-3xl font-bold">8.9</p>
-                        <p class="text-xs">Citizen</p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -228,7 +206,7 @@ const formattedCountriesData = formatCountryData(rawData);
         <div class="flex font-secondary mt-10 border-[#353535] border relative">
 
             <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relativ" :style="{
-             boxShadow: `0 -34px 54px -26px rgba(${user.reputationScore.color_rgb}, 0.49)`,
+             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
          }">
                 <div class="w-full mx-auto text-sm rounded-lg">
                     <h2 class="text-white text-lg mb-4">Recent Activities</h2>
@@ -240,85 +218,35 @@ const formattedCountriesData = formatCountryData(rawData);
                         <span class="w-2/12">Points</span>
                     </div>
 
-                    <!-- Activity Row 1 -->
-                    <div class="flex items-center py-3 border-b border-gray-700">
-                        <span class="text-white w-1/12">01</span>
-                        <span class="text-white w-5/12">Join Apex Fusion on Telegram</span>
-                        <span class="text-[#F5841F] w-4/12 flex items-center">
-            <img src="path_to_avatar_1" alt="Avatar" class="w-6 h-6 rounded-full mr-2">
-            marijaaa.apex
-        </span>
-                        <span class="text-white w-2/12 flex items-center">
-            <img src="path_to_icon_1" alt="Icon" class="w-6 h-6 rounded-full mr-1">
-            100pt
-        </span>
+                    <div v-for="(recentAction, index) in recentActions" :key="index"
+                         class="flex items-center py-3 border-b border-gray-700">
+                        <span class="text-white w-1/12">0{{ index + 1 }}</span>
+                        <span class="text-white w-5/12">{{ recentAction.questName }}</span>
+                        <span class="text-[#F5841F] w-4/12 flex items-center"
+                              :style="{color: getCategoryColors(recentAction.preferredRole).color}">
+                            <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore"
+                                    :size="30"
+                                    class="mr-3"/>
+                            {{ recentAction.userAfns }}.apex
+                        </span>
+                        <span class="text-white w-2/12 flex items-center" v-for="(point,index) in recentAction.points"
+                              :key="index">
+                             <Avatar :category-id="point.reputation_score_category_id" :score="recentAction.totalScore"
+                                     :size="30"
+                                     class="mr-2"/>
+                            {{ point.points }}pt
+                        </span>
                     </div>
 
-                    <!-- Activity Row 2 -->
-                    <div class="flex items-center py-3 border-b border-gray-700">
-                        <span class="text-white w-1/12">02</span>
-                        <span class="text-white w-5/12">Mint your first block</span>
-                        <span class="text-[#075159] w-4/12 flex items-center">
-            <img src="path_to_avatar_2" alt="Avatar" class="w-6 h-6 rounded-full mr-2">
-            filip.apex
-        </span>
-                        <span class="text-white w-2/12 flex items-center">
-            <img src="path_to_icon_2" alt="Icon" class="w-6 h-6 rounded-full mr-1">
-            200pt
-        </span>
-                    </div>
-
-                    <!-- Activity Row 3 -->
-                    <div class="flex items-center py-3 border-b border-gray-700">
-                        <span class="text-white w-1/12">03</span>
-                        <span class="text-white w-5/12">Fill out Stake poll metadata correctly</span>
-                        <span class="text-[#1087C9] w-4/12 flex items-center">
-            <img src="path_to_avatar_3" alt="Avatar" class="w-6 h-6 rounded-full mr-2">
-            alfred.apex
-        </span>
-                        <span class="text-white w-2/12 flex items-center">
-            <img src="path_to_icon_3" alt="Icon" class="w-6 h-6 rounded-full mr-1">
-            600pt
-        </span>
-                    </div>
-
-                    <!-- Activity Row 4 -->
-                    <div class="flex items-center py-3 border-b border-gray-700">
-                        <span class="text-white w-1/12">04</span>
-                        <span class="text-white w-5/12">Follow Apex Fusion on LinkedIn</span>
-                        <span class="text-[#F53731] w-4/12 flex items-center">
-            <img src="path_to_avatar_4" alt="Avatar" class="w-6 h-6 rounded-full mr-2">
-            djordje.apex
-        </span>
-                        <span class="text-white w-2/12 flex items-center">
-            <img src="path_to_icon_4" alt="Icon" class="w-6 h-6 rounded-full mr-1">
-            100pt
-        </span>
-                    </div>
-
-                    <!-- Activity Row 5 -->
-                    <div class="flex items-center py-3">
-                        <span class="text-white w-1/12">05</span>
-                        <span class="text-white w-5/12">Invite 10 people to join Apex Fusion Discord...</span>
-                        <span class="text-[#1087C9] w-4/12 flex items-center">
-            <img src="path_to_avatar_5" alt="Avatar" class="w-6 h-6 rounded-full mr-2">
-            nemanja.apex
-        </span>
-                        <span class="text-white w-2/12 flex items-center space-x-1">
-            <img src="path_to_icon_5a" alt="Icon" class="w-6 h-6 rounded-full">
-            <img src="path_to_icon_5b" alt="Icon" class="w-6 h-6 rounded-full">
-            <span>200pt</span>
-        </span>
-                    </div>
                 </div>
             </div>
             <div class="w-1/3 bg-[#1B1B1B] border-[#353535] border" :style="{
-             boxShadow: `0 -34px 54px -26px rgba(${user.reputationScore.color_rgb}, 0.49)`,
+             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
                }">
                 <div class="p-8">
                     <h2 class="text-white text-lg mb-4">Users by Categories</h2>
 
-                    <RepCategoriesChart/>
+                    <RepCategoriesChart :data="chartData" :userCount="userCount"/>
                 </div>
             </div>
         </div>
@@ -332,221 +260,151 @@ const formattedCountriesData = formatCountryData(rawData);
             <div class="w-2/3 mr-8">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-white text-lg">Quests</h2>
-                    <a href="#" class="text-[#F5841F] text-sm">See All</a>
+                    <Link href="/quests" class="text-[#F5841F] text-sm">See All</Link>
                 </div>
-                <div class=" flex  space-x-10 ">
+                <div class="flex space-x-10">
+
+                    <!-- First Quest Block with unique structure -->
                     <div
+                        v-if="uncompletedQuests.length > 0"
                         class="w-[45%] border border-[#353535] rounded-lg p-6"
                         :style="{
-                            background: `linear-gradient(to bottom, #1B1B1B, rgba(${user.reputationScore.color_rgb}, 0.5))`
-                         }">
+          background: `linear-gradient(to bottom, #1B1B1B, rgba(${preferredCategory.color_rgb}, 0.5))`
+        }"
+                    >
                         <div class="flex flex-col justify-center mb-8">
-                            <img src="path_to_shield_icon" alt="Icon"
-                                 class="w-24 h-24 mr-4 bg-background rounded-full mb-8">
-                            <h3 class="text-white text-2xl font-semibold">Fill out Stake poll metadata correctly</h3>
+                            <img :src="uncompletedQuests[0].badge" alt="Badge Icon"
+                                 class="w-24 h-24 mr-4 bg-background rounded-full mb-8"/>
+                            <h3 class="text-white text-2xl font-semibold">{{ uncompletedQuests[0].name }}</h3>
                         </div>
-                        <div class="flex items-center justify-between mb-8 p-3 rounded text-sm"
-                             style="background: rgba(0, 0, 0, 0.4)">
+                        <div
+                            class="flex items-center justify-between mb-8 p-3 rounded text-sm"
+                            style="background: rgba(0, 0, 0, 0.4)"
+                        >
                             <div class="flex items-center">
-                                <img src="path_to_avatar_icon" alt="Avatar" class="w-8 h-8 rounded-full mr-2">
-                                <p class="text-white">600pt</p>
+                                <Avatar :category-id="uncompletedQuests[0].categoryId"
+                                        :size="30"
+                                        class="mr-2"/>
+                                <p class="text-white">{{ uncompletedQuests[0].points }}pt</p>
                             </div>
-                            <p class="text-white text-sm">2 steps</p>
+                            <p class="text-white text-sm">{{
+                                    uncompletedQuests[0].canAccess ? 'UNLOCKED' : 'LOCKED'
+                                }}</p>
                         </div>
                         <div class="flex space-x-4 justify-center">
-                            <ProfileButton :color="user.reputationScore.color" link="/profile">
+                            <ProfileButton :color="preferredCategory.color" :link="`/quest/${uncompletedQuests[0].id}`">
                                 Details
                             </ProfileButton>
-                            <ProfileButton :color="user.reputationScore.color" link="/profile">
+                            <ProfileButton
+                                v-if="uncompletedQuests[0].canAccess"
+                                :color="preferredCategory.color"
+                                :link="`/quest/${uncompletedQuests[0].id}/start`"
+                            >
                                 Start
                             </ProfileButton>
                         </div>
                     </div>
 
-                    <!-- Sub-Tasks Section -->
+                    <!-- Remaining Quests Block with standard structure -->
                     <div class="w-[55%] flex flex-col space-y-4">
-                        <!-- Sub-Task 1 -->
-                        <div class="flex flex-col bg-[#1B1B1B] border border-[#353535] rounded-lg p-4 relative">
+                        <div
+                            v-for="(quest, index) in uncompletedQuests.slice(1)"
+                            :key="quest.id"
+                            class="flex flex-col bg-[#1B1B1B] border border-[#353535] rounded-lg p-4 relative"
+                        >
                             <div class="flex justify-center absolute left-[-45px] top-[5px] h-full items-center ">
-                                <span class="text-white ">
-                                    <svg width="50" height="11" viewBox="0 0 50 11" fill="none"
-                                         xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M0 5.35693L50 5.35693" stroke="white" stroke-opacity="0.2"
-                                          stroke-width="0.446429"/>
-                                    <path d="M20.9805 5.35721L12.9448 0.717792L12.9448 9.99664L20.9805 5.35721Z"
-                                          fill="#F25041" fill-opacity="0.1"/>
-                                    <path d="M29.4648 5.35721L21.4291 0.717792L21.4291 9.99664L29.4648 5.35721Z"
-                                          fill="white" fill-opacity="0.6"/>
-                                    <path d="M37.9453 5.35721L29.9096 0.717792L29.9096 9.99664L37.9453 5.35721Z"
-                                          fill="white"/>
-                                    </svg>
-                                </span>
+            <span class="text-white">
+              <svg
+                  width="50"
+                  height="11"
+                  viewBox="0 0 50 11"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M0 5.35693L50 5.35693" stroke="white" stroke-opacity="0.2" stroke-width="0.446429"/>
+                <path
+                    d="M20.9805 5.35721L12.9448 0.717792L12.9448 9.99664L20.9805 5.35721Z"
+                    fill="#F25041"
+                    fill-opacity="0.1"
+                />
+                <path
+                    d="M29.4648 5.35721L21.4291 0.717792L21.4291 9.99664L29.4648 5.35721Z"
+                    fill="white"
+                    fill-opacity="0.6"
+                />
+                <path d="M37.9453 5.35721L29.9096 0.717792L29.9096 9.99664L37.9453 5.35721Z" fill="white"/>
+              </svg>
+            </span>
                             </div>
                             <div class="flex justify-between mb-4">
                                 <div class="w-10 h-10 flex items-center justify-center bg-[#353535] rounded-full mr-4">
-                                    <img src="path_to_unlock_icon" alt="Unlock" class="w-5 h-5">
+                                    <img src="path_to_unlock_icon" alt="Unlock" class="w-5 h-5"/>
                                 </div>
-                                <p class="text-[#A1B3A0] text-xs font-bold">UNLOCKED</p>
+                                <p class="text-[#A1B3A0] text-xs font-bold">{{
+                                        quest.canAccess ? 'UNLOCKED' : 'LOCKED'
+                                    }}</p>
                             </div>
                             <div class="flex-1 space-y-2">
-                                <p class="text-white">Transfer AP3X using Route3 Wallet</p>
-                                <p class="text-[#A1B3A0] text-xs">200pts</p>
+                                <p class="text-white">{{ quest.name }}</p>
+                                <p class="text-[#A1B3A0] text-xs">{{ quest.points }}pts</p>
                             </div>
 
                             <div class="absolute right-[5px] bottom-[10px]">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                     xmlns="http://www.w3.org/2000/svg">
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
                                     <path d="M12.6 12L8 7.4L9.4 6L15.4 12L9.4 18L8 16.6L12.6 12Z" fill="#5F6368"/>
                                 </svg>
                             </div>
-
-                        </div>
-
-                        <!-- Sub-Task 2 -->
-                        <div class="flex flex-col bg-[#1B1B1B] border border-[#353535] rounded-lg p-4 relative">
-                            <div class="flex justify-center absolute left-[-45px] top-[5px] h-full items-center ">
-                                <span class="text-white ">
-                                    <svg width="50" height="11" viewBox="0 0 50 11" fill="none"
-                                         xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M0 5.35693L50 5.35693" stroke="white" stroke-opacity="0.2"
-                                          stroke-width="0.446429"/>
-                                    <path d="M20.9805 5.35721L12.9448 0.717792L12.9448 9.99664L20.9805 5.35721Z"
-                                          fill="#F25041" fill-opacity="0.1"/>
-                                    <path d="M29.4648 5.35721L21.4291 0.717792L21.4291 9.99664L29.4648 5.35721Z"
-                                          fill="white" fill-opacity="0.6"/>
-                                    <path d="M37.9453 5.35721L29.9096 0.717792L29.9096 9.99664L37.9453 5.35721Z"
-                                          fill="white"/>
-                                    </svg>
-                                </span>
-                            </div>
-                            <div class="flex justify-between mb-4">
-                                <div class="w-10 h-10 flex items-center justify-center bg-[#353535] rounded-full mr-4">
-                                    <img src="path_to_unlock_icon" alt="Unlock" class="w-5 h-5">
-                                </div>
-                                <p class="text-[#A1B3A0] text-xs font-bold">UNLOCKED</p>
-                            </div>
-                            <div class="flex-1 space-y-2">
-                                <p class="text-white">Transfer AP3X using Route3 Wallet</p>
-                                <p class="text-[#A1B3A0] text-xs">200pts</p>
-                            </div>
-
-                            <div class="absolute right-[5px] bottom-[10px]">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                     xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.6 12L8 7.4L9.4 6L15.4 12L9.4 18L8 16.6L12.6 12Z" fill="#5F6368"/>
-                                </svg>
-                            </div>
-
-                        </div>
-
-                        <!-- Sub-Task 3 -->
-                        <div class="flex flex-col bg-[#1B1B1B] border border-[#353535] rounded-lg p-4 relative">
-                            <div class="flex justify-center absolute left-[-45px] top-[5px] h-full items-center ">
-                                <span class="text-white ">
-                                    <svg width="50" height="11" viewBox="0 0 50 11" fill="none"
-                                         xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M0 5.35693L50 5.35693" stroke="white" stroke-opacity="0.2"
-                                          stroke-width="0.446429"/>
-                                    <path d="M20.9805 5.35721L12.9448 0.717792L12.9448 9.99664L20.9805 5.35721Z"
-                                          fill="#F25041" fill-opacity="0.1"/>
-                                    <path d="M29.4648 5.35721L21.4291 0.717792L21.4291 9.99664L29.4648 5.35721Z"
-                                          fill="white" fill-opacity="0.6"/>
-                                    <path d="M37.9453 5.35721L29.9096 0.717792L29.9096 9.99664L37.9453 5.35721Z"
-                                          fill="white"/>
-                                    </svg>
-                                </span>
-                            </div>
-                            <div class="flex justify-between mb-4">
-                                <div class="w-10 h-10 flex items-center justify-center bg-[#353535] rounded-full mr-4">
-                                    <img src="path_to_unlock_icon" alt="Unlock" class="w-5 h-5">
-                                </div>
-                                <p class="text-[#A1B3A0] text-xs font-bold">UNLOCKED</p>
-                            </div>
-                            <div class="flex-1 space-y-2">
-                                <p class="text-white">Transfer AP3X using Route3 Wallet</p>
-                                <p class="text-[#A1B3A0] text-xs">200pts</p>
-                            </div>
-
-                            <div class="absolute right-[5px] bottom-[10px]">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                     xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12.6 12L8 7.4L9.4 6L15.4 12L9.4 18L8 16.6L12.6 12Z" fill="#5F6368"/>
-                                </svg>
-                            </div>
-
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Side Quests Section -->
+            <!-- News Section -->
             <div class="w-1/3 ">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-white text-lg">Side Quests</h2>
-                    <a href="#" class="text-[#F5841F] text-sm">See All</a>
+                    <h2 class="text-white text-lg">News</h2>
+                    <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
                 </div>
                 <div class="flex flex-col space-y-8">
-                    <!-- Side Quest 1 -->
-                    <div class="flex items-start bg-[#2B2B2B] rounded-lg relative">
-                        <div class="w-32 h-32 bg-[#1087C9]"></div>
-                        <div class="ml-4 flex-1 pt-4 ">
-                            <p class="text-white text-xs mb-4">Route3</p>
-                            <p class="text-white">Transfer APEX using Fenix</p>
-                            <p class="text-gray-400 text-xs mb-2">3 days left</p>
-                            <div class="text-[#1087C9] font-mono text-sm">300pt</div>
+                    <!-- News 1 -->
+                    <div v-for="(news, index) in latestNews" class="flex items-start bg-[#2B2B2B] rounded-lg relative" :key="index">
+                        <a :href="news.resource_href" target="_blank" class="w-32 h-32 bg-[#1087C9] hover:opacity-90 transition-all bg-center" :style="{
+                            backgroundImage: `url(${news.thumbnail_image})`,
+                        }"></a>
+
+                        <div class="ml-4 flex-1 pt-4 pr-2 ">
+                            <a :href="news.resource_href" target="_blank"  class="text-white text-sm mb-4 hover:text-gray-300">{{news.title}}</a>
                         </div>
                         <div class="absolute right-[5px] bottom-[10px]">
+                            <a :href="news.resource_href" target="_blank" >
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                  xmlns="http://www.w3.org/2000/svg">
                                 <path d="M12.6 12L8 7.4L9.4 6L15.4 12L9.4 18L8 16.6L12.6 12Z" fill="#5F6368"/>
                             </svg>
+                            </a>
                         </div>
                     </div>
 
-                    <div class="flex items-start bg-[#2B2B2B] rounded-lg relative">
-                        <div class="w-32 h-32 bg-[#1087C9]"></div>
-                        <div class="ml-4 flex-1 pt-4 ">
-                            <p class="text-white text-xs mb-4">Route3</p>
-                            <p class="text-white">Transfer APEX using Fenix</p>
-                            <p class="text-gray-400 text-xs mb-2">3 days left</p>
-                            <div class="text-[#1087C9] font-mono text-sm">300pt</div>
-                        </div>
-                        <div class="absolute right-[5px] bottom-[10px]">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                 xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12.6 12L8 7.4L9.4 6L15.4 12L9.4 18L8 16.6L12.6 12Z" fill="#5F6368"/>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start bg-[#2B2B2B] rounded-lg relative">
-                        <div class="w-32 h-32 bg-[#1087C9]"></div>
-                        <div class="ml-4 flex-1 pt-4 ">
-                            <p class="text-white text-xs mb-4">Route3</p>
-                            <p class="text-white">Transfer APEX using Fenix</p>
-                            <p class="text-gray-400 text-xs mb-2">3 days left</p>
-                            <div class="text-[#1087C9] font-mono text-sm">300pt</div>
-                        </div>
-                        <div class="absolute right-[5px] bottom-[10px]">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                 xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12.6 12L8 7.4L9.4 6L15.4 12L9.4 18L8 16.6L12.6 12Z" fill="#5F6368"/>
-                            </svg>
-                        </div>
-                    </div>
 
                 </div>
             </div>
         </div>
 
         <!-- Row 5 - Guide to Trust and Rewards & Users by Countries -->
-        <div class="flex font-secondary mt-10 border-[#353535] border relative" >
+        <div class="flex font-secondary mt-10 border-[#353535] border relative">
 
             <div class="w-2/3  border-[#353535] border mr-10 p-8 relative" :style="{
-             boxShadow: `0 -34px 54px -26px rgba(${user.reputationScore.color_rgb}, 0.49)`,
+             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
          }">
                 <h2 class="text-white text-xl ">Guide to Trust and Rewards</h2>
-                <h3 class="mb-4 text-sm text-[#A1B3A0]"> Discover how to build and leverage your reputation across multiple platforms.</h3>
+                <h3 class="mb-4 text-sm text-[#A1B3A0]"> Discover how to build and leverage your reputation across
+                    multiple platforms.</h3>
                 <div class="grid grid-cols-2 gap-4">
                     <!-- Video Box 1 -->
                     <div class=" flex justify-start items-center space-x-6">
@@ -571,7 +429,7 @@ const formattedCountriesData = formatCountryData(rawData);
                 </div>
             </div>
 
-            <div class="w-1/3 border-[#353535] border p-8 relative" >
+            <div class="w-1/3 border-[#353535] border p-8 relative">
                 <h2 class="text-white text-xl mb-4">Users by Countries</h2>
                 <div class="map-wrapper w-full h-full">
                     <RepCountriesMap :countriesData="formattedCountriesData"/>

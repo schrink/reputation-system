@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -19,6 +20,17 @@ class ReputationScoreCategory extends Model implements HasMedia
     protected $casts = [
         'metadata' => 'json',
     ];
+
+    protected static function booted()
+    {
+        static::saved(function () {
+            Cache::forget('rep_score_categories');
+        });
+
+        static::deleted(function () {
+            Cache::forget('rep_score_categories');
+        });
+    }
 
     public function quests()
     {
@@ -36,6 +48,23 @@ class ReputationScoreCategory extends Model implements HasMedia
         return $media ? $media->getUrl() : null;
     }
 
+    public function getAvatarUrlForScore($score)
+    {
+        $avatarRange = $this->getAvatarRange($score);
+        $media = $this->getFirstMedia("avatar_{$avatarRange}");
+
+        return $media ? $media->getUrl() : $this->getFirstMediaUrl('avatar'); // Fallback to main avatar if no specific range
+    }
+
+    private function getAvatarRange($score)
+    {
+        if ($score >= 1 && $score <= 2) return '1_2';
+        if ($score >= 3 && $score <= 4) return '3_4';
+        if ($score >= 5 && $score <= 6) return '5_6';
+        if ($score >= 7 && $score <= 8) return '7_8';
+        return '9_10'; // Default for highest score range
+    }
+
     public function getColorRgbAttribute()
     {
         $rgbColor = $this->hexToRgb($this->color);
@@ -48,8 +77,8 @@ class ReputationScoreCategory extends Model implements HasMedia
 
         if (strlen($hex) === 3) {
             $hex = str_repeat(substr($hex, 0, 1), 2) .
-                str_repeat(substr($hex, 1, 1), 2) .
-                str_repeat(substr($hex, 2, 1), 2);
+                   str_repeat(substr($hex, 1, 1), 2) .
+                   str_repeat(substr($hex, 2, 1), 2);
         }
 
         $r = hexdec(substr($hex, 0, 2));
@@ -59,43 +88,44 @@ class ReputationScoreCategory extends Model implements HasMedia
         return "$r, $g, $b";
     }
 
-
     public function registerMediaCollections(): void
     {
-        $this
-            ->addMediaCollection('avatar');
-//        ->useFallbackUrl('/images/anonymous-user.jpg')
-//        ->useFallbackPath(public_path('/images/anonymous-user.jpg'));
+        $ranges = ['1_2', '3_4', '5_6', '7_8', '9_10'];
+        foreach ($ranges as $range) {
+            $this->addMediaCollection("avatar_{$range}");
+        }
+
+        $this->addMediaCollection('avatar'); // Default avatar collection
     }
 
     public function registerMediaConversions(Media $media = null): void
-{
-    $this->addMediaConversion('40px')
-        ->width(40)
-        ->height(40)
-        ->format('png')
-        ->performOnCollections('avatar');
+    {
+        $this->addMediaConversion('40px')
+            ->width(40)
+            ->height(40)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
 
-    $this->addMediaConversion('422px')
-        ->width(422)
-        ->format('png')
-        ->performOnCollections('avatar');
+        $this->addMediaConversion('422px')
+            ->width(422)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
 
-    $this->addMediaConversion('146px')
-        ->width(146)
-        ->format('png')
-        ->performOnCollections('avatar');
+        $this->addMediaConversion('146px')
+            ->width(146)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
 
-    $this->addMediaConversion('400px')
-        ->width(400)
-        ->format('png')
-        ->performOnCollections('avatar');
+        $this->addMediaConversion('400px')
+            ->width(400)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
 
-    $this->addMediaConversion('240px')
-        ->width(240)
-        ->format('png')
-        ->performOnCollections('avatar');
-}
+        $this->addMediaConversion('240px')
+            ->width(240)
+            ->format('png')
+            ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
+    }
 
     public function getAvatarUrlsAttribute()
     {
@@ -104,7 +134,7 @@ class ReputationScoreCategory extends Model implements HasMedia
             return null;
         }
 
-        $conversions = ['40px', '422px', '146px', '400px', '240px'];
+        $conversions = ['40px', '422px', '146px', '400px', '240px', '30px'];
         $urls = [];
 
         foreach ($conversions as $conversion) {

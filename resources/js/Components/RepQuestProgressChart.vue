@@ -51,6 +51,10 @@ export default {
             type: String,
             required: true, // Make sure the parent provides this prop
         },
+        data: {
+            type: Object,
+            required: true,
+        },
     },
     setup(props) {
         const darkGradientColor = darkenColor(props.color, 0.3);
@@ -99,15 +103,7 @@ export default {
             series: [
                 {
                     type: 'bar',
-                    data: [
-                        {value: 2, completed: 2},
-                        {value: 3, completed: 3},
-                        {value: 5, completed: 5},
-                        {value: 2, completed: 2},
-                        {value: 4, completed: 4},
-                        {value: 3, completed: 3},
-                        {value: 2, completed: 2},
-                    ],
+                    data: props.data,
                     itemStyle: {
                         color: () => ({
                             type: 'linear',
@@ -134,7 +130,7 @@ export default {
         });
 
         onMounted(() => {
-            console.log('Chart Options:', chartOptions.value);
+
         });
 
         return {

@@ -8,7 +8,7 @@
 </template>
 
 <script>
-import {defineComponent, ref, onMounted} from 'vue';
+import {defineComponent, ref, onMounted, computed} from 'vue';
 import {use} from 'echarts/core';
 import {PieChart} from 'echarts/charts';
 import {TooltipComponent, LegendComponent, GraphicComponent} from 'echarts/components';
@@ -21,8 +21,29 @@ export default defineComponent({
     components: {
         VChart,
     },
+    props: {
+        data: {
+            type: Array,
+            required: true,
+        },
+        userCount: {
+            type: Number,
+            required: true,
+        },
+    },
     setup(props, {emit}) {
         const chartRef = ref(null);
+
+        const total = computed(() => {
+            return props.data.reduce((sum, item) => sum + item.value, 0);
+        });
+
+        const percentages = computed(() => {
+            return props.data.reduce((acc, item) => {
+                acc[item.name] = ((item.value / total.value) * 100).toFixed(2) + '%';
+                return acc;
+            }, {});
+        });
 
         const chartOptions = {
             tooltip: {
@@ -36,18 +57,8 @@ export default defineComponent({
                 itemWidth: 14,
                 itemHeight: 14,
                 itemGap: 6,
-                textStyle: {
-                    color: '#ffffff',
-                    fontSize: 12,
-                },
                 formatter: (name) => {
-                    const percentages = {
-                        'Citizen': '55%',
-                        'Sentinel': '8%',
-                        'Mason': '25%',
-                        'Senator': '12%',
-                    };
-                    return `{name|${name}} {percent|${percentages[name]}}`;
+                    return `{name|${name}} {percent|${percentages.value[name]}}`;
                 },
                 textStyle: {
                     rich: {
@@ -64,32 +75,26 @@ export default defineComponent({
                         },
                     },
                 },
-                data: [
-                    {name: 'Citizen', icon: 'circle', textStyle: {color: '#ee4946'}},
-                    {name: 'Sentinel', icon: 'circle', textStyle: {color: '#077368'}},
-                    {name: 'Mason', icon: 'circle', textStyle: {color: '#1087c9'}},
-                    {name: 'Senator', icon: 'circle', textStyle: {color: '#f5841f'}},
-                ],
+                data: props.data.map(item => ({
+                    name: item.name,
+                    icon: 'circle',
+                    textStyle: {color: item.itemStyle.color}
+                })),
             },
             series: [
                 {
                     type: 'pie',
-                    radius: ['45%', '60%'], // Increase size without changing container
-                    center: ['50%', '45%'], // Center the pie higher
+                    radius: ['45%', '60%'],
+                    center: ['50%', '45%'],
                     avoidLabelOverlap: true,
                     itemStyle: {
                         borderColor: '#262626',
                         borderWidth: 2,
                     },
                     label: {
-                        show: false, // Hide labels on the chart itself
+                        show: false,
                     },
-                    data: [
-                        {value: 55, name: 'Citizen', itemStyle: {color: '#ee4946'}},
-                        {value: 8, name: 'Sentinel', itemStyle: {color: '#077368'}},
-                        {value: 25, name: 'Mason', itemStyle: {color: '#1087c9'}},
-                        {value: 12, name: 'Senator', itemStyle: {color: '#f5841f'}},
-                    ],
+                    data: props.data,
                 },
             ],
             graphic: [
@@ -98,7 +103,7 @@ export default defineComponent({
                     left: 'center',
                     top: '40%',
                     style: {
-                        text: '1526k',
+                        text: props.userCount.toLocaleString(),
                         textAlign: 'center',
                         fill: '#fff',
                         fontSize: 36,

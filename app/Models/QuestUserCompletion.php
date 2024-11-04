@@ -21,6 +21,11 @@ class QuestUserCompletion extends Model
         return $this->belongsTo(Quest::class);
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function stepCompletions()
     {
         return $this->hasMany(QuestStepCompletion::class);

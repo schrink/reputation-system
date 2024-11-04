@@ -35,7 +35,6 @@ class ReputationScoreCategory extends Resource
             Flexible::make('Metadata')
                 ->addLayout('Roles', 'roles', [
                     Text::make('Role Name'),
-//                    Text::make('Role Description'),
                 ])
                 ->button('Add Role'),
 
@@ -44,8 +43,15 @@ class ReputationScoreCategory extends Resource
                 ->rules('required', 'numeric'),
             Color::make('Color')->required(),
 
-            Media::make('Avatar')->rules('nullable')
+            // Add avatar media fields for each score range
+            Media::make('Avatar (1-2)', 'avatar_1_2')->rules('nullable'),
+            Media::make('Avatar (3-4)', 'avatar_3_4')->rules('nullable'),
+            Media::make('Avatar (5-6)', 'avatar_5_6')->rules('nullable'),
+            Media::make('Avatar (7-8)', 'avatar_7_8')->rules('nullable'),
+            Media::make('Avatar (9-10)', 'avatar_9_10')->rules('nullable'),
 
+            // Default Avatar field as a fallback
+            Media::make('Default Avatar', 'avatar')->rules('nullable')
         ];
     }
 }

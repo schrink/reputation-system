@@ -62,7 +62,7 @@ class Quest extends Model implements HasMedia
 
     public function questActivities()
     {
-        return $this->belongsToMany(QuestActivity::class, 'quest_activity_quest', 'quest_id', 'quest_activity_id')->withPivot('weight');;
+        return $this->belongsToMany(QuestActivity::class, 'quest_activity_quest', 'quest_id', 'quest_activity_id')->withPivot('weight');
     }
 
     public function steps()

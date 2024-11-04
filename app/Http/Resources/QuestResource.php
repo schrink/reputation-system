@@ -39,6 +39,8 @@ class QuestResource extends JsonResource
                 $badgeData['figure_id'] ?? null,
             ])->get()->keyBy('id');
 
+            $badgeMedia = $this->getFirstMedia('badge');
+
             return [
                 'background' => optional($badgeElements->get($badgeData['background_id']))->url,
                 'figure' => optional($badgeElements->get($badgeData['figure_id']))->url,
@@ -50,6 +52,11 @@ class QuestResource extends JsonResource
                 'text_color' => $badgeData['text_color'],
                 'text_glow_color' => $badgeData['text_glow_color'],
                 'text_position' => $badgeData['text_position'],
+                'image_urls' => [
+                    'small' => $badgeMedia ? $badgeMedia->getUrl('small') : null,
+                    'medium' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
+                    'large' => $badgeMedia ? $badgeMedia->getUrl('large') : null,
+                ],
             ];
         }
 

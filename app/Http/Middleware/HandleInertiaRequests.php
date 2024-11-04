@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ReputationScoreCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 use Illuminate\Support\Facades\Session;
 
@@ -38,6 +40,22 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'mainMenu' => nova_get_menu_by_slug('header'),
+            'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
+                return ReputationScoreCategory::all()->map(function ($category) {
+                    // Add avatar URLs based on score ranges
+                    $category->avatarUrls = [
+                        'default' => $category->getFirstMediaUrl('avatar'), // Default avatar
+                        '1_2' => $category->getFirstMediaUrl('avatar_1_2') ?: $category->getFirstMediaUrl('avatar'),
+                        '3_4' => $category->getFirstMediaUrl('avatar_3_4') ?: $category->getFirstMediaUrl('avatar'),
+                        '5_6' => $category->getFirstMediaUrl('avatar_5_6') ?: $category->getFirstMediaUrl('avatar'),
+                        '7_8' => $category->getFirstMediaUrl('avatar_7_8') ?: $category->getFirstMediaUrl('avatar'),
+                        '9_10' => $category->getFirstMediaUrl('avatar_9_10') ?: $category->getFirstMediaUrl('avatar'),
+                    ];
+
+                    // Return the modified category with avatar URLs
+                    return $category;
+                });
+            }),
             'flash' => [
                 'status' => Session::get('status'),
                 'success' => Session::get('success'),
