@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withProviders([
        StageFrontServiceProvider::class,
     ])
+
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,

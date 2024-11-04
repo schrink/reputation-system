@@ -17,7 +17,7 @@ class CheckReputationSubdomain
     {
         if ($request->getHost() === 'reputation.apexfusion.org') {
             // Apply Stagefront or specific logic
-            return app('Stagefront')->handle($request, $next);
+            return app('StageFront')->handle($request, $next);
         }
 
         return $next($request); // Proceed for other domains/subdomains
