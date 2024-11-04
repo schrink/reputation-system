@@ -31,6 +31,7 @@ class AFNSController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'available' => false,
+                'error' => $e->getMessage(),
                 'message' => 'An error occurred while checking the domain availability.',
             ], 500);
         }
