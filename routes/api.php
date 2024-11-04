@@ -24,7 +24,7 @@ Route::get('/bridge/transactions', [BridgeController::class, 'getTransactions'])
 Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements']);
 
 
-Route::domain('rep.apex-faucet.test')->middleware(['auth:sanctum'])->group(function () {
+Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function () {
     Route::get('/check-domain-availability', [AFNSController::class, 'checkNameAvailability']);
     Route::post('/quests/check-answer', [QuestController::class, 'checkAnswer']);
     Route::post('/quests/input-data', [QuestController::class, 'inputData']);
