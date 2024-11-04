@@ -1,7 +1,14 @@
 <template>
-    <div :style="avatarContainerStyle" class="avatar-container">
+    <div v-if="props.size !== 422" :style="avatarContainerStyle" class="avatar-container">
         <img :src="avatarUrl" alt="Avatar" :class="imageClass" />
     </div>
+    <img
+        v-else
+        :src="avatarUrl"
+        alt="Avatar"
+        :class="imageClass"
+        :style="shadowStyle"
+    />
 </template>
 
 <script setup>
@@ -72,6 +79,8 @@ const avatarUrl = computed(() => {
 
 // Style for avatar container with optional gradient
 const avatarContainerStyle = computed(() => {
+    if (props.size === 422) return null;
+
     const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
     return {
         width: `${props.size}px`,
@@ -85,8 +94,33 @@ const avatarContainerStyle = computed(() => {
     };
 });
 
+// Conditionally apply drop shadow if size is 422px
+const shadowStyle = computed(() => {
+    if (props.size === 422 && categoryData.value) {
+        return {
+            filter: `drop-shadow(0 -20px 30px rgba(${categoryData.value.color_rgb}, 0.49))`,
+            position: 'absolute',
+            right: '0',
+            bottom: '0',
+            zIndex: '0',
+            width: '422px',
+        };
+    }
+    return {};
+});
+
 const imageClass = computed(() => {
-    return props.gradient ? 'pt-10 object-cover w-full' : 'pt-4 object-cover w-full';
+    let paddingClass = '';
+
+    if (props.size <= 100) {
+        paddingClass = 'pt-4'; // 1rem
+    } else if (props.size > 100 && props.size <= 240) {
+        paddingClass = 'pt-12'; // 2rem
+    } else {
+        paddingClass = 'pt-12'; // 3rem
+    }
+
+    return `${paddingClass} object-cover w-full ${props.size === 422 ? 'w-[422px]' : ''}`;
 });
 </script>
 
