@@ -33,7 +33,7 @@ class Quest extends Model implements HasMedia
             $model->generateBadge();
         });
 
-        if (!app()->runningInConsole() && request()->is('nova-api/*')) {
+        if (!app()->runningInConsole() && (request()->is('nova-api/*') || request()->is('*/preview'))) {
             // Don't apply the global scope for Nova requests
             return;
         }
