@@ -33,7 +33,7 @@ const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
 // Backend validation for name availability
 const checkNameAvailability = async () => {
     try {
-        const response = await axios.get('/check-domain-availability', {
+        const response = await axios.get('/api/check-domain-availability', {
             params: {name: form.name}
         });
         isNameAvailable.value = response.data.available;
