@@ -62,7 +62,7 @@ function darkenAndDesaturateColor(hex, darkenPercent, desaturatePercent) {
     hsl.l = Math.max(0, hsl.l - darkenPercent);  // Darken by decreasing lightness
     hsl.s = Math.max(0, hsl.s - desaturatePercent);  // Desaturate by decreasing saturation
     // Convert HSL back to hex
-    return this.hslToHex(hsl.h, hsl.s, hsl.l);
+    return hslToHex(hsl.h, hsl.s, hsl.l);
 }
 
 // Convert hex color to HSL
