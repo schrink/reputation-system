@@ -85,7 +85,7 @@ class IdentityController extends Controller
             $contractAddress = $deployResponse->json()['contractAddress'];
             return response()->json(['success' => true, 'contractAddress' => $contractAddress]);
         } else {
-            Log::error('Contract deployment failed.');
+            Log::error('Contract deployment failed.', ['response' => $deployResponse->json()]);
             return response()->json(['success' => false, 'message' => 'Deployment failed.'], 500);
         }
     }
