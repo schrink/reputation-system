@@ -153,6 +153,7 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         $apiScores = $response->json()['scores'];
+
         $scores = [
             1 => 4.3,
             2 => 2.22,
@@ -160,7 +161,7 @@ class User extends Authenticatable implements MustVerifyEmail
             // Other scores here as needed
         ];
 
-        foreach ($apiScores as $apiScore) {
+        foreach (array_slice($apiScores, 0, 3) as $apiScore) {
             $categoryIdentifier = $apiScore['category']['id'];
             $category = ReputationScoreCategory::where('identifier', $categoryIdentifier)->first();
 

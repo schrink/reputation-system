@@ -17,7 +17,7 @@ class ProfileController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $scores = $user->getReputationScores();
+        $scores = $user->getReputationScores(true);
 
 
         return Inertia::render('RepScore/Profile', [
@@ -30,9 +30,11 @@ class ProfileController extends Controller
     public function otherProfile(Request $request)
     {
         $user = User::find($request->id);
+        $scores = $user->getReputationScores(true);
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
             'user' => $user,
+            'scores' => $scores,
         ]);
     }
 
