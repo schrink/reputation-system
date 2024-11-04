@@ -11,6 +11,7 @@ use App\Http\Middleware\RepCheckUserCompletion;
 use App\Http\Middleware\RepRedirectIfAuthenticated;
 use App\Http\Middleware\RepRedirectIfCompleted;
 use App\Models\SocialAccount;
+use CodeZero\StageFront\Middleware\RedirectIfStageFrontIsEnabled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -66,10 +67,10 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
 
     });
- Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
+    Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
-});
+})->middleware([RedirectIfStageFrontIsEnabled::class]);
 
 Route::get('/badge/render', function (Request $request) {
     // List of allowed IP addresses, including localhost
