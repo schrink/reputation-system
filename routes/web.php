@@ -67,7 +67,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
 
     });
 
-    Route::get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
+    Route::middleware('auth')->get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
 
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
     // Public route, accessible to all users
