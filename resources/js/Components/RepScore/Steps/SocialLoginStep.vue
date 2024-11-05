@@ -87,7 +87,7 @@ onMounted(() => {
 function onTelegramAuth(user) {
     form.user = user;
     form.network = 'telegram';
-    form.step_id = props.step.id;
+    form.step_id = props.step.step_id;
     form.post('/quests/social-login', {
         onSuccess: () => {
             console.log('Success');
