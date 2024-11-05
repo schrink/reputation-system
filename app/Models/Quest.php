@@ -131,7 +131,6 @@ class Quest extends Model implements HasMedia
                     $this->addMedia($outputPath)->toMediaCollection('badge');
                      // Optional delay to ensure file is ready
                     if (file_exists($outputPath)) {
-                        sleep(1);
                         unlink($outputPath);
                     } else {
                         Log::warning("Badge file already missing before unlink: {$outputPath}");
