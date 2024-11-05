@@ -76,21 +76,22 @@ class QuestController extends Controller
             'step_id' => 'required|integer',
             'user' => 'required|array',
             'show_on_profile_name' => 'required|boolean',
+            'network' => 'required|string',
         ]);
 
         $userId = Auth::id();
         $stepId = $request->input('step_id');
-        $telegramUser = $request->input('telegram_user');
+        $socialUser = $request->input('telegram_user');
 
         $socialAccount = SocialAccount::updateOrCreate(
             [
                 'user_id' => $userId,
-                'provider' => 'telegram',
-                'provider_id' => $telegramUser['id'],
+                'provider' => $request->input('network'),
+                'provider_id' => $socialUser['id'],
             ],
             [
                 'show_on_profile' => $request->input('show_on_profile_name'),
-                'access_token' => $telegramUser['auth_date'] ?? null,
+                'access_token' => $socialUser['auth_date'] ?? null,
                 'refresh_token' => null,
             ]
         );

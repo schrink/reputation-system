@@ -53,8 +53,7 @@ const {reputationScoreCategory} = usePage().props;
 
 const form = useForm({
     show_on_profile_name: true,
-    user: null,
-    step_id: props.step.id
+    user: null
 });
 
 const telegramWidgetContainer = ref(null);
@@ -86,6 +85,7 @@ onMounted(() => {
 function onTelegramAuth(user) {
     form.user = user;
     form.network = 'telegram';
+    form.step_id = props.step.id;
     form.post('/quests/social-login', {
         onSuccess: () => {
             console.log('Success');
