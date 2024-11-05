@@ -31,7 +31,10 @@ class QuestController extends Controller
             ])
             ->get();
 
+
+
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
+
 
         return Inertia::render('RepScore/Quests', [
             'title' => 'Quests',

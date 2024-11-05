@@ -91,10 +91,10 @@ class QuestResource extends JsonResource
     private function formatSteps($userId)
     {
         return $this->steps->map(function ($step) use ($userId) {
-            if ($this->isPreview) {
-                $status = 'not_started';
-                $isLocked = false;
-            } else {
+//            if ($this->isPreview) {
+//                $status = 'not_started';
+//                $isLocked = false;
+//            } else {
                 $completion = $step->stepCompletions->firstWhere('user_id', $userId);
 
                 $status = 'not_started';
@@ -106,7 +106,7 @@ class QuestResource extends JsonResource
                         $isLocked = true;
                     }
                 }
-            }
+//            }
 
             return [
                 'step_id' => $step->id,

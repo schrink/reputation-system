@@ -10,8 +10,8 @@
                 :key="index"
                 class="w-3 h-3 rounded-full mx-1"
                 :style="{
-                    backgroundColor: currentScreenIndex === index ? reputationScoreCategory.color : '#94a3b8',
-                    boxShadow: currentScreenIndex === index ? `0 0 10px ${reputationScoreCategory.color}` : 'none'
+                    backgroundColor: currentScreenIndex === index ? getCategoryColors($page.props.auth.user.profile.preferredRole).color : '#94a3b8',
+                    boxShadow: currentScreenIndex === index ? `0 0 10px ${getCategoryColors($page.props.auth.user.profile.preferredRole).color}` : 'none'
                 }"
             ></span>
         </div>
@@ -33,7 +33,7 @@
                 v-if="currentScreenIndex > 0"
                 @click="previousScreen"
                 :disabled="currentScreenIndex === 0"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
                 :inversed="true"
             >
                 Back
@@ -43,7 +43,7 @@
                 v-if="isLastScreen"
                 @click="submitAllData"
                 :disabled="!allFieldsFilled"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
             >
                 Submit
             </RepPrimaryButton>
@@ -51,7 +51,7 @@
             <RepPrimaryButton
                 v-else
                 @click="nextScreen"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
             >
                 Next
             </RepPrimaryButton>
@@ -63,9 +63,12 @@
 import {ref, computed, inject} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
+import useCategoryColors from '@/Composables/useCategoryColors';
+const { getCategoryColors } = useCategoryColors();
 
 const $page = usePage();
 const reputationScoreCategory = $page.props.reputationScoreCategory;
+
 
 import TextInput from '@/Components/RepScore/Inputs/TextInput.vue';
 import TextareaInput from '@/Components/RepScore/Inputs/TextareaInput.vue';
