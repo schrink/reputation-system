@@ -8,6 +8,7 @@ use App\Models\Quest;
 use App\Models\QuestStep;
 use App\Models\QuestStepCompletion;
 use App\Models\QuestUserCompletion;
+use App\Models\SocialAccount;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -66,6 +67,51 @@ class QuestController extends Controller
         return Inertia::render('RepScore/QuestPreview', [
             'quest' => (new QuestResource($quest))->toArray(request()), // Convert to array
             'isPreview' => true,
+        ]);
+    }
+
+    public function socialLogin(Request $request)
+    {
+        $request->validate([
+            'step_id' => 'required|integer',
+            'telegram_user' => 'required|array',
+            'show_on_profile_name' => 'required|boolean',
+        ]);
+
+        $userId = Auth::id();
+        $stepId = $request->input('step_id');
+        $telegramUser = $request->input('telegram_user');
+
+        $socialAccount = SocialAccount::updateOrCreate(
+            [
+                'user_id' => $userId,
+                'provider' => 'telegram',
+                'provider_id' => $telegramUser['id'],
+            ],
+            [
+                'show_on_profile' => $request->input('show_on_profile_name'),
+                'access_token' => $telegramUser['auth_date'] ?? null, // Primer - koristite odgovarajuće polje
+                'refresh_token' => null,
+            ]
+        );
+
+        $stepCompletion = QuestStepCompletion::firstOrCreate(
+            [
+                'quest_step_id' => $stepId,
+                'user_id' => $userId,
+            ],
+            [
+                'status' => 'completed',
+            ]
+        );
+
+        $stepCompletion->completed = now();
+        $stepCompletion->save();
+
+        $this->checkIfQuestCompleted($stepId, $userId);
+
+        return response()->json([
+            'message' => 'Social login saved and step marked as completed.',
         ]);
     }
 
