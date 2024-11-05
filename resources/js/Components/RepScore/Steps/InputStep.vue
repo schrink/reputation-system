@@ -1,7 +1,7 @@
 <template>
     <div class="min-h-60 pt-12">
         <h2 class="text-3xl text-center font-mono">{{ step.title }}</h2>
-        <div class="text-sm mt-4 mb-8 text-center w-3/4 m-auto">{{ step.description }}</div>
+        <div class="text-sm mt-4 mb-8 text-center w-3/4 m-auto" v-html="parsedDescription"></div>
 
         <!-- Progress Dots -->
         <div class="flex justify-center m-4" v-if="screens.length > 1">
@@ -90,6 +90,12 @@ const emit = defineEmits(['stepCompleted']);
 const screens = ref(props.step.script_params[0].attributes.screens);
 const currentScreenIndex = ref(0);
 const formData = ref({});
+
+const urlRegex = /(https?:\/\/[^\s]+)/g;
+
+const parsedDescription = computed(() => {
+    return props.step.description.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+});
 
 // Initialize formData with keys from all fields across screens
 screens.value.forEach(screen => {
