@@ -14,6 +14,7 @@ use App\Models\SocialAccount;
 use CodeZero\StageFront\Middleware\RedirectIfStageFrontIsEnabled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
@@ -83,7 +84,15 @@ Route::get('/badge/render', function (Request $request) {
 //        abort(403, 'Unauthorized access.');
 //    }
 
-    $badgeData = json_decode($request->query('badgeData'), true);
+    $badgeDataJson = urldecode($request->query('badgeData'));
+    $badgeData = json_decode($badgeDataJson, true);
+
+// Check if decoding was successful
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        Log::error('Failed to decode badgeData JSON', ['error' => json_last_error_msg(), 'data' => $badgeDataJson]);
+        $badgeData = null; // or provide a default value if decoding fails
+    }
+
     return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
 })->name('rep.badge');
 
