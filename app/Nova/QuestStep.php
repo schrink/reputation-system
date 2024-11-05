@@ -75,7 +75,7 @@ class QuestStep extends Resource
                     // Hardcoded options
                     $hardcodedOptions = [
                         'developer_portal_account' => 'DevPortal Account',
-                        'dev_portal_email_verification' => 'DevPortal Email Verification',
+//                        'dev_portal_email_verification' => 'DevPortal Email Verification',
                     ];
 
                     // Merge hardcoded options with fetched options
