@@ -117,15 +117,20 @@ class Quest extends Model implements HasMedia
 
             Log::info("Rendering badge from URL: {$url}");
 
+            Log::info("Attempting to save badge to: {$outputPath}");
+
             try {
                 Browsershot::url($url)
                     ->windowSize(200, 200)
                     ->waitUntilNetworkIdle()
-                    ->setOption('omitBackground', true) // Transparent background
+                    ->setOption('omitBackground', true)
+                    ->addChromiumArguments(['--no-sandbox', '--disable-setuid-sandbox'])
                     ->save($outputPath);
 
                 if (file_exists($outputPath)) {
+                    Log::info("Badge successfully created at: {$outputPath}");
                     $this->addMedia($outputPath)->toMediaCollection('badge');
+                    sleep(1); // Optional delay to ensure file is ready
                     unlink($outputPath);
                 } else {
                     Log::error("Badge image could not be created at: {$outputPath}");
