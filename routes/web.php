@@ -79,9 +79,9 @@ Route::get('/badge/render', function (Request $request) {
     $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
 
     // Check if the request IP is in the allowed list
-    if (!in_array($request->ip(), $allowedIps)) {
-        abort(403, 'Unauthorized access.');
-    }
+//    if (!in_array($request->ip(), $allowedIps)) {
+//        abort(403, 'Unauthorized access.');
+//    }
 
     $badgeData = json_decode($request->query('badgeData'), true);
     return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
