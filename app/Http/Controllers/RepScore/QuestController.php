@@ -267,7 +267,7 @@ class QuestController extends Controller
             $user = SocialAccount::where('user_id', Auth::id())
                 ->where('provider', 'telegram')
                 ->firstOrFail();
-            $userId = $user->user_id;
+            $userId = $user->provider_id;
             $params['botToken'] = env('TELEGRAM_TOKEN');
             $params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
             $params['userId'] = $userId;
@@ -276,7 +276,7 @@ class QuestController extends Controller
 
         try {
             Log::info('Making POST request to verification API', ['url' => "{$scriptApiUrl}/api/{$scriptPath}", 'params' => $params]);
-            $response = Http::post("{$scriptApiUrl}/api/{$scriptPath}", $params);
+            $response = Http::post("{$scriptApiUrl}/api/scripts/{$scriptPath}", $params);
 
             Log::info('API response received', ['response' => $response->json()]);
 
