@@ -94,7 +94,7 @@ const formData = ref({});
 const urlRegex = /(https?:\/\/[^\s]+)/g;
 
 const parsedDescription = computed(() => {
-    return props.step.description.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    return props.step.description.replace(urlRegex, '<a href="$1" target="_blank" class="text-rep_primary hover:text-rep_primary_accent" rel="noopener noreferrer">$1</a>');
 });
 
 // Initialize formData with keys from all fields across screens
