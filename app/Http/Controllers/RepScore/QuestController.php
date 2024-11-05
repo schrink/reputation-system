@@ -74,7 +74,7 @@ class QuestController extends Controller
     {
         $request->validate([
             'step_id' => 'required|integer',
-            'telegram_user' => 'required|array',
+            'user' => 'required|array',
             'show_on_profile_name' => 'required|boolean',
         ]);
 

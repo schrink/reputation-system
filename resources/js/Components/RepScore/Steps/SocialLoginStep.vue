@@ -54,6 +54,7 @@ const {reputationScoreCategory} = usePage().props;
 const form = useForm({
     show_on_profile_name: true,
     user: null,
+    step_id: props.step.id
 });
 
 const telegramWidgetContainer = ref(null);
