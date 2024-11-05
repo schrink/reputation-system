@@ -97,11 +97,12 @@ class Quest extends Model implements HasMedia
             $backgroundElement = BadgeElement::find($badgeData['background_id']);
             $figureElement = BadgeElement::find($badgeData['figure_id']);
 
+            // Encode URLs individually to ensure proper format
             $backgroundUrl = $backgroundElement
-                ? Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path)
+                ? rawurlencode(Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path))
                 : '';
             $figureUrl = $figureElement
-                ? Storage::disk('badge_elements_figures')->url($figureElement->file_path)
+                ? rawurlencode(Storage::disk('badge_elements_figures')->url($figureElement->file_path))
                 : '';
 
             $badgeData = array_merge($badgeData, [
@@ -109,14 +110,15 @@ class Quest extends Model implements HasMedia
                 'figure_url' => $figureUrl,
             ]);
 
+            // Encode the entire JSON structure
             $badgeDataJson = json_encode($badgeData);
             $filename = uniqid() . '.png';
             $outputPath = storage_path('app/public/badges/' . $filename);
 
+            // Use the encoded JSON in the URL
             $url = env('APP_URL') . '/badge/render?badgeData=' . urlencode($badgeDataJson);
 
             Log::info("Rendering badge from URL: {$url}");
-
             Log::info("Attempting to save badge to: {$outputPath}");
 
             try {
@@ -129,7 +131,8 @@ class Quest extends Model implements HasMedia
                 if (file_exists($outputPath)) {
                     Log::info("Badge successfully created at: {$outputPath}");
                     $this->addMedia($outputPath)->toMediaCollection('badge');
-                     // Optional delay to ensure file is ready
+
+                    // Ensure file is ready before deleting
                     if (file_exists($outputPath)) {
                         unlink($outputPath);
                     } else {
