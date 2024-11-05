@@ -110,9 +110,7 @@ class QuestController extends Controller
 
         $this->checkIfQuestCompleted($stepId, $userId);
 
-        return response()->json([
-            'message' => 'Social login saved and step marked as completed.',
-        ]);
+        return redirect()->back()->with('success', 'Social login saved and step marked as completed.');
     }
 
 
