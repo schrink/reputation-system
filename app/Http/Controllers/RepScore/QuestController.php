@@ -131,8 +131,8 @@ class QuestController extends Controller
         }
 
         $inputs = $request->input('inputs');
-        if(isset($inputs['password'])) {
-            $inputs['password'] =  Hash::make($inputs['password']);
+        if (isset($inputs['password'])) {
+            $inputs['password'] = Hash::make($inputs['password']);
         }
 
         $stepCompletion->proofs = json_encode($inputs);
@@ -296,13 +296,68 @@ class QuestController extends Controller
         })->count();
 
         if ($totalSteps === $completedSteps) {
-            //update MVP reputation score
-            //send notification to user
-            QuestUserCompletion::firstOrCreate(
+            // Mark the quest as completed in the database
+            $userCompletion = QuestUserCompletion::firstOrCreate(
                 ['quest_id' => $quest->id, 'user_id' => $userId],
-                ['completed' => true, 'completed_at' => now()]
+                ['completed' => true, 'completed_at' => now(), 'scores' => json_encode([])]
             );
 
+            // Retrieve wallet address
+            $walletAddress = Auth::user()->afns;
+
+            // Calculate the total score by summing weights and applying the formula
+            $scoresData = [];
+            $totalWeight = 0;
+
+            foreach ($quest->questActivities as $activity) {
+                $weight = $activity->pivot->weight ?? 0; // Access the weight from the pivot table
+                $totalWeight += $weight; // Accumulate total weight for formula calculation
+
+                // Store each individual weight in the scores data for database
+                $scoresData[] = [
+                    'activityId' => $activity->identifier,
+                    'score' => $weight,
+                ];
+            }
+
+            // Apply the formula to the total weight
+            $x = $totalWeight;
+            $calculatedScore = 1 + (9 * pow($x, 4)) / (pow($x, 4) + 2000 * pow($x, 3) + 100 * pow($x, 2));
+
+            // Save individual scores (weights) to QuestUserCompletion as JSON
+            $userCompletion->scores = json_encode($scoresData);
+            $userCompletion->save();
+
+            // Prepare API data with the calculated score
+            $apiData = [
+                'scores' => [
+                    [
+                        'walletAddress' => $walletAddress,
+                        'activityId' => $quest->questActivities->first()->identifier, // Assuming the first activity identifier as a general reference
+                        'score' => $calculatedScore,
+                    ]
+                ]
+            ];
+
+            // Post to the external API
+            try {
+                $response = Http::withHeaders([
+                    'X-API-KEY' => env('MVPW_API_KEY'),
+                    'Content-Type' => 'application/json',
+                ])->post(config('services.mvp.base_url') . '/score', $apiData);
+
+                if ($response->failed()) {
+                    // Mark quest completion as false if the API call fails
+                    $userCompletion->completed = false;
+                    $userCompletion->save();
+                    Log::error('Failed to post score to MVP API', ['response' => $response->body()]);
+                }
+            } catch (\Exception $e) {
+                // Mark quest completion as false in case of exception
+                $userCompletion->completed = false;
+                $userCompletion->save();
+                Log::error('Error posting score to MVP API', ['error' => $e->getMessage()]);
+            }
         }
     }
 }
