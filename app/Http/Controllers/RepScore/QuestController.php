@@ -106,7 +106,6 @@ class QuestController extends Controller
             ]
         );
 
-        $stepCompletion->completed = now();
         $stepCompletion->save();
 
         $this->checkIfQuestCompleted($stepId, $userId);
