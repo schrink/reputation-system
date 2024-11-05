@@ -9,7 +9,7 @@ class QuestStepCompletion extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['quest_step_id', 'user_id', 'completed', 'proofs', 'locked_at', 'status'];
+    protected $fillable = ['quest_step_id', 'user_id', 'proofs', 'locked_at', 'status'];
 
     protected $casts = [
         'proofs' => 'array',
