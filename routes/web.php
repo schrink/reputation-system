@@ -76,7 +76,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
 
 });
 Route::domain(env('REP_DOMAIN'))->group(function () {
-    Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
+    Route::get('/fetch-svg', [HomeController::class, 'fetchSvg'])->withoutMiddleware([RedirectIfStageFrontIsEnabled::class]);
 
     Route::get('/badge/render', function (Request $request) {
         // List of allowed IP addresses, including localhost
