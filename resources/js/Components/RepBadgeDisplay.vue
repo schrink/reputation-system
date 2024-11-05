@@ -140,9 +140,10 @@ export default {
             });
         },
         drawAnimate() {
-            // console.log('Animation triggered');
             if (this.isAnimating) return;
             this.isAnimating = true;
+             console.log('Animation triggered');
+
             this.$refs.badgePreview.$nextTick(() => {
                 const badgePreview = this.$refs.badgePreview;
                 const svgElements = badgePreview.$el.querySelectorAll('svg');
