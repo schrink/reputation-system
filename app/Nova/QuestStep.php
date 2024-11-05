@@ -58,17 +58,26 @@ class QuestStep extends Resource
                 ->options(function () {
                     // Fetch options from the Verification Service API
                     try {
-                        $response = Http::get('http://your-verification-service-url/api/scripts');
+                        $response = Http::get(config('services.verification.base_url'). '/api/scripts');
                         if ($response->successful()) {
                             $scripts = $response->json();
                             // Assuming scripts are returned as an array of objects with 'name' and 'description'
-                            return collect($scripts)->pluck('name', 'name')->toArray();
+                            $fetchedOptions = collect($scripts)->pluck('name', 'name')->toArray();
+                        } else {
+                            $fetchedOptions = [];
                         }
                     } catch (\Exception $e) {
-                        // Handle exceptions or return empty array
-                        return [];
+                        $fetchedOptions = [];
                     }
-                    return [];
+
+                    // Hardcoded options
+                    $hardcodedOptions = [
+                        'developer_portal_account' => 'DevPortal Account',
+                        'dev_portal_email_verification' => 'DevPortal Email Verification',
+                    ];
+
+                    // Merge hardcoded options with fetched options
+                    return array_merge($hardcodedOptions, $fetchedOptions);
                 })
                 ->displayUsingLabels()
                 ->nullable()

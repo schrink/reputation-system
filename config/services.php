@@ -27,6 +27,10 @@ return [
         'base_url' => env('AFNS_API_BASE_URL'),
     ],
 
+    'verification' => [
+        'base_url' => env('VERIFICATION_API_BASE_URL'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
