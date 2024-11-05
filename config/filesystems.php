@@ -47,14 +47,14 @@ return [
         'badge_elements_backgrounds' => [
             'driver' => 'local',
             'root' => storage_path('app/public/badge-elements/backgrounds'),
-            'url' => env('APP_URL') . '/storage/badge-elements/backgrounds',
+            'url' => 'https://' . env('REP_DOMAIN') . '/storage/badge-elements/backgrounds',
             'visibility' => 'public',
         ],
 
         'badge_elements_figures' => [
             'driver' => 'local',
             'root' => storage_path('app/public/badge-elements/figures'),
-            'url' => env('APP_URL') . '/storage/badge-elements/figures',
+            'url' => 'https://' . env('REP_DOMAIN') . '/storage/badge-elements/figures',
             'visibility' => 'public',
         ],
 
