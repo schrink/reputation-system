@@ -97,7 +97,6 @@ class Quest extends Model implements HasMedia
             $backgroundElement = BadgeElement::find($badgeData['background_id']);
             $figureElement = BadgeElement::find($badgeData['figure_id']);
 
-            // Encode URLs individually to ensure proper format
             $backgroundUrl = $backgroundElement
                 ? Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path)
                 : '';
@@ -110,13 +109,15 @@ class Quest extends Model implements HasMedia
                 'figure_url' => $figureUrl,
             ]);
 
-            // Encode the entire JSON structure
+            // Encode the JSON and then Base64 encode it
             $badgeDataJson = json_encode($badgeData, JSON_UNESCAPED_SLASHES);
+            $badgeDataEncoded = base64_encode($badgeDataJson);
+
             $filename = uniqid() . '.png';
             $outputPath = storage_path('app/public/badges/' . $filename);
 
-            // Use the encoded JSON in the URL
-            $url = env('APP_URL') . '/badge/render?badgeData=' . urlencode($badgeDataJson);
+            // Use the Base64 encoded data in the URL
+            $url = env('APP_URL') . '/badge/render?badgeData=' . $badgeDataEncoded;
 
             Log::info("Rendering badge from URL: {$url}");
             Log::info("Attempting to save badge to: {$outputPath}");

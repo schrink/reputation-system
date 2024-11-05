@@ -20,7 +20,7 @@ class HomeController extends Controller
 
     public function fetchSvg(Request $request)
     {
-        $filePath = $request->query('url'); // Remove urldecode()
+        $filePath = $request->query('url');
 
         if (!$filePath) {
             return abort(400, 'URL parameter is missing.');

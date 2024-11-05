@@ -84,15 +84,23 @@ Route::get('/badge/render', function (Request $request) {
 //        abort(403, 'Unauthorized access.');
 //    }
 
-    $badgeDataJson = urldecode($request->query('badgeData'));
-// Remove any trailing unexpected characters (e.g., '%7')
-    $badgeDataJson = rtrim($badgeDataJson, '%7');
+    $badgeDataEncoded = $request->query('badgeData');
+
+    if (!$badgeDataEncoded) {
+        return abort(400, 'badgeData parameter is missing.');
+    }
+
+    // Decode the Base64 data
+    $badgeDataJson = base64_decode($badgeDataEncoded);
     $badgeData = json_decode($badgeDataJson, true);
 
     if (json_last_error() !== JSON_ERROR_NONE) {
         Log::error('Failed to decode badgeData JSON', ['error' => json_last_error_msg(), 'data' => $badgeDataJson]);
         $badgeData = null;
     }
+
+    // Optional: Log the badgeData for debugging
+    Log::info('Badge Data:', $badgeData ?? []);
 
     return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
 
