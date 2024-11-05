@@ -90,7 +90,7 @@ class QuestController extends Controller
             ],
             [
                 'show_on_profile' => $request->input('show_on_profile_name'),
-                'access_token' => $telegramUser['auth_date'] ?? null, // Primer - koristite odgovarajuće polje
+                'access_token' => $telegramUser['auth_date'] ?? null,
                 'refresh_token' => null,
             ]
         );
