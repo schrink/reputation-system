@@ -110,10 +110,11 @@ class QuestStep extends Resource
                         ]);
 
                         $field->addLayout('Input Fields', 'input_fields', [
-                            Textarea::make('Description')->rules('nullable')->fullWidth(),
+
 
                             Flexible::make('Screens', 'screens')
                                 ->addLayout('Screen', 'screen', [
+                                    Textarea::make('Description')->rules('nullable')->fullWidth(),
                                     Flexible::make('', 'fields')
                                         ->addLayout('Field', 'field', [
                                             Text::make('Label')->fullWidth()

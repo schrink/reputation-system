@@ -16,6 +16,7 @@
             ></span>
         </div>
 
+        <p class="text-center w-2/3 pb-4 m-auto text-slate-300">{{currentDescription}}</p>
         <!-- Display the current set of input fields in the current screen -->
         <div v-for="(field, index) in currentFields" :key="index" class="mb-4 w-5/6 m-auto">
             <component
@@ -98,6 +99,7 @@ screens.value.forEach(screen => {
 });
 
 const currentFields = computed(() => screens.value[currentScreenIndex.value].attributes.fields);
+const currentDescription = computed(() => screens.value[currentScreenIndex.value].attributes.description);
 const isLastScreen = computed(() => currentScreenIndex.value === screens.value.length - 1);
 
 const allFieldsFilled = computed(() => {
