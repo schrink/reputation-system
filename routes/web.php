@@ -85,15 +85,17 @@ Route::get('/badge/render', function (Request $request) {
 //    }
 
     $badgeDataJson = urldecode($request->query('badgeData'));
+// Remove any trailing unexpected characters (e.g., '%7')
+    $badgeDataJson = rtrim($badgeDataJson, '%7');
     $badgeData = json_decode($badgeDataJson, true);
 
-// Check if decoding was successful
     if (json_last_error() !== JSON_ERROR_NONE) {
         Log::error('Failed to decode badgeData JSON', ['error' => json_last_error_msg(), 'data' => $badgeDataJson]);
-        $badgeData = null; // or provide a default value if decoding fails
+        $badgeData = null;
     }
 
     return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
+
 })->name('rep.badge');
 
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
