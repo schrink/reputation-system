@@ -58,11 +58,13 @@ class QuestStep extends Resource
                 ->options(function () {
                     // Fetch options from the Verification Service API
                     try {
-                        $response = Http::get(config('services.verification.base_url'). '/api/scripts');
+                        $response = Http::get(config('services.verification.base_url') . '/api/scripts');
                         if ($response->successful()) {
                             $scripts = $response->json();
-                            // Assuming scripts are returned as an array of objects with 'name' and 'description'
-                            $fetchedOptions = collect($scripts)->pluck('name', 'name')->toArray();
+                            // Assuming scripts are returned as an array of script names
+                            $fetchedOptions = collect($scripts['scripts'])->mapWithKeys(function ($script) {
+                                return [$script => $script];
+                            })->toArray();
                         } else {
                             $fetchedOptions = [];
                         }
