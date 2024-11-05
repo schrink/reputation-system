@@ -59,7 +59,7 @@ export default {
             if (this.animations.mounted && typeof this[this.animations.mounted] === 'function') {
                 this[this.animations.mounted]();
             }
-        }, 500);
+        }, 200);
     },
     computed: {
         computedBadgeData() {
