@@ -255,11 +255,13 @@ class QuestController extends Controller
             'script_path' => 'required|string',
         ]);
 
+        Log::info('Request validated', ['step_id' => $request->input('step_id'), 'script_path' => $request->input('script_path')]);
 
         $stepId = $request->input('step_id');
         $scriptPath = $request->input('script_path');
 
         $scriptApiUrl = config('services.verification.base_url');
+        Log::info('Script API URL', ['url' => $scriptApiUrl]);
 
         if ($scriptPath === 'TelegramGroupVerification') {
             $user = SocialAccount::where('user_id', Auth::id())
@@ -269,15 +271,16 @@ class QuestController extends Controller
             $params['botToken'] = env('TELEGRAM_TOKEN');
             $params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
             $params['userId'] = $userId;
+            Log::info('Telegram verification parameters', $params);
         }
 
         try {
-            // Make a POST request to the verification API
+            Log::info('Making POST request to verification API', ['url' => "{$scriptApiUrl}/api/{$scriptPath}", 'params' => $params]);
             $response = Http::post("{$scriptApiUrl}/api/{$scriptPath}", $params);
 
-            // Determine success based on the API response
+            Log::info('API response received', ['response' => $response->json()]);
+
             if ($response->successful() && $response->json('success') === true) {
-                // Mark the step as completed
                 $stepCompletion = QuestStepCompletion::updateOrCreate(
                     [
                         'quest_step_id' => $stepId,
@@ -289,6 +292,8 @@ class QuestController extends Controller
                     ]
                 );
 
+                Log::info('Step marked as completed', ['stepCompletion' => $stepCompletion]);
+
                 $this->checkIfQuestCompleted($stepId, $userId);
 
                 return response()->json([
@@ -296,7 +301,6 @@ class QuestController extends Controller
                     'message' => 'Verified.',
                 ]);
             } else {
-                // Mark the step as rejected
                 $stepCompletion = QuestStepCompletion::updateOrCreate(
                     [
                         'quest_step_id' => $stepId,
@@ -307,13 +311,15 @@ class QuestController extends Controller
                     ]
                 );
 
+                Log::info('Step marked as rejected', ['stepCompletion' => $stepCompletion]);
+
                 return response()->json([
                     'status' => $stepCompletion->status,
                     'message' => 'Rejected.',
                 ]);
             }
         } catch (\Exception $e) {
-            // Handle any exceptions during the API request
+            Log::error('Exception during API request', ['error' => $e->getMessage()]);
             return redirect()->back()->withErrors('An error occurred while verifying the action.');
         }
     }
