@@ -73,38 +73,39 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
-});
 
-Route::get('/badge/render', function (Request $request) {
-    // List of allowed IP addresses, including localhost
-    $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
+    Route::get('/badge/render', function (Request $request) {
+        // List of allowed IP addresses, including localhost
+        $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
 
-    // Check if the request IP is in the allowed list
+        // Check if the request IP is in the allowed list
 //    if (!in_array($request->ip(), $allowedIps)) {
 //        abort(403, 'Unauthorized access.');
 //    }
 
-    $badgeDataEncoded = $request->query('badgeData');
+        $badgeDataEncoded = $request->query('badgeData');
 
-    if (!$badgeDataEncoded) {
-        return abort(400, 'badgeData parameter is missing.');
-    }
+        if (!$badgeDataEncoded) {
+            return abort(400, 'badgeData parameter is missing.');
+        }
 
-    // Decode the Base64 data
-    $badgeDataJson = base64_decode($badgeDataEncoded);
-    $badgeData = json_decode($badgeDataJson, true);
+        // Decode the Base64 data
+        $badgeDataJson = base64_decode($badgeDataEncoded);
+        $badgeData = json_decode($badgeDataJson, true);
 
-    if (json_last_error() !== JSON_ERROR_NONE) {
-        Log::error('Failed to decode badgeData JSON', ['error' => json_last_error_msg(), 'data' => $badgeDataJson]);
-        $badgeData = null;
-    }
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Log::error('Failed to decode badgeData JSON', ['error' => json_last_error_msg(), 'data' => $badgeDataJson]);
+            $badgeData = null;
+        }
 
-    // Optional: Log the badgeData for debugging
-    Log::info('Badge Data:', $badgeData ?? []);
+        // Optional: Log the badgeData for debugging
+        Log::info('Badge Data:', $badgeData ?? []);
 
-    return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
+        return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
 
-})->name('rep.badge');
+    })->name('rep.badge');
+});
+
 
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
 Route::post('/delegate', [FaucetController::class, 'delegate'])->name('delegate.submit');
