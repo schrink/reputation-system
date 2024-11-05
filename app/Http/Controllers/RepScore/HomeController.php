@@ -19,7 +19,7 @@ class HomeController extends Controller
 
     public function fetchSvg(Request $request)
     {
-        $filePath = $request->query('url');
+        $filePath = urldecode($request->query('url'));
 
         if (!$filePath) {
             return abort(400, 'URL parameter is missing.');
@@ -30,7 +30,7 @@ class HomeController extends Controller
             $svgResponse = Http::get($filePath);
 
             if ($svgResponse->successful()) {
-                return Response::make($svgResponse->body(), 200, [
+                return response($svgResponse->body(), 200, [
                     'Content-Type' => 'image/svg+xml',
                     'Access-Control-Allow-Origin' => '*',
                 ]);
