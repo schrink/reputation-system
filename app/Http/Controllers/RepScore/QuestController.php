@@ -81,7 +81,7 @@ class QuestController extends Controller
 
         $userId = Auth::id();
         $stepId = $request->input('step_id');
-        $socialUser = $request->input('telegram_user');
+        $socialUser = $request->input('user');
 
         $socialAccount = SocialAccount::updateOrCreate(
             [
