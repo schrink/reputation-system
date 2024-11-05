@@ -99,10 +99,10 @@ class Quest extends Model implements HasMedia
 
             // Encode URLs individually to ensure proper format
             $backgroundUrl = $backgroundElement
-                ? rawurlencode(Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path))
+                ? Storage::disk('badge_elements_backgrounds')->url($backgroundElement->file_path)
                 : '';
             $figureUrl = $figureElement
-                ? rawurlencode(Storage::disk('badge_elements_figures')->url($figureElement->file_path))
+                ? Storage::disk('badge_elements_figures')->url($figureElement->file_path)
                 : '';
 
             $badgeData = array_merge($badgeData, [
