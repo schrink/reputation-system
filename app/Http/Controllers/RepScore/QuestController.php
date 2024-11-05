@@ -256,7 +256,7 @@ class QuestController extends Controller
         ]);
 
         Log::info('Request validated', ['step_id' => $request->input('step_id'), 'script_path' => $request->input('script_path')]);
-
+        $user = Auth::user();
         $stepId = $request->input('step_id');
         $scriptPath = $request->input('script_path');
 
@@ -264,13 +264,13 @@ class QuestController extends Controller
         Log::info('Script API URL', ['url' => $scriptApiUrl]);
 
         if ($scriptPath === 'TelegramGroupVerification') {
-            $user = SocialAccount::where('user_id', Auth::id())
+            $account = SocialAccount::where('user_id', Auth::id())
                 ->where('provider', 'telegram')
                 ->firstOrFail();
-            $userId = $user->provider_id;
+
             $params['botToken'] = env('TELEGRAM_TOKEN');
             $params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
-            $params['userId'] = $userId;
+            $params['userId'] = $account->provider_id;
             Log::info('Telegram verification parameters', $params);
         }
 
@@ -284,7 +284,7 @@ class QuestController extends Controller
                 $stepCompletion = QuestStepCompletion::updateOrCreate(
                     [
                         'quest_step_id' => $stepId,
-                        'user_id' => $userId,
+                        'user_id' => $user->id,
                     ],
                     [
                         'status' => 'completed',
@@ -294,7 +294,7 @@ class QuestController extends Controller
 
                 Log::info('Step marked as completed', ['stepCompletion' => $stepCompletion]);
 
-                $this->checkIfQuestCompleted($stepId, $userId);
+                $this->checkIfQuestCompleted($stepId, $user->id);
 
                 return response()->json([
                     'status' => $stepCompletion->status,
@@ -304,7 +304,7 @@ class QuestController extends Controller
                 $stepCompletion = QuestStepCompletion::updateOrCreate(
                     [
                         'quest_step_id' => $stepId,
-                        'user_id' => $userId,
+                        'user_id' => $user->id,
                     ],
                     [
                         'status' => 'rejected',
