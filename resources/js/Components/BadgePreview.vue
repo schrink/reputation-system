@@ -32,7 +32,7 @@ export default {
         },
         textPosition: {
             type: Object,
-            default: () => ({ x: 50, y: 50 }),
+            default: () => ({x: 50, y: 50}),
         },
         figurePosition: {
             type: Number,
@@ -114,7 +114,7 @@ export default {
         async loadSvg(url, target, setWidthHeight = true) {
             try {
                 const encodedUrl = encodeURIComponent(url);
-const secureUrl = `/fetch-svg?url=${encodedUrl}`;
+                const secureUrl = `https://reputation.apexfusion.org/fetch-svg?url=${encodedUrl}`;
                 const response = await fetch(secureUrl);
                 if (response.ok) {
                     let svgContent = await response.text();
