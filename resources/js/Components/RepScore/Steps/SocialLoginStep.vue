@@ -50,6 +50,7 @@ const props = defineProps({
 });
 
 const {reputationScoreCategory} = usePage().props;
+const emit = defineEmits(['stepCompleted']);
 
 const form = useForm({
     show_on_profile_name: true,
@@ -91,6 +92,7 @@ function onTelegramAuth(user) {
     form.post('/quests/social-login', {
         onSuccess: () => {
             console.log('Success');
+             emit('stepCompleted');
         },
         onError: (errors) => {
             console.log(errors);
