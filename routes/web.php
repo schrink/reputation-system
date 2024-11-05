@@ -105,7 +105,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
 
         return Inertia::render('RepScore/BadgeRender', ['badgeData' => $badgeData]);
 
-    })->name('rep.badge');
+    })->name('rep.badge')->withoutMiddleware([RedirectIfStageFrontIsEnabled::class]);
 });
 
 
