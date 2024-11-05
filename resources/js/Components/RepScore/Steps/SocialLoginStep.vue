@@ -15,7 +15,7 @@
                           container: 'inline-block rounded-full outline-none ',
                           toggle: 'flex w-12 h-5 rounded-full relative cursor-pointer transition items-center box-content border-2 text-xs leading-none',
                           toggleOn: `justify-start text-white border-transparent`,
-                          toggleOff: 'bg-[#5F6368] border-[#5F6368] justify-end text-gray-700',
+                          toggleOff: 'bg-red-500 border-red-500 justify-end text-gray-700',
                           toggleOnDisabled: 'bg-gray-300 border-gray-300 justify-start text-gray-400 cursor-not-allowed',
                           toggleOffDisabled: 'bg-gray-200 border-gray-200 justify-end text-gray-400 cursor-not-allowed',
                           handle: 'inline-block bg-white w-5 h-5 top-0 rounded-full absolute transition-all',
@@ -26,7 +26,7 @@
                           label: 'text-center w-8 border-box whitespace-nowrap select-none',
                         }"/>
 
-                <label for="show_on_profile" class="ml-2 text-sm mt-0.5">{{form.show_on_profile_name ? 'Share your social handle with others' : 'Keep your social handle private'}}</label>
+                <label for="show_on_profile" class="ml-2 text-sm mt-2">{{form.show_on_profile_name ? 'Share your social handle with others' : 'Keep your social handle private'}}</label>
             </div>
         </div>
     </div>

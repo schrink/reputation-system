@@ -83,9 +83,9 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
         $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
 
         // Check if the request IP is in the allowed list
-//    if (!in_array($request->ip(), $allowedIps)) {
-//        abort(403, 'Unauthorized access.');
-//    }
+        if (!in_array($request->ip(), $allowedIps)) {
+            abort(403, 'Unauthorized access.');
+        }
 
         $badgeDataEncoded = $request->query('badgeData');
 
