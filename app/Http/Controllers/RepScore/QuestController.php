@@ -247,6 +247,77 @@ class QuestController extends Controller
         ]);
     }
 
+
+    public function executeAction(Request $request)
+    {
+        $request->validate([
+            'step_id' => 'required|integer',
+            'script_path' => 'required|string',
+        ]);
+
+
+        $stepId = $request->input('step_id');
+        $scriptPath = $request->input('script_path');
+
+        $scriptApiUrl = config('services.verification.base_url');
+
+        if ($scriptPath === 'TelegramGroupVerification') {
+            $user = SocialAccount::where('user_id', Auth::id())
+                ->where('provider', 'telegram')
+                ->firstOrFail();
+            $userId = $user->user_id;
+            $params['botToken'] = env('TELEGRAM_TOKEN');
+            $params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
+            $params['userId'] = $userId;
+        }
+
+        try {
+            // Make a POST request to the verification API
+            $response = Http::post("{$scriptApiUrl}/api/{$scriptPath}", $params);
+
+            // Determine success based on the API response
+            if ($response->successful() && $response->json('success') === true) {
+                // Mark the step as completed
+                $stepCompletion = QuestStepCompletion::updateOrCreate(
+                    [
+                        'quest_step_id' => $stepId,
+                        'user_id' => $userId,
+                    ],
+                    [
+                        'status' => 'completed',
+                        'completed_at' => now(),
+                    ]
+                );
+
+                $this->checkIfQuestCompleted($stepId, $userId);
+
+                return response()->json([
+                    'status' => $stepCompletion->status,
+                    'message' => 'Verified.',
+                ]);
+            } else {
+                // Mark the step as rejected
+                $stepCompletion = QuestStepCompletion::updateOrCreate(
+                    [
+                        'quest_step_id' => $stepId,
+                        'user_id' => $userId,
+                    ],
+                    [
+                        'status' => 'rejected',
+                    ]
+                );
+
+                return response()->json([
+                    'status' => $stepCompletion->status,
+                    'message' => 'Rejected.',
+                ]);
+            }
+        } catch (\Exception $e) {
+            // Handle any exceptions during the API request
+            return redirect()->back()->withErrors('An error occurred while verifying the action.');
+        }
+    }
+
     public function connectWallet(Request $request)
     {
         $this->validatePreviewMode($request);

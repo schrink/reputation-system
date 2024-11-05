@@ -189,7 +189,8 @@ class QuestStep extends Resource
 
                         $field->addLayout('Execute Action', 'execute_action', [
                             Textarea::make('Description')->rules('nullable')->fullWidth(),
-                            // Additional parameters if needed
+                            Text::make('Action Name', 'action_name')
+                                ->rules('required', 'max:255')->fullWidth(),
                         ]);
 
 
