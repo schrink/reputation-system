@@ -26,7 +26,8 @@
                           label: 'text-center w-8 border-box whitespace-nowrap select-none',
                         }"/>
 
-                <label for="show_on_profile" class="ml-2 text-sm mt-0.5">{{form.show_on_profile_name ? 'Share your social handle with others' : 'Keep your social handle private'}}</label>
+                <label for="show_on_profile"
+                       class="ml-2 text-sm mt-0.5">{{ form.show_on_profile_name ? 'Share your social handle with others' : 'Keep your social handle private' }}</label>
             </div>
         </div>
     </div>
@@ -43,6 +44,10 @@ const reputationScoreCategory = $page.props.reputationScoreCategory;
 const props = defineProps({
     step: Object
 });
+
+function onTelegramAuth(user) {
+    alert('Logged in as ' + user.first_name + ' ' + user.last_name + ' (' + user.id + (user.username ? ', @' + user.username : '') + ')');
+}
 
 const form = reactive({
     show_on_profile_name: true,
