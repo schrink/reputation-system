@@ -5,7 +5,7 @@
         <div class="flex flex-col justify-center items-center h-40">
             <div v-html="telegramWidgetHtml"></div>
 
-            <div class="justify-center flex mt-4">
+            <div class="justify-center flex mt-8">
                 <Toggle v-model="form.show_on_profile_name"
                         :style="{
                                   backgroundColor: form.show_on_profile_name ? reputationScoreCategory?.color : '#5F6368',
@@ -26,7 +26,7 @@
                           label: 'text-center w-8 border-box whitespace-nowrap select-none',
                         }"/>
 
-                <label for="show_on_profile" class="ml-2 text-sm mt-2">{{form.show_on_profile_name ? 'Share your social handle with others' : 'Keep your social handle private'}}</label>
+                <label for="show_on_profile" class="ml-2 text-sm mt-0.5">{{form.show_on_profile_name ? 'Share your social handle with others' : 'Keep your social handle private'}}</label>
             </div>
         </div>
     </div>
