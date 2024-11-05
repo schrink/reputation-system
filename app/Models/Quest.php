@@ -111,7 +111,7 @@ class Quest extends Model implements HasMedia
             ]);
 
             // Encode the entire JSON structure
-            $badgeDataJson = json_encode($badgeData);
+            $badgeDataJson = json_encode($badgeData, JSON_UNESCAPED_SLASHES);
             $filename = uniqid() . '.png';
             $outputPath = storage_path('app/public/badges/' . $filename);
 
