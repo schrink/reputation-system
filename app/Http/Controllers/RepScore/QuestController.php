@@ -353,7 +353,9 @@ class QuestController extends Controller
                     'Content-Type' => 'application/json',
                 ])->post(config('services.mvp.base_url') . '/score', $apiData);
 
-                if ($response->failed()) {
+                if ($response->successful()) {
+                    Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
+                } else {
                     // Mark quest completion as false if the API call fails
                     $userCompletion->completed = false;
                     $userCompletion->save();
