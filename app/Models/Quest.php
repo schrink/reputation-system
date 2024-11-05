@@ -117,7 +117,7 @@ class Quest extends Model implements HasMedia
             $outputPath = storage_path('app/public/badges/' . $filename);
 
             // Use the Base64 encoded data in the URL
-            $url = env('APP_URL') . '/badge/render?badgeData=' . $badgeDataEncoded;
+            $url = 'https://' . env('REP_DOMAIN') . '/badge/render?badgeData=' . $badgeDataEncoded;
 
             Log::info("Rendering badge from URL: {$url}");
             Log::info("Attempting to save badge to: {$outputPath}");
