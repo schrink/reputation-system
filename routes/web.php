@@ -76,7 +76,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
 
 Route::get('/badge/render', function (Request $request) {
     // List of allowed IP addresses, including localhost
-    $allowedIps = ['127.0.0.1', '::1']; // Add server IP if necessary
+    $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
 
     // Check if the request IP is in the allowed list
     if (!in_array($request->ip(), $allowedIps)) {
