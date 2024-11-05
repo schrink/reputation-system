@@ -124,7 +124,6 @@ class Quest extends Model implements HasMedia
                     ->windowSize(200, 200)
                     ->waitUntilNetworkIdle()
                     ->setOption('omitBackground', true)
-                    ->addChromiumArguments(['--no-sandbox', '--disable-setuid-sandbox'])
                     ->save($outputPath);
 
                 if (file_exists($outputPath)) {
