@@ -8,9 +8,12 @@ use App\Models\Quest;
 use App\Models\QuestStep;
 use App\Models\QuestStepCompletion;
 use App\Models\QuestUserCompletion;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class QuestController extends Controller
@@ -30,7 +33,6 @@ class QuestController extends Controller
                 'questActivities.reputationScoreCategory',
             ])
             ->get();
-
 
 
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
@@ -114,46 +116,61 @@ class QuestController extends Controller
             'inputs' => 'required|array',
         ]);
 
-        $scriptApiUrl = env('SCRIPT_API_URL');
-        $scriptPath = $request->input('script_path');
         $userId = Auth::id();
-
         $step = QuestStep::findOrFail($request->input('step_id'));
+        $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
+
+        // Call the external method to handle verification
+        $result = $this->handleVerification($request);
+
+        // Update the stepCompletion status based on the result
+        if ($step->validation_type === 'manual') {
+            $stepCompletion->status = 'pending';
+        } else {
+            $stepCompletion->status = $result ? 'completed' : 'rejected';
+        }
+
+        $inputs = $request->input('inputs');
+        if(isset($inputs['password'])) {
+            $inputs['password'] =  Hash::make($inputs['password']);
+        }
+
+        $stepCompletion->proofs = json_encode($inputs);
+        $stepCompletion->save();
+
+        // Check if the quest is completed
+        $this->checkIfQuestCompleted($request->input('step_id'), $userId);
+
+        return response()->json([
+            'status' => $stepCompletion->status,
+            'message' => 'Step status updated based on verification result.',
+        ]);
+    }
+
+    private function handleVerification(Request $request)
+    {
+        $scriptPath = $request->input('script_path');
+        $inputs = $request->input('inputs');
+
+        if ($scriptPath == 'developer_portal_account') {
+            // Internal check for developer portal account
+            $user = User::where('email', $inputs['email'])->first();
+            return $user && Hash::check($inputs['password'], $user->password);
+        }
+
+        // For other cases, perform the external API request
+        $scriptApiUrl = config('services.verification.base_url');
         try {
-            //            $response = Http::post("{$scriptApiUrl}/{$scriptPath}", [
-            //                'user_id' => $userId,
-            //                'step_id' => $request->input('step_id'),
-            //                'inputs' => $request->input('inputs'),
-            //            ]);
-
-            $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
-
-            if ($step->validation_type === 'manual') {
-                $stepCompletion->status = 'pending';
-            } else {
-                //            if ($response->successful() && $response->json('result') === true) {
-                //                $stepCompletion->status = 'completed';
-                //            } else {
-                //                $stepCompletion->status = 'rejected';
-                //            }
-            }
-
-            $stepCompletion->proofs = json_encode($request->input('inputs'));
-            $stepCompletion->save();
-
-            // Check if the quest is completed
-            $this->checkIfQuestCompleted($request->input('step_id'), $userId);
-
-            return response()->json([
-                'status' => $stepCompletion->status,
-                'message' => 'Step status updated based on script API response.',
+            $response = Http::post("{$scriptApiUrl}/api/{$scriptPath}", [
+                'user_id' => Auth::id(),
+                'step_id' => $request->input('step_id'),
+                'inputs' => $inputs,
             ]);
 
+            return $response->successful() && $response->json('result') === true;
         } catch (\Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Failed to communicate with the script API.',
-            ], 500);
+            Log::error('Failed to communicate with the script API', ['error' => $e->getMessage()]);
+            return false;
         }
     }
 
@@ -281,10 +298,10 @@ class QuestController extends Controller
         if ($totalSteps === $completedSteps) {
             //update MVP reputation score
             //send notification to user
-//            QuestUserCompletion::firstOrCreate(
-//                ['quest_id' => $quest->id, 'user_id' => $userId],
-//                ['completed' => true]
-//            );
+            QuestUserCompletion::firstOrCreate(
+                ['quest_id' => $quest->id, 'user_id' => $userId],
+                ['completed' => true, 'completed_at' => now()]
+            );
 
         }
     }

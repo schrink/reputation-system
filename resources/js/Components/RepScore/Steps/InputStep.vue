@@ -20,7 +20,7 @@
         <div v-for="(field, index) in currentFields" :key="index" class="mb-4 w-5/6 m-auto">
             <component
                 :is="getFieldComponent(field.attributes.type)"
-                v-model="formData[field.key]"
+                v-model="formData[field.attributes.key]"
                 :placeholder="field.attributes.label"
                 :field="field"
                 class="w-full p-2 mb-2 rounded"
@@ -64,13 +64,16 @@ import {ref, computed, inject} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
 import useCategoryColors from '@/Composables/useCategoryColors';
-const { getCategoryColors } = useCategoryColors();
+
+const {getCategoryColors} = useCategoryColors();
 
 const $page = usePage();
 const reputationScoreCategory = $page.props.reputationScoreCategory;
 
 
 import TextInput from '@/Components/RepScore/Inputs/TextInput.vue';
+import EmailInput from '@/Components/RepScore/Inputs/EmailInput.vue';
+import PasswordInput from '@/Components/RepScore/Inputs/PasswordInput.vue';
 import TextareaInput from '@/Components/RepScore/Inputs/TextareaInput.vue';
 import FileInput from '@/Components/RepScore/Inputs/FileInput.vue';
 import ImageInput from '@/Components/RepScore/Inputs/ImageInput.vue';
@@ -90,7 +93,7 @@ const formData = ref({});
 // Initialize formData with keys from all fields across screens
 screens.value.forEach(screen => {
     screen.attributes.fields.forEach(field => {
-        formData.value[field.key] = ''; // Empty initial value for each field
+        formData.value[field.attributes.key] = ''; // Empty initial value for each field
     });
 });
 
@@ -137,6 +140,10 @@ const getFieldComponent = (type) => {
     switch (type) {
         case 'text':
             return TextInput;
+        case 'email':
+            return EmailInput;
+        case 'password':
+            return PasswordInput;
         case 'textarea':
             return TextareaInput;
         case 'file':

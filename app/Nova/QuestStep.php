@@ -125,11 +125,11 @@ class QuestStep extends Resource
                                                 'textarea' => 'Textarea',
                                                 'file' => 'File',
                                                 'image' => 'Image',
-//                                        'email' => 'Email',
+                                                'email' => 'Email',
                                                 'code' => 'Code',
-
+                                                'password' => 'Password',
 //                                        'number' => 'Number',
-//                                        'password' => 'Password',
+
                                             ])->rules('required')->default('text'),
                                         ])
                                         ->fullWidth()
