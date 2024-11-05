@@ -9,6 +9,7 @@ use App\Models\QuestStep;
 use App\Models\QuestStepCompletion;
 use App\Models\QuestUserCompletion;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -24,8 +25,14 @@ class QuestController extends Controller
         $user = Auth::user();
 
         $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
-            $query->where('user_id', $user->id);
+            $query->where('user_id', $user->id)
+                ->where('completed', true);
         })
+            ->orWhereHas('userCompletions', function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->where('completed', true)
+                    ->where('completed_at', '>=', Carbon::now()->subHour());
+            })
             ->with([
                 'steps.stepCompletions' => function ($query) use ($user) {
                     $query->where('user_id', $user->id);
