@@ -310,7 +310,7 @@ class QuestController extends Controller
             );
 
             // Retrieve wallet address
-            $walletAddress = Auth::user()->afns;
+            $walletAddress = Auth::user()->wallet_address;
 
             // Calculate the total score by summing weights and applying the formula
             $scoresData = [];
