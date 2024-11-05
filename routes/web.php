@@ -70,12 +70,14 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
 
-    Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
+
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
 
 });
 Route::domain(env('REP_DOMAIN'))->group(function () {
+    Route::get('/fetch-svg', [HomeController::class, 'fetchSvg']);
+
     Route::get('/badge/render', function (Request $request) {
         // List of allowed IP addresses, including localhost
         $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
