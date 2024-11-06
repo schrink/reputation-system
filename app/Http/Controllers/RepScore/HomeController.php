@@ -18,6 +18,12 @@ class HomeController extends Controller
             'title' => 'Reputation Score',
         ]);
     }
+    
+    public function landing(){
+        return Inertia::render('RepScore/LandingPage', [
+            'title' => 'Reputation Score',
+        ]);
+    }
 
     public function fetchSvg(Request $request)
     {

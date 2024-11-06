@@ -1,0 +1,197 @@
+<script setup>
+import {Head} from '@inertiajs/vue3';
+import imageUrl from '../../../assets/rep-score/login.webp';
+import heroImageUrl from '../../../assets/landingpage/hero-image.png'
+</script>
+
+<template>
+    <Head>
+        <title>Reputation Score</title>
+    </Head>
+    <div class="bg-[#161616]">
+
+        <!-- hero -->
+        <section class='bg-landing bg-cover bg-center relative'>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+                <div class="flex items-center min-h-screen">
+                    <div class="w-1/2">
+                        <div>
+                            <h1 class="text-6xl text-left mb-[40px]">
+                                Activity brings credibility
+                            </h1>
+                            <p class="mt-8 text-white font-secondary max-w-[450px] text-2xl mb-[56px]">
+                                Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
+                            </p>
+                            <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                            >
+                                Start Building Your Reputation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute w-full h-full bottom-0 right-0 overflow-hidden">
+                    <img :src="heroImageUrl" alt="Cyberpunk Scene" class="object-cover relative mt-[80px] w-full h-full right-[-106px] bottom-0"/>
+                </div>
+            </div>
+        </section>
+        
+        <!-- section 2 -->
+        <section class='bg-lines bg-cover bg-center'>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+                <div class="flex items-center min-h-screen">
+                    <div class="w-1/2"></div>
+                    <div class="w-1/2">
+                        <div>
+                            <h3 class="text-6xl text-left">
+                                Maximize Your Potential with the Reputation Score
+                            </h3>
+                            <p class="mt-8 text-white font-secondary max-w-[450px]">
+                                The Reputation Score measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
+                            </p>
+                            <ul class="list-disc pl-5">
+                                <li>Build trust across platforms</li>
+                                <li>Unlock exclusive benefits</li>
+                                <li>Protect your privacy</li>
+                            </ul>
+                            <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                            >
+                                Start Building Your Reputation
+                            </button>
+                        </div>
+                    </div>
+                    <!-- <div class="w-1/2 flex justify-center image-container">
+                        <img :src="imageUrl" alt="Cyberpunk Scene" class="object-contain"/>
+                    </div> -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- section 3 -->
+        <section>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+                <h3 class="text-4xl text-center">How it works?</h3>
+                <div class="flex items-center min-h-screen">
+                </div>
+            </div>
+        </section>
+        
+        <!-- section 4 -->
+        <section class='bg-landing bg-cover bg-center'>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+                <div class="min-h-screen pt-[100px] pb-[180px]">
+                    <h3 class="text-4xl text-center pb-[80px]">
+                        Key Features
+                    </h3>
+
+                    <div class="grid grid-cols-12 gap-[24px]">
+                        <div class="col-span-12 md:col-span-6 lg:col-span-4 p-[32px] pb-[56px] rounded-md border border-[#2E2E2E] bg-[#161616]">
+                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g id="api_24dp_5F6368_FILL1_wght400_GRAD0_opsz24">
+                                    <path id="Vector" d="M21.9997 25.6667L18.333 22L21.9997 18.3334L25.6663 22L21.9997 25.6667ZM18.1038 14.8959L13.5205 10.3125L21.9997 1.83337L30.4788 10.3125L25.8955 14.8959L21.9997 11L18.1038 14.8959ZM10.3122 30.4792L1.83301 22L10.3122 13.5209L14.8955 18.1042L10.9997 22L14.8955 25.8959L10.3122 30.4792ZM33.6872 30.4792L29.1038 25.8959L32.9997 22L29.1038 18.1042L33.6872 13.5209L42.1663 22L33.6872 30.4792ZM21.9997 42.1667L13.5205 33.6875L18.1038 29.1042L21.9997 33L25.8955 29.1042L30.4788 33.6875L21.9997 42.1667Z" fill="#F25041"/>
+                                </g>
+                            </svg>
+                            <h4 class="my-[32px] text-2xl font-semibold">Cross-Platform Integration via API</h4>
+                            <p class='text-base'>Universal Reputation System. Seamless integration and consistent trust metrics.</p>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-4 p-[32px] pb-[56px] rounded-md border border-[#2E2E2E] bg-[#161616]">
+                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g id="award_star_24dp_5F6368_FILL1_wght400_GRAD0_opsz24 1">
+                                    <path id="Vector" d="M16.6376 29.7917L22.0001 26.5375L27.3626 29.7917L25.9418 23.6958L30.7084 19.5708L24.4293 19.0667L22.0001 13.2917L19.5709 19.0667L13.2918 19.5708L18.0584 23.6958L16.6376 29.7917ZM22.0001 42.7167L15.8584 36.6667H7.33345V28.1417L1.28345 22L7.33345 15.8583V7.33333H15.8584L22.0001 1.28333L28.1418 7.33333H36.6668V15.8583L42.7168 22L36.6668 28.1417V36.6667H28.1418L22.0001 42.7167Z" fill="#F5841F"/>
+                                </g>
+                            </svg>
+
+                            <h4 class="my-[32px] text-2xl font-semibold">Dynamic Reputation and Conditional Perks</h4>
+                            <p class='text-base'>Reputation decay and real-time benefits.</p>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-4 p-[32px] pb-[56px] rounded-md border border-[#2E2E2E] bg-[#161616]">
+                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g id="verified_user_24dp_5F6368_FILL1_wght400_GRAD0_opsz24 1">
+                                    <path id="Vector" d="M20.0747 28.5083L30.433 18.15L27.8205 15.5375L20.0747 23.2833L16.2247 19.4333L13.6122 22.0458L20.0747 28.5083ZM21.9997 40.3333C17.7525 39.2638 14.2462 36.827 11.4809 33.0229C8.71565 29.2187 7.33301 24.9944 7.33301 20.35V9.16663L21.9997 3.66663L36.6663 9.16663V20.35C36.6663 24.9944 35.2837 29.2187 32.5184 33.0229C29.7531 36.827 26.2469 39.2638 21.9997 40.3333Z" fill="#A1B3A0"/>
+                                </g>
+                            </svg>
+                            <h4 class="my-[32px] text-2xl font-semibold">Privacy-Focused Solutions</h4>
+                            <p class='text-base'>Zero-knowledge proofs for secure interactions.</p>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-4 p-[32px] pb-[56px] rounded-md border border-[#2E2E2E] bg-[#161616]">
+                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g id="view_in_ar_24dp_5F6368_FILL1_wght400_GRAD0_opsz24">
+                                    <path id="Vector" d="M20.167 35.7041L11.0003 30.4333C10.4198 30.0972 9.96908 29.6465 9.64824 29.0812C9.32741 28.5159 9.16699 27.9125 9.16699 27.2708V16.7291C9.16699 16.0875 9.32741 15.484 9.64824 14.9187C9.96908 14.3534 10.4198 13.9027 11.0003 13.5666L20.167 8.29579C20.7475 7.95968 21.3587 7.79163 22.0003 7.79163C22.642 7.79163 23.2531 7.95968 23.8337 8.29579L33.0003 13.5666C33.5809 13.9027 34.0316 14.3534 34.3524 14.9187C34.6732 15.484 34.8337 16.0875 34.8337 16.7291V27.2708C34.8337 27.9125 34.6732 28.5159 34.3524 29.0812C34.0316 29.6465 33.5809 30.0972 33.0003 30.4333L23.8337 35.7041C23.2531 36.0402 22.642 36.2083 22.0003 36.2083C21.3587 36.2083 20.7475 36.0402 20.167 35.7041ZM3.66699 12.8333V7.33329C3.66699 6.32496 4.02602 5.46176 4.74408 4.74371C5.46213 4.02565 6.32533 3.66663 7.33366 3.66663H12.8337V7.33329H7.33366V12.8333H3.66699ZM12.8337 40.3333H7.33366C6.32533 40.3333 5.46213 39.9743 4.74408 39.2562C4.02602 38.5382 3.66699 37.675 3.66699 36.6666V31.1666H7.33366V36.6666H12.8337V40.3333ZM31.167 40.3333V36.6666H36.667V31.1666H40.3337V36.6666C40.3337 37.675 39.9746 38.5382 39.2566 39.2562C38.5385 39.9743 37.6753 40.3333 36.667 40.3333H31.167ZM36.667 12.8333V7.33329H31.167V3.66663H36.667C37.6753 3.66663 38.5385 4.02565 39.2566 4.74371C39.9746 5.46176 40.3337 6.32496 40.3337 7.33329V12.8333H36.667ZM14.7587 15.6291L12.8337 16.7291V18.7916L20.167 23.0541V31.4875L22.0003 32.5416L23.8337 31.4875V23.0541L31.167 18.7916V16.7291L29.242 15.6291L22.0003 19.8916L14.7587 15.6291Z" fill="#1087C9"/>
+                                </g>
+                            </svg>
+
+                            <h4 class="my-[32px] text-2xl font-semibold">NFT and SBT-Backed Reputation</h4>
+                            <p class='text-base'>Earn digital badges and showcase achievements.</p>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-4 p-[32px] pb-[56px] rounded-md border border-[#2E2E2E] bg-[#161616]">
+                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g id="emoji_events_24dp_5F6368_FILL1_wght400_GRAD0_opsz24 1">
+                                    <path id="Vector" d="M12.8333 38.5V34.8333H20.1667V29.15C18.6694 28.8139 17.3326 28.1799 16.1562 27.2479C14.9799 26.316 14.1167 25.1472 13.5667 23.7417C11.275 23.4667 9.35764 22.466 7.81458 20.7396C6.27153 19.0132 5.5 16.9889 5.5 14.6667V12.8333C5.5 11.825 5.85903 10.9618 6.57708 10.2438C7.29514 9.52569 8.15833 9.16667 9.16667 9.16667H12.8333V5.5H31.1667V9.16667H34.8333C35.8417 9.16667 36.7049 9.52569 37.4229 10.2438C38.141 10.9618 38.5 11.825 38.5 12.8333V14.6667C38.5 16.9889 37.7285 19.0132 36.1854 20.7396C34.6424 22.466 32.725 23.4667 30.4333 23.7417C29.8833 25.1472 29.0201 26.316 27.8438 27.2479C26.6674 28.1799 25.3306 28.8139 23.8333 29.15V34.8333H31.1667V38.5H12.8333ZM12.8333 19.8V12.8333H9.16667V14.6667C9.16667 15.8278 9.50278 16.8743 10.175 17.8063C10.8472 18.7382 11.7333 19.4028 12.8333 19.8ZM31.1667 19.8C32.2667 19.4028 33.1528 18.7382 33.825 17.8063C34.4972 16.8743 34.8333 15.8278 34.8333 14.6667V12.8333H31.1667V19.8Z" fill="#077368"/>
+                                </g>
+                            </svg>
+                            <h4 class="my-[32px] text-2xl font-semibold">Seasonal Challenges and AI Insights</h4>
+                            <p class='text-base'>Participate in competitions and leverage analytics for growth.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- section 5 -->
+        <section>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+                <div class="min-h-screen">
+                    <div class="text-center pt-[100px] pb-[80px]">
+                        <h3 class="text-4xl">
+                            Categories & Roles
+                        </h3>
+                        <p class="mt-[40px] max-w-[686px] mx-auto">Choosing your role helps customize your experience, ensuring you receive quests that are more relevant to your interests and skills.</p>
+                    </div>
+                    
+
+                    <div class="grid grid-cols-12">
+                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mb-[24px] border border-[#EE4946CC] text-center bg-[#F25041]">Citizen</h4>
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
+                                <!-- TODO - add image and gradient -->
+                            </div>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
+                                <!-- TODO - add image and gradient -->
+                            </div>
+                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mt-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mb-[24px] border border-[#077368CC] text-center bg-[#077368]">Mason</h4>
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
+                                <!-- TODO - add image and gradient -->
+                            </div>
+                        </div>
+                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
+                                <!-- TODO - add image and gradient -->
+                            </div>
+                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mt-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</template>
+
+<style scoped>
+.image-container {
+    position: relative;
+}
+
+.image-container::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgb(22, 22, 22) 85%);
+}
+</style>

@@ -37,6 +37,9 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
     Route::get('/', [HomeController::class, 'index'])
         ->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
+    
+    Route::get('/landing', [HomeController::class, 'landing'])
+        ->name('rep.landing');
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::post('/link-account', [WalletLoginController::class, 'linkAccount']);
