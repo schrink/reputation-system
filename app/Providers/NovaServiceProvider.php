@@ -86,7 +86,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
 
-                MenuSection::make('Reputation System', [
+                MenuSection::make('Rep System', [
                     MenuItem::resource(ReputationScoreCategory::class),
                     MenuItem::resource(QuestActivity::class),
                     MenuItem::resource(Quest::class),
