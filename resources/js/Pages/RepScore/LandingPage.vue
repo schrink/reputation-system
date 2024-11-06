@@ -86,7 +86,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                     <div class="col-span-12 md:col-span-6 lg:col-span-3">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Choose Your Role</span>
-                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">01</span>
+                            <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">01</span>
                         </h4>
                         <p class='min-h-[50px]'>Choose between Citizen, Sentinel, Mason or Senator.</p>
                         <div class='mt-[40px] flex justify-end'>
@@ -104,7 +104,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                     <div class="col-span-12 md:col-span-6 lg:col-span-3">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Engage</span>
-                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">02</span>
+                            <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">02</span>
                         </h4>
                         <p class='min-h-[50px]'>Participate in activities that build your reputation.</p>
                         <div class='mt-[40px] flex justify-end'>
@@ -122,7 +122,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                     <div class="col-span-12 md:col-span-6 lg:col-span-3">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Earn Reputation</span>
-                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">03</span>
+                            <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">03</span>
                         </h4>
                         <p class='min-h-[50px]'>Track your progress and access rewards.</p>
                         <div class='mt-[40px] flex justify-end'>
@@ -140,7 +140,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                     <div class="col-span-12 md:col-span-6 lg:col-span-3">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Unlock Rewards</span>
-                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">04</span>
+                            <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">04</span>
                         </h4>
                         <p class='min-h-[50px]'>Enjoy benefits tied to your reputation status.</p>
                         <div class='mt-[40px] flex justify-end'>
@@ -244,10 +244,11 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                             </div>
                         </div>
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <h4 class="block md:hidden text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
                             <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
                                 <img :src="sentinelImgUrl" alt="Apex Rep System Sentinel">
                             </div>
-                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
+                            <h4 class="hidden md:block text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
                         </div>
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
                             <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#077368CC] text-center bg-[#077368]">Mason</h4>
@@ -256,10 +257,11 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                             </div>
                         </div>
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <h4 class="block md:hidden text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
                             <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
                                 <img :src="senatorImgUrl" alt="Apex Rep System Senator">
                             </div>
-                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
+                            <h4 class="hidden md:block text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
                         </div>
                     </div>
                 </div>
@@ -306,5 +308,11 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
     width: 100%;
     height: 100%;
     background: linear-gradient(to right, transparent, rgb(22, 22, 22) 85%);
+}
+
+.step-number {
+    color: transparent;
+    font-weight: 500;
+    -webkit-text-stroke: 1px rgba(161, 179, 160, 0.10);
 }
 </style>
