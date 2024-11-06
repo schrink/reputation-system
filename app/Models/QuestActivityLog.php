@@ -1,0 +1,42 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class QuestActivityLog extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'quest_id',
+        'activity_id',
+        'reputation_score_category_id',
+        'weight',
+        'points',
+        'score',
+        'weighted_score',
+        'sent_to_api_at',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function quest()
+    {
+        return $this->belongsTo(Quest::class);
+    }
+
+    public function activity()
+    {
+        return $this->belongsTo(QuestActivity::class, 'activity_id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(ReputationScoreCategory::class, 'reputation_score_category_id');
+    }
+}

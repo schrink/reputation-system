@@ -37,6 +37,11 @@ class ReputationScoreCategory extends Model implements HasMedia
         return $this->hasMany(Quest::class);
     }
 
+    public function activityLogs()
+    {
+        return $this->hasMany(QuestActivityLog::class);
+    }
+
     public function questActivities()
     {
         return $this->hasMany(QuestActivity::class);
