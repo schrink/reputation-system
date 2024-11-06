@@ -146,6 +146,8 @@ class QuestController extends Controller
 
         if ($allCorrect) {
             $this->completeStep($stepCompletion, $submittedAnswers);
+
+            $this->checkIfQuestCompleted($step->id, Auth::id());
             return response()->json([
                 'is_correct' => true,
                 'message' => 'All answers are correct, and the step is marked as completed.',
