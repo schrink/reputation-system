@@ -17,13 +17,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import {ref, computed} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
-import { usePage } from '@inertiajs/vue3';
+import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
 
 import useCategoryColors from '@/Composables/useCategoryColors';
-const { getCategoryColors } = useCategoryColors();
+
+const {getCategoryColors} = useCategoryColors();
 
 const $page = usePage();
 
@@ -36,7 +37,7 @@ const emit = defineEmits(['stepCompleted']);
 const actionExecuted = ref(false);
 const scriptParams = props.step.script_params[0];
 const currentDescription = computed(() => scriptParams.attributes.description);
-const actionName = computed(() => scriptParams.attributes.action_name); // Fetch action name
+const actionName = computed(() => scriptParams.attributes.action_name);
 
 const executeAction = async () => {
     try {

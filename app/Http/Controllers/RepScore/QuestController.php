@@ -263,13 +263,18 @@ class QuestController extends Controller
         $scriptApiUrl = config('services.verification.base_url');
         Log::info('Script API URL', ['url' => $scriptApiUrl]);
 
+        $step = QuestStep::findOrFail($stepId);
+
+        $params = [];
+        $this->extractParameters($step->script_params, $params);
+
         if ($scriptPath === 'TelegramGroupVerification') {
             $account = SocialAccount::where('user_id', Auth::id())
                 ->where('provider', 'telegram')
                 ->firstOrFail();
 
             $params['botToken'] = env('TELEGRAM_TOKEN');
-            $params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
+            //$params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
             $params['userId'] = $account->provider_id;
             Log::info('Telegram verification parameters', $params);
         }
@@ -321,6 +326,26 @@ class QuestController extends Controller
         } catch (\Exception $e) {
             Log::error('Exception during API request', ['error' => $e->getMessage()]);
             return redirect()->back()->withErrors('An error occurred while verifying the action.');
+        }
+    }
+
+    private function extractParameters(array $data, &$params)
+    {
+        // Check if 'attributes' and 'parameters' keys exist in the current level
+        if (isset($data['attributes']['parameters'])) {
+            foreach ($data['attributes']['parameters'] as $parameter) {
+                // Extract the key and value from each parameter
+                if (isset($parameter['attributes']['key']) && isset($parameter['attributes']['value'])) {
+                    $params[$parameter['attributes']['key']] = $parameter['attributes']['value'];
+                }
+            }
+        }
+
+        // Recursively check nested arrays for further parameters
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $this->extractParameters($value, $params);
+            }
         }
     }
 

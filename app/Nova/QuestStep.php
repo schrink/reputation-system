@@ -190,7 +190,16 @@ class QuestStep extends Resource
                         $field->addLayout('Execute Action', 'execute_action', [
                             Textarea::make('Description')->rules('nullable')->fullWidth(),
                             Text::make('Action Name', 'action_name')
-                                ->rules('required', 'max:255')->fullWidth(),
+                                ->rules('required', 'max:255')->fullWidth()->help('Will be on the button'),
+                            Flexible::make('Parameters', 'parameters')
+                                        ->addLayout('Field', 'field', [
+                                            Text::make('Key')->fullWidth()
+                                                ->rules('required', 'max:255'),
+                                            Text::make('Value')
+                                                ->rules('required', 'max:255')->fullWidth(),
+                                        ])
+                                        ->fullWidth()
+                                        ->button('Add Parameter')
                         ]);
 
 
