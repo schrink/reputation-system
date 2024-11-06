@@ -10,7 +10,7 @@ class TotalCitizenScore extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        $userId = $this->meta['id'] ?? null;
+        $userId = $request->id ?? null;
 
         return $this->result(
             QuestActivityLog::where('user_id', $userId)
