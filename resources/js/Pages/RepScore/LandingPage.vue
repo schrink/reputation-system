@@ -45,7 +45,6 @@ import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
         <!-- section 2 -->
         <section class='bg-lines bg-cover bg-center pt-[100px]'>
             <div class="sm:px-6 lg:px-8 text-white">
-                <!-- <div class="max-w-7xl mx-auto min-h-screen flex items-center"> -->
                 <div class="min-h-screen flex items-center">
                     <div class="w-1/2">
                         <img class="float-right max-w-[900px] mr-[0px]" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
@@ -188,6 +187,31 @@ import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
             </div>
         </section>
     </div>
+    
+    <!-- section final -->
+    <section class='bg-cover bg-center pt-[100px]'>
+        <div class="text-white">
+            <div class="min-h-screen flex items-center">
+                <div class="w-1/2">
+                    <div class='float-right max-w-[454px] mr-[30px]'>
+                        <h3 class="text-6xl text-left">
+                            Activity brings credibility
+                        </h3>
+                        <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
+                            Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
+                        </p>
+                        <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                        >
+                            Start Building Your Reputation
+                        </button>
+                    </div>
+                </div>
+                <div class="w-1/2 overflow-hidden">
+                    <img class='min-w-[900px]' :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                </div>
+            </div>
+        </div>
+    </section>
 </template>
 
 <style scoped>
