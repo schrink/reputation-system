@@ -458,13 +458,22 @@ class QuestController extends Controller
 
             $walletAddress = Auth::user()->wallet_address;
 
-            $totalPoints = 0;
             $logEntries = [];
-            $activityScores = []; // To store activity scores for QuestUserCompletion
+            $activityScores = [];
 
             foreach ($quest->questActivities as $activity) {
-                $points = (int)($activity->pivot->weight ?? 0);
-                $totalPoints += $points;
+                $currentPoints = (int)($activity->pivot->weight ?? 0);
+
+                // Sum of previous activity points
+                $previousPoints = QuestActivityLog::where('user_id', $userId)
+                    ->where('activity_id', $activity->id)
+                    ->sum('points');
+
+                // Total points for this activity
+                $totalPoints = $previousPoints + $currentPoints;
+
+                $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 2000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
+                $weightedScore = round($calculatedScore * $activity->weight, 8);
 
                 $logEntries[] = [
                     'user_id' => $userId,
@@ -472,22 +481,18 @@ class QuestController extends Controller
                     'reputation_score_category_id' => $activity->reputation_score_category_id,
                     'activity_id' => $activity->id,
                     'weight' => $activity->weight,
-                    'points' => $points,
+                    'points' => $currentPoints,
+                    'total_points' => $totalPoints,
+                    'score' => round($calculatedScore, 8),
+                    'weighted_score' => $weightedScore,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
 
                 $activityScores[] = [
                     'activity_id' => $activity->id,
-                    'points' => $points,
+                    'points' => $currentPoints,
                 ];
-            }
-
-            $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 2000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
-
-            foreach ($logEntries as &$entry) {
-                $entry['score'] = round($calculatedScore, 8);
-                $entry['weighted_score'] = round($calculatedScore * $entry['weight'], 8);
             }
 
             QuestActivityLog::insert($logEntries);
