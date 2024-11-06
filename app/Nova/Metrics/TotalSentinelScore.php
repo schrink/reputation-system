@@ -10,11 +10,11 @@ class TotalSentinelScore extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        $userId = $this->meta['userId'] ?? null;
+        $userId = $request->resourceId ?? null;
 
         return $this->result(
             QuestActivityLog::where('user_id', $userId)
-                ->where('reputation_score_category_id', 3) // Sentinel category
+                ->where('reputation_score_category_id', 3)
                 ->sum('weighted_score')
         );
     }
