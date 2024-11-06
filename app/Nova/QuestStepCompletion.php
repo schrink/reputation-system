@@ -3,6 +3,7 @@
 namespace App\Nova;
 
 use Illuminate\Http\Request;
+use Laravel\Nova\Fields\Code;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Boolean;
@@ -43,7 +44,7 @@ class QuestStepCompletion extends Resource
 
             DateTime::make('Locked At')->nullable(),
 
-            Textarea::make('Proofs')->readonly(),
+            Code::make('Proofs')->readonly(),
 //            Flexible::make('Proofs')
 //                ->addLayout('Proof', 'proof', [
 //                    Text::make('Identifier')
@@ -59,7 +60,7 @@ class QuestStepCompletion extends Resource
 
 
 
-            Boolean::make('Completed')
+
         ];
     }
 }
