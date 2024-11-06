@@ -174,4 +174,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
         return $scores;
     }
+
+    public function preferredRole()
+    {
+        return $this->belongsTo(ReputationScoreCategory::class, 'profile->preferredRole', 'id');
+    }
 }

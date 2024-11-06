@@ -14,6 +14,7 @@ use App\Nova\QuestStep;
 use App\Nova\QuestStepCompletion;
 use App\Nova\QuestUserCompletion;
 use App\Nova\ReputationScoreCategory;
+use App\Nova\ReputationUser;
 use App\Nova\Service;
 use App\Nova\App;
 use App\Nova\AppCategory;
@@ -97,6 +98,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestStepCompletion::class),
                     MenuItem::resource(BadgeElement::class),
                     MenuItem::resource(QuestActivityLog::class),
+                    MenuItem::resource(ReputationUser::class),
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
