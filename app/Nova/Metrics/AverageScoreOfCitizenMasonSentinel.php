@@ -36,6 +36,20 @@ class AverageScoreOfCitizenMasonSentinel extends Value
         return $this->result(number_format($averageScore, 8));
     }
 
+    public function ranges()
+    {
+        return [
+            30 => '30 Days',
+            60 => '60 Days',
+            365 => '365 Days',
+            'TODAY' => 'Today',
+            'YESTERDAY' => 'Yesterday',
+            'MTD' => 'Month To Date',
+            'QTD' => 'Quarter To Date',
+            'YTD' => 'Year To Date',
+        ];
+    }
+
     public function name()
     {
         return 'Total Score';
