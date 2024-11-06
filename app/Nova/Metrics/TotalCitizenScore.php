@@ -2,7 +2,6 @@
 
 namespace App\Nova\Metrics;
 
-use Illuminate\Support\Facades\Log;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use App\Models\QuestActivityLog;
@@ -11,8 +10,7 @@ class TotalCitizenScore extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        Log::info('Nova request', ['request' => $request->all()]);
-        $userId = $request->id ?? null;
+        $userId = $request->resourceId ?? null;
 
         return $this->result(
             QuestActivityLog::where('user_id', $userId)
