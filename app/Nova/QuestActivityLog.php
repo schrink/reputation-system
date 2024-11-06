@@ -1,8 +1,10 @@
 <?php
 namespace App\Nova;
 
-use App\Models\ReputationScoreCategory;
-use App\Models\User;
+use App\Nova\Quest;
+use App\Nova\User;
+use App\Nova\ReputationScoreCategory;
+use App\Nova\QuestActivity;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\Text;
