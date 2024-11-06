@@ -12,6 +12,8 @@ import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
 
 // steps (how it works) images
 import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
+import engage from '../../../assets/landingpage/steps/engage.png'
+import earnReputation from '../../../assets/landingpage/steps/earnReputation.png'
 </script>
 
 <template>
@@ -71,9 +73,6 @@ import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
                             </button>
                         </div>
                     </div>
-                    <!-- <div class="w-1/2 flex justify-center image-container">
-                        <img :src="imageUrl" alt="Cyberpunk Scene" class="object-contain"/>
-                    </div> -->
                 </div>
             </div>
         </section>
@@ -98,7 +97,7 @@ import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
                             </svg>
                         </div>
                         <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
-                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                            <img class='w-full h-[238px] object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
                         </div>
                     </div>
                     <!-- element 2 -->
@@ -116,7 +115,7 @@ import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
                             </svg>
                         </div>
                         <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
-                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                            <img class='w-full h-[238px] object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
                         </div>
                     </div>
                     <!-- element 3 -->
@@ -134,7 +133,7 @@ import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
                             </svg>
                         </div>
                         <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
-                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                            <img class='w-full h-[238px] object-contain' :src="earnReputation" alt="Apex Res System Wallet Connect">
                         </div>
                     </div>
                     <!-- element 1 -->
@@ -152,9 +151,14 @@ import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
                             </svg>
                         </div>
                         <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
-                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                            <img class='w-full h-[238px] object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
                         </div>
                     </div>
+                </div>
+                <div class='text-center'>
+                    <button class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase">
+                            Start Building Your Reputation
+                    </button>
                 </div>
             </div>
         </section>
