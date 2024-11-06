@@ -153,6 +153,7 @@ class DashboardController extends Controller
             ->values(); // Reset keys for a clean array output
 
         $userCountPerRole = DB::table('users')
+            ->whereNotNull('afns')
             ->select(DB::raw("profile->>'$.preferredRole' as preferred_role"), DB::raw("COUNT(*) as user_count"))
             ->groupBy('preferred_role')
             ->get()
