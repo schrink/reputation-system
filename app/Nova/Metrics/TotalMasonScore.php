@@ -10,7 +10,14 @@ class TotalMasonScore extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        return $this->sum($request, QuestActivityLog::where('reputation_score_category_id', 2), 'weighted_score');
+
+        $userId = $this->meta['userId'] ?? null;
+
+        return $this->result(
+            QuestActivityLog::where('user_id', $userId)
+                ->where('reputation_score_category_id', 2)
+                ->sum('weighted_score')
+        );
     }
 
     public function name()

@@ -10,14 +10,27 @@ class AverageScoreOfCitizenMasonSentinel extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        $averageScore = QuestActivityLog::whereIn('reputation_score_category_id', [1, 2, 3])
-            ->avg('weighted_score');
+        $userId = $this->meta['userId'] ?? null;
 
-        return $this->result(round($averageScore, 8));
+        // Get the total weighted scores for Citizen, Mason, and Sentinel categories
+        $totalScore = QuestActivityLog::where('user_id', $userId)
+            ->whereIn('reputation_score_category_id', [1, 2, 3]) // Citizen, Mason, Sentinel categories
+            ->sum('weighted_score');
+
+        // Get the count of these categories for averaging
+        $categoryCount = QuestActivityLog::where('user_id', $userId)
+            ->whereIn('reputation_score_category_id', [1, 2, 3])
+            ->distinct('reputation_score_category_id')
+            ->count();
+
+        // Calculate the average by dividing the total score by the count of categories
+        $averageScore = $categoryCount > 0 ? $totalScore / $categoryCount : 0;
+
+        return $this->result(number_format($averageScore, 8));
     }
 
     public function name()
     {
-        return 'Average Score of Citizen, Mason, and Sentinel';
+        return 'Total Score';
     }
 }

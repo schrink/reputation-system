@@ -100,10 +100,10 @@ class User extends Resource
     public function cards(NovaRequest $request)
     {
         return [
-            new TotalCitizenScore(),
-            new TotalMasonScore(),
-            new TotalSentinelScore(),
-            new AverageScoreOfCitizenMasonSentinel(),
+            (new TotalCitizenScore)->onlyOnDetail()->withMeta(['userId' => $this->id]),
+            (new TotalMasonScore)->onlyOnDetail()->withMeta(['userId' => $this->id]),
+            (new TotalSentinelScore)->onlyOnDetail()->withMeta(['userId' => $this->id]),
+            (new AverageScoreOfCitizenMasonSentinel)->onlyOnDetail()->withMeta(['userId' => $this->id]),
         ];
     }
 
