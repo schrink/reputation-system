@@ -8,6 +8,7 @@ use App\Nova\BadgeElement;
 use App\Nova\Quest;
 use App\Nova\QuestActivity;
 
+use App\Nova\QuestActivityLog;
 use App\Nova\QuestLabel;
 use App\Nova\QuestStep;
 use App\Nova\QuestStepCompletion;
@@ -95,6 +96,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestUserCompletion::class),
                     MenuItem::resource(QuestStepCompletion::class),
                     MenuItem::resource(BadgeElement::class),
+                    MenuItem::resource(QuestActivityLog::class),
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
