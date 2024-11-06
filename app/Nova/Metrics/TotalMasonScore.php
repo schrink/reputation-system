@@ -2,22 +2,34 @@
 
 namespace App\Nova\Metrics;
 
+use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class TotalMasonScore extends Value
 {
-    public function calculate(NovaRequest $request)
+     public function calculate(NovaRequest $request)
     {
-
         $userId = $request->resourceId ?? null;
 
-        return $this->result(
-            QuestActivityLog::where('user_id', $userId)
-                ->where('reputation_score_category_id', 2)
-                ->sum('weighted_score') ?: 1
-        );
+        $activities = QuestActivity::where('reputation_score_category_id', 2)
+            ->get();
+        $totalScore = 0;
+        $activityCount = $activities->count();
+
+        foreach ($activities as $activity) {
+            $latestLog = QuestActivityLog::where('user_id', $userId)
+                ->where('activity_id', $activity->id)
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $totalScore += $latestLog ? $latestLog->weighted_score : 1;
+        }
+
+        $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
+
+        return $this->result($averageScore);
     }
 
     public function ranges()

@@ -2,6 +2,7 @@
 
 namespace App\Nova\Metrics;
 
+use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Http\Requests\NovaRequest;
@@ -12,28 +13,36 @@ class AverageScoreOfCitizenMasonSentinel extends Value
     {
         $userId = $request->resourceId ?? null;
 
-        // Identifikatori za Citizen, Mason i Sentinel kategorije
+        // Identifiers for Citizen, Mason, and Sentinel categories
         $categories = [1, 2, 3];
 
-        // Inicijalizujemo totalScore i brojanje kategorija
+        // Initialize totalScore and category count
         $totalScore = 0;
         $categoryCount = 0;
 
         foreach ($categories as $categoryId) {
-            // Izračunavamo ukupni score za datu kategoriju
-            $categoryScore = QuestActivityLog::where('user_id', $userId)
-                ->where('reputation_score_category_id', $categoryId)
-                ->sum('weighted_score');
+            $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
+            $categoryTotalScore = 0;
+            $activityCount = $activities->count();
 
-            // Ako je score za kategoriju 0, postavi ga na 1
-            $totalScore += $categoryScore > 0 ? $categoryScore : 1;
+            foreach ($activities as $activity) {
+                $latestLog = QuestActivityLog::where('user_id', $userId)
+                    ->where('activity_id', $activity->id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+
+                $categoryTotalScore += $latestLog ? $latestLog->weighted_score : 1;
+            }
+
+            $categoryAverageScore = $activityCount > 0 ? $categoryTotalScore / $activityCount : 1;
+            $totalScore += $categoryAverageScore;
             $categoryCount++;
         }
 
-        // Prosek se izračunava deljenjem ukupnog score-a sa brojem kategorija
-        $averageScore = $categoryCount > 0 ? $totalScore / $categoryCount : 0;
+        // Calculate the overall average score by dividing the total score by the number of categories
+        $overallAverageScore = $categoryCount > 0 ? $totalScore / $categoryCount : 0;
 
-        return $this->result(number_format($averageScore, 8));
+        return $this->result(number_format($overallAverageScore, 8));
     }
 
     public function ranges()
