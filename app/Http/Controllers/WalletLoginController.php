@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+
 use Faker\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

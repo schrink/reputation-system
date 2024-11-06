@@ -17,6 +17,7 @@
         "codezero/laravel-stagefront": "^2.7",
         "ebess/advanced-nova-media-library": "^4.2",
         "enshrined/svg-sanitize": "^0.20.0",
+        "fakerphp/faker": "^1.23",
         "hal8/badgebuilder": "@dev",
         "imnpc/nest-tool": "dev-master",
         "inertiajs/inertia-laravel": "^1.0",
@@ -59,7 +60,6 @@
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.14",
-        "fakerphp/faker": "^1.23",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
