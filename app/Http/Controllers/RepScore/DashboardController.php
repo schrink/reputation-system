@@ -60,8 +60,8 @@ class DashboardController extends Controller
             $questsForDay = $questsByDay->get($date, collect());
 
             $questsByDayData[$i] = [
-                'value' => $questsForDay->whereNull('completed_at')->count(),
-                'completed' => $questsForDay->whereNotNull('completed_at')->count(),
+                'value' => $questsForDay->whereNotNull('completed_at')->count(),
+                'completed' => $questsForDay->whereNull('completed_at')->count(),
             ];
         }
 

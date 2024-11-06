@@ -68,7 +68,7 @@ const props = defineProps({
             </div>
 
             <div>
-                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :data="questsByDay"
+                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :chartData="questsByDay"
                                        :color="preferredCategory.color"/>
                 <div v-else
                      class="h-[200px] m-6 border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
