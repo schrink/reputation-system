@@ -456,6 +456,15 @@ class QuestController extends Controller
                 ['completed' => true, 'completed_at' => now(), 'scores' => json_encode([])]
             );
 
+            $stepCompletions = QuestStepCompletion::where('user_id', $userId)
+                ->whereIn('quest_step_id', $quest->steps->pluck('id'))
+                ->get();
+
+            foreach ($stepCompletions as $stepCompletion) {
+                $stepCompletion->quest_completion_id = $userCompletion->id;
+                $stepCompletion->save();
+            }
+
             $walletAddress = Auth::user()->wallet_address;
 
             $logEntries = [];
