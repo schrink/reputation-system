@@ -81,9 +81,9 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
         <section>
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen">
                 <h3 class="text-4xl text-center">How it works?</h3>
-                <div class="mt-[136px] grid grid-cols-12 gap-[24px]">
+                <div class="grid grid-cols-12 gap-[24px]">
                     <!-- element 1 -->
-                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3 mt-[136px]">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Choose Your Role</span>
                             <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">01</span>
@@ -101,7 +101,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                         </div>
                     </div>
                     <!-- element 2 -->
-                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3 mt-[136px]">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Engage</span>
                             <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">02</span>
@@ -119,7 +119,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                         </div>
                     </div>
                     <!-- element 3 -->
-                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3 mt-[136px]">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Earn Reputation</span>
                             <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">03</span>
@@ -137,7 +137,7 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                         </div>
                     </div>
                     <!-- element 1 -->
-                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3 mt-[136px]">
                         <h4 class="relative">
                             <span class="text-2xl font-bold">Unlock Rewards</span>
                             <span class="step-number absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] text-semibold leading-[100px]">04</span>
