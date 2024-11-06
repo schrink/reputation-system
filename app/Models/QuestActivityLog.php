@@ -15,6 +15,7 @@ class QuestActivityLog extends Model
         'reputation_score_category_id',
         'weight',
         'points',
+        'total_points',
         'score',
         'weighted_score',
         'sent_to_api_at',
