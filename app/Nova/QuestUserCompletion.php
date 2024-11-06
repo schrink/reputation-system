@@ -3,7 +3,7 @@
 
 namespace App\Nova;
 
-use DateTime;
+use Laravel\Nova\Fields\DateTime;
 use Illuminate\Http\Request;
 use Laravel\Nova\Fields\Code;
 use Laravel\Nova\Fields\ID;
@@ -39,7 +39,7 @@ class QuestUserCompletion extends Resource
 
             Code::make('Scores')->json(),
 
-            //HasMany::make('Step Completions', 'stepCompletions', QuestStepCompletion::class),
+            HasMany::make('Step Completions', 'stepCompletions', QuestStepCompletion::class),
         ];
     }
 }
