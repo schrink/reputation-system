@@ -18,6 +18,12 @@ class QuestUserCompletion extends Resource
 
     public static $title = 'id';
 
+
+      public static function label()
+    {
+        return "Quest Completions";
+    }
+
     public function fields(Request $request)
     {
         return [

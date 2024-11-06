@@ -16,6 +16,10 @@ class QuestActivityLog extends Resource
 {
     public static $model = \App\Models\QuestActivityLog::class;
 
+      public static function label()
+    {
+        return "Score Logs";
+    }
     public function fields(Request $request)
     {
         return [

@@ -19,6 +19,10 @@ class QuestStepCompletion extends Resource
 
     public static $title = 'id';
 
+      public static function label()
+    {
+        return "Step Completions";
+    }
     public function fields(Request $request)
     {
         return [

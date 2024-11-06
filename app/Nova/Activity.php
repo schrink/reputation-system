@@ -37,7 +37,7 @@ class Activity extends Resource
 
     public static function label()
     {
-        return 'Quest Activity Score';
+        return 'Scores';
     }
 
     /**
