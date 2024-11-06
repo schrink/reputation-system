@@ -158,7 +158,7 @@ class DashboardController extends Controller
             ->groupBy('preferred_role')
             ->get()
             ->pluck('user_count', 'preferred_role');
-        $userCount = User::count();
+        $userCount = User::whereNotNull('afns')->count();
 
         $categories = ReputationScoreCategory::all();
 
