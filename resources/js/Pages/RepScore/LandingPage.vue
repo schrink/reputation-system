@@ -9,6 +9,9 @@ import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
 import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
 import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
 import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
+
+// steps (how it works) images
+import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
 </script>
 
 <template>
@@ -77,9 +80,81 @@ import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
         
         <!-- section 3 -->
         <section>
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px]">
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen">
                 <h3 class="text-4xl text-center">How it works?</h3>
-                <div class="flex items-center min-h-screen">
+                <div class="mt-[136px] grid grid-cols-12 gap-[24px]">
+                    <!-- element 1 -->
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                        <h4 class="relative">
+                            <span class="text-2xl font-bold">Choose Your Role</span>
+                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">01</span>
+                        </h4>
+                        <p class='min-h-[50px]'>Choose between Citizen, Sentinel, Mason or Senator.</p>
+                        <div class='mt-[40px] flex justify-end'>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="132" height="21" viewBox="0 0 132 21" fill="none">
+                                <path d="M0 10.357L131.001 10.357" stroke="white" stroke-opacity="0.1" stroke-width="0.863095"/>
+                                <path d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z" fill="white" fill-opacity="0.1"/>
+                                <path d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z" fill="white" fill-opacity="0.6"/>
+                            </svg>
+                        </div>
+                        <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
+                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                        </div>
+                    </div>
+                    <!-- element 2 -->
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                        <h4 class="relative">
+                            <span class="text-2xl font-bold">Engage</span>
+                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">02</span>
+                        </h4>
+                        <p class='min-h-[50px]'>Participate in activities that build your reputation.</p>
+                        <div class='mt-[40px] flex justify-end'>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="132" height="21" viewBox="0 0 132 21" fill="none">
+                                <path d="M0 10.357L131.001 10.357" stroke="white" stroke-opacity="0.1" stroke-width="0.863095"/>
+                                <path d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z" fill="white" fill-opacity="0.1"/>
+                                <path d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z" fill="white" fill-opacity="0.6"/>
+                            </svg>
+                        </div>
+                        <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
+                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                        </div>
+                    </div>
+                    <!-- element 3 -->
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                        <h4 class="relative">
+                            <span class="text-2xl font-bold">Earn Reputation</span>
+                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">03</span>
+                        </h4>
+                        <p class='min-h-[50px]'>Track your progress and access rewards.</p>
+                        <div class='mt-[40px] flex justify-end'>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="132" height="21" viewBox="0 0 132 21" fill="none">
+                                <path d="M0 10.357L131.001 10.357" stroke="white" stroke-opacity="0.1" stroke-width="0.863095"/>
+                                <path d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z" fill="white" fill-opacity="0.1"/>
+                                <path d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z" fill="white" fill-opacity="0.6"/>
+                            </svg>
+                        </div>
+                        <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
+                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                        </div>
+                    </div>
+                    <!-- element 1 -->
+                    <div class="col-span-12 md:col-span-6 lg:col-span-3">
+                        <h4 class="relative">
+                            <span class="text-2xl font-bold">Unlock Rewards</span>
+                            <span class="absolute bottom-[-20px] font-secondary leading-none left-[-50px] text-[120px] opacity-10 text-semibold leading-[100px]">04</span>
+                        </h4>
+                        <p class='min-h-[50px]'>Enjoy benefits tied to your reputation status.</p>
+                        <div class='mt-[40px] flex justify-end'>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="132" height="21" viewBox="0 0 132 21" fill="none">
+                                <path d="M0 10.357L131.001 10.357" stroke="white" stroke-opacity="0.1" stroke-width="0.863095"/>
+                                <path d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z" fill="white" fill-opacity="0.1"/>
+                                <path d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z" fill="white" fill-opacity="0.6"/>
+                            </svg>
+                        </div>
+                        <div class='mt-[64px] rounded-md bg-[#262626] bg-opacity-70 w-full px-6 py-7'>
+                            <img class='w-full object-contain' :src="connectWallet" alt="Apex Res System Wallet Connect">
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
