@@ -54,7 +54,7 @@ class ReputationUser extends Resource
      */
     public function fields(NovaRequest $request)
     {
-         return [
+        return [
             ID::make()->sortable(),
 
 
@@ -62,15 +62,15 @@ class ReputationUser extends Resource
                 ->sortable()
                 ->rules('required', 'max:255'),
 
-             Text::make('Afns')
+            Text::make('Afns')
                 ->sortable()
                 ->rules('required', 'max:255'),
 
-             Text::make('Wallet', 'wallet_address')
+            Text::make('Wallet', 'wallet_address')
                 ->sortable()
                 ->rules('required', 'max:255'),
 
-             Code::make('Profile')->json(),
+            Code::make('Profile')->json(),
 
             Text::make('Email')
                 ->sortable()
@@ -78,7 +78,7 @@ class ReputationUser extends Resource
                 ->creationRules('unique:users,email')
                 ->updateRules('unique:users,email,{{resourceId}}'),
 
-             BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
+            BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
                 ->displayUsing(function ($role) {
                     return $role ? $role->name : 'None'; // Customize as needed
                 })
@@ -102,6 +102,17 @@ class ReputationUser extends Resource
             (new TotalSentinelScore)->onlyOnDetail()->withMeta(['userId' => $this->id]),
             (new AverageScoreOfCitizenMasonSentinel)->onlyOnDetail()->withMeta(['userId' => $this->id]),
         ];
+    }
+
+    public function newQuery()
+    {
+        $query = parent::newQuery();
+
+        $query = $query->where([
+            ['afns', '!=', null],
+        ]);
+
+        return $query;
     }
 
     /**
