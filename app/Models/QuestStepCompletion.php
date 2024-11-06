@@ -21,6 +21,12 @@ class QuestStepCompletion extends Model
         return $this->belongsTo(QuestStep::class);
     }
 
+
+    public function getQuestTitleAttribute()
+    {
+        return $this->questStep ? $this->questStep->quest->name ?? 'N/A' : 'N/A';
+    }
+
 //    public function questUserCompletion()
 //    {
 //        return $this->belongsTo(QuestUserCompletion::class);

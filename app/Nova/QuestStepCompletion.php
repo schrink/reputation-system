@@ -36,10 +36,9 @@ class QuestStepCompletion extends Resource
                 }),
 
             // Display Quest related to the Quest Step
-            BelongsTo::make('Quest', 'quest', Quest::class)
-                ->displayUsing(function ($quest) {
-                    return $quest ? $quest->title : 'N/A';
-                }),
+            Text::make('Quest', 'quest_title')
+            ->hideWhenCreating()->hideWhenUpdating(),
+
             BelongsTo::make('User'),
 
             Select::make('Status')
