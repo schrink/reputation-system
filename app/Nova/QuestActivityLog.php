@@ -22,7 +22,7 @@ class QuestActivityLog extends Resource
             ID::make()->sortable(),
             BelongsTo::make('User', 'user', User::class),
             BelongsTo::make('Quest', 'quest', Quest::class),
-            BelongsTo::make('Reputation Score Category', 'reputationScoreCategory', ReputationScoreCategory::class),
+            BelongsTo::make('Reputation Score Category', 'category', ReputationScoreCategory::class),
             BelongsTo::make('Activity', 'activity', QuestActivity::class),
             Number::make('Points')->step(1)->sortable(),
             Number::make('Score')->step(0.00000001)->sortable(),
