@@ -2,6 +2,13 @@
 import {Head} from '@inertiajs/vue3';
 import imageUrl from '../../../assets/rep-score/login.webp';
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
+import macbookDemo from '../../../assets/landingpage/macbook.png'
+
+// role images
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
 </script>
 
 <template>
@@ -36,24 +43,27 @@ import heroImageUrl from '../../../assets/landingpage/hero-image.png'
         </section>
         
         <!-- section 2 -->
-        <section class='bg-lines bg-cover bg-center'>
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
-                <div class="flex items-center min-h-screen">
-                    <div class="w-1/2"></div>
+        <section class='bg-lines bg-cover bg-center pt-[100px]'>
+            <div class="sm:px-6 lg:px-8 text-white">
+                <!-- <div class="max-w-7xl mx-auto min-h-screen flex items-center"> -->
+                <div class="min-h-screen flex items-center">
                     <div class="w-1/2">
-                        <div>
-                            <h3 class="text-6xl text-left">
+                        <img class="float-right max-w-[900px] mr-[0px]" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                    </div>
+                    <div class="w-1/2">
+                        <div class='max-w-[454px] ml-[30px]'>
+                            <h3 class="text-4xl text-left">
                                 Maximize Your Potential with the Reputation Score
                             </h3>
-                            <p class="mt-8 text-white font-secondary max-w-[450px]">
+                            <p class="mt-8 text-white font-secondary mt-[32px]">
                                 The Reputation Score measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
                             </p>
-                            <ul class="list-disc pl-5">
+                            <ul class="list-disc pl-5 mt-[40px]">
                                 <li>Build trust across platforms</li>
                                 <li>Unlock exclusive benefits</li>
                                 <li>Protect your privacy</li>
                             </ul>
-                            <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                            <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
                             >
                                 Start Building Your Reputation
                             </button>
@@ -68,7 +78,7 @@ import heroImageUrl from '../../../assets/landingpage/hero-image.png'
         
         <!-- section 3 -->
         <section>
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px]">
                 <h3 class="text-4xl text-center">How it works?</h3>
                 <div class="flex items-center min-h-screen">
                 </div>
@@ -150,28 +160,28 @@ import heroImageUrl from '../../../assets/landingpage/hero-image.png'
 
                     <div class="grid grid-cols-12">
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mb-[24px] border border-[#EE4946CC] text-center bg-[#F25041]">Citizen</h4>
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
-                                <!-- TODO - add image and gradient -->
+                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#EE4946CC] text-center bg-[#F25041]">Citizen</h4>
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
+                                <img :src="citizenImgUrl" alt="Apex Rep System Citizen">
                             </div>
                         </div>
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
-                                <!-- TODO - add image and gradient -->
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
+                                <img :src="sentinelImgUrl" alt="Apex Rep System Sentinel">
                             </div>
-                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mt-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
+                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
                         </div>
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mb-[24px] border border-[#077368CC] text-center bg-[#077368]">Mason</h4>
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
-                                <!-- TODO - add image and gradient -->
+                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#077368CC] text-center bg-[#077368]">Mason</h4>
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
+                                <img :src="masonImgUrl" alt="Apex Rep System Mason">
                             </div>
                         </div>
                         <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] h-[261px]">
-                                <!-- TODO - add image and gradient -->
+                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
+                                <img :src="senatorImgUrl" alt="Apex Rep System Senator">
                             </div>
-                            <h4 class="text-2xl font-medium rounded-sm py-[36px] mt-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
+                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
                         </div>
                     </div>
                 </div>
