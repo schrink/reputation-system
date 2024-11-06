@@ -22,7 +22,7 @@ import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
                 <div class="flex items-center min-h-screen">
                     <div class="w-1/2">
-                        <div>
+                        <div class='relative z-10'>
                             <h1 class="text-6xl text-left mb-[40px]">
                                 Activity brings credibility
                             </h1>
