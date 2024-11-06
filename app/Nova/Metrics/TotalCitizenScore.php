@@ -2,6 +2,7 @@
 
 namespace App\Nova\Metrics;
 
+use App\Models\QuestActivity;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use App\Models\QuestActivityLog;
@@ -12,11 +13,23 @@ class TotalCitizenScore extends Value
     {
         $userId = $request->resourceId ?? null;
 
-        return $this->result(
-            QuestActivityLog::where('user_id', $userId)
-                ->where('reputation_score_category_id', 1)
-                ->sum('weighted_score') ?: 1
-        );
+        $activities = QuestActivity::where('reputation_score_category_id', 1)
+            ->get();
+        $totalScore = 0;
+        $activityCount = $activities->count();
+
+        foreach ($activities as $activity) {
+            $latestLog = QuestActivityLog::where('user_id', $userId)
+                ->where('activity_id', $activity->id)
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $totalScore += $latestLog ? $latestLog->weighted_score : 1;
+        }
+
+        $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
+
+        return $this->result($averageScore);
     }
 
     public function ranges()
