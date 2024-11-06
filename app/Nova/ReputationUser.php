@@ -104,9 +104,8 @@ class ReputationUser extends Resource
         ];
     }
 
-    public function newQuery()
+    public static function indexQuery(NovaRequest $request, $query)
     {
-        $query = parent::newQuery();
 
         $query = $query->where([
             ['afns', '!=', null],
@@ -114,6 +113,7 @@ class ReputationUser extends Resource
 
         return $query;
     }
+
 
     /**
      * Get the filters available for the resource.
