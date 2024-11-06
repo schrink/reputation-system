@@ -38,7 +38,7 @@ class QuestController extends Controller
             })
             ->with([
                 'steps.stepCompletions' => function ($query) use ($user) {
-                    $query->where('user_id', $user->id)->orderBy('steps_order', 'asc');
+                    $query->where('user_id', $user->id)->orderBy('sort_order', 'asc');
                 },
                 'questActivities.reputationScoreCategory',
             ])
