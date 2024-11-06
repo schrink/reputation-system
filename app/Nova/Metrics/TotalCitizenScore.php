@@ -15,7 +15,7 @@ class TotalCitizenScore extends Value
         return $this->result(
             QuestActivityLog::where('user_id', $userId)
                 ->where('reputation_score_category_id', 1)
-                ->sum('weighted_score') ?? 1
+                ->sum('weighted_score') ?: 1
         );
     }
 
