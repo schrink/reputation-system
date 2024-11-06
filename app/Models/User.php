@@ -175,7 +175,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $scores;
     }
 
-    public function preferredRoleCategory()
+    public function preferredRole()
     {
         // Retrieve the preferred role ID from the JSON field
         $roleId = $this->profile['preferredRole'] ?? null;
