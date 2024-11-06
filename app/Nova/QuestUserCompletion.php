@@ -11,7 +11,6 @@ use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\HasMany;
-
 class QuestUserCompletion extends Resource
 {
     public static $model = \App\Models\QuestUserCompletion::class;

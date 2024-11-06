@@ -28,6 +28,6 @@ class QuestUserCompletion extends Model
 
     public function stepCompletions()
     {
-        return $this->hasMany(QuestStepCompletion::class);
+        return $this->hasMany(QuestStepCompletion::class, 'quest_completion_id');
     }
 }
