@@ -37,8 +37,11 @@ class QuestController extends Controller
                     ->where('completed_at', '>=', Carbon::now()->subHour());
             })
             ->with([
+                'steps' => function ($query) {
+                    $query->orderBy('sort_order', 'asc');
+                },
                 'steps.stepCompletions' => function ($query) use ($user) {
-                    $query->where('user_id', $user->id)->orderBy('sort_order', 'asc');
+                    $query->where('user_id', $user->id);
                 },
                 'questActivities.reputationScoreCategory',
             ])
