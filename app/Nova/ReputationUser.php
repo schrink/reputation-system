@@ -64,7 +64,11 @@ class ReputationUser extends Resource
 
             Text::make('Afns')
                 ->sortable()
-                ->rules('required', 'max:255'),
+                ->rules('required', 'max:255')->onlyOnForms(),
+
+            Text::make('Afns', function () {
+                return $this->afns . ".apex";
+            })->hideWhenCreating()->hideWhenUpdating(),
 
             Text::make('Wallet', 'wallet_address')
                 ->sortable()
