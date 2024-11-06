@@ -80,7 +80,7 @@ class ReputationUser extends Resource
 
             BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
                 ->displayUsing(function ($role) {
-                    return $role ? $role->name : 'None'; // Customize as needed
+                    return $role ? $role->name : 'None';
                 })
                 ->nullable(),
 

@@ -175,9 +175,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $scores;
     }
 
-    public function getPreferredRoleAttribute()
+    public function preferredRoleCategory()
     {
+        // Retrieve the preferred role ID from the JSON field
         $roleId = $this->profile['preferredRole'] ?? null;
-        return $roleId ? ReputationScoreCategory::find($roleId) : null;
+
+        // Create a query to link to the ReputationScoreCategory model
+        return $this->belongsTo(ReputationScoreCategory::class, 'id', 'id')->where('id', $roleId);
     }
 }
