@@ -15,11 +15,13 @@ use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Resource;
+use Outl1ne\NovaSortable\Traits\HasSortableRows;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Preset;
 
 class QuestStep extends Resource
 {
+    use HasSortableRows;
     public static $model = \App\Models\QuestStep::class;
 
     public static $title = 'name';
