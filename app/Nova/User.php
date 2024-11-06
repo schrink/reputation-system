@@ -2,6 +2,10 @@
 
 namespace App\Nova;
 
+use App\Nova\Metrics\AverageScoreOfCitizenMasonSentinel;
+use App\Nova\Metrics\TotalCitizenScore;
+use App\Nova\Metrics\TotalMasonScore;
+use App\Nova\Metrics\TotalSentinelScore;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules;
 use Laravel\Nova\Fields\Boolean;
@@ -12,6 +16,7 @@ use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Fields\DateTime;
+
 // use Laravel\Nova\Actions\ExportAsCsv;
 use App\Nova\Actions\ExportAllCsv;
 use App\Nova\Actions\ExportAllSpoCsv;
@@ -94,7 +99,12 @@ class User extends Resource
      */
     public function cards(NovaRequest $request)
     {
-        return [];
+        return [
+            new TotalCitizenScore(),
+            new TotalMasonScore(),
+            new TotalSentinelScore(),
+            new AverageScoreOfCitizenMasonSentinel(),
+        ];
     }
 
     /**
@@ -136,4 +146,6 @@ class User extends Resource
             }),
         ];
     }
+
+
 }
