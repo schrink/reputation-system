@@ -10,20 +10,27 @@ class AverageScoreOfCitizenMasonSentinel extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        $userId = $this->meta['userId'] ?? null;
+        $userId = $request->resourceId ?? null;
 
-        // Get the total weighted scores for Citizen, Mason, and Sentinel categories
-        $totalScore = QuestActivityLog::where('user_id', $userId)
-            ->whereIn('reputation_score_category_id', [1, 2, 3]) // Citizen, Mason, Sentinel categories
-            ->sum('weighted_score');
+        // Identifikatori za Citizen, Mason i Sentinel kategorije
+        $categories = [1, 2, 3];
 
-        // Get the count of these categories for averaging
-        $categoryCount = QuestActivityLog::where('user_id', $userId)
-            ->whereIn('reputation_score_category_id', [1, 2, 3])
-            ->distinct('reputation_score_category_id')
-            ->count();
+        // Inicijalizujemo totalScore i brojanje kategorija
+        $totalScore = 0;
+        $categoryCount = 0;
 
-        // Calculate the average by dividing the total score by the count of categories
+        foreach ($categories as $categoryId) {
+            // Izračunavamo ukupni score za datu kategoriju
+            $categoryScore = QuestActivityLog::where('user_id', $userId)
+                ->where('reputation_score_category_id', $categoryId)
+                ->sum('weighted_score');
+
+            // Ako je score za kategoriju 0, postavi ga na 1
+            $totalScore += $categoryScore > 0 ? $categoryScore : 1;
+            $categoryCount++;
+        }
+
+        // Prosek se izračunava deljenjem ukupnog score-a sa brojem kategorija
         $averageScore = $categoryCount > 0 ? $totalScore / $categoryCount : 0;
 
         return $this->result(number_format($averageScore, 8));
