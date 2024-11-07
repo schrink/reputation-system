@@ -3,6 +3,7 @@ import {ref} from "vue"
 import {Head} from '@inertiajs/vue3';
 import imageUrl from '../../../assets/rep-score/login.webp';
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
+import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
 import macbookDemo from '../../../assets/landingpage/macbook.png'
 
 // role images
@@ -93,23 +94,28 @@ const howItWorks = [
         <section class='bg-landing bg-cover bg-center relative'>
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
                 <div class="flex items-center min-h-screen">
-                    <div class="w-1/2">
+                    <div class="md:w-1/2">
                         <div class='relative z-10'>
-                            <h1 class="text-6xl text-left mb-[40px]">
+                            <h1 class="text-6xl text-left mb-[40px] mt-[120px] md:mt-0 px-4 md:px-0">
                                 Activity brings credibility
                             </h1>
-                            <p class="mt-8 text-white font-secondary max-w-[450px] text-2xl mb-[56px]">
+                            <p class="mt-8 text-white font-secondary md:max-w-[450px] text-2xl mb-[56px] px-4 md:px-0">
                                 Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
                             </p>
-                            <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
-                            >
-                                Start Building Your Reputation
-                            </button>
+
+                            <img class='block md:hidden' :src="heroMobileImageUrl" alt="">
+
+                            <div class='md:block flex justify-center translate-y-[-140%] px-4 md:px-0'>
+                                <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                                >
+                                    Start Building Your Reputation
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="absolute w-full h-full inset-0 overflow-hidden">
-                    <img :src="heroImageUrl" alt="Cyberpunk Scene" class="object-contain relative w-full h-full pt-[80px] md:right-[-160px] bottom-0"/>
+                    <img :src="heroImageUrl" alt="Cyberpunk Scene" class="object-contain relative w-full h-full pt-[80px] md:right-[-160px] bottom-0 hidden md:block"/>
                 </div>
             </div>
         </section>
@@ -119,22 +125,24 @@ const howItWorks = [
             <div class="sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen flex flex-col lg:flex-row lg:items-center">
                     <div class="lg:w-1/2 lg:order-1 order-2 lg:mt-0 mt-[60px]">
-                        <img class="lg:float-right lg:max-w-[900px] mr-[0px]" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                        <img class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
                     </div>
                     <div class="lg:w-1/2 lg:order-2 order-1">
                         <div class='lg:max-w-[454px] md:ml-[30px]'>
-                            <h3 class="text-4xl text-left">
+                            <h3 class="text-4xl text-left px-4 md:px-0">
                                 Maximize Your Potential with the Reputation Score
                             </h3>
-                            <p class="mt-8 text-white font-secondary mt-[32px]">
+                            <p class="mt-8 text-white font-secondary mt-[32px] px-4 md:px-0">
                                 The Reputation Score measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
                             </p>
-                            <ul class="list-disc pl-5 mt-[40px]">
-                                <li>Build trust across platforms</li>
-                                <li>Unlock exclusive benefits</li>
-                                <li>Protect your privacy</li>
-                            </ul>
-                            <div class='text-center lg:text-left'>
+                            <div class='px-4 md:px-0'>
+                                <ul class="list-disc pl-5 mt-[40px]">
+                                    <li>Build trust across platforms</li>
+                                    <li>Unlock exclusive benefits</li>
+                                    <li>Protect your privacy</li>
+                                </ul>
+                            </div>
+                            <div class='text-center lg:text-left px-4 md:px-0'>
                                 <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
                                 >
                                     Start Building Your Reputation
@@ -234,7 +242,7 @@ const howItWorks = [
         
         <!-- section 4 -->
         <section class='bg-landing bg-cover bg-center'>
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen pt-[100px] pb-[180px]">
                     <h3 class="text-4xl text-center pb-[80px]">
                         Key Features
@@ -295,7 +303,7 @@ const howItWorks = [
         
         <!-- section 5 -->
         <section>
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen">
                     <div class="text-center pt-[100px] pb-[80px]">
                         <h3 class="text-4xl">
@@ -340,7 +348,7 @@ const howItWorks = [
         
         <!-- section 6 - FAQ -->
         <section>
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen font-secondary">
                     <div class="text-center pt-[100px] pb-[80px]">
                         <h3 class="text-4xl">
