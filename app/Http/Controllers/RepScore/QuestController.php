@@ -27,35 +27,39 @@ class QuestController extends Controller
     {
         $user = Auth::user();
 
-       /* $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
-            $query->where('user_id', $user->id)
-                ->where('completed', true);
-        })
-            ->orWhereHas('userCompletions', function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->where('completed', true)
-                    ->where('completed_at', '>=', Carbon::now()->subHour());
-            })
-            ->with([
-                'steps' => function ($query) {
-                    $query->orderBy('sort_order', 'asc');
-                },
-                'steps.stepCompletions' => function ($query) use ($user) {
-                    $query->where('user_id', $user->id);
-                },
-                'questActivities.reputationScoreCategory',
-            ])
-            ->get();*/
+        /* $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
+             $query->where('user_id', $user->id)
+                 ->where('completed', true);
+         })
+             ->orWhereHas('userCompletions', function ($query) use ($user) {
+                 $query->where('user_id', $user->id)
+                     ->where('completed', true)
+                     ->where('completed_at', '>=', Carbon::now()->subHour());
+             })
+             ->with([
+                 'steps' => function ($query) {
+                     $query->orderBy('sort_order', 'asc');
+                 },
+                 'steps.stepCompletions' => function ($query) use ($user) {
+                     $query->where('user_id', $user->id);
+                 },
+                 'questActivities.reputationScoreCategory',
+             ])
+             ->get();*/
 
-$quests = Quest::with([
-                'steps' => function ($query) {
-                    $query->orderBy('sort_order', 'asc');
-                },
-                'steps.stepCompletions' => function ($query) use ($user) {
-                    $query->where('user_id', $user->id);
-                },
-                'questActivities.reputationScoreCategory',
-            ])
+        $quests = Quest::with([
+            'steps' => function ($query) {
+                $query->orderBy('sort_order', 'asc');
+            },
+            'steps.stepCompletions' => function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            },
+            'questActivities.reputationScoreCategory',
+        ])
+            ->withCount(['userCompletions as is_completed' => function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->where('completed', true);
+            }])
             ->get();
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
 
