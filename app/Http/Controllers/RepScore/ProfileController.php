@@ -17,9 +17,15 @@ use Laravel\Jetstream\Agent;
 
 class ProfileController extends Controller
 {
-    public function index()
+    private function getUserProfileData($userId)
     {
-        $user = Auth::user();
+        $user = User::with(['socialAccounts' => function ($query) {
+            $query->where('show_on_profile', 'yes')
+                ->select('provider', 'provider_id', 'user_id');
+        }])
+            ->where('id', $userId)
+            ->first();
+
         $scores = $user->getReputationScores(true);
 
         $totalUsers = User::whereNotNull('profile->profile_address')->count();
@@ -28,7 +34,6 @@ class ProfileController extends Controller
         // Preferred category score
         $preferredCategory = $user->profile['preferredRole'];
         $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
-
 
         $allQuestsCompleted = QuestUserCompletion::with('quest')
             ->where('user_id', $user->id)
@@ -42,8 +47,7 @@ class ProfileController extends Controller
         $quests = Quest::whereIn('id', $questIds)->get();
         $quests = QuestResource::collection($quests);
 
-        //Last 3 completed
-
+        // Last 3 completed
         $last3Completed = QuestUserCompletion::select(
             'quests.id as quest_id',
             'quests.name as quest_name',
@@ -94,31 +98,50 @@ class ProfileController extends Controller
             })
             ->values();
 
+        return [
+            'user' => $user,
+            'scores' => $scores,
+            'totalUsers' => $totalUsers,
+            'userRank' => $userRank,
+            'preferredCategoryScore' => $preferredCategoryScore,
+            'quests' => $quests,
+            'last3Completed' => $last3Completed,
+        ];
+    }
 
-
+    public function index()
+    {
+        $profileData = $this->getUserProfileData(Auth::id());
 
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
-            'scores' => $scores,
+            'scores' => $profileData['scores'],
+            'user' => $profileData['user'],
             'profileData' => [
-                'totalUsers' => $totalUsers,
-                'userRank' => $userRank,
-                'preferredCategoryScore' => $preferredCategoryScore,
-                'quests' => $quests,
-                'last3Completed' => $last3Completed,
+                'totalUsers' => $profileData['totalUsers'],
+                'userRank' => $profileData['userRank'],
+                'preferredCategoryScore' => $profileData['preferredCategoryScore'],
+                'quests' => $profileData['quests'],
+                'last3Completed' => $profileData['last3Completed'],
             ]
         ]);
     }
 
-
     public function otherProfile(Request $request)
     {
-        $user = User::find($request->id);
-        $scores = $user->getReputationScores(true);
+        $profileData = $this->getUserProfileData($request->id);
+
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
-            'user' => $user,
-            'scores' => $scores,
+            'user' => $profileData['user'],
+            'scores' => $profileData['scores'],
+            'profileData' => [
+                'totalUsers' => $profileData['totalUsers'],
+                'userRank' => $profileData['userRank'],
+                'preferredCategoryScore' => $profileData['preferredCategoryScore'],
+                'quests' => $profileData['quests'],
+                'last3Completed' => $profileData['last3Completed'],
+            ]
         ]);
     }
 

@@ -192,41 +192,96 @@ const level = computed(() => {
 
 <template>
 
+
     <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm px-[70px] pb-24"
          :style="{
           boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
           borderColor: getCategoryColors(profile['preferredRole']).color,
 
+
         }"
     >
+        <div v-if="page.props.auth.user.id == user.id"
+             class="text-[#5F6368] hover:text-white cursor-pointer absolute right-[20px] top-[20px] z-10">
+            <Link href="/profile/edit">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M9.25001 22L8.85001 18.8C8.63335 18.7167 8.42918 18.6167 8.23751 18.5C8.04585 18.3833 7.85835 18.2583 7.67501 18.125L4.70001 19.375L1.95001 14.625L4.52501 12.675C4.50835 12.5583 4.50001 12.4458 4.50001 12.3375V11.6625C4.50001 11.5542 4.50835 11.4417 4.52501 11.325L1.95001 9.375L4.70001 4.625L7.67501 5.875C7.85835 5.74167 8.05001 5.61667 8.25001 5.5C8.45001 5.38333 8.65001 5.28333 8.85001 5.2L9.25001 2H14.75L15.15 5.2C15.3667 5.28333 15.5708 5.38333 15.7625 5.5C15.9542 5.61667 16.1417 5.74167 16.325 5.875L19.3 4.625L22.05 9.375L19.475 11.325C19.4917 11.4417 19.5 11.5542 19.5 11.6625V12.3375C19.5 12.4458 19.4833 12.5583 19.45 12.675L22.025 14.625L19.275 19.375L16.325 18.125C16.1417 18.2583 15.95 18.3833 15.75 18.5C15.55 18.6167 15.35 18.7167 15.15 18.8L14.75 22H9.25001ZM12.05 15.5C13.0167 15.5 13.8417 15.1583 14.525 14.475C15.2083 13.7917 15.55 12.9667 15.55 12C15.55 11.0333 15.2083 10.2083 14.525 9.525C13.8417 8.84167 13.0167 8.5 12.05 8.5C11.0667 8.5 10.2375 8.84167 9.56251 9.525C8.88751 10.2083 8.55001 11.0333 8.55001 12C8.55001 12.9667 8.88751 13.7917 9.56251 14.475C10.2375 15.1583 11.0667 15.5 12.05 15.5Z"
+                        fill="currentColor"/>
+                </svg>
+            </Link>
+        </div>
+
+        <div class="absolute right-0 top-[70px] w-[450px] h-[450px] rounded-full z-0 " :style="{
+        background: `radial-gradient(circle at 60% 45%, rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.45) 0%, #1B1B1B 50%)`,
+          // boxShadow: `0 -24px 154px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.10)`,
+        }">
+
+
+        </div>
 
         <div
             class="absolute flex justify-center left-[90px] top-[-90px] rounded-full w-[180px] h-[180px] overflow-hidden border border-1 border-[#524D4D]">
 
             <Avatar :categoryId="profile['preferredRole']" :size="180" :gradient="true"/>
+
         </div>
 
-        <div class="mt-36">
-            <div class="flex justify-between items-start">
-                <div>
-                    <div class="flex justify-left items-center mb-6">
-                        <h2 class="text-3xl font-mono font-bold mr-2">{{ user.afns }}.apex</h2>
-                        <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
-                             :style="{
+        <div class="mt-36 relative">
+
+            <div class="flex justify-between items-end">
+                <div class="w-2/3 flex justify-between items-end pr-8">
+                    <div class="">
+                        <div class="flex justify-left items-center mb-6">
+                            <h2 class="text-3xl font-mono font-bold mr-2">{{ user.afns }}.apex</h2>
+                            <div class="rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono"
+                                 :style="{
                     background: getCategoryColors(profile['preferredRole']).color
                 }">{{ reputationScoreCategories[profile['preferredRole'] - 1].name }}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-start space-x-2">
+                            <p class="text-white font-mono text-sm">{{ user.formatted_address }}</p>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                 stroke="currentColor"
+                                 class="size-4 cursor-pointer text-[#5F6368] hover:text-white transition-all">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z"/>
+                            </svg>
+
+                        </div>
+
+
+                        <div class="flex space-x-1 mt-4 items-center">
+                            <div v-if="user.social_accounts.length > 0">
+                                <div v-for="(account, key) in user.social_accounts" :key="ind" class="mr-2">
+                                    <img
+                                        :src="`/social-networks/${account.provider}.svg`"
+                                        class="mr-1" alt="">
+                                </div>
+                            </div>
+
+                            <svg v-if="user.profile['country']" width="16" height="16" viewBox="0 0 16 16" fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M7.99996 8.00016C8.36663 8.00016 8.68052 7.86961 8.94163 7.6085C9.20274 7.34738 9.33329 7.0335 9.33329 6.66683C9.33329 6.30016 9.20274 5.98627 8.94163 5.72516C8.68052 5.46405 8.36663 5.3335 7.99996 5.3335C7.63329 5.3335 7.3194 5.46405 7.05829 5.72516C6.79718 5.98627 6.66663 6.30016 6.66663 6.66683C6.66663 7.0335 6.79718 7.34738 7.05829 7.6085C7.3194 7.86961 7.63329 8.00016 7.99996 8.00016ZM7.99996 14.6668C6.21107 13.1446 4.87496 11.7307 3.99163 10.4252C3.10829 9.11961 2.66663 7.91127 2.66663 6.80016C2.66663 5.1335 3.20274 3.80572 4.27496 2.81683C5.34718 1.82794 6.58885 1.3335 7.99996 1.3335C9.41107 1.3335 10.6527 1.82794 11.725 2.81683C12.7972 3.80572 13.3333 5.1335 13.3333 6.80016C13.3333 7.91127 12.8916 9.11961 12.0083 10.4252C11.125 11.7307 9.78885 13.1446 7.99996 14.6668Z"
+                                    fill="white"/>
+                            </svg>
+
+                            <span class="">{{ user.profile['country'] }}</span>
+
                         </div>
                     </div>
-
-                    <div class="flex justify-start space-x-2">
-                        <p class="text-white font-mono text-sm">{{ user.formatted_address }}</p>
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                             stroke="currentColor"
-                             class="size-4 cursor-pointer text-[#5F6368] hover:text-white transition-all">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z"/>
-                        </svg>
-
+                    <div class="flex space-x-4 items-end h-full ">
+                        <div class="flex flex-col justify-end">
+                            <div class="text-[#5F6368]">Followers</div>
+                            <div class="text-white">312</div>
+                        </div>
+                        <div>
+                            <div class="text-[#5F6368]">Following</div>
+                            <div class="text-white">312</div>
+                        </div>
                     </div>
                 </div>
                 <div class="text-[87px] font-medium font-secondary m-0 p-0 leading-none"
@@ -236,9 +291,9 @@ const level = computed(() => {
             </div>
         </div>
 
-        <div class="flex space-x-5">
+        <div class="flex space-x-5 mt-8">
             <!--        About -->
-            <div class="relative bg-[#262626] mt-12 p-8 rounded-md w-2/3">
+            <div class="relative bg-[#262626] p-8 rounded-md w-2/3">
 
                 <!-- Edit Icon -->
                 <svg
@@ -294,7 +349,8 @@ const level = computed(() => {
             </div>
 
             <!--            Rank-->
-            <div class="relative bg-[#262626] mt-12 rounded-md w-1/3 min-h-60">
+            <div class="relative bg-[#262626]  rounded-md w-1/3 min-h-60"
+                 style="background-color: rgba(38, 38, 38 , 0.4)">
 
                 <div class="absolute bottom-0 z-0">
                     <Avatar :size="180" :category-id="profile['preferredRole']" :background="false"/>
