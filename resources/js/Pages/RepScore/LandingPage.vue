@@ -306,7 +306,7 @@ const howItWorks = [
                     
 
                     <div class="grid grid-cols-12">
-                        <div v-for="(role,index) in roles" :key="index" class="col-span-12 md:col-span-6 lg:col-span-6 xl:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                        <div v-for="(role,index) in roles" :key="index" class="col-span-12 md:col-span-6 lg:col-span-3 xl:col-span-3 p-[10px] xl:p-[32px] pb-[56px] bg-[#161616]">
                             <!-- h4 always rendered, but shown for index 1 and 3 only below md size. For 0 and 2 always shown -->
                             <h4
                                 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
@@ -314,15 +314,15 @@ const howItWorks = [
                                 :style="`background-color:${role.backgroundColor}`">{{ role.title }}
                             </h4>
 
-                                <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative">
+                                <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]">
                                     
-                                    <img :src="role.imgUrl" :alt="`Apex Rep System ${role.title}`" class='mx-auto'>
+                                    <img class='mx-auto w-full h-full min-h-[320px] object-cover inline-block' :src="role.imgUrl" :alt="`Apex Rep System ${role.title}`">
                                     
-                                    <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px]'>
+                                    <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px] flex flex-col justify-between'>
                                         <p>{{ role.description }}</p>
                                         
                                         <div class='flex gap-1 flex-wrap justify-start mt-3'>
-                                            <span v-for="(attribute,index) in role.attributes" :key="index" class='bg-black text-white p-2 opacity-100 rounded-sm'>{{ attribute }}</span>
+                                            <span v-for="(attribute,index) in role.attributes" :key="index" class='bg-black text-white p-2 opacity-100 rounded-md'>{{ attribute }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -370,7 +370,7 @@ const howItWorks = [
                                 </svg>
                             </button>
                             <div
-                                class="answerBox overflow-hidden mt-3 text-gray-600 transition-height duration-200 px-3"
+                                class="answerBox overflow-hidden mt-3 font-regular transition-height duration-200 px-3"
                                 style="height:0px"
                             >
                                 {{ faq.answer }}
