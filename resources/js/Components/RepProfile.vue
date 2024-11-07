@@ -1,10 +1,11 @@
 <script setup>
 import {ref, computed, watch} from 'vue';
-import {usePage, router} from '@inertiajs/vue3';
+import {usePage, router, Link} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import ProgressBar from '@/Components/ProgressBar.vue';
+import ProfileButton from "@/Components/RepButton.vue";
 
 const page = usePage();
 const reputationScoreCategories = ref(page.props.repScoreCategories);
@@ -366,7 +367,7 @@ const level = computed(() => {
 
             <div class="flex flex-col bg-[#262626] rounded-md w-1/3 min-h-60 p-6">
                 <div class="flex justify-between mb-4">
-                    <h2 class="text-sm">Achivements</h2>
+                    <h2 class="text-sm">Achievements</h2>
                     <span :style="{
                         color: getCategoryColors(profile['preferredRole']).color,
                     }" class="text-sm" v-if="profileData.quests.data.length > 10">View All</span>
@@ -380,6 +381,55 @@ const level = computed(() => {
                         v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index">
                         <img :src="quest.badge.image_urls['small']" alt="">
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-white text-lg font-bold">Completed Quests</h2>
+                <Link href="/quests" class="text-[#F5841F] text-sm">See All</Link>
+            </div>
+            <div class="flex w-full ">
+
+                <div
+                    v-if="profileData.last3Completed.length > 0"
+                    v-for="(quest, index) in profileData.last3Completed.slice(0, 3)" :key="index"
+                    class="w-1/3 border border-[#353535] rounded-lg p-6"
+                    :style="{
+                    background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.preferredRole).color_rgb}, 0.5))`
+                }"
+                >
+                    <div class="flex flex-col justify-center mb-8">
+                        <div class="flex justify-between">
+                            <img :src="quest.badgeUrl" alt="Badge Icon"
+                                 class="w-24 h-24 mr-4 bg-background rounded-full mb-8"/>
+                            <div class="text-sm text-[#00B875] space-x-4 flex">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M10 16.4L6 12.4L7.4 11L10 13.6L16.6 7L18 8.4L10 16.4Z" fill="#00B875"/>
+                                </svg>
+                                Completed
+                            </div>
+                        </div>
+                        <h3 class="text-white text-2xl font-semibold">{{ quest.questName }}</h3>
+                    </div>
+                    <div
+
+                        class="flex items-center justify-between mb-8 p-3 rounded text-sm"
+                        style="background: rgba(0, 0, 0, 0.4)"
+                    >
+                        <div class="flex space-x-2">
+                            <div class="flex items-center" v-for="(point, ind) in quest.points" :key="ind">
+                                <Avatar :category-id="point.reputation_score_category_id"
+                                        :size="30"
+                                        class="mr-2"/>
+                                <p class="text-white">{{ point.points }}pt</p>
+                            </div>
+                        </div>
+                        <p class="text-white text-sm">{{ quest.steps }} step<span v-if="quest.steps > 1"></span></p>
+                    </div>
+
                 </div>
             </div>
         </div>
