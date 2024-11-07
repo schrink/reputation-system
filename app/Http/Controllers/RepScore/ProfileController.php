@@ -249,7 +249,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $user->update([
-            'profile->bio' => $request->input('selectedCategory'),
+            'profile->preferredRole' => $request->input('selectedCategory'),
         ]);
 
     }
