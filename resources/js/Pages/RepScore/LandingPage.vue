@@ -117,10 +117,10 @@ const howItWorksSteps = [
                         </svg>
                     </a>
                     <ul class="hidden md:flex font-secondary text-[14px]">
-                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#">How it works</a></li>
-                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#">Categories</a></li>
-                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#">Testimonials</a></li>
-                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#">FAQ</a></li>
+                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#how-it-works">How it works</a></li>
+                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#features">Features</a></li>
+                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#categories">Categories</a></li>
+                        <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors" href="#faq">FAQ</a></li>
                         <li><a class="px-4 p-2 inline-block text-white bg-[#F25041] rounded-md hover:bg-rep_primary hover:saturate-150" href="#">Sign Up</a></li>
                     </ul>
                     <a class="px-4 p-2 inline-block md:hidden font-secondary text-[14px] text-white bg-[#F25041] rounded-md hover:bg-rep_primary hover:saturate-150 transition-colors" href="#">Sign Up</a>
@@ -191,7 +191,7 @@ const howItWorksSteps = [
         </section>
         
         <!-- section 3 -->
-        <section>
+        <section id="how-it-works">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen">
                 <h3 class="text-4xl text-center">How it works?</h3>
                 <div class="grid grid-cols-12 gap-[24px]">
@@ -228,7 +228,7 @@ const howItWorksSteps = [
         </section>
         
         <!-- section 4 -->
-        <section class='bg-landing bg-cover bg-center'>
+        <section class='bg-landing bg-cover bg-center' id='features'>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen pt-[100px] pb-[180px]">
                     <h3 class="text-4xl text-center pb-[80px]">
@@ -289,7 +289,7 @@ const howItWorksSteps = [
         </section>
         
         <!-- section 5 -->
-        <section>
+        <section id='categories'>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen">
                     <div class="text-center pt-[100px] pb-[80px]">
@@ -310,17 +310,17 @@ const howItWorksSteps = [
                             </h4>
 
                                 <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]">
-                                    <div v-if="role.commingSoon === true" class='absolute top-0 left-0 w-full' style="z-index:12">
+                                    <div v-if="role.commingSoon === true" class='absolute top-0 left-0 w-full' style="z-index:2">
                                         <div  class='text-center mx-2 mt-2 p-2' :style="`background-color:${hexToRgba(role.backgroundColor, 0.25)};`">Coming soon</div>
                                     </div>
                                     <img 
-                                        class='mx-auto w-full h-full min-h-[320px] object-cover inline-block' 
+                                        class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
                                         :src="role.imgUrl" 
                                         :alt="`Apex Rep System ${role.title}`"
                                         :style="role.commingSoon === true && 'filter:grayscale(100%)'"
                                         >
                                     
-                                    <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px] flex flex-col justify-between'>
+                                    <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px] flex flex-col justify-between' style="z-index:3">
                                         <p>{{ role.description }}</p>
                                         
                                         <div class='flex gap-1 flex-wrap justify-start mt-3'>
@@ -341,7 +341,7 @@ const howItWorksSteps = [
         </section>
         
         <!-- section 6 - FAQ -->
-        <section>
+        <section id='faq'>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen font-secondary">
                     <div class="text-center pt-[100px] pb-[80px]">
