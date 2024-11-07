@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QuestResource;
+use App\Models\Quest;
+use App\Models\QuestUserCompletion;
 use App\Models\ReputationScoreCategory;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,10 +22,35 @@ class ProfileController extends Controller
         $user = Auth::user();
         $scores = $user->getReputationScores(true);
 
+        $totalUsers = User::whereNotNull('profile->profile_address')->count();
+        $userRank = $this->calculateUserRank($user->id);
+
+         // Preferred category score
+        $preferredCategory = $user->profile['preferredRole'];
+        $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
+
+
+        $allQuestsCompleted = QuestUserCompletion::with('quest')
+            ->where('user_id', $user->id)
+            ->whereNotNull('completed_at') // Check for non-null completion
+            ->get();
+
+        // Extract quest IDs for completed quests
+        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+
+        // Fetch quests in bulk
+        $quests = Quest::whereIn('id', $questIds)->get();
+        $quests = QuestResource::collection($quests);
 
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
             'scores' => $scores,
+            'profileData' => [
+                'totalUsers' => $totalUsers,
+                'userRank' => $userRank,
+                'preferredCategoryScore' => $preferredCategoryScore,
+                'quests' => $quests,
+            ]
         ]);
     }
 
@@ -101,5 +129,30 @@ class ProfileController extends Controller
                 'flag' => $country['emoji'] ?? '',
             ];
         })->values();
+    }
+
+    public function calculateUserRank($userId)
+    {
+        // Retrieve all users with their average scores
+        $users = User::whereNotNull('profile->profile_address')->get()
+            ->map(function ($user) {
+                $scores = $user->getReputationScores();
+                $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+
+                return [
+                    'id' => $user->id,
+                    'averageScore' => $averageScore,
+                ];
+            })
+            ->sortByDesc('averageScore')
+            ->values();
+
+        // Find the rank of the specific user
+        $rank = $users->search(function ($user) use ($userId) {
+            return $user['id'] === $userId;
+        });
+
+        // Rank is zero-based, so add 1 to get the 1-based rank
+        return $rank !== false ? $rank + 1 : null;
     }
 }

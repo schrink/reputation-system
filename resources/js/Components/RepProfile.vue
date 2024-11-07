@@ -4,6 +4,7 @@ import {usePage, router} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import Avatar from "@/Components/RepScore/Avatar.vue";
+import ProgressBar from '@/Components/ProgressBar.vue';
 
 const page = usePage();
 const reputationScoreCategories = ref(page.props.repScoreCategories);
@@ -18,7 +19,8 @@ const handleHoverSection = (index) => {
 const props = defineProps({
     user: Object,
     default: {},
-    scores: Array,
+    scores: Object,
+    profileData: Object
 });
 
 const totalScore = computed(() => {
@@ -175,6 +177,15 @@ const chartData = computed(() => {
     });
 });
 
+// Level calculation
+const level = computed(() => {
+    const score = props.profileData.preferredCategoryScore;
+    if (score < 3) return 1;
+    if (score < 5) return 2;
+    if (score < 7) return 3;
+    if (score < 9) return 4;
+    return 5;
+});
 </script>
 
 
@@ -217,68 +228,96 @@ const chartData = computed(() => {
 
                     </div>
                 </div>
-                <div class="text-[87px] font-medium font-secondary m-0 p-0 leading-none">
+                <div class="text-[87px] font-medium font-secondary m-0 p-0 leading-none"
+                >
                     {{ totalScore.toFixed(1) }}
                 </div>
             </div>
         </div>
 
-        <div class="relative bg-[#262626] mt-12 p-8 rounded-md">
-            <!-- Edit Icon -->
-            <svg
-                v-if="user.id === page.props.auth.user.id"
-                @click="toggleEditingBio"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5 absolute right-[18px] top-[18px] text-[#5F6368] hover:text-white cursor-pointer transition-all"
-            >
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
-                />
-            </svg>
+        <div class="flex space-x-5">
+            <!--        About -->
+            <div class="relative bg-[#262626] mt-12 p-8 rounded-md w-2/3">
 
-            <h2 class="text-xl font-secondary font-medium">About</h2>
+                <!-- Edit Icon -->
+                <svg
+                    v-if="user.id === page.props.auth.user.id"
+                    @click="toggleEditingBio"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="size-5 absolute right-[18px] top-[18px] text-[#5F6368] hover:text-white cursor-pointer transition-all"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
+                    />
+                </svg>
 
-            <div v-if="editingBio">
+                <h2 class="text-xl font-secondary font-medium">About</h2>
+
+                <div v-if="editingBio">
                 <textarea
                     v-model="bio"
                     class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded p-2 text-white"
                     :style="{borderColor: getCategoryColors(profile['preferredRole']).color,}"
                     rows="4"
                 ></textarea>
-                <div v-if="errors.bio" class="text-red-500 mt-1">
-                    {{ errors.bio }}
-                </div>
-                <div class="mt-2 flex space-x-2">
-                    <button
-                        @click="saveBio"
-                        class="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition"
-                        :style="{
+                    <div v-if="errors.bio" class="text-red-500 mt-1">
+                        {{ errors.bio }}
+                    </div>
+                    <div class="mt-2 flex space-x-2">
+                        <button
+                            @click="saveBio"
+                            class="px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition"
+                            :style="{
                             background: getCategoryColors(profile['preferredRole']).color,
 
                         }"
-                    >
-                        Save
-                    </button>
-                    <button
-                        @click="cancelEditingBio"
-                        class="px-4 py-2 bg-gray-500 text-white rounded-2xl hover:bg-gray-600 transition"
-                    >
-                        Cancel
-                    </button>
+                        >
+                            Save
+                        </button>
+                        <button
+                            @click="cancelEditingBio"
+                            class="px-4 py-2 bg-gray-500 text-white rounded-2xl hover:bg-gray-600 transition"
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </div>
+                <p v-else class="text-md font-secondary mt-4">{{ bio || 'No bio' }}</p>
+
             </div>
-            <p v-else class="text-md font-secondary mt-4">{{ bio || 'No bio' }}</p>
+
+            <!--            Rank-->
+            <div class="relative bg-[#262626] mt-12 rounded-md w-1/3 min-h-60">
+
+                <div class="absolute bottom-0 z-0">
+                    <Avatar :size="180" :category-id="profile['preferredRole']" :background="false"/>
+                </div>
+
+                <div class="relative z-10 p-6 flex justify-end">
+                    <div><span class="text-[#A1B3A0] mr-2">Rank</span> <span>#{{ profileData.userRank }}</span> <span
+                        class="text-[#A1B3A0]">/{{ profileData.totalUsers }}</span></div>
+                </div>
+
+                <div class="z-10 relative bottom-0 mt-[80px] text-base p-6 ">
+                    <div class="flex justify-between mb-2">
+                        <span>{{ reputationScoreCategories[profile['preferredRole'] - 1].name }}</span>
+                        <span class="">Level {{ level }}<span class="opacity-50">/5</span></span>
+                    </div>
+                    <ProgressBar :level="level" :maxLevel="5" :color="getCategoryColors(profile['preferredRole']).color"/>
+                </div>
+
+            </div>
         </div>
 
-        <div class="flex mt-12 h-[340px] items-stretch">
+        <div class="flex mt-8 h-[310px] items-stretch ">
 
-            <div class=" bg-[#262626] p-8 rounded-md w-2/3 mt-0 mr-2 h-full relative z-0">
+            <div class=" bg-[#262626] p-8 rounded-md w-1/3  mt-0 mr-4 h-full  z-0">
                 <div class="flex justify-start">
                     <h3 class="mr-1 font-secondary">Total Score</h3>
 
@@ -296,13 +335,12 @@ const chartData = computed(() => {
                     :totalScore="totalScore"
                     @hover-section="handleHoverSection"
                     @unhover-section="handleUnhoverSection"
-                    class="-mt-[120px] ml-[30px] relative z-0"
                 />
             </div>
 
-            <div class="flex flex-wrap w-1/3 gap-2 h-full">
+            <div class="flex flex-wrap w-1/3 gap-2 h-full pr-[8px] ">
                 <div v-for="(category, index) in reputationScoreCategories" :key="category.id"
-                     class="relative bg-[#262626] p-8 rounded-md w-[calc(50%-0.25rem)] bg-highlight"
+                     class="relative bg-[#262626] p-8 rounded-md w-[calc(47%)] bg-highlight"
                      :style="{
                       background: hoveredSectionIndex === index ? darkenAndDesaturateColor(category.color, 10, 40) : '#262626'
                    }"
@@ -323,6 +361,16 @@ const chartData = computed(() => {
 
                 </div>
 
+            </div>
+
+            <div class="flex bg-[#262626] rounded-md w-1/3 min-h-60 ">
+                 <div v-if="profileData.quests.length > 0" class="flex ml-[20px] items-center">
+                <div
+                    class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-25px] flex justify-center items-center"
+                    v-for="(quest, index) in profileData.quests.slice(0, 2)" :key="index">
+                    <img :src="quest.badge.image_urls['small']" alt="">
+                </div>
+            </div>
             </div>
         </div>
     </div>
