@@ -27,7 +27,7 @@ class QuestController extends Controller
     {
         $user = Auth::user();
 
-        $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
+       /* $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
             $query->where('user_id', $user->id)
                 ->where('completed', true);
         })
@@ -45,9 +45,18 @@ class QuestController extends Controller
                 },
                 'questActivities.reputationScoreCategory',
             ])
+            ->get();*/
+
+$quests = Quest::with([
+                'steps' => function ($query) {
+                    $query->orderBy('sort_order', 'asc');
+                },
+                'steps.stepCompletions' => function ($query) use ($user) {
+                    $query->where('user_id', $user->id);
+                },
+                'questActivities.reputationScoreCategory',
+            ])
             ->get();
-
-
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
 
 
