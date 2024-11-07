@@ -310,10 +310,15 @@ const howItWorksSteps = [
                             </h4>
 
                                 <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]">
-                                    <div v-if="role.commingSoon === true" class='absolute top-0 left-0 w-full'>
-                                        <div  class='text-center mx-2 mt-2 p-2' :style="`background-color:${hexToRgba(role.backgroundColor, 0.5)};`">Coming soon</div>
+                                    <div v-if="role.commingSoon === true" class='absolute top-0 left-0 w-full' style="z-index:12">
+                                        <div  class='text-center mx-2 mt-2 p-2' :style="`background-color:${hexToRgba(role.backgroundColor, 0.25)};`">Coming soon</div>
                                     </div>
-                                    <img class='mx-auto w-full h-full min-h-[320px] object-cover inline-block' :src="role.imgUrl" :alt="`Apex Rep System ${role.title}`">
+                                    <img 
+                                        class='mx-auto w-full h-full min-h-[320px] object-cover inline-block' 
+                                        :src="role.imgUrl" 
+                                        :alt="`Apex Rep System ${role.title}`"
+                                        :style="role.commingSoon === true && 'filter:grayscale(100%)'"
+                                        >
                                     
                                     <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px] flex flex-col justify-between'>
                                         <p>{{ role.description }}</p>
