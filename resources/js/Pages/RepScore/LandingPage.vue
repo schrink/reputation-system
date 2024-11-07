@@ -106,7 +106,7 @@ const howItWorksSteps = [
 
                             <img class='block md:hidden' :src="heroMobileImageUrl" alt="">
 
-                            <div class='md:block flex justify-center translate-y-[-140%] px-4 md:px-0'>
+                            <div class='md:block flex justify-center translate-y-[-140%] md:translate-y-0 px-4 md:px-0'>
                                 <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
                                 >
                                     Start Building Your Reputation
@@ -144,7 +144,8 @@ const howItWorksSteps = [
                                 </ul>
                             </div>
                             <div class='text-center lg:text-left px-4 md:px-0'>
-                                <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                                <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
+                                    rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
                                 >
                                     Start Building Your Reputation
                                 </button>
@@ -182,7 +183,7 @@ const howItWorksSteps = [
                             <img class='w-full h-full object-contain' :src="step.imgUrl" alt="Apex Res System Wallet Connect">
                         </div>
                     </div>
-                    
+
                 </div>
                 <div class='text-center'>
                     <button class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase">
@@ -345,24 +346,37 @@ const howItWorksSteps = [
         <!-- section final -->
         <section class='bg-cover bg-center pt-[100px]'>
             <div class="text-white">
-                <div class="min-h-screen flex items-center">
-                    <div class="w-1/2">
-                        <div class='float-right max-w-[454px] mr-[30px]'>
+                <div class="min-h-screen lg:flex lg:items-center">
+                    <div class="lg:w-1/2">
+                        <div class='lg:float-right lg:max-w-[454px] lg:mr-[30px] px-4 lg:px-0'>
                             <h3 class="text-6xl text-left">
                                 Activity brings credibility
                             </h3>
                             <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
                                 Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
                             </p>
-                            <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                            
+                            <!-- desktop button -->
+                            <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
+                                rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase
+                                hidden lg:block"
                             >
                                 Start Building Your Reputation
                             </button>
                         </div>
                     </div>
-                    <div class="w-1/2 overflow-hidden">
-                        <img class='min-w-[900px]' :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                    <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
+                        <img class='lg:min-w-[900px] px-4 lg:px-0' :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
                     </div>
+
+                    <!-- mobile button -->
+                    <button class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary 
+                        hover:saturate-150 transition uppercase mx-auto mt-8
+                        mx-2
+                        block lg:hidden"
+                    >
+                        Start Building Your Reputation
+                    </button>
                 </div>
             </div>
         </section>
