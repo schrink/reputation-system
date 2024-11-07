@@ -7,7 +7,7 @@ const props = defineProps({
     recentActions: Array
 });
 
-const { getCategoryColors } = useCategoryColors();
+const {getCategoryColors} = useCategoryColors();
 </script>
 
 <template>
@@ -15,24 +15,31 @@ const { getCategoryColors } = useCategoryColors();
         <div class="w-full mx-auto text-sm rounded-lg">
             <h2 class="text-white text-lg mb-4">Recent Activities</h2>
             <!-- Table Header -->
-            <div class="flex items-center text-gray-400 text-xs py-2 border-b border-gray-700">
-                <span class="w-1/12">#</span>
-                <span class="w-5/12">Quest</span>
-                <span class="w-4/12">User</span>
-                <span class="w-2/12">Points</span>
+            <div class="grid grid-cols-12 text-gray-400 text-xs py-2 border-b border-gray-700">
+                <span class="col-span-1">#</span>
+                <span class="col-span-4">Quest</span>
+                <span class="col-span-3">User</span>
+                <span class="col-span-4">Points</span>
             </div>
 
-            <div v-for="(recentAction, index) in recentActions" :key="index" class="flex items-center py-3 border-b border-gray-700">
-                <span class="text-white w-1/12">0{{ index + 1 }}</span>
-                <span class="text-white w-4/12">{{ recentAction.questName }}</span>
-                <span class="text-[#F5841F] w-5/12 flex justify-start items-center" :style="{color: getCategoryColors(recentAction.preferredRole).color}">
-                    <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore" :size="30" class="mr-3"/>
-                    <Link :href="`/profile/${recentAction.userId}`">{{ recentAction.userAfns }}.apex</Link>
+            <div v-for="(recentAction, index) in recentActions" :key="index"
+                 class="grid grid-cols-12 py-3 border-b border-gray-700">
+                <span class="text-white col-span-1">0{{ index + 1 }}</span>
+                <span class="text-white col-span-4">{{ recentAction.questName }}</span>
+                <span class="text-[#F5841F] col-span-4 flex items-center"
+                      :style="{color: getCategoryColors(recentAction.preferredRole).color}">
+            <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore" :size="30" class="mr-3"/>
+            <Link :href="`/profile/${recentAction.userId}`">{{ recentAction.userAfns }}.apex</Link>
                 </span>
-                <span class="text-white w-2/12 flex items-center" v-for="(point, idx) in recentAction.points" :key="idx">
-                    <Avatar :category-id="point.reputation_score_category_id" :score="recentAction.totalScore" :size="30" class="mr-2"/>
-                    {{ point.points }}pt
+                <span class="col-span-4 text-white flex items-center ">
+                <span class="flex items-center mr-3" v-for="(point, idx) in recentAction.points"
+                      :key="idx">
+                    <Avatar :category-id="point.reputation_score_category_id" :score="recentAction.totalScore"
+                            :size="30"
+                            class="mr-2"/>
+                    <div>{{ point.points }}pt</div>
                 </span>
+                    </span>
             </div>
         </div>
     </div>
