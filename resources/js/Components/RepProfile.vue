@@ -255,7 +255,7 @@ const level = computed(() => {
 
                         <div class="flex space-x-1 mt-4 items-center">
                             <div v-if="user.social_accounts.length > 0">
-                                <div v-for="(account, key) in user.social_accounts" :key="ind" class="mr-2">
+                                <div v-for="(account, key) in user.social_accounts" :key="key" class="mr-2">
                                     <img
                                         :src="`/social-networks/${account.provider}.svg`"
                                         class="mr-1" alt="">
@@ -276,11 +276,11 @@ const level = computed(() => {
                     <div class="flex space-x-4 items-end h-full ">
                         <div class="flex flex-col justify-end">
                             <div class="text-[#5F6368]">Followers</div>
-                            <div class="text-white">312</div>
+                            <div class="text-white">{{profileData.follow.followers}}</div>
                         </div>
                         <div>
                             <div class="text-[#5F6368]">Following</div>
-                            <div class="text-white">312</div>
+                            <div class="text-white">{{profileData.follow.following}}</div>
                         </div>
                     </div>
                 </div>

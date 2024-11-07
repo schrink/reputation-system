@@ -123,6 +123,10 @@ class ProfileController extends Controller
                 'preferredCategoryScore' => $profileData['preferredCategoryScore'],
                 'quests' => $profileData['quests'],
                 'last3Completed' => $profileData['last3Completed'],
+                'follow' => [
+                    'followers' => $profileData['user']->followers()->count(),
+                    'following' => $profileData['user']->followings()->count(),
+                ]
             ]
         ]);
     }
@@ -141,6 +145,10 @@ class ProfileController extends Controller
                 'preferredCategoryScore' => $profileData['preferredCategoryScore'],
                 'quests' => $profileData['quests'],
                 'last3Completed' => $profileData['last3Completed'],
+                'follow' => [
+                    'followers' => $profileData['user']->followers()->count(),
+                    'following' => $profileData['user']->followings()->count(),
+                ]
             ]
         ]);
     }
