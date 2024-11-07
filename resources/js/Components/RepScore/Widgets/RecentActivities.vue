@@ -26,12 +26,12 @@ const {getCategoryColors} = useCategoryColors();
                  class="grid grid-cols-12 py-3 border-b border-gray-700">
                 <span class="text-white col-span-1">0{{ index + 1 }}</span>
                 <span class="text-white col-span-4">{{ recentAction.questName }}</span>
-                <span class="text-[#F5841F] col-span-4 flex items-center"
+                <span class="text-[#F5841F] col-span-3 flex items-center"
                       :style="{color: getCategoryColors(recentAction.preferredRole).color}">
             <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore" :size="30" class="mr-3"/>
             <Link :href="`/profile/${recentAction.userId}`">{{ recentAction.userAfns }}.apex</Link>
                 </span>
-                <span class="col-span-4 text-white flex items-center ">
+                <div class="col-span-4 text-white flex items-center ">
                 <span class="flex items-center mr-3" v-for="(point, idx) in recentAction.points"
                       :key="idx">
                     <Avatar :category-id="point.reputation_score_category_id" :score="recentAction.totalScore"
@@ -39,7 +39,7 @@ const {getCategoryColors} = useCategoryColors();
                             class="mr-2"/>
                     <div>{{ point.points }}pt</div>
                 </span>
-                    </span>
+                    </div>
             </div>
         </div>
     </div>
