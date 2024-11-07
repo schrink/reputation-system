@@ -126,7 +126,8 @@ class ProfileController extends Controller
                 'follow' => [
                     'followers' => $profileData['user']->followers()->count(),
                     'following' => $profileData['user']->followings()->count(),
-                ]
+                ],
+                'referralLink' => $profileData['user']->getReferralLink(),
             ]
         ]);
     }
@@ -148,7 +149,8 @@ class ProfileController extends Controller
                 'follow' => [
                     'followers' => $profileData['user']->followers()->count(),
                     'following' => $profileData['user']->followings()->count(),
-                ]
+                ],
+                'referralLink' => $profileData['user']->getReferralLink(),
             ]
         ]);
     }

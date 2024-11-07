@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Jijunair\LaravelReferral\Traits\Referrable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Nova\Auth\Impersonatable;
@@ -28,6 +29,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use Impersonatable;
     use Follower;
     use Followable;
+    use Referrable;
 
     /**
      * The attributes that are mass assignable.

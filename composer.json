@@ -56,7 +56,8 @@
         "web3p/ethereum-tx": "^0.4.3",
         "web3p/web3.php": "^0.1.6",
         "whitecube/nova-flexible-content": "^1.1",
-        "ziffmedia/nova-select-plus": "^2.0"
+        "ziffmedia/nova-select-plus": "^2.0",
+        "jijunair/laravel-referral": "dev-main"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.14",
@@ -125,6 +126,10 @@
         "1": {
             "type": "vcs",
             "url": "https://github.com/imnpc/nest-tool"
+        },
+        "2": {
+            "type": "vcs",
+            "url": "https://github.com/schrink/laravel-referral"
         }
     }
 }
