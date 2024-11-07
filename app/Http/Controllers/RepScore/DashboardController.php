@@ -113,6 +113,7 @@ class DashboardController extends Controller
         $recentActions = QuestUserCompletion::select(
             'quests.name as quest_name',
             'users.afns',
+            'users.id as userId',
             'users.profile->preferredRole as preferred_role',
             'quest_activity_quest.weight as points',
             'quest_activity_quest.quest_activity_id',
@@ -143,6 +144,7 @@ class DashboardController extends Controller
                 })->all();
 
                 return [
+                    'userId' => $firstItem->userId,
                     'questName' => $firstItem->quest_name,
                     'userAfns' => $firstItem->afns,
                     'preferredRole' => $firstItem->preferred_role, // User's preferred role ID
