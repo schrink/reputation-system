@@ -23,6 +23,37 @@ const faqs = [
     }
 ]
 
+const roles = [
+    {
+        title:'Citizen',
+        imgUrl:citizenImgUrl,
+        backgroundColor:'#F25041',
+        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
+        attributes:['one','two','three']
+    },
+    {
+        title:'Sentinel',
+        imgUrl:sentinelImgUrl,
+        backgroundColor:'#F5841F',
+        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
+        attributes:['one','two','three']
+    },
+    {
+        title:'Mason',
+        imgUrl:masonImgUrl,
+        backgroundColor:'#077368',
+        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
+        attributes:['one','two','three']
+    },
+    {
+        title:'Senator',
+        imgUrl:senatorImgUrl,
+        backgroundColor:'#1087C9',
+        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
+        attributes:['one','two','three']
+    },
+]
+
 
 import {Head} from '@inertiajs/vue3';
 import imageUrl from '../../../assets/rep-score/login.webp';
@@ -262,31 +293,31 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                     
 
                     <div class="grid grid-cols-12">
-                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#EE4946CC] text-center bg-[#F25041]">Citizen</h4>
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
-                                <img :src="citizenImgUrl" alt="Apex Rep System Citizen">
-                            </div>
-                        </div>
-                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <h4 class="block md:hidden text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
-                                <img :src="sentinelImgUrl" alt="Apex Rep System Sentinel">
-                            </div>
-                            <h4 class="hidden md:block text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#F5841FCC] text-center bg-[#F5841F]">Sentinel</h4>
-                        </div>
-                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <h4 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#077368CC] text-center bg-[#077368]">Mason</h4>
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
-                                <img :src="masonImgUrl" alt="Apex Rep System Mason">
-                            </div>
-                        </div>
-                        <div class="col-span-12 md:col-span-6 lg:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
-                            <h4 class="block md:hidden text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
-                            <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B]">
-                                <img :src="senatorImgUrl" alt="Apex Rep System Senator">
-                            </div>
-                            <h4 class="hidden md:block text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] border border-[#1087C9CC] text-center bg-[#1087C9]">Senator</h4>
+                        <div v-for="(role,index) in roles" :key="index" class="col-span-12 md:col-span-6 lg:col-span-6 xl:col-span-3 p-[32px] pb-[56px] bg-[#161616]">
+                            <!-- h4 always rendered, but shown for index 1 and 3 only below md size. For 0 and 2 always shown -->
+                            <h4
+                                class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
+                                :class="index%2 === 1 && 'block md:hidden'"    
+                                :style="`background-color:${role.backgroundColor}`">{{ role.title }}
+                            </h4>
+
+                                <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative">
+                                    <img :src="role.imgUrl" alt="Apex Rep System Citizen">
+                                    
+                                    <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px]'>
+                                        <p>{{ role.description }}</p>
+                                        
+                                        <div class='flex gap-1 flex-wrap justify-start mt-3'>
+                                            <span v-for="(attribute,index) in role.attributes" :key="index" class='bg-black text-white p-2 opacity-100 rounded-sm'>{{ attribute }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            <!-- bottom heading shown for index 1 and 3, but shown only from md size and above. Below it will use the h4 from above. -->
+                            <h4 v-if="index%2 === 1"
+                                class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] text-center hidden md:block"     
+                                :style="`background-color:${role.backgroundColor}`">{{ role.title }}
+                            </h4>
                         </div>
                     </div>
                 </div>
