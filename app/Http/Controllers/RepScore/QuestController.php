@@ -60,6 +60,7 @@ class QuestController extends Controller
                 $query->where('user_id', $user->id)
                     ->where('completed', true);
             }])
+            ->orderBy('is_completed')
             ->get();
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
 
