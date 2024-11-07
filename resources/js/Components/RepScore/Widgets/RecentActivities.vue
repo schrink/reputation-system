@@ -24,8 +24,8 @@ const { getCategoryColors } = useCategoryColors();
 
             <div v-for="(recentAction, index) in recentActions" :key="index" class="flex items-center py-3 border-b border-gray-700">
                 <span class="text-white w-1/12">0{{ index + 1 }}</span>
-                <span class="text-white w-5/12">{{ recentAction.questName }}</span>
-                <span class="text-[#F5841F] w-4/12 flex justify-start items-center" :style="{color: getCategoryColors(recentAction.preferredRole).color}">
+                <span class="text-white w-4/12">{{ recentAction.questName }}</span>
+                <span class="text-[#F5841F] w-5/12 flex justify-start items-center" :style="{color: getCategoryColors(recentAction.preferredRole).color}">
                     <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore" :size="30" class="mr-3"/>
                     <Link :href="`/profile/${recentAction.userId}`">{{ recentAction.userAfns }}.apex</Link>
                 </span>
