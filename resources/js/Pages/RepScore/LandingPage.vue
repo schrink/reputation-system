@@ -1,4 +1,29 @@
 <script setup>
+import {ref} from "vue"
+
+function toggleAnswer(index){ 
+    const questions = document.querySelectorAll('.answerBox')
+    questions.forEach((questionBox,boxIndex)=>{
+        if(boxIndex !== index) {
+            questionBox.style.height = '0px'
+        } else {
+            questionBox.style.height = questionBox.style.height === '0px' ? questionBox.scrollHeight + 'px' : '0px'
+        }
+    })
+}
+
+const faqs = [
+    {
+        question:'How does reputation decay work?', 
+        answer:'answer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes here'
+    },
+    {
+        question:'How does reputation decay work?', 
+        answer:'answer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes here'
+    }
+]
+
+
 import {Head} from '@inertiajs/vue3';
 import imageUrl from '../../../assets/rep-score/login.webp';
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
@@ -267,32 +292,78 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                 </div>
             </div>
         </section>
-    </div>
-    
-    <!-- section final -->
-    <section class='bg-cover bg-center pt-[100px]'>
-        <div class="text-white">
-            <div class="min-h-screen flex items-center">
-                <div class="w-1/2">
-                    <div class='float-right max-w-[454px] mr-[30px]'>
-                        <h3 class="text-6xl text-left">
-                            Activity brings credibility
+        
+        <!-- section 6 - FAQ -->
+        <section>
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 text-white">
+                <div class="min-h-screen font-secondary">
+                    <div class="text-center pt-[100px] pb-[80px]">
+                        <h3 class="text-4xl">
+                            Frequently Asked Questions
                         </h3>
-                        <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
-                            Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
-                        </p>
-                        <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                    </div>
+                    
+                    <div class="max-w-[800px] mx-auto p-4">
+                        <div
+                            v-for="(faq, index) in faqs"
+                            :key="index"
+                            class="last:border-b border-t border-gray-300 pt-3"
                         >
-                            Start Building Your Reputation
-                        </button>
+                            <button
+                                @click="toggleAnswer(index)"
+                                class="flex justify-between items-center w-full text-left font-extrabold text-[18px]"
+                            >
+                                <span class="text-lg font-semibold">{{ faq.question }}</span>
+                                <svg
+                                    :class="{ 'transform rotate-180': activeIndex === index }"
+                                    class="w-5 h-5 transition-transform duration-200"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div
+                                class="answerBox overflow-hidden mt-3 text-gray-600 transition-height duration-200 px-3"
+                                style="height:0px"
+                            >
+                                {{ faq.answer }}
+                                <div class='h-4'></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="w-1/2 overflow-hidden">
-                    <img class='min-w-[900px]' :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+            </div>
+        </section>
+        
+        <!-- section final -->
+        <section class='bg-cover bg-center pt-[100px]'>
+            <div class="text-white">
+                <div class="min-h-screen flex items-center">
+                    <div class="w-1/2">
+                        <div class='float-right max-w-[454px] mr-[30px]'>
+                            <h3 class="text-6xl text-left">
+                                Activity brings credibility
+                            </h3>
+                            <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
+                                Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
+                            </p>
+                            <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                            >
+                                Start Building Your Reputation
+                            </button>
+                        </div>
+                    </div>
+                    <div class="w-1/2 overflow-hidden">
+                        <img class='min-w-[900px]' :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
+
+    
 </template>
 
 <style scoped>
