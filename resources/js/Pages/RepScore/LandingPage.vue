@@ -97,8 +97,8 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                         </div>
                     </div>
                 </div>
-                <div class="absolute w-full h-full bottom-0 right-0 overflow-hidden">
-                    <img :src="heroImageUrl" alt="Cyberpunk Scene" class="object-cover relative mt-[80px] w-full h-full right-[-106px] bottom-0"/>
+                <div class="absolute w-full h-full inset-0 overflow-hidden">
+                    <img :src="heroImageUrl" alt="Cyberpunk Scene" class="object-contain relative w-full h-full pt-[80px] md:right-[-160px] bottom-0"/>
                 </div>
             </div>
         </section>
@@ -106,12 +106,12 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
         <!-- section 2 -->
         <section class='bg-lines bg-cover bg-center pt-[100px]'>
             <div class="sm:px-6 lg:px-8 text-white">
-                <div class="min-h-screen flex items-center">
-                    <div class="w-1/2">
-                        <img class="float-right max-w-[900px] mr-[0px]" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                <div class="min-h-screen flex flex-col lg:flex-row lg:items-center">
+                    <div class="lg:w-1/2 lg:order-1 order-2 lg:mt-0 mt-[60px]">
+                        <img class="lg:float-right lg:max-w-[900px] mr-[0px]" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
                     </div>
-                    <div class="w-1/2">
-                        <div class='max-w-[454px] ml-[30px]'>
+                    <div class="lg:w-1/2 lg:order-2 order-1">
+                        <div class='lg:max-w-[454px] md:ml-[30px]'>
                             <h3 class="text-4xl text-left">
                                 Maximize Your Potential with the Reputation Score
                             </h3>
@@ -123,10 +123,12 @@ import earnReputation from '../../../assets/landingpage/steps/earnReputation.png
                                 <li>Unlock exclusive benefits</li>
                                 <li>Protect your privacy</li>
                             </ul>
-                            <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
-                            >
-                                Start Building Your Reputation
-                            </button>
+                            <div class='text-center lg:text-left'>
+                                <button class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                                >
+                                    Start Building Your Reputation
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
