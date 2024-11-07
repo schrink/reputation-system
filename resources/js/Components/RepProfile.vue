@@ -390,7 +390,7 @@ const level = computed(() => {
                 <h2 class="text-white text-lg font-bold">Completed Quests</h2>
                 <Link href="/quests" class="text-[#F5841F] text-sm">See All</Link>
             </div>
-            <div class="flex w-full ">
+            <div class="flex w-full space-x-5 ">
 
                 <div
                     v-if="profileData.last3Completed.length > 0"
