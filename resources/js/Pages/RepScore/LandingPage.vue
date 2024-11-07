@@ -1,5 +1,21 @@
 <script setup>
 import {ref} from "vue"
+import {Head} from '@inertiajs/vue3';
+import imageUrl from '../../../assets/rep-score/login.webp';
+import heroImageUrl from '../../../assets/landingpage/hero-image.png'
+import macbookDemo from '../../../assets/landingpage/macbook.png'
+
+// role images
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
+
+// steps (how it works) images
+import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
+import engage from '../../../assets/landingpage/steps/engage.png'
+import earnReputation from '../../../assets/landingpage/steps/earnReputation.png'
+
 
 function toggleAnswer(index){ 
     const questions = document.querySelectorAll('.answerBox')
@@ -29,47 +45,42 @@ const roles = [
         imgUrl:citizenImgUrl,
         backgroundColor:'#F25041',
         description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
-        attributes:['one','two','three']
+        attributes:['Delegators','Community Members','Artists','Make Transactions','Traders','Using dApps, DeFi','OnChain Activities'],
+        commingSoon:false
     },
     {
         title:'Sentinel',
         imgUrl:sentinelImgUrl,
         backgroundColor:'#F5841F',
-        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
-        attributes:['one','two','three']
+        description:'Become a technical contributor for Apex Fusion providing technical contributions to drive innovation and advancement.',
+        attributes:['Validators','Network developers','SPO','Tooling providers','OnChain Activities'],
+        commingSoon:false
     },
     {
         title:'Mason',
         imgUrl:masonImgUrl,
         backgroundColor:'#077368',
-        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
-        attributes:['one','two','three']
+        description:'Empower change as an Apex Fusion Ambassador! Share your impactful content through our dashboard and elevate your influence today.',
+        attributes:['Ecosystem Partners','Developers','Companies','Entrepeneurs'],
+        commingSoon:false
     },
     {
         title:'Senator',
         imgUrl:senatorImgUrl,
         backgroundColor:'#1087C9',
         description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
-        attributes:['one','two','three']
-    },
+        attributes:['Participate in decisions','Vote','Governance'],
+        commingSoon:true
+    }
 ]
 
+const howItWorks = [
+    { title:'Choose Your Role', description:'Choose between Citizen, Sentinel, Mason or Senator',imgUrl: connectWallet},
+    { title:'Engage', description:'Participate in activities that build your reputation.',imgUrl: connectWallet},
+    { title:'Earn Reputation', description:'Track your progress and access rewards.',imgUrl: connectWallet},
+    { title:'Unlock Rewards', description:'Enjoy benefits tied to your reputation status.',imgUrl: connectWallet}
+]
 
-import {Head} from '@inertiajs/vue3';
-import imageUrl from '../../../assets/rep-score/login.webp';
-import heroImageUrl from '../../../assets/landingpage/hero-image.png'
-import macbookDemo from '../../../assets/landingpage/macbook.png'
-
-// role images
-import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
-import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
-import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
-import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
-
-// steps (how it works) images
-import connectWallet from '../../../assets/landingpage/steps/connectWallet.png'
-import engage from '../../../assets/landingpage/steps/engage.png'
-import earnReputation from '../../../assets/landingpage/steps/earnReputation.png'
 </script>
 
 <template>
