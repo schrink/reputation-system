@@ -42,6 +42,7 @@ class ProfileController extends Controller
         $quests = Quest::whereIn('id', $questIds)->get();
         $quests = QuestResource::collection($quests);
 
+
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
             'scores' => $scores,

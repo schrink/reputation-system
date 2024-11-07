@@ -309,7 +309,8 @@ const level = computed(() => {
                         <span>{{ reputationScoreCategories[profile['preferredRole'] - 1].name }}</span>
                         <span class="">Level {{ level }}<span class="opacity-50">/5</span></span>
                     </div>
-                    <ProgressBar :level="level" :maxLevel="5" :color="getCategoryColors(profile['preferredRole']).color"/>
+                    <ProgressBar :level="level" :maxLevel="5"
+                                 :color="getCategoryColors(profile['preferredRole']).color"/>
                 </div>
 
             </div>
@@ -363,14 +364,23 @@ const level = computed(() => {
 
             </div>
 
-            <div class="flex bg-[#262626] rounded-md w-1/3 min-h-60 ">
-                 <div v-if="profileData.quests.length > 0" class="flex ml-[20px] items-center">
-                <div
-                    class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-25px] flex justify-center items-center"
-                    v-for="(quest, index) in profileData.quests.slice(0, 2)" :key="index">
-                    <img :src="quest.badge.image_urls['small']" alt="">
+            <div class="flex flex-col bg-[#262626] rounded-md w-1/3 min-h-60 p-6">
+                <div class="flex justify-between mb-4">
+                    <h2 class="text-sm">Achivements</h2>
+                    <span :style="{
+                        color: getCategoryColors(profile['preferredRole']).color,
+                    }" class="text-sm" v-if="profileData.quests.data.length > 10">View All</span>
                 </div>
-            </div>
+                <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
+                    <div
+                        class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-5px] flex justify-center items-center"
+                        :style="{
+                        boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`
+                        }"
+                        v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index">
+                        <img :src="quest.badge.image_urls['small']" alt="">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
