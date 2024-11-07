@@ -3,6 +3,7 @@
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\RepScoreController;
+use App\Http\Controllers\RepScoreControllers\UserController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\SpoController;
 use App\Http\Controllers\WalletLoginController;
@@ -64,6 +65,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
+        Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
 

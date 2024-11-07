@@ -244,4 +244,13 @@ class ProfileController extends Controller
         // Rank is zero-based, so add 1 to get the 1-based rank
         return $rank !== false ? $rank + 1 : null;
     }
+
+    public function updateRole(Request $request)
+    {
+        $user = Auth::user();
+        $user->update([
+            'profile->bio' => $request->input('selectedCategory'),
+        ]);
+
+    }
 }
