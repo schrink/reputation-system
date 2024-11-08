@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e6b13d76f4d3bf4b20da349ee7f99ad8",
+    "content-hash": "08f940aab17e0d81412529084b7593d0",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -8265,6 +8265,74 @@
                 }
             ],
             "time": "2024-02-05T13:37:25+00:00"
+        },
+        {
+            "name": "spatie/nova-backup-tool",
+            "version": "5.0.8",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/spatie/nova-backup-tool.git",
+                "reference": "f96660dd66b2533a2880492c58c5024fb465d091"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/spatie/nova-backup-tool/zipball/f96660dd66b2533a2880492c58c5024fb465d091",
+                "reference": "f96660dd66b2533a2880492c58c5024fb465d091",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/support": "^7.0|^8.0|^9.0|^10.0|^11.0",
+                "laravel/nova": "^4.0",
+                "nesbot/carbon": "^2.63|^3.0",
+                "php": "^8.0|^7.3",
+                "spatie/laravel-backup": "^6.0|^7.0|^8.0|^9.0"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^5.0|^6.0|^7.0",
+                "phpunit/phpunit": "9.3",
+                "spatie/phpunit-snapshot-assertions": "^3.0|^4.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Spatie\\BackupTool\\BackupToolServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Spatie\\BackupTool\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Freek Van der Herten",
+                    "email": "freek@spatie.be",
+                    "homepage": "https://spatie.be",
+                    "role": "Developer"
+                }
+            ],
+            "description": "A Laravel Nova tool to backup your application.",
+            "homepage": "https://github.com/spatie/nova-backup-tool",
+            "keywords": [
+                "laravel",
+                "nova"
+            ],
+            "support": {
+                "source": "https://github.com/spatie/nova-backup-tool/tree/5.0.8"
+            },
+            "funding": [
+                {
+                    "url": "https://spatie.be/open-source/support-us",
+                    "type": "custom"
+                }
+            ],
+            "time": "2024-10-14T10:42:53+00:00"
         },
         {
             "name": "spatie/temporary-directory",

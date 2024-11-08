@@ -191,6 +191,10 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
             (new \Sereny\NovaPermissions\NovaPermissions())->canSee(function ($request) {
                 return $request->user()->isSuperAdmin();
             }),
+            (new \Spatie\BackupTool\BackupTool())->canSee(function ($request) {
+                return $request->user()->isSuperAdmin();
+            }),
+
         ];
     }
 
