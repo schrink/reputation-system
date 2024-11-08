@@ -10,6 +10,7 @@ use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use KirschbaumDevelopment\Nova\InlineSelect;
 use Laravel\Nova\Actions\Action;
 use Laravel\Nova\Fields\Badge;
 use Laravel\Nova\Fields\BelongsToMany;
@@ -62,12 +63,18 @@ class Quest extends Resource
 //                ])->hideWhenCreating()->hideWhenUpdating(),
 
 
-            Toggle::make('Published', 'status')
-                ->trueValue('published')
-                ->falseValue('draft')
+            InlineSelect::make('Status       ', 'status')->options(function () {
+                return [
+                    'published' => 'Published',
+                    'draft' => 'Draft',
+                ];
+            })
+                ->inlineOnIndex()
+                ->inlineOnDetail()
                 ->hideWhenCreating()
                 ->hideWhenUpdating(),
             SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
+                ->hideFromIndex()
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7375a9a56ddf3f2251d4633778461c55",
+    "content-hash": "08098d617e5d5691eeebeae8d05ba784",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -2409,6 +2409,64 @@
                 "source": "https://github.com/schrink/laravel-referral/tree/main"
             },
             "time": "2024-11-07T13:24:28+00:00"
+        },
+        {
+            "name": "kirschbaum-development/nova-inline-select",
+            "version": "2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/kirschbaum-development/nova-inline-select.git",
+                "reference": "6c5d33d6a5a6e03a3c0210b89df497e94c3bd095"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/kirschbaum-development/nova-inline-select/zipball/6c5d33d6a5a6e03a3c0210b89df497e94c3bd095",
+                "reference": "6c5d33d6a5a6e03a3c0210b89df497e94c3bd095",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.0"
+            },
+            "require-dev": {
+                "laravel/nova": "^4.2",
+                "orchestra/testbench": "^7.4",
+                "phpunit/phpunit": "^9.5.10"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "KirschbaumDevelopment\\Nova\\InlineSelectFieldServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "KirschbaumDevelopment\\Nova\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Brandon Ferens",
+                    "email": "brandon@kirschbaumdevelopment.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "An inline select field for Laravel Nova apps.",
+            "homepage": "https://github.com/kirschbaum-development/nova-inline-select",
+            "keywords": [
+                "laravel",
+                "nova"
+            ],
+            "support": {
+                "issues": "https://github.com/kirschbaum-development/nova-inline-select/issues",
+                "source": "https://github.com/kirschbaum-development/nova-inline-select/tree/2.0.1"
+            },
+            "time": "2022-05-23T17:05:49+00:00"
         },
         {
             "name": "kornrunner/keccak",

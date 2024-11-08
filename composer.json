@@ -23,6 +23,7 @@
         "imnpc/nest-tool": "dev-master",
         "inertiajs/inertia-laravel": "^1.0",
         "jijunair/laravel-referral": "dev-main",
+        "kirschbaum-development/nova-inline-select": "^2.0",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.24",
         "laravel/jetstream": "^5.1",
