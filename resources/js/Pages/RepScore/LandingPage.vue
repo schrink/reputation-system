@@ -24,8 +24,12 @@ const props = defineProps({
         type: Array
     },
 });
+
 const repSysFAQ = props.repSysFAQ
 /* const faqs = [{ question:'Some question?', answer:'an answer' }] */
+
+const userSignupReady = false; // set to true when the button "sign up" or "start" should be accessible to users. Until then it says "coming soon"
+const startBuildingLink = '#' // the link the "sign up" or "start" button with lead users, not important if var above is false
 
 onMounted(()=>{
     // swiper element
@@ -81,8 +85,6 @@ function toggleAnswer(index){
         }
     })
 }
-
-const startBuildingLink = '#'
 
 const roles = [
     {
@@ -151,7 +153,7 @@ const howItWorksSteps = [
                         <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors hidden md:block" href="#features">Features</a></li>
                         <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors hidden md:block" href="#categories">Categories</a></li>
                         <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors hidden md:block" href="#faq">FAQ</a></li>
-                        <li><a class="px-4 p-2 inline-block text-white rounded-md border border-rep_primary hover:bg-rep_primary hover:saturate-150 transition-colors" :href="startBuildingLink">Sign Up</a></li>
+                        <li v-if="userSignupReady === true"><a class="px-4 p-2 inline-block text-white rounded-md border border-rep_primary hover:bg-rep_primary hover:saturate-150 transition-colors" :href="startBuildingLink">Sign Up</a></li>
                     </ul>
                 </div>
             </nav>
@@ -170,10 +172,13 @@ const howItWorksSteps = [
                             <img class='block md:hidden' :src="heroMobileImageUrl" alt="">
 
                             <div class='md:block flex justify-center translate-y-[-140%] md:translate-y-0 px-4 sm:px-6 lg:px-8'>
-                                <a :href="startBuildingLink" class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
+                                <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
                                 >
                                     Start Building Your Reputation
                                 </a>
+                                <div v-else class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
+                                    Coming soon
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -207,11 +212,15 @@ const howItWorksSteps = [
                                 </ul>
                             </div>
                             <div class='text-center lg:text-left px-4 md:px-0'>
-                                <a :href="startBuildingLink" class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
+                                <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
                                     rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
                                 >
                                     Start Building Your Reputation
                                 </a>
+                                <div v-else class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
+                                rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
+                                    Coming soon
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -249,9 +258,12 @@ const howItWorksSteps = [
 
                 </swiper-container>
                 <div class='text-center'>
-                    <a :href="startBuildingLink" class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
+                    <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
                             Start Building Your Reputation
                     </a>
+                    <div v-else class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
+                            Coming soon
+                    </div>
                 </div>
             </div>
         </section>
@@ -461,12 +473,18 @@ const howItWorksSteps = [
                             </p>
                             
                             <!-- desktop button -->
-                            <a :href="startBuildingLink" class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
+                            <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
                                 rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase
                                 hidden lg:inline-block"
                             >
                                 Start Building Your Reputation
                             </a>
+                            <div v-else class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
+                                rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase
+                                hidden lg:inline-block"
+                            >
+                                Coming soon
+                            </div>
                         </div>
                     </div>
                     <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
@@ -475,11 +493,16 @@ const howItWorksSteps = [
 
                     <!-- mobile button -->
                     <div class='mx-2 block lg:hidden mt-8 text-center'>
-                        <a :href="startBuildingLink" class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary 
+                        <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary 
                             hover:saturate-150 transition uppercase"
                             >
                             Start Building Your Reputation
                         </a>
+                        <div v-else class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary 
+                            hover:saturate-150 transition uppercase inline-block"
+                            >
+                            Coming soon
+                        </div>
                     </div>
                 </div>
             </div>
