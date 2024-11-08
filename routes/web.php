@@ -35,11 +35,11 @@ use Laravel\Socialite\Facades\Socialite;
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Root route accessible to unauthenticated users
-    Route::get('/', [HomeController::class, 'index'])
+    /* Route::get('/', [HomeController::class, 'index'])
         ->name('rep.index')
-        ->middleware(RepRedirectIfAuthenticated::class);
+        ->middleware(RepRedirectIfAuthenticated::class); */
     
-    Route::get('/landing', [HomeController::class, 'landing'])
+    Route::get('/', [HomeController::class, 'landing'])
         ->name('rep.landing');
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);

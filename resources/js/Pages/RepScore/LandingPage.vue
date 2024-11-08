@@ -1,8 +1,7 @@
 <script setup>
 
-import {ref, onMounted} from "vue"
+import {onMounted} from "vue"
 import {Head} from '@inertiajs/vue3';
-import imageUrl from '../../../assets/rep-score/login.webp';
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
 import macbookDemo from '../../../assets/landingpage/macbook.png'
@@ -26,10 +25,9 @@ const props = defineProps({
 });
 
 const repSysFAQ = props.repSysFAQ
-/* const faqs = [{ question:'Some question?', answer:'an answer' }] */
 
 const userSignupReady = false; // set to true when the button "sign up" or "start" should be accessible to users. Until then it says "coming soon"
-const startBuildingLink = '#' // the link the "sign up" or "start" button with lead users, not important if var above is false
+const startBuildingLink = '#' // the link the "sign up" or "start" button with lead users, when enabled - AKA userSignupReady const is "true" only).
 
 onMounted(()=>{
     // swiper element
