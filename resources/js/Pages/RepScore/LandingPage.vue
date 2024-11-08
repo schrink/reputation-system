@@ -29,7 +29,7 @@ onMounted(()=>{
         slidesPerView: 1.3,
         breakpoints: {
             580:{
-                slidesPerView:2.2
+                slidesPerView:1.1
             },
             640: {
                 slidesPerView: 2.3,
@@ -62,6 +62,7 @@ function hexToRgba(hex, opacity) {
 }
 
 
+// Used to open and close FAQ section answers
 function toggleAnswer(index){ 
     const questions = document.querySelectorAll('.answerBox')
     questions.forEach((questionBox,boxIndex)=>{
@@ -332,38 +333,73 @@ const howItWorksSteps = [
 
                     <swiper-container init="false" id='role-slider-container'>
                         <swiper-slide v-for="(role,index) in roles" :key="index" class="p-[10px] xl:p-[32px] pb-[56px] bg-[#161616]">
-                            <!-- h4 always rendered, but shown for index 1 and 3 only below md size. For 0 and 2 always shown -->
-                            <h4
-                                class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
-                                :class="index%2 === 1 && 'block md:hidden'"    
-                                :style="`background-color:${role.backgroundColor}`">{{ role.title }}
-                            </h4>
+                            <!-- shown from lg size and above -->
+                            <div class='desktop-role hidden lg:block'>
+                                <!-- h4 always rendered, but shown for index 1 and 3 only below md size. For 0 and 2 always shown -->
+                                <h4
+                                    class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
+                                    :class="index%2 === 1 && 'block md:hidden'"    
+                                    :style="`background-color:${role.backgroundColor}`">{{ role.title }}
+                                </h4>
 
+                                    <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]">
+                                        <div v-if="role.commingSoon === true" class='absolute top-0 left-0 w-full' style="z-index:2">
+                                            <div  class='text-center mx-2 mt-2 p-2' :style="`background-color:${hexToRgba(role.backgroundColor, 0.25)};`">Coming soon</div>
+                                        </div>
+                                        <img 
+                                            class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
+                                            :src="role.imgUrl" 
+                                            :alt="`Apex Rep System ${role.title}`"
+                                            :style="role.commingSoon === true && 'filter:grayscale(100%)'"
+                                            >
+                                        
+                                        <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px] flex flex-col justify-between' style="z-index:3">
+                                            <p>{{ role.description }}</p>
+                                            
+                                            <div class='flex gap-1 flex-wrap justify-start mt-3'>
+                                                <span v-for="(attribute,index) in role.attributes" :key="index" class='bg-black text-white p-2 opacity-100 rounded-md'>{{ attribute }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                <!-- bottom heading shown for index 1 and 3, but shown only from md size and above. Below it will use the h4 from above. -->
+                                <h4 v-if="index%2 === 1"
+                                    class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] text-center hidden md:block"     
+                                    :style="`background-color:${role.backgroundColor}`">{{ role.title }}
+                                </h4>
+                            </div>
+
+                            <!-- shown on below lg -->
+                            <div class='mobile-role block lg:hidden'>
                                 <div class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]">
                                     <div v-if="role.commingSoon === true" class='absolute top-0 left-0 w-full' style="z-index:2">
                                         <div  class='text-center mx-2 mt-2 p-2' :style="`background-color:${hexToRgba(role.backgroundColor, 0.25)};`">Coming soon</div>
                                     </div>
-                                    <img 
-                                        class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
-                                        :src="role.imgUrl" 
-                                        :alt="`Apex Rep System ${role.title}`"
-                                        :style="role.commingSoon === true && 'filter:grayscale(100%)'"
+                                    <div class='relative'>
+                                        <img 
+                                            class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
+                                            :src="role.imgUrl" 
+                                            :alt="`Apex Rep System ${role.title}`"
+                                            :style="role.commingSoon === true && 'filter:grayscale(100%)'"
                                         >
+                                        <div class="absolute bottom-0 w-full ">
+                                            <h4
+                                                class="text-2xl font-medium rounded-md font-mono uppercase py-[8px] text-center mx-6 translate-y-2/4"     
+                                                :style="`background-color:${role.backgroundColor}`">{{ role.title }}
+                                            </h4>
+                                        </div>
+                                    </div>
                                     
-                                    <div class='absolute inset-0 hover:opacity-100 opacity-0 transition-opacity bg-[#1B1B1B] bg-opacity-90 p-4 font-secondary text-[12px] flex flex-col justify-between' style="z-index:3">
+                                    <div class='bg-[#1B1B1B] p-4 font-secondary text-[12px] flex flex-col justify-start pt-14 min-h-[270px]'>
                                         <p>{{ role.description }}</p>
                                         
-                                        <div class='flex gap-1 flex-wrap justify-start mt-3'>
+                                        <div class='flex gap-1 flex-wrap justify-start mt-8'>
                                             <span v-for="(attribute,index) in role.attributes" :key="index" class='bg-black text-white p-2 opacity-100 rounded-md'>{{ attribute }}</span>
                                         </div>
                                     </div>
                                 </div>
-                            
-                            <!-- bottom heading shown for index 1 and 3, but shown only from md size and above. Below it will use the h4 from above. -->
-                            <h4 v-if="index%2 === 1"
-                                class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] text-center hidden md:block"     
-                                :style="`background-color:${role.backgroundColor}`">{{ role.title }}
-                            </h4>
+                                
+                            </div>
                         </swiper-slide>
                     </swiper-container>
                 </div>
@@ -371,7 +407,7 @@ const howItWorksSteps = [
         </section>
         
         <!-- section 6 - FAQ -->
-        <section id='faq'>
+        <section id='faq' style="background: linear-gradient(180deg, #161616 54.3%, #262626 100%);">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen font-secondary">
                     <div class="text-center pt-[100px] pb-[80px]">
