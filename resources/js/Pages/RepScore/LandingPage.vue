@@ -21,7 +21,8 @@ import step4 from '../../../assets/landingpage/steps/4.png'
 
 onMounted(()=>{
     // swiper element
-    const swiperEl = document.querySelector('swiper-container');
+    const stepsSliderEl = document.querySelector('swiper-container');
+    const rolesSliderEl = document.querySelector('#role-slider-container');
 
     // swiper parameters
     const swiperParams = {
@@ -37,24 +38,14 @@ onMounted(()=>{
                 slidesPerView: 4,
             },
         },
-        // This could be used to have slider scroll as user scrolls down,
-        // and release when all slides end
-        /* mousewheel: {
-            enabled: true,
-            releaseOnEdges: true
-        }, */
-        on: {
-            init() {
-            // ...
-            },
-        },
+        // This could be used to have slider scroll as user scrolls down, and release when all slides end
+        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
 
-    // now we need to assign all parameters to Swiper element
-    Object.assign(swiperEl, swiperParams);
-
-    // and now initialize it
-    swiperEl.initialize();
+    Object.assign(stepsSliderEl, swiperParams);
+    Object.assign(rolesSliderEl, swiperParams);
+    stepsSliderEl.initialize();
+    rolesSliderEl.initialize();
 })
 
 function hexToRgba(hex, opacity) {
@@ -339,8 +330,8 @@ const howItWorksSteps = [
                     </div>
                     
 
-                    <div class="grid grid-cols-12">
-                        <div v-for="(role,index) in roles" :key="index" class="col-span-12 md:col-span-6 lg:col-span-3 xl:col-span-3 p-[10px] xl:p-[32px] pb-[56px] bg-[#161616]">
+                    <swiper-container init="false" id='role-slider-container'>
+                        <swiper-slide v-for="(role,index) in roles" :key="index" class="p-[10px] xl:p-[32px] pb-[56px] bg-[#161616]">
                             <!-- h4 always rendered, but shown for index 1 and 3 only below md size. For 0 and 2 always shown -->
                             <h4
                                 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
@@ -373,8 +364,8 @@ const howItWorksSteps = [
                                 class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] text-center hidden md:block"     
                                 :style="`background-color:${role.backgroundColor}`">{{ role.title }}
                             </h4>
-                        </div>
-                    </div>
+                        </swiper-slide>
+                    </swiper-container>
                 </div>
             </div>
         </section>
