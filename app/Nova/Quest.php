@@ -5,6 +5,7 @@ namespace App\Nova;
 
 use Aiman\NestTool\NestTool;
 use App\Nova\Actions\PreviewQuestAction;
+use Davidpiesse\NovaToggle\Toggle;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
 use Illuminate\Http\Request;
@@ -54,13 +55,18 @@ class Quest extends Resource
                 'published' => 'Published',
             ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail(),
 
-            Badge::make('Status')
-                ->map([
-                    'published' => 'success',
-                    'draft' => 'danger',
-                ])->hideWhenCreating()->hideWhenUpdating(),
+//            Badge::make('Status')
+//                ->map([
+//                    'published' => 'success',
+//                    'draft' => 'danger',
+//                ])->hideWhenCreating()->hideWhenUpdating(),
 
 
+            Toggle::make('Published', 'status')
+                ->trueValue('published')
+                ->falseValue('draft')
+                ->hideWhenCreating()
+                ->hideWhenUpdating(),
             SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),

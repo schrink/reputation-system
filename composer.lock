@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c1aa1af776deec325def9f6441929a19",
+    "content-hash": "7375a9a56ddf3f2251d4633778461c55",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -909,6 +909,53 @@
                 "source": "https://github.com/DASPRiD/Enum/tree/1.0.6"
             },
             "time": "2024-08-09T14:30:48+00:00"
+        },
+        {
+            "name": "davidpiesse/nova-toggle",
+            "version": "4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/davidpiesse/nova-toggle.git",
+                "reference": "757b457bef59849f2a9479fb5ac536a4cc95c51c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/davidpiesse/nova-toggle/zipball/757b457bef59849f2a9479fb5ac536a4cc95c51c",
+                "reference": "757b457bef59849f2a9479fb5ac536a4cc95c51c",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.3|^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Davidpiesse\\NovaToggle\\FieldServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Davidpiesse\\NovaToggle\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "A Laravel Nova Toggle field.",
+            "keywords": [
+                "field",
+                "laravel",
+                "nova",
+                "toggle"
+            ],
+            "support": {
+                "issues": "https://github.com/davidpiesse/nova-toggle/issues",
+                "source": "https://github.com/davidpiesse/nova-toggle/tree/4.0"
+            },
+            "time": "2022-07-21T11:23:52+00:00"
         },
         {
             "name": "dflydev/dot-access-data",

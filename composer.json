@@ -15,12 +15,14 @@
         "based/momentum-modal": "^0.3.0",
         "bugsnag/bugsnag-laravel": "^2.0",
         "codezero/laravel-stagefront": "^2.7",
+        "davidpiesse/nova-toggle": "^4.0",
         "ebess/advanced-nova-media-library": "^4.2",
         "enshrined/svg-sanitize": "^0.20.0",
         "fakerphp/faker": "^1.23",
         "hal8/badgebuilder": "@dev",
         "imnpc/nest-tool": "dev-master",
         "inertiajs/inertia-laravel": "^1.0",
+        "jijunair/laravel-referral": "dev-main",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.24",
         "laravel/jetstream": "^5.1",
@@ -56,8 +58,7 @@
         "web3p/ethereum-tx": "^0.4.3",
         "web3p/web3.php": "^0.1.6",
         "whitecube/nova-flexible-content": "^1.1",
-        "ziffmedia/nova-select-plus": "^2.0",
-        "jijunair/laravel-referral": "dev-main"
+        "ziffmedia/nova-select-plus": "^2.0"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.14",

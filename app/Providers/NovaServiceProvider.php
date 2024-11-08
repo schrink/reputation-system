@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
+use App\Nova\TVItem;
 use App\Nova\Activity;
 use App\Nova\BadgeElement;
 use App\Nova\Quest;
@@ -26,6 +27,8 @@ use App\Nova\ServiceType;
 use App\Nova\Tool;
 use App\Nova\ToolCategory;
 use App\Nova\ToolTag;
+use App\Nova\TVPlaylist;
+use App\Nova\TVPlaylistItem;
 use App\Nova\User;
 use App\Nova\Version;
 use Illuminate\Http\Request;
@@ -99,6 +102,15 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(BadgeElement::class),
                     MenuItem::resource(QuestActivityLog::class),
                     MenuItem::resource(ReputationUser::class),
+                ])->icon('document-text')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+                }),
+
+                MenuSection::make('TV ApexFusion', [
+                    MenuItem::resource(TVItem::class),
+                    MenuItem::resource(TVPlaylist::class),
+                    MenuItem::resource(TVPlaylistItem::class),
+
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
