@@ -19,33 +19,24 @@ import 'floating-vue/dist/style.css'
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
-Bugsnag.start({
-    apiKey: import.meta.env.VITE_BUGSNAG_API_KEY,
-    plugins: [new BugsnagPluginVue()],
-});
 
-const bugsnagVue = Bugsnag.getPlugin('vue');
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
-    setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) })
+    setup({el, App, props, plugin}) {
+        return createApp({render: () => h(App, props)})
             .use(plugin)
             .use(ZiggyVue)
             .use(FloatingVue, {
                 themes: {
                     'my-theme': {
                         $extend: 'tooltip',
+                        // Other options (see the 'Global options' section)
                     },
                 },
-            });
-
-        if (bugsnagVue) {
-            bugsnagVue.installVueErrorHandler(app);
-        }
-
-        app.mount(el);
+            })
+            .mount(el);
     },
     progress: {
         color: '#4B5563',
