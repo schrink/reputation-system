@@ -54,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                 return $category;
             });
         }),
+        'domain' => 'https://' . env('REP_DOMAIN'),
         'flash' => [
             'status' => Session::get('status'),
             'success' => Session::get('success'),

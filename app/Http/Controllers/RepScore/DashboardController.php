@@ -60,8 +60,8 @@ class DashboardController extends Controller
             $questsForDay = $questsByDay->get($date, collect());
 
             $questsByDayData[$i] = [
-                'value' => $questsForDay->whereNull('completed_at')->count(),
-                'completed' => $questsForDay->whereNotNull('completed_at')->count(),
+                'value' => $questsForDay->whereNotNull('completed_at')->count(),
+                'completed' => $questsForDay->whereNull('completed_at')->count(),
             ];
         }
 
@@ -113,6 +113,7 @@ class DashboardController extends Controller
         $recentActions = QuestUserCompletion::select(
             'quests.name as quest_name',
             'users.afns',
+            'users.id as userId',
             'users.profile->preferredRole as preferred_role',
             'quest_activity_quest.weight as points',
             'quest_activity_quest.quest_activity_id',
@@ -143,6 +144,7 @@ class DashboardController extends Controller
                 })->all();
 
                 return [
+                    'userId' => $firstItem->userId,
                     'questName' => $firstItem->quest_name,
                     'userAfns' => $firstItem->afns,
                     'preferredRole' => $firstItem->preferred_role, // User's preferred role ID
@@ -153,11 +155,12 @@ class DashboardController extends Controller
             ->values(); // Reset keys for a clean array output
 
         $userCountPerRole = DB::table('users')
+            ->whereNotNull('afns')
             ->select(DB::raw("profile->>'$.preferredRole' as preferred_role"), DB::raw("COUNT(*) as user_count"))
             ->groupBy('preferred_role')
             ->get()
             ->pluck('user_count', 'preferred_role');
-        $userCount = User::count();
+        $userCount = User::whereNotNull('afns')->count();
 
         $categories = ReputationScoreCategory::all();
 

@@ -3,16 +3,20 @@
 namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
+use App\Nova\RepSysFAQ;
+use App\Nova\TVItem;
 use App\Nova\Activity;
 use App\Nova\BadgeElement;
 use App\Nova\Quest;
 use App\Nova\QuestActivity;
 
+use App\Nova\QuestActivityLog;
 use App\Nova\QuestLabel;
 use App\Nova\QuestStep;
 use App\Nova\QuestStepCompletion;
 use App\Nova\QuestUserCompletion;
 use App\Nova\ReputationScoreCategory;
+use App\Nova\ReputationUser;
 use App\Nova\Service;
 use App\Nova\App;
 use App\Nova\AppCategory;
@@ -24,6 +28,8 @@ use App\Nova\ServiceType;
 use App\Nova\Tool;
 use App\Nova\ToolCategory;
 use App\Nova\ToolTag;
+use App\Nova\TVPlaylist;
+use App\Nova\TVPlaylistItem;
 use App\Nova\User;
 use App\Nova\Version;
 use Illuminate\Http\Request;
@@ -46,7 +52,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     {
         parent::boot();
 
-//        Nova::style('nova-custom', Vite::asset('resources/css/nova-custom.css'));
+        Nova::style('nova-custom', Vite::asset('resources/css/nova-custom.css'));
 
         Nova::footer(function ($request) {
             return Blade::render('
@@ -85,7 +91,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
 
-                MenuSection::make('Quests', [
+                MenuSection::make('Rep System', [
                     MenuItem::resource(ReputationScoreCategory::class),
                     MenuItem::resource(QuestActivity::class),
                     MenuItem::resource(Quest::class),
@@ -95,6 +101,19 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestUserCompletion::class),
                     MenuItem::resource(QuestStepCompletion::class),
                     MenuItem::resource(BadgeElement::class),
+                    MenuItem::resource(QuestActivityLog::class),
+                    MenuItem::resource(ReputationUser::class),
+                    MenuItem::resource(RepSysFAQ::class),
+
+                ])->icon('document-text')->collapsable()->canSee(function ($request) {
+                    return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+                }),
+
+                MenuSection::make('TV ApexFusion', [
+                    MenuItem::resource(TVItem::class),
+                    MenuItem::resource(TVPlaylist::class),
+                    MenuItem::resource(TVPlaylistItem::class),
+
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
@@ -114,7 +133,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
 
                 MenuSection::make('Admin', [
                     MenuItem::resource(User::class),
-//                    MenuItem::link('Users', 'resources/users'),
+                    MenuItem::link('Backups', 'backups'),
                     MenuItem::link('Roles', 'resources/roles'),
                     MenuItem::link('Permissions', 'resources/permissions')
                 ])->icon('adjustments')->collapsable()->canSee(function ($request) {
@@ -175,6 +194,10 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
             (new \Sereny\NovaPermissions\NovaPermissions())->canSee(function ($request) {
                 return $request->user()->isSuperAdmin();
             }),
+            (new \Spatie\BackupTool\BackupTool())->canSee(function ($request) {
+                return $request->user()->isSuperAdmin();
+            }),
+
         ];
     }
 

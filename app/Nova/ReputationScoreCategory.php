@@ -17,7 +17,10 @@ class ReputationScoreCategory extends Resource
     public static $model = \App\Models\ReputationScoreCategory::class;
 
     public static $title = 'name';
-
+    public static function label()
+    {
+        return "Categories";
+    }
     public function fields(Request $request)
     {
         return [

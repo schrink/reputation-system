@@ -41,4 +41,9 @@ class QuestActivity extends Model
     {
         return $this->belongsTo(ReputationScoreCategory::class);
     }
+
+    public function logs()
+    {
+        return $this->hasMany(QuestActivityLog::class, 'activity_id');
+    }
 }

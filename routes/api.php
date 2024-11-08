@@ -5,6 +5,7 @@ use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\RepScore\AFNSController;
+use App\Http\Controllers\RepScore\FAQController;
 use App\Http\Controllers\RepScore\QuestController;
 use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
@@ -36,6 +37,10 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::post('/identity/register-profile', [IdentityController::class, 'registerProfile']);
     Route::post('/identity/update-user', [IdentityController::class, 'updateUser']);
     Route::post('/users/{user}/follow', [UserFollowController::class, 'toggleFollow'])->name('users.follow');
+});
+
+Route::domain(env('REP_DOMAIN'))->group(function () {
+    Route::get('/faq', [FAQController::class, 'index']);
 });
 
 Route::get('documentation/search', [DocumentationController::class, 'search']);

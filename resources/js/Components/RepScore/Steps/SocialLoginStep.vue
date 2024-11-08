@@ -2,6 +2,8 @@
     <div class="min-h-60 pt-12">
         <h2 class="text-3xl text-center font-mono">{{ step.title }}</h2>
         <div class="text-sm mt-4 text-center w-3/4 m-auto">{{ step.description }}</div>
+
+         <p class="text-center w-2/3 pb-4 m-auto text-slate-300">{{currentDescription}}</p>
         <div class="flex flex-col justify-center items-center h-40">
             <!-- Telegram Widget -->
             <div ref="telegramWidgetContainer"></div>
@@ -41,7 +43,7 @@
 </template>
 
 <script setup>
-import {ref, onMounted} from 'vue';
+import {ref, onMounted, computed} from 'vue';
 import Toggle from '@vueform/toggle';
 import {useForm, usePage} from '@inertiajs/vue3';
 
@@ -58,6 +60,9 @@ const form = useForm({
     step_id: null,
     network: null,
 });
+
+const scriptParams = props.step.script_params[0];
+const currentDescription = computed(() => scriptParams.attributes.description);
 
 const telegramWidgetContainer = ref(null);
 

@@ -15,11 +15,15 @@
         "based/momentum-modal": "^0.3.0",
         "bugsnag/bugsnag-laravel": "^2.0",
         "codezero/laravel-stagefront": "^2.7",
+        "davidpiesse/nova-toggle": "^4.0",
         "ebess/advanced-nova-media-library": "^4.2",
         "enshrined/svg-sanitize": "^0.20.0",
+        "fakerphp/faker": "^1.23",
         "hal8/badgebuilder": "@dev",
         "imnpc/nest-tool": "dev-master",
         "inertiajs/inertia-laravel": "^1.0",
+        "jijunair/laravel-referral": "dev-main",
+        "kirschbaum-development/nova-inline-select": "^2.0",
         "laravel/framework": "^11.0",
         "laravel/horizon": "^5.24",
         "laravel/jetstream": "^5.1",
@@ -31,17 +35,28 @@
         "laravel/tinker": "^2.9",
         "league/commonmark": "^2.4",
         "league/csv": "^9.16",
+        "league/flysystem-aws-s3-v3": "^3.0",
         "outl1ne/nova-menu-builder": "^7.1",
+        "outl1ne/nova-sortable": "^3.4",
         "overtrue/laravel-follow": "^5.2",
         "rinvex/countries": "^9.0",
         "sendgrid/sendgrid": "^8.1",
         "sereny/nova-permissions": "^1.6",
         "simplito/elliptic-php": "^1.0",
+        "socialiteproviders/discord": "^4.2",
+        "socialiteproviders/instagram": "^5.0",
+        "socialiteproviders/linkedin": "^4.2",
+        "socialiteproviders/medium": "^4.1",
+        "socialiteproviders/reddit": "^4.1",
         "socialiteproviders/telegram": "^4.1",
+        "socialiteproviders/tiktok": "^5.2",
+        "socialiteproviders/youtube": "^4.1",
         "spatie/browsershot": "^4.3",
         "spatie/image": "^3.7",
+        "spatie/laravel-backup": "^9.1",
         "spatie/laravel-medialibrary": "^11.9",
         "spatie/laravel-permission": "^6.7",
+        "spatie/nova-backup-tool": "dev-main",
         "symfony/dom-crawler": "^7.0",
         "tightenco/ziggy": "^2.0",
         "web3p/ethereum-tx": "^0.4.3",
@@ -51,7 +66,6 @@
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.14",
-        "fakerphp/faker": "^1.23",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
@@ -117,6 +131,14 @@
         "1": {
             "type": "vcs",
             "url": "https://github.com/imnpc/nest-tool"
+        },
+        "2": {
+            "type": "vcs",
+            "url": "https://github.com/schrink/laravel-referral"
+        },
+        "3": {
+            "type": "vcs",
+            "url": "https://github.com/schrink/nova-backup-tool"
         }
     }
 }

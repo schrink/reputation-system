@@ -5,6 +5,8 @@ namespace App\Http\Controllers\RepScore;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QuestResource;
 use App\Models\Quest;
+use App\Models\QuestActivity;
+use App\Models\QuestActivityLog;
 use App\Models\QuestStep;
 use App\Models\QuestStepCompletion;
 use App\Models\QuestUserCompletion;
@@ -25,24 +27,41 @@ class QuestController extends Controller
     {
         $user = Auth::user();
 
-        $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
-            $query->where('user_id', $user->id)
-                ->where('completed', true);
-        })
-            ->orWhereHas('userCompletions', function ($query) use ($user) {
+        /* $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
+             $query->where('user_id', $user->id)
+                 ->where('completed', true);
+         })
+             ->orWhereHas('userCompletions', function ($query) use ($user) {
+                 $query->where('user_id', $user->id)
+                     ->where('completed', true)
+                     ->where('completed_at', '>=', Carbon::now()->subHour());
+             })
+             ->with([
+                 'steps' => function ($query) {
+                     $query->orderBy('sort_order', 'asc');
+                 },
+                 'steps.stepCompletions' => function ($query) use ($user) {
+                     $query->where('user_id', $user->id);
+                 },
+                 'questActivities.reputationScoreCategory',
+             ])
+             ->get();*/
+
+        $quests = Quest::with([
+            'steps' => function ($query) {
+                $query->orderBy('sort_order', 'asc');
+            },
+            'steps.stepCompletions' => function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            },
+            'questActivities.reputationScoreCategory',
+        ])
+            ->withCount(['userCompletions as is_completed' => function ($query) use ($user) {
                 $query->where('user_id', $user->id)
-                    ->where('completed', true)
-                    ->where('completed_at', '>=', Carbon::now()->subHour());
-            })
-            ->with([
-                'steps.stepCompletions' => function ($query) use ($user) {
-                    $query->where('user_id', $user->id);
-                },
-                'questActivities.reputationScoreCategory',
-            ])
+                    ->where('completed', true);
+            }])
+            ->orderBy('is_completed')
             ->get();
-
-
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
 
 
@@ -141,6 +160,8 @@ class QuestController extends Controller
 
         if ($allCorrect) {
             $this->completeStep($stepCompletion, $submittedAnswers);
+
+            $this->checkIfQuestCompleted($step->id, Auth::id());
             return response()->json([
                 'is_correct' => true,
                 'message' => 'All answers are correct, and the step is marked as completed.',
@@ -247,6 +268,108 @@ class QuestController extends Controller
         ]);
     }
 
+
+    public function executeAction(Request $request)
+    {
+        $request->validate([
+            'step_id' => 'required|integer',
+            'script_path' => 'required|string',
+        ]);
+
+        Log::info('Request validated', ['step_id' => $request->input('step_id'), 'script_path' => $request->input('script_path')]);
+        $user = Auth::user();
+        $stepId = $request->input('step_id');
+        $scriptPath = $request->input('script_path');
+
+        $scriptApiUrl = config('services.verification.base_url');
+        Log::info('Script API URL', ['url' => $scriptApiUrl]);
+
+        $step = QuestStep::findOrFail($stepId);
+
+        $params = [];
+        $this->extractParameters($step->script_params, $params);
+
+        if ($scriptPath === 'TelegramGroupVerification') {
+            $account = SocialAccount::where('user_id', Auth::id())
+                ->where('provider', 'telegram')
+                ->firstOrFail();
+
+            $params['botToken'] = env('TELEGRAM_TOKEN');
+            //$params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
+            $params['userId'] = $account->provider_id;
+            Log::info('Telegram verification parameters', $params);
+        }
+
+        try {
+            Log::info('Making POST request to verification API', ['url' => "{$scriptApiUrl}/api/{$scriptPath}", 'params' => $params]);
+            $response = Http::post("{$scriptApiUrl}/api/scripts/{$scriptPath}", $params);
+
+            Log::info('API response received', ['response' => $response->json()]);
+
+            if ($response->successful() && $response->json('success') === true) {
+                $stepCompletion = QuestStepCompletion::updateOrCreate(
+                    [
+                        'quest_step_id' => $stepId,
+                        'user_id' => $user->id,
+                    ],
+                    [
+                        'status' => 'completed',
+                        'completed_at' => now(),
+                    ]
+                );
+
+                Log::info('Step marked as completed', ['stepCompletion' => $stepCompletion]);
+
+                $this->checkIfQuestCompleted($stepId, $user->id);
+
+                return response()->json([
+                    'status' => $stepCompletion->status,
+                    'message' => 'Verified.',
+                ]);
+            } else {
+                $stepCompletion = QuestStepCompletion::updateOrCreate(
+                    [
+                        'quest_step_id' => $stepId,
+                        'user_id' => $user->id,
+                    ],
+                    [
+                        'status' => 'rejected',
+                    ]
+                );
+
+                Log::info('Step marked as rejected', ['stepCompletion' => $stepCompletion]);
+
+                return response()->json([
+                    'status' => $stepCompletion->status,
+                    'message' => 'Rejected.',
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Exception during API request', ['error' => $e->getMessage()]);
+            return redirect()->back()->withErrors('An error occurred while verifying the action.');
+        }
+    }
+
+    private function extractParameters(array $data, &$params)
+    {
+        // Check if 'attributes' and 'parameters' keys exist in the current level
+        if (isset($data['attributes']['parameters'])) {
+            foreach ($data['attributes']['parameters'] as $parameter) {
+                // Extract the key and value from each parameter
+                if (isset($parameter['attributes']['key']) && isset($parameter['attributes']['value'])) {
+                    $params[$parameter['attributes']['key']] = $parameter['attributes']['value'];
+                }
+            }
+        }
+
+        // Recursively check nested arrays for further parameters
+        foreach ($data as $key => $value) {
+            if (is_array($value)) {
+                $this->extractParameters($value, $params);
+            }
+        }
+    }
+
     public function connectWallet(Request $request)
     {
         $this->validatePreviewMode($request);
@@ -347,66 +470,91 @@ class QuestController extends Controller
         })->count();
 
         if ($totalSteps === $completedSteps) {
-            // Mark the quest as completed in the database
             $userCompletion = QuestUserCompletion::firstOrCreate(
                 ['quest_id' => $quest->id, 'user_id' => $userId],
                 ['completed' => true, 'completed_at' => now(), 'scores' => json_encode([])]
             );
 
-            // Retrieve wallet address
+            $stepCompletions = QuestStepCompletion::where('user_id', $userId)
+                ->whereIn('quest_step_id', $quest->steps->pluck('id'))
+                ->get();
+
+            foreach ($stepCompletions as $stepCompletion) {
+                $stepCompletion->quest_completion_id = $userCompletion->id;
+                $stepCompletion->save();
+            }
+
             $walletAddress = Auth::user()->wallet_address;
 
-            // Calculate the total score by summing weights and applying the formula
-            $scoresData = [];
-            $totalWeight = 0;
+            $logEntries = [];
+            $activityScores = [];
 
             foreach ($quest->questActivities as $activity) {
-                $weight = $activity->pivot->weight ?? 0; // Access the weight from the pivot table
-                $totalWeight += $weight; // Accumulate total weight for formula calculation
+                $currentPoints = (int)($activity->pivot->weight ?? 0);
 
-                // Store each individual weight in the scores data for database
-                $scoresData[] = [
-                    'activityId' => $activity->identifier,
-                    'score' => $weight,
+                // Sum of previous activity points
+                $previousPoints = QuestActivityLog::where('user_id', $userId)
+                    ->where('activity_id', $activity->id)
+                    ->sum('points');
+
+                // Total points for this activity
+                $totalPoints = $previousPoints + $currentPoints;
+
+                $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 2000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
+                $weightedScore = round($calculatedScore * $activity->weight, 8);
+
+                $logEntries[] = [
+                    'user_id' => $userId,
+                    'quest_id' => $quest->id,
+                    'reputation_score_category_id' => $activity->reputation_score_category_id,
+                    'activity_id' => $activity->id,
+                    'weight' => $activity->weight,
+                    'points' => $currentPoints,
+                    'total_points' => $totalPoints,
+                    'score' => round($calculatedScore, 8),
+                    'weighted_score' => $weightedScore,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                $activityScores[] = [
+                    'activity_id' => $activity->id,
+                    'points' => $currentPoints,
                 ];
             }
 
-            // Apply the formula to the total weight
-            $x = $totalWeight;
-            $calculatedScore = 1 + (9 * pow($x, 4)) / (pow($x, 4) + 2000 * pow($x, 3) + 100 * pow($x, 2));
+            QuestActivityLog::insert($logEntries);
 
-            // Save individual scores (weights) to QuestUserCompletion as JSON
-            $userCompletion->scores = json_encode($scoresData);
+            $userCompletion->scores = json_encode($activityScores);
             $userCompletion->save();
 
-            // Prepare API data with the calculated score
-            $apiData = [
-                'scores' => [
-                    [
-                        'walletAddress' => $walletAddress,
-                        'activityId' => $quest->questActivities->first()->identifier, // Assuming the first activity identifier as a general reference
-                        'score' => $calculatedScore,
-                    ]
-                ]
-            ];
+            $apiData = array_map(function ($entry) use ($walletAddress) {
+                return [
+                    'walletAddress' => $walletAddress,
+                    'activityId' => QuestActivity::find($entry['activity_id'])->identifier,
+                    'score' => $entry['score'],
+                ];
+            }, $logEntries);
 
-            // Post to the external API
             try {
                 $response = Http::withHeaders([
                     'X-API-KEY' => env('MVPW_API_KEY'),
                     'Content-Type' => 'application/json',
-                ])->post(config('services.mvp.base_url') . '/score', $apiData);
+                ])->post(config('services.mvp.base_url') . '/score', ['scores' => $apiData]);
 
                 if ($response->successful()) {
+                    QuestActivityLog::where('user_id', $userId)
+                        ->where('quest_id', $quest->id)
+                        ->whereNull('sent_to_api_at')
+                        ->update(['sent_to_api_at' => now()]);
+
                     Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
                 } else {
-                    // Mark quest completion as false if the API call fails
                     $userCompletion->completed = false;
                     $userCompletion->save();
                     Log::error('Failed to post score to MVP API', ['response' => $response->body()]);
                 }
             } catch (\Exception $e) {
-                // Mark quest completion as false in case of exception
                 $userCompletion->completed = false;
                 $userCompletion->save();
                 Log::error('Error posting score to MVP API', ['error' => $e->getMessage()]);

@@ -185,4 +185,10 @@ class Quest extends Model implements HasMedia
     {
         return $this->hasMany(Quest::class, 'parent_id')->orderBy('order')->with('children');
     }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(QuestActivityLog::class);
+    }
+
 }

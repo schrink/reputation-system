@@ -15,11 +15,13 @@ use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Resource;
+use Outl1ne\NovaSortable\Traits\HasSortableRows;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Preset;
 
 class QuestStep extends Resource
 {
+    use HasSortableRows;
     public static $model = \App\Models\QuestStep::class;
 
     public static $title = 'name';
@@ -189,7 +191,17 @@ class QuestStep extends Resource
 
                         $field->addLayout('Execute Action', 'execute_action', [
                             Textarea::make('Description')->rules('nullable')->fullWidth(),
-                            // Additional parameters if needed
+                            Text::make('Action Name', 'action_name')
+                                ->rules('required', 'max:255')->fullWidth()->help('Will be on the button'),
+                            Flexible::make('Parameters', 'parameters')
+                                        ->addLayout('Field', 'field', [
+                                            Text::make('Key')->fullWidth()
+                                                ->rules('required', 'max:255'),
+                                            Text::make('Value')
+                                                ->rules('required', 'max:255')->fullWidth(),
+                                        ])
+                                        ->fullWidth()
+                                        ->button('Add Parameter')
                         ]);
 
 

@@ -16,7 +16,7 @@ const form = useForm({
 });
 
 const updateProfileInformation = () => {
-    form.put(route('user-profile-information.update'), {
+    form.put(route('rep.profile.updateRole'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
     });

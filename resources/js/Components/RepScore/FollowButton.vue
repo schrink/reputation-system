@@ -31,9 +31,10 @@ const toggleFollow = async () => {
             @click="toggleFollow"
             :class="{
                 'bg-rep_primary text-white': isFollowed,
-                'border-rep_primary text-rep_primary': !isFollowed,
+                'text-rep_primary': !isFollowed,
             }"
-            class="px-4 py-1 border rounded font-mono text-sm transition-colors hover:bg-rep_primary hover:text-white"
+            style="width:110px"
+            class="px-4 py-1  rounded font-mono text-sm transition-colors hover:bg-rep_primary hover:text-white"
         >
             {{ isFollowed ? 'Following' : 'Follow' }}
         </button>

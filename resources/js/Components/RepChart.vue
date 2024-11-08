@@ -1,9 +1,8 @@
 <template>
-    <div class="relative z-0">
+    <div class="relative z-0 chart-container">
         <v-chart
             ref="chartRef"
             :option="chartOptions"
-            style="width: 600px; height: 500px;"
         />
     </div>
 </template>
@@ -42,30 +41,16 @@ export default defineComponent({
             series: [
                 {
                     type: 'pie',
-                    radius: ['70%', '90%'],
-                    avoidLabelOverlap: false,
-                    left: 'center',
-                    top: 'center',
-                    label: {
-                        show: true,
-                        position: 'outside',
-                        formatter: '{b}: {d}%',
-                        color: '#ffffff',
-                        fontSize: 12,
-                        fontWeight: 'bold',
-                    },
+                    radius: ['45%', '60%'],
+                    // center: ['50%', '45%'],
+                    avoidLabelOverlap: true,
+
                     itemStyle: {
                         borderColor: '#262626',
                         borderWidth: 2,
                     },
-                    labelLine: {
-                        show: true,
-                        length: 20,
-                        length2: 20,
-                        lineStyle: {
-                            color: '#ffffff',
-                            width: 2,
-                        },
+                    label: {
+                        show: false,
                     },
                     data: props.data
                 },
@@ -157,8 +142,14 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.chart-container {
+    margin-top: -30px;
+    width: 100%;
+    height: 300px;
+    padding: 0;
+}
+
 .v-chart {
-    position: relative;
-    padding: 20px;
+    padding: 0;
 }
 </style>

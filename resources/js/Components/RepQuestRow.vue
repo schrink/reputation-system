@@ -68,6 +68,10 @@ const firstIncompleteStepIndex = computed(() => {
 const stepTitleClass = (step) => {
     return (step.status === 'completed' && !props.isPreview) ? 'line-through' : '';
 };
+
+const questTitleClass = (quest) => {
+    return (quest.completed === true && !props.isPreview) ? 'line-through' : '';
+};
 </script>
 
 <template>
@@ -79,7 +83,7 @@ const stepTitleClass = (step) => {
                     {{ index + 1 }}
                 </div>
                 <div>
-                    <h3 class="text-base text-white">{{ quest.title }}</h3>
+                    <h3 class="text-base text-white"><span :class="questTitleClass(quest)">{{ quest.title }}</span></h3>
                 </div>
             </div>
             <div class="flex items-center text-sm space-x-5">

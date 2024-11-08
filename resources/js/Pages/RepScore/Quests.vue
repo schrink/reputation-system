@@ -13,12 +13,13 @@ import StepVerificationPending from "@/Components/RepScore/Steps/StepVerificatio
 import RejectedStep from "@/Components/RepScore/Steps/RejectedStep.vue";
 import LockedStep from "@/Components/RepScore/Steps/LockedStep.vue";
 import {differenceInHours} from 'date-fns';
+import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue";
 
 provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 
-const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const quests = computed(() => page.props.quests);
 const selectedQuest = ref(null);
 const currentStepIndex = ref(0);
@@ -48,6 +49,8 @@ const currentStepComponent = computed(() => {
         return QuizStep;
     } else if (step.script_params[0]?.layout === 'social_login') {
         return SocialLoginStep;
+    } else if (step.script_params[0]?.layout === 'execute_action') {
+        return ExecuteActionStep;
     } else {
         return InputStep;
     }
@@ -76,24 +79,24 @@ const openModal = (quest) => {
 const goToNextStep = () => {
 
 
-        router.reload({
-            only: ['quests'],
-            onSuccess: () => {
+    router.reload({
+        only: ['quests'],
+        onSuccess: () => {
 
-                // Find and update selectedQuest with the reloaded data
-                const updatedQuest = quests.value.find(quest => quest.id === selectedQuest.value.id);
+            // Find and update selectedQuest with the reloaded data
+            const updatedQuest = quests.value.find(quest => quest.id === selectedQuest.value.id);
 
-                if (updatedQuest) {
-                    selectedQuest.value = updatedQuest; // Replace the entire object
-                }
-
-                // Recalculate currentStepIndex
-                currentStepIndex.value = firstIncompleteStepIndex.value;
-                if (currentStepIndex.value === selectedQuest.value.steps.length) {
-                    // All steps are completed
-                }
+            if (updatedQuest) {
+                selectedQuest.value = updatedQuest; // Replace the entire object
             }
-        });
+
+            // Recalculate currentStepIndex
+            currentStepIndex.value = firstIncompleteStepIndex.value;
+            if (currentStepIndex.value === selectedQuest.value.steps.length) {
+                // All steps are completed
+            }
+        }
+    });
 
 
 };

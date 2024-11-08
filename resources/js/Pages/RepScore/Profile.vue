@@ -10,6 +10,8 @@ provide('backgroundImage', backgroundImage);
 defineProps({
     user: Object,
     scores: Object,
+    profileData: Object,
+
 });
 
 </script>
@@ -20,7 +22,7 @@ defineProps({
             <title>Reputation Score</title>
         </Head>
 
-        <rep-profile :user="user" :scores="scores"/>
+        <rep-profile :user="user" :scores="scores" :profileData="profileData"/>
 
     </rep-score-layout-full-menu>
 </template>

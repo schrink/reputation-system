@@ -51,7 +51,7 @@ export default {
             type: String,
             required: true, // Make sure the parent provides this prop
         },
-        data: {
+        chartData: {
             type: Object,
             required: true,
         },
@@ -65,7 +65,7 @@ export default {
                 formatter: (params) => {
                     if (!params.length) return '';
                     const data = params[0].data;
-                    return `${data.completed} Quests Completed`;
+                    return `${data.value} Quests Started`;
                 },
                 backgroundColor: '#ffffff',
                 borderColor: '#000000',
@@ -103,7 +103,7 @@ export default {
             series: [
                 {
                     type: 'bar',
-                    data: props.data,
+                    data: props.chartData,
                     itemStyle: {
                         color: () => ({
                             type: 'linear',

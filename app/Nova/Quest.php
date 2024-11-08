@@ -5,10 +5,12 @@ namespace App\Nova;
 
 use Aiman\NestTool\NestTool;
 use App\Nova\Actions\PreviewQuestAction;
+use Davidpiesse\NovaToggle\Toggle;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use KirschbaumDevelopment\Nova\InlineSelect;
 use Laravel\Nova\Actions\Action;
 use Laravel\Nova\Fields\Badge;
 use Laravel\Nova\Fields\BelongsToMany;
@@ -45,6 +47,7 @@ class Quest extends Resource
 
             Text::make('Name')
                 ->sortable()
+                ->updateRules('sometimes')
                 ->rules('required', 'max:255'),
 
             Textarea::make('Description')->rules('nullable'),
@@ -54,20 +57,32 @@ class Quest extends Resource
                 'published' => 'Published',
             ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail(),
 
-            Badge::make('Status')
-                ->map([
-                    'published' => 'success',
-                    'draft' => 'danger',
-                ])->hideWhenCreating()->hideWhenUpdating(),
+//            Badge::make('Status')
+//                ->map([
+//                    'published' => 'success',
+//                    'draft' => 'danger',
+//                ])->hideWhenCreating()->hideWhenUpdating(),
 
 
+            InlineSelect::make('Status', 'status')->options(function () {
+                return [
+                    'published' => 'Published',
+                    'draft' => 'Draft',
+                ];
+            })
+                ->inlineOnIndex()
+                ->inlineOnDetail()
+                ->hideWhenCreating()
+                ->hideWhenUpdating(),
             SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
+                ->hideFromIndex()
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
 
             SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name')
+                 ->updateRules('sometimes')
                 ->required(),
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),

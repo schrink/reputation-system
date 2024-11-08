@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schedule;
 //    $this->comment(Inspiring::quote());
 //})->purpose('Display an inspiring quote')->hourly();
 
-
+Schedule::command('backup:clean')->daily()->at('01:00');
+Schedule::command('backup:run')->daily()->at('01:30');
 Schedule::command('utxos:check-and-prepare')->everyFiveMinutes();
 // Schedule::command('queue:work --sleep=3 --tries=3')->withoutOverlapping()->everyMinute(); // TODO AF - doesn't seem to run locally

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QuestResource;
+use App\Models\Quest;
+use App\Models\QuestUserCompletion;
 use App\Models\ReputationScoreCategory;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -14,27 +17,141 @@ use Laravel\Jetstream\Agent;
 
 class ProfileController extends Controller
 {
-    public function index()
+    private function getUserProfileData($userId)
     {
-        $user = Auth::user();
+        $user = User::with(['socialAccounts' => function ($query) {
+            $query->where('show_on_profile', 'yes')
+                ->select('provider', 'provider_id', 'user_id');
+        }])
+            ->where('id', $userId)
+            ->first();
+
         $scores = $user->getReputationScores(true);
 
+        $totalUsers = User::whereNotNull('profile->profile_address')->count();
+        $userRank = $this->calculateUserRank($user->id);
+
+        // Preferred category score
+        $preferredCategory = $user->profile['preferredRole'];
+        $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
+
+        $allQuestsCompleted = QuestUserCompletion::with('quest')
+            ->where('user_id', $user->id)
+            ->whereNotNull('completed_at') // Check for non-null completion
+            ->get();
+
+        // Extract quest IDs for completed quests
+        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+
+        // Fetch quests in bulk
+        $quests = Quest::whereIn('id', $questIds)->get();
+        $quests = QuestResource::collection($quests);
+
+        // Last 3 completed
+        $last3Completed = QuestUserCompletion::select(
+            'quests.id as quest_id',
+            'quests.name as quest_name',
+            'users.profile->preferredRole as preferred_role',
+            'quest_activity_quest.weight as points',
+            'quest_activity_quest.quest_activity_id',
+            'quest_activities.reputation_score_category_id',
+            'quest_user_completions.created_at'
+        )
+            ->join('quests', 'quest_user_completions.quest_id', '=', 'quests.id')
+            ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
+            ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
+            ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
+            ->where('quest_user_completions.user_id', $user->id)
+            ->latest('quest_user_completions.created_at')
+            ->take(10) // Take more initially to allow for grouping
+            ->get()
+            ->groupBy(function ($completion) {
+                // Group by quest name and user preferred role for aggregation
+                return $completion->quest_name . '|' . $completion->preferred_role;
+            })
+            ->map(function ($groupedItems) {
+                // Take the first item as a base for other fields
+                $firstItem = $groupedItems->first();
+
+                // Fetch the quest to get the badge URL
+                $quest = Quest::find($firstItem->quest_id);
+                $badgeMedia = $quest->getFirstMedia('badge');
+                $stepsCount = $quest->steps()->count();
+
+                // Consolidate points and fetch associated category details
+                $pointsArray = $groupedItems->map(function ($item) {
+                    return [
+                        'points' => $item->points,
+                        'reputation_score_category_id' => $item->reputation_score_category_id
+                    ];
+                })->all();
+
+                return [
+                    'questId' => $firstItem->quest_id,
+                    'questName' => $firstItem->quest_name,
+                    'preferredRole' => $firstItem->preferred_role, // User's preferred role ID
+                    'points' => $pointsArray,
+                    'createdAt' => isset($firstItem->created_at) ? $firstItem->created_at->toDateTimeString() : null,
+                    'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
+                    'steps' => $stepsCount,
+                ];
+            })
+            ->values();
+
+        return [
+            'user' => $user,
+            'scores' => $scores,
+            'totalUsers' => $totalUsers,
+            'userRank' => $userRank,
+            'preferredCategoryScore' => $preferredCategoryScore,
+            'quests' => $quests,
+            'last3Completed' => $last3Completed,
+        ];
+    }
+
+    public function index()
+    {
+        $profileData = $this->getUserProfileData(Auth::id());
 
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
-            'scores' => $scores,
+            'scores' => $profileData['scores'],
+            'user' => $profileData['user'],
+            'profileData' => [
+                'totalUsers' => $profileData['totalUsers'],
+                'userRank' => $profileData['userRank'],
+                'preferredCategoryScore' => $profileData['preferredCategoryScore'],
+                'quests' => $profileData['quests'],
+                'last3Completed' => $profileData['last3Completed'],
+                'follow' => [
+                    'followers' => $profileData['user']->followers()->count(),
+                    'following' => $profileData['user']->followings()->count(),
+                ],
+                'referralLink' => $profileData['user']->getReferralLink(),
+            ]
         ]);
     }
 
-
     public function otherProfile(Request $request)
     {
-        $user = User::find($request->id);
-        $scores = $user->getReputationScores(true);
+        $profileData = $this->getUserProfileData($request->id);
+
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
-            'user' => $user,
-            'scores' => $scores,
+            'user' => $profileData['user'],
+            'scores' => $profileData['scores'],
+            'profileData' => [
+                'totalUsers' => $profileData['totalUsers'],
+                'userRank' => $profileData['userRank'],
+                'preferredCategoryScore' => $profileData['preferredCategoryScore'],
+                'quests' => $profileData['quests'],
+                'last3Completed' => $profileData['last3Completed'],
+                'follow' => [
+                    'followers' => $profileData['user']->followers()->count(),
+                    'following' => $profileData['user']->followings()->count(),
+                ],
+                'referralLink' => $profileData['user']->getReferralLink(),
+            ]
         ]);
     }
 
@@ -101,5 +218,39 @@ class ProfileController extends Controller
                 'flag' => $country['emoji'] ?? '',
             ];
         })->values();
+    }
+
+    public function calculateUserRank($userId)
+    {
+        // Retrieve all users with their average scores
+        $users = User::whereNotNull('profile->profile_address')->get()
+            ->map(function ($user) {
+                $scores = $user->getReputationScores();
+                $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+
+                return [
+                    'id' => $user->id,
+                    'averageScore' => $averageScore,
+                ];
+            })
+            ->sortByDesc('averageScore')
+            ->values();
+
+        // Find the rank of the specific user
+        $rank = $users->search(function ($user) use ($userId) {
+            return $user['id'] === $userId;
+        });
+
+        // Rank is zero-based, so add 1 to get the 1-based rank
+        return $rank !== false ? $rank + 1 : null;
+    }
+
+    public function updateRole(Request $request)
+    {
+        $user = Auth::user();
+        $user->update([
+            'profile->preferredRole' => $request->input('selectedCategory'),
+        ]);
+
     }
 }

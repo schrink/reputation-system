@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+
 use Faker\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Elliptic\EC;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Jijunair\LaravelReferral\Models\Referral;
 use kornrunner\Keccak;
 
 class WalletLoginController extends Controller
@@ -49,6 +52,12 @@ class WalletLoginController extends Controller
             $user->wallet_address = $request->input('wallet_address');
             $user->save();
 
+            $referralCode = Cookie::get(config('referral.cookie_name'));
+            if ($referralCode) {
+                $referrer = Referral::userByReferralCode($referralCode);
+                $user->createReferralAccount($referrer->id);
+            }
+
             Auth::login($user);
 
             return response()->json(['success' => true]);
@@ -85,6 +94,12 @@ class WalletLoginController extends Controller
             'email_verified_at' => now(),
 
         ]);
+
+        $referralCode = Cookie::get(config('referral.cookie_name'));
+        if ($referralCode) {
+            $referrer = Referral::userByReferralCode($referralCode);
+            $user->createReferralAccount($referrer->id);
+        }
 
         Auth::login($user);
 
