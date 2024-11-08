@@ -25,6 +25,8 @@
         "vue": "^3.3.13"
     },
     "dependencies": {
+        "@bugsnag/js": "^8.1.2",
+        "@bugsnag/plugin-vue": "^8.1.1",
         "@heroicons/vue": "^2.1.4",
         "@reown/appkit": "^1.0.6",
         "@reown/appkit-adapter-ethers": "^1.0.6",
