@@ -130,7 +130,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
 
                 MenuSection::make('Admin', [
                     MenuItem::resource(User::class),
-//                    MenuItem::link('Users', 'resources/users'),
+                    MenuItem::link('Backups', 'backups'),
                     MenuItem::link('Roles', 'resources/roles'),
                     MenuItem::link('Permissions', 'resources/permissions')
                 ])->icon('adjustments')->collapsable()->canSee(function ($request) {

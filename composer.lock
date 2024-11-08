@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "08f940aab17e0d81412529084b7593d0",
+    "content-hash": "87aa85dd756f0f01c8d0d9e3d83bc9b7",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -4713,16 +4713,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.8.1",
+            "version": "3.8.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/briannesbitt/Carbon.git",
-                "reference": "10ac0aa86b8062219ce21e8189123d611ca3ecd9"
+                "reference": "e1268cdbc486d97ce23fef2c666dc3c6b6de9947"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/briannesbitt/Carbon/zipball/10ac0aa86b8062219ce21e8189123d611ca3ecd9",
-                "reference": "10ac0aa86b8062219ce21e8189123d611ca3ecd9",
+                "url": "https://api.github.com/repos/briannesbitt/Carbon/zipball/e1268cdbc486d97ce23fef2c666dc3c6b6de9947",
+                "reference": "e1268cdbc486d97ce23fef2c666dc3c6b6de9947",
                 "shasum": ""
             },
             "require": {
@@ -4815,7 +4815,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-11-03T16:02:24+00:00"
+            "time": "2024-11-07T17:46:48+00:00"
         },
         {
             "name": "nette/schema",
@@ -5259,16 +5259,16 @@
         },
         {
             "name": "outl1ne/nova-menu-builder",
-            "version": "7.1.7",
+            "version": "7.1.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/outl1ne/nova-menu-builder.git",
-                "reference": "f4f6d4f4d586cbbac0c5c94d248608278757a9de"
+                "reference": "c185abbb094722f9655e0bd575d61f163b2afc7a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/outl1ne/nova-menu-builder/zipball/f4f6d4f4d586cbbac0c5c94d248608278757a9de",
-                "reference": "f4f6d4f4d586cbbac0c5c94d248608278757a9de",
+                "url": "https://api.github.com/repos/outl1ne/nova-menu-builder/zipball/c185abbb094722f9655e0bd575d61f163b2afc7a",
+                "reference": "c185abbb094722f9655e0bd575d61f163b2afc7a",
                 "shasum": ""
             },
             "require": {
@@ -5322,7 +5322,7 @@
             ],
             "support": {
                 "issues": "https://github.com/outl1ne/nova-menu-builder/issues",
-                "source": "https://github.com/outl1ne/nova-menu-builder/tree/7.1.7"
+                "source": "https://github.com/outl1ne/nova-menu-builder/tree/7.1.8"
             },
             "funding": [
                 {
@@ -5330,7 +5330,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-09-09T10:10:50+00:00"
+            "time": "2024-11-07T14:12:02+00:00"
         },
         {
             "name": "outl1ne/nova-sortable",
@@ -8268,16 +8268,16 @@
         },
         {
             "name": "spatie/nova-backup-tool",
-            "version": "5.0.8",
+            "version": "dev-main",
             "source": {
                 "type": "git",
-                "url": "https://github.com/spatie/nova-backup-tool.git",
-                "reference": "f96660dd66b2533a2880492c58c5024fb465d091"
+                "url": "https://github.com/schrink/nova-backup-tool.git",
+                "reference": "cd78c89ed830083b6a9277032de26afa73d8c801"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/nova-backup-tool/zipball/f96660dd66b2533a2880492c58c5024fb465d091",
-                "reference": "f96660dd66b2533a2880492c58c5024fb465d091",
+                "url": "https://api.github.com/repos/schrink/nova-backup-tool/zipball/cd78c89ed830083b6a9277032de26afa73d8c801",
+                "reference": "cd78c89ed830083b6a9277032de26afa73d8c801",
                 "shasum": ""
             },
             "require": {
@@ -8292,6 +8292,7 @@
                 "phpunit/phpunit": "9.3",
                 "spatie/phpunit-snapshot-assertions": "^3.0|^4.0"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -8305,7 +8306,16 @@
                     "Spatie\\BackupTool\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Spatie\\BackupTool\\Tests\\": "tests"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "vendor/bin/phpunit"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -8324,15 +8334,15 @@
                 "nova"
             ],
             "support": {
-                "source": "https://github.com/spatie/nova-backup-tool/tree/5.0.8"
+                "source": "https://github.com/schrink/nova-backup-tool/tree/main"
             },
             "funding": [
                 {
-                    "url": "https://spatie.be/open-source/support-us",
-                    "type": "custom"
+                    "type": "custom",
+                    "url": "https://spatie.be/open-source/support-us"
                 }
             ],
-            "time": "2024-10-14T10:42:53+00:00"
+            "time": "2024-11-08T10:44:42+00:00"
         },
         {
             "name": "spatie/temporary-directory",
@@ -14890,7 +14900,8 @@
     "stability-flags": {
         "hal8/badgebuilder": 20,
         "imnpc/nest-tool": 20,
-        "jijunair/laravel-referral": 20
+        "jijunair/laravel-referral": 20,
+        "spatie/nova-backup-tool": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
