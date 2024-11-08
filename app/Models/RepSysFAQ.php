@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use Spatie\EloquentSortable\Sortable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Outl1ne\NovaSortable\Traits\HasSortableRows;
+use Spatie\EloquentSortable\SortableTrait;
 
-class RepSysFAQ extends Model
+class RepSysFAQ extends Model implements Sortable
 {
     use HasFactory;
-    use HasSortableRows;
+    use SortableTrait;
 
     protected $table = 'repsys_faq';
 
