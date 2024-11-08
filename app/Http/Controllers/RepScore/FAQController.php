@@ -10,6 +10,6 @@ class FAQController extends Controller
 {
     public function index()
     {
-        return RepSysFAQ::orderBy('sort_order')->select('question', 'answer')->get();
+        return RepSysFAQ::select('question', 'answer', 'sort_order')->orderBy('sort_order')->get();
     }
 }
