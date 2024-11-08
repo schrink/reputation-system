@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Models\RepSysFAQ;
 
 class HomeController extends Controller
 {
@@ -20,8 +21,11 @@ class HomeController extends Controller
     }
     
     public function landing(){
+        $repSysFAQ = RepSysFAQ::select('question', 'answer', 'sort_order')->orderBy('sort_order')->get();
+
         return Inertia::render('RepScore/LandingPage', [
             'title' => 'Reputation Score',
+            'repSysFAQ' => $repSysFAQ
         ]);
     }
 

@@ -19,6 +19,14 @@ import step2 from '../../../assets/landingpage/steps/2.png'
 import step3 from '../../../assets/landingpage/steps/3.png'
 import step4 from '../../../assets/landingpage/steps/4.png'
 
+const props = defineProps({
+    repSysFAQ: {
+        type: Array
+    },
+});
+const repSysFAQ = props.repSysFAQ
+/* const faqs = [{ question:'Some question?', answer:'an answer' }] */
+
 onMounted(()=>{
     // swiper element
     const stepsSliderEl = document.querySelector('swiper-container');
@@ -75,17 +83,6 @@ function toggleAnswer(index){
 }
 
 const startBuildingLink = '#'
-
-const faqs = [
-    {
-        question:'How does reputation decay work?', 
-        answer:'answer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes here'
-    },
-    {
-        question:'How does reputation decay work?', 
-        answer:'answer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes hereanswer goes here'
-    }
-]
 
 const roles = [
     {
@@ -408,7 +405,7 @@ const howItWorksSteps = [
         </section>
         
         <!-- section 6 - FAQ -->
-        <section id='faq' style="background: linear-gradient(180deg, #161616 54.3%, #262626 100%);">
+        <section v-if="repSysFAQ && repSysFAQ.length > 0" id='faq' style="background: linear-gradient(180deg, #161616 54.3%, #262626 100%);">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen font-secondary">
                     <div class="text-center pt-[100px] pb-[80px]">
@@ -419,7 +416,7 @@ const howItWorksSteps = [
                     
                     <div class="max-w-[800px] mx-auto p-4">
                         <div
-                            v-for="(faq, index) in faqs"
+                            v-for="(faq, index) in repSysFAQ"
                             :key="index"
                             class="last:border-b border-t border-gray-300 pt-3"
                         >

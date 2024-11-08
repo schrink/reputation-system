@@ -39,9 +39,9 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::post('/users/{user}/follow', [UserFollowController::class, 'toggleFollow'])->name('users.follow');
 });
 
-Route::domain(env('REP_DOMAIN'))->group(function () {
+/* Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/faq', [FAQController::class, 'index']);
-});
+}); */
 
 Route::get('documentation/search', [DocumentationController::class, 'search']);
 
