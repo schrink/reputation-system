@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
+use App\Nova\RepSysFAQ;
 use App\Nova\TVItem;
 use App\Nova\Activity;
 use App\Nova\BadgeElement;
@@ -102,6 +103,8 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(BadgeElement::class),
                     MenuItem::resource(QuestActivityLog::class),
                     MenuItem::resource(ReputationUser::class),
+                    MenuItem::resource(RepSysFAQ::class),
+
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),
