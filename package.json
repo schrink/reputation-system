@@ -55,6 +55,7 @@
         "puppeteer": "^23.5.3",
         "simple-code-editor": "2.0.9",
         "svgmap": "^2.11.1",
+        "swiper": "^11.1.14",
         "videojs-vimeo": "^2.0.2",
         "videojs-youtube": "^3.0.1",
         "vue-echarts": "^7.0.3",
