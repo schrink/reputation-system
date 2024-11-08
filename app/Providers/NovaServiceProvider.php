@@ -51,7 +51,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     {
         parent::boot();
 
-//        Nova::style('nova-custom', Vite::asset('resources/css/nova-custom.css'));
+        Nova::style('nova-custom', Vite::asset('resources/css/nova-custom.css'));
 
         Nova::footer(function ($request) {
             return Blade::render('

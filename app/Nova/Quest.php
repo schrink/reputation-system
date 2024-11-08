@@ -47,6 +47,7 @@ class Quest extends Resource
 
             Text::make('Name')
                 ->sortable()
+                ->updateRules('sometimes')
                 ->rules('required', 'max:255'),
 
             Textarea::make('Description')->rules('nullable'),
@@ -63,7 +64,7 @@ class Quest extends Resource
 //                ])->hideWhenCreating()->hideWhenUpdating(),
 
 
-            InlineSelect::make('Status       ', 'status')->options(function () {
+            InlineSelect::make('Status', 'status')->options(function () {
                 return [
                     'published' => 'Published',
                     'draft' => 'Draft',
@@ -81,6 +82,7 @@ class Quest extends Resource
             SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name')
+                 ->updateRules('sometimes')
                 ->required(),
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
