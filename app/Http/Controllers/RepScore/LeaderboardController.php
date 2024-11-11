@@ -13,7 +13,11 @@ class LeaderboardController extends Controller
     {
 
 
-        $users = User::with('socialAccounts')->where('afns', '!=', null)->get()
+        $users = User::with('socialAccounts')
+            ->where('afns', '!=', null)
+            ->where('profile->preferredRole', '!=', null)
+            ->where('profile->profile_address', '!=', null)
+            ->get()
             ->map(function ($user) {
 
                 $scores = $user->getReputationScores();

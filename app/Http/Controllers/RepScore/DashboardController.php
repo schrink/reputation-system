@@ -87,7 +87,7 @@ class DashboardController extends Controller
         $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
         $topCharacters = $categories->map(function ($category) {
             return User::where('afns', '!=', null)
-                ->where('profile', '!=', null)
+                ->where('profile->profile_address', '!=', null)
                 ->whereNotNull('profile->preferredRole')
                 ->get()
                 ->filter(function ($user) use ($category) {
