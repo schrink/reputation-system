@@ -39,9 +39,9 @@ Route::domain(env('REP_DOMAIN'))->group(function(){
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Root route accessible to unauthenticated users
-    /* Route::get('/', [HomeController::class, 'index'])
+     Route::get('/login', [HomeController::class, 'index'])
         ->name('rep.index')
-        ->middleware(RepRedirectIfAuthenticated::class); */
+        ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::post('/link-account', [WalletLoginController::class, 'linkAccount']);
