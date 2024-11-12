@@ -1,7 +1,7 @@
 <script setup>
 
 import {onMounted} from "vue"
-import {Head} from '@inertiajs/vue3';
+// import {Head} from '@inertiajs/vue3';
 import heroImageUrl from '../../../assets/landingpage/hero-image.webp'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.webp'
 import macbookDemo from '../../../assets/landingpage/macbook.webp'
@@ -129,9 +129,9 @@ const howItWorksSteps = [
 </script>
 
 <template>
-    <Head>
+   <!--  <Head>
         <title>Reputation Score</title>
-    </Head>
+    </Head> -->
     <div class="bg-[#161616]">
 
         <!-- hero -->

@@ -24,8 +24,11 @@ class HomeController extends Controller
         $repSysFAQ = RepSysFAQ::select('question', 'answer', 'sort_order')->orderBy('sort_order')->get();
 
         return Inertia::render('RepScore/LandingPage', [
-            'title' => 'Reputation Score',
-            'repSysFAQ' => $repSysFAQ
+            'title' => 'Reputation Score - Apex Fusion',
+            'repSysFAQ' => $repSysFAQ,
+            'meta'=>[
+                'description'=>'The Reputation Score measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.'
+            ]
         ]);
     }
 
