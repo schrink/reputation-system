@@ -39,7 +39,7 @@ Route::domain(env('REP_DOMAIN'))->group(function(){
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Login route - old homepage hidden behind stageFront
-    Route::get('/login', [HomeController::class, 'index'])
+    Route::get('/login/original', [HomeController::class, 'index'])
         ->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
 
