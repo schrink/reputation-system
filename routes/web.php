@@ -37,6 +37,7 @@ Route::domain(env('REP_DOMAIN'))->group(function(){
         ->name('rep.landing');
 
     Route::get('/terms',[HomeController::class,'reputationTerms']);
+    Route::get('/privacy',[HomeController::class,'reputationPrivacyPolicy']);
 });
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {

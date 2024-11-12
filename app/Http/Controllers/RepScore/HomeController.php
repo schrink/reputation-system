@@ -33,20 +33,30 @@ class HomeController extends Controller
         ]);
     }
     
-    public function reputationTerms(){
-        $path = resource_path('markdown/terms.reputation.md');
+    private function findAndParseMarkdown(String $path){
         if (File::exists($path)) {
             $markdownContent = File::get($path);
-            $parsedContent = \Illuminate\Support\Str::markdown($markdownContent);
-        
+            return \Illuminate\Support\Str::markdown($markdownContent);
+        }
+        abort(404);
+    }
+
+    public function reputationTerms(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/terms.reputation.md'));
+        if ($html) {
             return Inertia::render('TermsOfService', [
-                'terms' => $parsedContent,
+                'terms' => $html,
             ]);
         }
-        
-        abort(404);
-
-
+    }
+    
+    public function reputationPrivacyPolicy(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/policy.reputation.md'));
+        if ($html) {
+            return Inertia::render('PrivacyPolicy', [
+                'policy' => $html,
+            ]);
+        }
     }
 
     public function fetchSvg(Request $request)
