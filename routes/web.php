@@ -39,7 +39,7 @@ Route::domain(env('REP_DOMAIN'))->group(function(){
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Root route accessible to unauthenticated users
-     Route::get('/login', [HomeController::class, 'index'])
+     Route::get('/app', [HomeController::class, 'index'])
         ->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
 
