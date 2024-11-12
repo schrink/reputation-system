@@ -32,15 +32,16 @@ use App\Http\Controllers\RepScore\ProfileController;
 use App\Http\Controllers\RepScore\RoleController;
 use Laravel\Socialite\Facades\Socialite;
 
+Route::domain(env('REP_DOMAIN'))->group(function(){
+    Route::get('/', [HomeController::class, 'landing'])
+        ->name('rep.landing');
+});
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Root route accessible to unauthenticated users
     /* Route::get('/', [HomeController::class, 'index'])
         ->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class); */
-    
-    Route::get('/', [HomeController::class, 'landing'])
-        ->name('rep.landing');
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::post('/link-account', [WalletLoginController::class, 'linkAccount']);
