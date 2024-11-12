@@ -35,6 +35,8 @@ use Laravel\Socialite\Facades\Socialite;
 Route::domain(env('REP_DOMAIN'))->group(function(){
     Route::get('/', [HomeController::class, 'landing'])
         ->name('rep.landing');
+
+    Route::get('/terms',[HomeController::class,'reputationTerms']);
 });
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {

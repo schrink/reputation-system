@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -30,6 +31,22 @@ class HomeController extends Controller
                 'description'=>'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.'
             ]
         ]);
+    }
+    
+    public function reputationTerms(){
+        $path = resource_path('markdown/terms.reputation.md');
+        if (File::exists($path)) {
+            $markdownContent = File::get($path);
+            $parsedContent = \Illuminate\Support\Str::markdown($markdownContent);
+        
+            return Inertia::render('TermsOfService', [
+                'terms' => $parsedContent,
+            ]);
+        }
+        
+        abort(404);
+
+
     }
 
     public function fetchSvg(Request $request)
