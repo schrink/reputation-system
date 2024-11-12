@@ -2,21 +2,21 @@
 
 import {onMounted} from "vue"
 import {Head} from '@inertiajs/vue3';
-import heroImageUrl from '../../../assets/landingpage/hero-image.png'
-import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
-import macbookDemo from '../../../assets/landingpage/macbook.png'
+import heroImageUrl from '../../../assets/landingpage/hero-image.webp'
+import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.webp'
+import macbookDemo from '../../../assets/landingpage/macbook.webp'
 
 // role images
-import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
-import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
-import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
-import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.webp'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.webp'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.webp'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.webp'
 
 // steps images
-import step1 from '../../../assets/landingpage/steps/1.png'
-import step2 from '../../../assets/landingpage/steps/2.png'
-import step3 from '../../../assets/landingpage/steps/3.png'
-import step4 from '../../../assets/landingpage/steps/4.png'
+import step1 from '../../../assets/landingpage/steps/1.webp'
+import step2 from '../../../assets/landingpage/steps/2.webp'
+import step3 from '../../../assets/landingpage/steps/3.webp'
+import step4 from '../../../assets/landingpage/steps/4.webp'
 
 const props = defineProps({
     repSysFAQ: {
