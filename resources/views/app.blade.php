@@ -4,8 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta name="description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
-    <title inertia>{{ config('app.name', 'Laravel') }}</title>
+    <meta name="description" content="{{ $page['props']['meta']['description'] ?? 'Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.' }}">
+    
+    {{-- preload title on server if 'title' passed as inertia prop. Otherwise, continue previous behavior --}}
+    @if($page['props']['title'] )
+        <title>{{ $page['props']['title'] }}</title>
+    @else
+        <title inertia>{{config('app.name', 'Laravel') }}</title>
+    @endif
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
