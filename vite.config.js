@@ -17,6 +17,9 @@ export default defineConfig({
                     base: null,
                     includeAbsolute: false,
                 },
+                compilerOptions: {
+                    isCustomElement: (tag) => ['swiper-slide', 'swiper-container'].includes(tag)
+                }
             },
         }),
 

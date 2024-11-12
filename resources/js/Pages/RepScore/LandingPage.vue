@@ -192,7 +192,7 @@ const howItWorksSteps = [
             <div class="sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen flex flex-col lg:flex-row lg:items-center">
                     <div class="lg:w-1/2 lg:order-1 order-2 lg:mt-0 mt-[60px]">
-                        <img class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                        <img class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0" :src="macbookDemo" loading="lazy" alt="Apex Fusion Repusation System Demo">
                     </div>
                     <div class="lg:w-1/2 lg:order-2 order-1 z-10">
                         <div class='lg:max-w-[454px] lg:ml-[30px]'>
@@ -250,7 +250,7 @@ const howItWorksSteps = [
                             </svg>
                         </div>
                         <div class='mt-[34px] rounded-md w-full'>
-                            <img class='w-full h-full object-contain' :src="step.imgUrl" alt="Apex Res System Wallet Connect">
+                            <img class='w-full h-full object-contain' :src="step.imgUrl" loading="lazy" alt="Apex Res System Wallet Connect">
                         </div>
                     </swiper-slide>
 
@@ -356,7 +356,8 @@ const howItWorksSteps = [
                                         </div>
                                         <img 
                                             class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
-                                            :src="role.imgUrl" 
+                                            :src="role.imgUrl"
+                                            loading="lazy"
                                             :alt="`Apex Rep System ${role.title}`"
                                             :style="role.commingSoon === true && 'filter:grayscale(100%)'"
                                             >
@@ -387,6 +388,7 @@ const howItWorksSteps = [
                                         <img 
                                             class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
                                             :src="role.imgUrl" 
+                                            loading="lazy"
                                             :alt="`Apex Rep System ${role.title}`"
                                             :style="role.commingSoon === true && 'filter:grayscale(100%)'"
                                         >
