@@ -129,9 +129,6 @@ const howItWorksSteps = [
 </script>
 
 <template>
-   <!--  <Head>
-        <title>Reputation Score</title>
-    </Head> -->
     <div class="bg-[#161616]">
 
         <!-- hero -->
@@ -197,10 +194,10 @@ const howItWorksSteps = [
                     <div class="lg:w-1/2 lg:order-2 order-1 z-10">
                         <div class='lg:max-w-[454px] lg:ml-[30px]'>
                             <h3 class="text-4xl text-left px-4 md:px-0">
-                                Maximize Your Potential with the Reputation Score
+                                Maximize Your Potential with the Reputation System
                             </h3>
                             <p class="mt-8 text-white font-secondary mt-[32px] px-4 md:px-0">
-                                The Reputation Score measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
+                                The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
                             </p>
                             <div class='px-4 md:px-0'>
                                 <ul class="list-disc pl-5 mt-[40px]">
