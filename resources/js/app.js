@@ -17,6 +17,11 @@ import FloatingVue from 'floating-vue'
 import 'floating-vue/dist/style.css'
 // FloatingVue.options.themes.tooltip.trigger = 'click';
 
+// import function to register Swiper custom elements
+import { register } from 'swiper/element/bundle';
+// register Swiper custom elements
+register();
+
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const bugsnagApiKey = import.meta.env.VITE_BUGSNAG_API_KEY;
 
