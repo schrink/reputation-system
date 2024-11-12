@@ -2,7 +2,10 @@
 Version 0.1
 
 Valid from: [date]
+[//]: # (TODO - update date above)
 
+
+[//]: # (TODO - check privacy policy url for this section is correct link)
 These Terms of Use apply to any and all content, functionality, and services offered on or through
 https://reputation.apexfusion.org and its related sites, products, services, applications, and tools
 (individually and collectively, the “Site”) owned and operated by Apex Fusion Foundation, a non-profit
@@ -130,6 +133,7 @@ you interact with the Apex Reputation Platform.
 
 ### 4.1 Connecting Ethereum Wallets
 
+[//]: # (TODO - add links for metamask, route3, nami, eternl etc...)
 Secure access to the Apex Fusion Profile and Services is provided via a third-party wallet and private key
 manager selected by you, e.g., a Metamask, Route3, Nami, Eternl (“Wallet”). You represent and warrant
 that you and the third-party private key manager you select are entirely responsible for security related to
