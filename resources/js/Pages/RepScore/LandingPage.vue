@@ -13,10 +13,10 @@ import senatorImgUrl from '../../../assets/landingpage/roles/senator.webp'
 import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.webp'
 
 // steps images
-import step1 from '../../../assets/landingpage/steps/1.webp'
-import step2 from '../../../assets/landingpage/steps/2.webp'
-import step3 from '../../../assets/landingpage/steps/3.webp'
-import step4 from '../../../assets/landingpage/steps/4.webp'
+import step1 from '../../../assets/landingpage/steps/1.png'
+import step2 from '../../../assets/landingpage/steps/2.png'
+import step3 from '../../../assets/landingpage/steps/3.png'
+import step4 from '../../../assets/landingpage/steps/4.png'
 
 const props = defineProps({
     repSysFAQ: {
