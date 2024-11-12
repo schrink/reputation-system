@@ -38,25 +38,31 @@ class HomeController extends Controller
             $markdownContent = File::get($path);
             return \Illuminate\Support\Str::markdown($markdownContent);
         }
-        abort(404);
+        return null;
     }
 
     public function reputationTerms(){
         $html = $this->findAndParseMarkdown(resource_path('markdown/terms.reputation.md'));
-        if ($html) {
-            return Inertia::render('TermsOfService', [
-                'terms' => $html,
-            ]);
-        }
+        if ($html) return Inertia::render('TermsOfService', ['terms' => $html]);
+        return abort('404');
     }
     
     public function reputationPrivacyPolicy(){
         $html = $this->findAndParseMarkdown(resource_path('markdown/policy.reputation.md'));
-        if ($html) {
-            return Inertia::render('PrivacyPolicy', [
-                'policy' => $html,
-            ]);
-        }
+        if ($html) return Inertia::render('PrivacyPolicy', ['policy' => $html]);
+        return abort('404');
+    }
+    
+    public function developersTerms(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/terms.md'));
+        if ($html) return Inertia::render('TermsOfService', ['terms' => $html]);
+        return abort('404');
+    }
+    
+    public function developersPrivacyPolicy(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/policy.md'));
+        if ($html) return Inertia::render('PrivacyPolicy', ['policy' => $html]);
+        return abort('404');
     }
 
     public function fetchSvg(Request $request)
