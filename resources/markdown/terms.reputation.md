@@ -43,41 +43,52 @@ A CLASS ACTION LAWSUIT OR A JURY TRIAL.
 ## 1. General Terms
 “Account” or “Profile” means a collection of User’s information formulating a profile only the User
 manages and operates as described in these Terms;
+
 “Apex Fusion Ecosystem” shall encompass the smart contract all other smart contracts, codified and
 programmable content, including underlying protocols deployed for the operation of the Reactor Bridge
 and three chains (Prime, Vector, Nexus) necessary to perform cross-chain actions.
 “Apex Reputation Platform'' shall mean the website located at https://reputation.apexfusion.org/, APIs,
 and any associated websites or mobile applications hosted, owned or operated by Apex Fusion, as part
 of the overall Apex Fusion Ecosystem.
+
 “Apex Fusion” or “Company” or “We” or “Us” means Apex Fusion AG, a company incorporated under
 the laws of Switzerland, the owner and operator of Apex Reputation Platform.
+
 “Fee(s)” means the price that shall be paid as remuneration for the Services provided by the network and
 on-chain as part of the Apex Fusion Ecosystem.
+
 “Intellectual Property” means all and any software innovations (in both machine-readable form and in
 source code form), computer programs, code, designs, concepts, ideas, artwork, notes, documents, data,
 information, materials, discoveries, inventions or other original work, including, without limitation, any
 additions, modifications or enhancements thereof.
+
 “Metadata” or “Digital asset(s)” means any information, files created in a digital and electronic version in
 an mp3, mp4 or jpg, pdf, along with the rest of the NFT parameters (e.g. titles, descriptions, additional
 content of the NFT) and uploaded to the Apex Reputation Platform and servers thereof;
+
 “NFTs” or “Non-Fungible Tokens” shall mean Ethereum-based tokens complying with the ERC-721
 standard, or other similar “non-fungible” token standards. NFTs are intended to be “non-fungible” tokens
 representing a unique creative and collectible artwork with all the attached metadata. As such, they
 cannot be copied, subdivided, or substituted with another NFT, the record kept on the blockchain certifies
 authenticity and ownership over the metadata and overall token representation.
+
 “Privacy Policy” means the policy all Users must explicitly consent to and comply with when accessing
 the Apex Reputation Platform. It shall have the meaning as set out at
 https://reputation.apexfusion.org/privacy-policy and in these Terms.
+
 “Services” or “Apex Fusion Services” shall have the meaning as specified in Section 3 of these Terms.
 “User” means any user of the Apex Reputation Platform, who creates a Profile and obtains a reputation
 as defined below.
+
 “Website” shall mean the Apex Fusion website, accessible on the https://reputation.apexfusion.org/.
+
 “You” shall mean You, as the “User” of Apex Reputation Platform.
 
 ## 2. Acceptance
 By using our services and completing the account registration process, you accept and agree to be bound
 by these Terms and all of the terms incorporated herein by reference. If you do not agree to these terms,
 you may not access or use the services or use the Site.
+
 Apex Fusion reserves the right to change or modify these Terms at any time and at our sole discretion. If
 we make changes to these Terms, we will provide notice of such changes, such as by sending an email
 notification, providing notice through the Services or updating the “Last Updated” date at the beginning of
@@ -91,11 +102,13 @@ Apex Reputation Platform is a comprehensive platform designed to reward users fo
 and activities within the Apex Fusion Ecosystem. By engaging with various quests and activities, users
 can build their reputation score across different categories. This system not only incentivizes participation
 but also fosters a vibrant and collaborative community.
+
 Apex Fusion enables Users to create their unique profiles, add and display a bio and other desired
 information into the designated sections on their profile, and provide information about the social media
 profiles from other platforms such as Twitter, Instagram, Github, etc. (all together “User’s Profile”). Users
 can also share the link to the Apex Reputation Platform and their unique profiles publicly and on other
 social media platforms.
+
 Users of the Site (the “Users'') are able to search, browse, and click on links to other User’s Profiles
 displayed on the Site. Users may connect their wallet on the network when accessing the Apex Fusion
 Site. You represent and warrant that you are of legal age of majority in your jurisdiction as is required to
@@ -106,6 +119,7 @@ your jurisdiction and acknowledge that Apex Fusion is in no way liable or respon
 or failure to comply with such laws. You further agree and warrant that your links to other social media
 accounts as well as the digital wallet you used to sign in or log into the Apex Reputation Platform have
 been lawfully obtained and used by you and you have complied with all applicable laws and regulations.
+
 Apex Fusion is not a broker, financial institution, or creditor. The services provided on the Apex
 Reputation Platform are of administrative nature only. We do not collect any revenue on the Platform via
 transaction fees, however, we might do so in the future if the community operating the underlying
@@ -113,7 +127,9 @@ protocols so requires. There are gas fees which are displayed along with the oth
 you interact with the Apex Reputation Platform.
 
 ## 4. Wallets
-4.1 Connecting Ethereum Wallets
+
+### 4.1 Connecting Ethereum Wallets
+
 Secure access to the Apex Fusion Profile and Services is provided via a third-party wallet and private key
 manager selected by you, e.g., a Metamask, Route3, Nami, Eternl (“Wallet”). You represent and warrant
 that you and the third-party private key manager you select are entirely responsible for security related to
@@ -125,7 +141,9 @@ bears no responsibility for any breach of security or unauthorized access to you
 to: (a) avoid any use of the same password with your selected third-party private key manager that you
 have ever used outside of the third-party private key manager; and (b) keep your password and any
 related secret information secure and confidential and do not share them with anyone else.
-4.2 Creating a Profile
+
+### 4.2 Creating a Profile
+
 Once you have connected your Wallet, a Decentralised Identity (DiD) will be generated for you and you
 will be able to create your profile on the Site by choosing a username and adding all other information on
 your Profile. If you choose to create a profile, you may choose a unique username with a minimum of
@@ -138,7 +156,9 @@ access to your profile on the Site if your username is deemed offensive or inapp
 actions may have similar effects as profile deletion, you acknowledge that certain components are
 permanently recorded on the blockchain and therefore cannot be deleted. You agree and accept full
 responsibility for any information recorded on the blockchain in such instances.
-4.3 Profile Management
+
+### 4.3 Profile Management
+
 By creating your Profile, you expressly acknowledge and agree to (a) provide accurate, up to date and
 complete information about yourself (if and when required), (b) maintain and promptly update from time to
 time as necessary your information, (c) maintain the highest level of security of your password and other
@@ -146,16 +166,21 @@ credentials and accept all risks of unauthorized access to your Account and the 
 to us, and (d) immediately notify us to support@apexfusion.org if you discover or otherwise suspect any
 difficulties with the Site, security breaches related to the Service or your Account. You further accept that
 due to the nature of the Site, Apex Fusion will likely be unable to remedy any issues that arise.
+
 You acknowledge and agree that you are solely responsible for maintaining the confidentiality of your
 password and for restricting access to your devices. You are further solely responsible for any harm
 resulting from your disclosure, or authorization of the disclosure, of your password or from any person's
 use of your password to gain access to your Account.
+
 We employ zero-knowledge proofs (Zk proofs) to offer users enhanced privacy and enable users to
 cryptographically prove ownership of wallets without revealing their actual addresses. This means the
 system can verify on-chain activities on wallets without requiring users to expose their wallets’ addresses.
 You acknowledge and agree that certain quests may ask users to reveal specific wallet addresses, but
 participation in these quests is entirely optional, allowing users to maintain their desired level of privacy.
-4.4 Signing Out and Deletion of a Profile
+
+
+### 4.4 Signing Out and Deletion of a Profile
+
 You may sign out of the Site by disconnecting your Wallet from the Site at any time, for any reason. You
 can do this by going onto the Site, clicking “Connect to a wallet” and “Disconnect”. Apex Fusion may also
 permanently delete your profile or restrict access to your profile on the Site if it has reason to believe
@@ -167,12 +192,14 @@ you will receive electronic communications from Apex Fusion (e.g., via email or 
 Platform). These communications are an integral part of our Services and the relationship you enter with
 us thus may include notices about your Profile. You should provide a valid email address and make
 changes to your Profile if you want to receive our notices somewhere else.
+
 Apex Fusion may require you to provide additional information and documents at the request of any
 competent authority or in case of application of any applicable law or regulation, including laws related to
 anti-money laundering (legalization) of incomes obtained by criminal means, or for counteracting
 financing of terrorism. Apex Fusion may also require you to provide additional information and documents
 in cases where it has reasons to believe your account and/or transactions made through your Account
 have been used, exploited, or otherwise associated with illicit actions or breached these Terms.
+
 You acknowledge and agree that Apex Fusion has the right to immediately suspend your Account, pause,
 cancel, and limit your access to the Services, User Account, and your transactions until such additional
 information and documents are reviewed by Apex Fusion and any potential requirements applicable by
@@ -181,6 +208,7 @@ information and documents in response to such a request, Apex Fusion may refuse 
 to the Site and may discontinue all the services of the Site to you and other accounts deemed to
 participate in such actions. Apex Fusion may also block your account and prevent access to our Service if
 it is discovered you provided false information and/or create multiple accounts.
+
 You agree any notices with regard to such actions, agreements, disclosures or any other communications
 we send to you electronically will satisfy any legal communication requirements, including, but not limited
 to, that such communications be in writing. You should maintain copies of electronic communications
@@ -207,7 +235,8 @@ your User Content, including any reliance on its accuracy, completeness, or usef
 disclosure of your User Content that personally identifies you or any third party. You acknowledge and
 agree that your User Content is not in any way provided, sponsored, or endorsed by Apex Fusion unless
 otherwise specifically agreed to.
-8.1 Reputation System and Badges
+
+### 8.1 Reputation System and Badges
 All users are able to earn Reputation Points and Badges, associated with several activities and reputation
 categories. You understand that the activities that result in additional Reputation Points and Badges may
 or may not be organized and supervised by us. The Apex Fusion Reputation System along with the
@@ -216,27 +245,34 @@ reputation scores thereof when such scores result in actions taken outside the A
 and Ecosystem. All users sign blockchain transactions to ensure security and consent, with associated
 fees currently covered by Apex Fusion Foundation to remove financial barriers to participation. You
 acknowledge, however, that this policy may be subject to change in the future.
-8.1.1 Reputation Scoring System
+
+### 8.1.1 Reputation Scoring System
 The reputation score for each activity is normalized using the formula:
+
 Reputation Score = 1 + (9x ) / (x + 2000x³ + 100x²)
+
 This formula standardizes scores within a range of 1 to 10 for each activity, where x represents the raw
 points earned from completing quests. Activities may also have weights between 0 and 1, determining
 their contribution to the overall category score. Each category contributes equally to the user's total
 reputation score, emphasizing a balanced engagement across different types of activities.
+
 By using the Site your reputation score starts with 1, the lowest possible score. You can build your
 reputation by completing quests and engaging with the community. We take no responsibility for your
 engagement, reputation, or completion of quests or other activities.
+
 You acknowledge and agree that the Reputation Scoring System is defined and maintained in a
 designated GitHub repository. In the event of any discrepancy between this GitHub repository and these
 Terms, the information in the GitHub repository shall prevail as the authoritative source.
-8.1.1 Badges
+
+### 8.1.1 Badges
 In addition to Reputation Points, you can earn badges for completing quests and performing certain
 activities. Badges can be minted to your Wallet as either ERC-721 Non-Fungible Tokens (NFTs) or
 Soulbound Tokens (SBTs). Transferring the ERC-721 NFTs passes the associated visual upgrade to the
 new owner. SBTs serve as permanent proof of achievement and cannot be transferred to another wallet.
 You acknowledge that we bear no responsibility with respect to the issuance, maintenance, storage, or
 functionalities of such badges.
-8.2 (Un)Acceptable Use and Content
+
+### 8.2 (Un)Acceptable Use and Content
 You acknowledge and agree not to violate any law, contract, intellectual property, or other third-party
 rights, and that you are solely responsible for your conduct while accessing or using the Service on the
 Site. You explicitly agree not to use the Site to collect, upload, transmit, display, or distribute any User
@@ -248,13 +284,15 @@ suggestive situations or promotes physical harm of any kind against any group or
 otherwise objectionable; (iii) that violates any third-party right, including any copyright, trademark, patent,
 trade secret, moral right, privacy right, right of publicity, or any other intellectual property or proprietary
 right.
+
 Apex Fusion has the right to remove or refuse to make User’s Content visible and available through Apex
 Reputation Platform and may limit the access, terminate or delete User’s Account (a) for any legitimate
 reason; and (b) when we have reason to believe User’s Content violates these Terms, infringes any
 intellectual property right of any person or entity, threatens the personal or commercial safety of Users of
 the Apex Reputation Platform or the public, or could create liability for Apex Fusion or other Users. Apex
 Fusion reserves the right to evaluate such reasons at its own discretion.
-8.2.1 Content Restrictions
+
+### 8.2.1 Content Restrictions
 The rights granted to you in these Terms are subject to the following restrictions: (a) you shall not license,
 sell, rent, lease, transfer, assign, distribute, host, or otherwise commercially exploit Apex Fusion Site,
 whether in whole or in part, or any content displayed on the Site; (b) you shall not (directly or indirectly)
@@ -264,7 +302,8 @@ access the Site in order to build a similar or competitive website, product, or 
 mining, robots or similar data gathering or extraction methods (e) download, frame or mirror (other than
 page caching) any portion of the Service or Content, except as expressly permitted by us, and (f) use the
 Service or Content other than for their intended purposes.
-8.2.2 Malicious Content
+
+### 8.2.2 Malicious Content
 You hereby fully agree not to: (i) upload, transmit, or distribute to or through Apex Fusion Site any
 computer viruses, worms, or any software intended to damage or alter a computer system or data; (ii)
 send through Apex Fusion Site unsolicited or unauthorized advertising, promotional materials, junk mail,
@@ -281,12 +320,14 @@ mine data from) the Site (unless otherwise provided conditionally for the operat
 engines revocable permission to use spiders to copy materials from the Site for the sole purpose of and
 solely to the extent necessary for creating publicly available searchable indices of the materials, but not
 caches or archives of such materials, subject to the parameters set forth in our robots.txt file).
+
 YOU BEAR FULL RESPONSIBILITY FOR VERIFYING OR CONFIRMING THE IDENTITY,
 LEGITIMACY, AND AUTHENTICITY OF ANY INFORMATION YOU DISPLAY, CREATE, OR UPLOAD
 ON THE APEX FUSION SITE. NOTWITHSTANDING THE ABOVE, APEX FUSION MAKES NO CLAIMS
 ABOUT THE IDENTITY, LEGITIMACY, OR AUTHENTICITY OF THE INFORMATION ON THE
 PLATFORM.
-8.3 Property Rights
+
+### 8.3 Property Rights
 All titles, ownership, and intellectual property on Apex Fusion Site, including but not limited to, the visual
 graphics, design, systems, methods, information, computer code, software, a compilation of the content,
 data, and other proprietary information, content, and elements of the Site are owned exclusively by Apex
@@ -295,11 +336,13 @@ proprietary and confidential information that is protected by applicable intelle
 laws. Except where expressly provided and agreed upon by Apex Fusion, you agree not to copy, modify,
 rent, lease, loan, sell, distribute, perform, display, or create any derivative works based on the Site, in
 whole or in part.
+
 Except as expressly set forth in these Terms, your use of Apex Fusion Site does not grant you ownership
 of or any other rights with respect to any content that you may access on or through the Site.
 Apex Fusion reserves all rights over the Apex Fusion Property and all content not expressly granted to
 you in the Terms.
-8.4 Apex Fusion Licensing
+
+### 8.4 Apex Fusion Licensing
 Apex Fusion grants you a non-transferable, non-exclusive, revocable, limited license to use and access
 the Apex Reputation Platform for your own personal and non-commercial use.
 Apart from the information provided on your Profile, you acknowledge and agree all the intellectual
@@ -322,6 +365,7 @@ found on it are provided on an “as is” and “as available” basis and may 
 bugs. The content of Apex Fusion Sites has been compiled with meticulous care and to the best of our
 knowledge. However, we cannot assume any liability for the up-to-dateness, completeness or accuracy of
 any of the pages.
+
 You understand and agree that you are solely responsible for the evaluation of all risks for yourself and
 that Apex Fusion does not provide any solicited or unsolicited advice or recommendation regarding the
 use of Apex Fusion Sites, any content thereafter, affiliates or third parties. You acknowledge that changes
@@ -330,12 +374,14 @@ You agree and acknowledge that you access and use Apex Fusion Site and its servi
 and that the risks mentioned herein do not present an exhaustive one. You are hereby advised to
 safeguard important data, property and content, to use caution, and not rely in any way on the correct or
 secure functionality or performance of the Apex Fusion Site.
+
 Apex Fusion utilizes experimental cryptographic technologies and blockchain technologies, including
 tokens, cryptocurrencies, stablecoins, “smart contracts,” consensus algorithms, voting systems and
 distributed, decentralized or peer-to-peer networks or systems in performing its Services. Users
 acknowledge and agree that such technologies are novel, experimental, and speculative and that
 therefore there is significant uncertainty regarding the operation and effects and risks thereof and the
 application of existing law thereto.
+
 Cryptography is a progressing and developing field, and the technology utilized in delivering the Services
 depends on public peer-to-peer networks that are not under the control or influence of Apex Fusion and
 are subject to many risks and uncertainties. Such technologies include a broader blockchain ecosystem,
@@ -348,6 +394,7 @@ is a progressing field. Advances in code cracking or technical advances such as 
 quantum computers may present risks to the underlying network, the Apex Reputation Platform, User’s
 Reputation Score, Metadata and other cryptocurrencies used on Apex Reputation Platform, including the
 theft, loss or inaccessibility thereof.
+
 Reputation Scoring System and associated Metadata as well as any other transactions happening
 through the Apex Reputation Platform depends on the consensus mechanism, the underlying blockchain
 protocol and a set of smart contracts deployed on any of the underlying Apex Chains or any other
@@ -370,6 +417,7 @@ and other cryptographic tokens and currencies used on Apex Reputation Platform m
 forks, and does not assume any risk, liability or obligation in connection therewith. Without limiting the
 generality of the foregoing, Apex Fusion does not assume any responsibility to notify Users of pending,
 threatened or completed forks.
+
 YOU AGREE AND UNDERSTAND THAT APEX FUSION WILL NOT BE RESPONSIBLE FOR ANY
 COMMUNICATION FAILURES, LOSS OF VALUE, DEPRECIATION OF YOUR PORTFOLIOS,
 DISRUPTIONS, ERRORS, DISTORTIONS OR DELAYS YOU MAY EXPERIENCE WHEN USING APEX
@@ -403,10 +451,12 @@ achievements of Apex Fusion will be as discussed in these “forward-looking sta
 No information in these Terms should be considered to be business, legal, financial or advice regarding
 contribution or participation to the development of the Apex Fusion and any of its projects. The
 information contained on these Terms of Use are of descriptive nature only.
+
 Apex Fusion does not make or intends to make, and hereby disclaims, any representation, warranty or
 undertaking in any form whatsoever to any entity or person, including any representation, warranty or
 undertaking in relation to the truth, accuracy, and completeness of any of the information set out in these
 Terms.
+
 YOU ACKNOWLEDGE AND AGREE THAT YOU ASSUME FULL RESPONSIBILITY FOR YOUR USE
 OF THE SITE. YOU ACKNOWLEDGE AND AGREE THAT ANY INFORMATION YOU SEND OR
 RECEIVE DURING YOUR USE OF THE SITE MAY NOT BE SECURE AND MAY BE INTERCEPTED
@@ -414,6 +464,7 @@ OR LATER ACQUIRED BY UNAUTHORIZED PARTIES. YOU ACKNOWLEDGE AND AGREE THAT
 YOUR USE OF THE SITE IS AT YOUR OWN RISK. YOU ACKNOWLEDGE AND AGREE THAT THE
 SITE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND,
 WHETHER EXPRESS OR IMPLIED.
+
 WITHOUT LIMITING THE GENERALITY OF THE FOREGOING APEX FUSION, ITS DIRECTORS,
 OFFICERS AND EMPLOYEES, AND LICENSORS DO NOT REPRESENT OR WARRANT TO YOU
 THAT: (I) YOUR ACCESS TO OR USE OF THE SITE WILL MEET YOUR REQUIREMENTS, (II) YOUR
@@ -422,6 +473,7 @@ ERROR, (III) USAGE DATA PROVIDED THROUGH THE SITE WILL BE ACCURATE, (III) THE SI
 ANY CONTENT, SERVICES, OR FEATURES MADE AVAILABLE ARE FREE OF VIRUSES OR OTHER
 HARMFUL COMPONENTS, OR (IV) ANY DATA THAT YOU DISCLOSE WHEN YOU ACCESS AND
 USE THE SITE WILL BE SECURE.
+
 Apex Fusion does not warrant and represent any of the following: the use or the inability to use the site;
 unauthorized access to or alteration of your transmissions or data; statements or conduct of any third
 party on the site or; any actions Apex Fusion takes or fails to take as a result of communications you
@@ -432,21 +484,25 @@ computer equipment; inability to fully access the site or any other website; the
 unauthorized access to, images or other content of any kind; data that is processed late or incorrectly or
 is incomplete or lost; typographical, printing or other errors, or any combination thereof; or any other
 matter relating to the site.
+
 You understand that we cannot and do not guarantee or warrant that files available for downloading from
 the internet or the Websites will be free of viruses or other destructive code. You are responsible for
 implementing sufficient procedures and checkpoints to satisfy your particular requirements for anti-virus
 protection and accuracy of data input and output, and for maintaining a means external to our site for any
 reconstruction of any lost data.
+
 WE WILL NOT BE LIABLE FOR ANY LOSS OR DAMAGE CAUSED BY A DISTRIBUTED DENIAL-OFSERVICE
 ATTACK, VIRUSES OR OTHER TECHNOLOGICALLY HARMFUL MATERIAL THAT MAY
 INFECT YOUR COMPUTER EQUIPMENT, COMPUTER PROGRAMS, DATA OR OTHER
 PROPRIETARY MATERIAL DUE TO YOUR USE OF THE WEBSITES OR ANY SERVICES OR ITEMS
 OBTAINED THROUGH THE WEBSITES OR TO YOUR DOWNLOADING OF ANY MATERIAL POSTED
 ON IT, OR ON ANY WEBSITES LINKED TO IT.
+
 YOU ACCEPT THE INHERENT SECURITY RISKS OF PROVIDING INFORMATION AND DEALING
 ONLINE OVER THE INTERNET AND AGREE THAT APEX FUSION, ITS DIRECTORS, OFFICERS AND
 EMPLOYEES HAVE NO LIABILITY OR RESPONSIBILITY FOR ANY BREACH OF SECURITY UNLESS
 IT IS DUE TO ITS GROSS NEGLIGENCE.
+
 APEX FUSION, ITS DIRECTORS, OFFICERS AND EMPLOYEES AND WILL NOT BE RESPONSIBLE
 OR LIABLE TO YOU FOR ANY LOSSES YOU INCUR AS THE RESULT OF YOUR USE OF THE
 UNDELYING BLOCKCHAIN TECHNOLOGY, OR ANY OTHER NETWORK OR THE METAMASK OR
@@ -458,6 +514,7 @@ ACTIVITIES BY THIRD PARTIES, INCLUDING BUT NOT LIMITED TO THE USE OF VIRUSES,
 PHISHING, BRUTE-FORCING OR OTHER MEANS OF ATTACK AGAINST THE SITE, UNDERLYING
 CONSENSUS PROTOCOLS OR ANY OTHER NETWORK, AND DISTRIBUTED LEDGER
 TECHNOLOGIES OR THE METAMASK, ROUTE3 OR OTHER ELECTRONIC WALLET.
+
 APEX FUSION IS NOT RESPONSIBLE FOR LOSSES DUE TO BLOCKCHAIN OR ANY OTHER
 FEATURES OF THE UNDELYING BLOCKCHAIN TECHNOLOGY OR ANY OTHER NETWORK OR THE
 METAMASK OR OTHER ELECTRONIC WALLET, INCLUDING BUT NOT LIMITED TO LATE REPORTS
@@ -471,6 +528,7 @@ SOME JURISDICTIONS DO NOT ALLOW EXCLUSION OF WARRANTIES OR LIMITATIONS ON THE
 DURATION OF IMPLIED WARRANTIES, SO THE ABOVE DISCLAIMER MAY NOT APPLY TO YOU IN
 THEIR ENTIRETIES BUT WILL APPLY TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE
 LAW.
+
 Nothing in these Terms shall exclude or limit the liability of either party for fraud, death or bodily injury
 caused by negligence, violation of laws, or any other activity that cannot be limited or excluded by
 legitimate means.
@@ -482,9 +540,11 @@ We may modify these Terms from time to time without notice to you. The provision
 supersede all prior notices or statements regarding our Terms with respect to this Site. We encourage
 you to check the Site frequently to see the current Terms in effect and any changes that may have been
 made.
+
 We reserve the right to terminate, change, suspend or discontinue any aspect of the Site, including, but
 not limited to, information, products, features, data, text, graphics, video, messages or other materials
 (the “Content”), without any notice to you, and will not be liable to you or to any third party for doing so.
+
 By using the Site following any modifications to the Terms you agree to be bound by the modifications.
 
 ## 13. Limitation of Liability
@@ -500,6 +560,7 @@ such damages and regardless of whether such damages were foreseeable); and (ii) 
 aggregate liability of Apex Fusion and Apex Fusion parties (jointly), whether in contract, warranty, tort
 (including negligence, whether active, passive or imputed), or other theory, arising out of or relating to
 these terms.
+
 Apex Fusion cannot and will not be liable for any loss or damage arising from your sharing or other loss of
 your private key or related information, or any other damage or loss arising from unauthorized access to
 your Account.
@@ -522,6 +583,7 @@ indemnities set forth in any written agreement between you and Apex Fusion.
 These Terms, your access to and use of the Site shall be governed by and construed in accordance with
 the internal laws of Switzerland without giving effect to any choice or conflict of law provision or rule
 (whether of Switzerland or any other jurisdiction).
+
 Any legal suit, action or proceeding arising out of, or related to, these Terms of Use or the Sites that is not
 subject to arbitration shall be instituted exclusively in Switzerland in the Canton of Zug although we retain
 the right to bring any suit, action or proceeding against you for breach of these Terms of Use in your
@@ -529,17 +591,19 @@ country of residence or any other relevant country. You waive any and all object
 jurisdiction over you by such courts and to venue in such courts.
 
 ## 16. Disputes
-16.1. Amicable resolution of disputes
+### 16.1. Amicable resolution of disputes
 Parties hereby agree to use their best efforts to engage directly and amicably settle any disagreement,
 claim or dispute and resolve it in good faith negotiations. Such negotiations shall be considered as a
 condition to either party initiating a dispute resolution mechanism. Any such dispute arising out of or
 related to these Terms is personal to you and Apex Fusion. In the case of a dispute, you must contact us
 by sending an email to support@apexfusion.org so that we can attempt to resolve it without resorting to
 formal dispute resolution.
-16.2. Binding Arbitration
+
+### 16.2. Binding Arbitration
 If the parties do not reach an agreed-upon solution within a period of 60 days from the time the dispute
 was raised over the email in accordance with 16.1, either party may initiate binding arbitration as the sole
 means to resolve claims, subject to the terms set forth below.
+
 If you and Apex Fusion are unable to reach an agreed-upon solution within a period of thirty (30) days
 from the time initial dispute resolution is pursued, then either you or Apex Fusion may initiate binding
 arbitration in accordance with the Swiss Rules of International Arbitration of the Swiss Arbitration Centre
@@ -548,37 +612,45 @@ number of arbitrators shall be one unless the parties jointly agree to a panel o
 arbitration shall be in the Canton of Zug, Switzerland. The language(s) used during arbitration is primarily
 English, Parties are allowed to choose another language as permitted by the law. The governing law, as
 stated above, shall be the internal laws of Switzerland.
-16.3. Dispute Resolution with USA Residents
+
+### 16.3. Dispute Resolution with USA Residents
 If you are residing in the United States of America (USA), the following terms require you to arbitrate all
 disputes with Apex Fusion and limits the manner in which you can seek relief from us:
+
 a) Any Dispute shall be referred to and finally determined by binding and confidential arbitration in
 accordance with the JAMS International Arbitration Rules (“JAMS Rules”), hereby incorporated by
 reference and available on JAMS’ website.
+
 b) This Agreement affects interstate commerce and the enforceability of this clause 14.4 will be
 both substantively and procedurally governed by and construed and enforced in accordance with the
 United States Federal Arbitration Act, 9 U.S.C. §1 et seq. ( “FAA”), to the maximum extent permitted by
 applicable law.
+
 c) The arbitral tribunal shall consist of a sole arbitrator. Only as limited by the FAA, this
 Agreement and the JAMS Rules, the arbitrator, and not any federal, state or local court or agency, shall
 have exclusive authority to resolve all Disputes and shall be empowered to grant whatever relief would be
 available in a court under law or in equity. The arbitrator’s award shall be in writing, and binding on the
 parties and may be entered as a judgment in any court of competent jurisdiction.
+
 d) The seat or place of arbitration will be New York. The language to be used in the arbitration
 proceedings shall be English. You agree to submit to the personal jurisdiction of any federal or state court
 in New York County, New York, in order to compel arbitration, to stay proceedings pending arbitration, or
 to confirm, modify, vacate, or enter judgment on the award entered by the arbitrator. This 16.3 clause
 shall not preclude parties from seeking provisional remedies in aid of arbitration from a court of the
 applicable jurisdiction.
-16.4. Class Action waiver
+
+### 16.4. Class Action waiver
 Parties further agree there will be no class arbitration or any other dispute that an individual attempts to
 resolve as a representative of another individual or group of individuals. Both Parties explicitly and
 expressly waive the right to file a class action or seek any other form of relief on a class basis.
-16.5. Voidance
+
+### 16.5. Voidance
 Shall any court or arbitrator proclaim the class action waiver set forth above is void or unenforceable for
 any reason or that arbitration can proceed on a class basis, the arbitration provision set forth with this
 Terms shall be deemed null and void in its entirety. Parties shall be deemed to have not agreed to
 arbitrate disputes.
-16.6. Opting-out
+
+### 16.6. Opting-out
 You have the right to opt-out and not be bound by the arbitration and class action waiver provisions set
 forth herein by sending written notice of your decision to opt-out by emailing Apex Fusion at
 support@hal8.io. The notice must be sent within thirty (30) days of the first use of the Site, otherwise, you
@@ -599,6 +671,7 @@ notice and that Apex Fusion (and its officers and employees) will not be liable 
 for any such suspension or termination. If we suspend or terminate your Account due to your breach of
 these Terms or any suspected fraudulent, abusive, or illegal activity, then termination of these Terms will
 be in addition to any other remedies Apex Fusion may have at law or in equity.
+
 Upon any termination or expiration of your Account, whether by you or us, you may no longer have
 access to information that you have posted on the Site or that is related to your Account, and you
 acknowledge that Apex Fusion will have no obligation to maintain any such information in the relevant
