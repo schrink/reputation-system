@@ -159,13 +159,13 @@ const howItWorksSteps = [
                 <div class="flex items-center min-h-screen">
                     <div class="md:w-1/2">
                         <div class='relative z-10'>
-                            <div v-if="userSignupReady === false" class='px-4 sm:px-6 lg:px-8 mt-[120px] md:mt-0 mb-4'>
+                            <div v-if="userSignupReady === false" class='px-4 sm:px-6 lg:px-8 mt-[120px] md:mt-0 mb-8'>
                                 <span :href="startBuildingLink" class="uppercase px-8 py-[13px] bg-[#F25041] border border-rep_primary bg-opacity-60 text-white text-lg rounded-lg inline-block"
                                 >
                                     Coming soon!
                                 </span>
                             </div>
-                            <h1 class="text-6xl text-left mb-[40px] px-4 sm:px-6 lg:px-8">
+                            <h1 class="text-6xl text-left mb-[40px] leading-[69px] px-4 sm:px-6 lg:px-8 font-semibold">
                                 Activity brings credibility
                             </h1>
                             <p class="mt-8 text-white font-secondary md:max-w-[450px] text-2xl mb-[56px] px-4 sm:px-6 lg:px-8">
@@ -461,11 +461,11 @@ const howItWorksSteps = [
                     <div class="lg:w-1/2">
                         <div class='lg:float-right lg:max-w-[454px] lg:mr-[30px] px-4 lg:px-0'>
                             <div v-if="userSignupReady === false" class=" capitelize px-8 border border-rep_primary py-[13px] mt-[40px] bg-rep_primary bg-opacity-60 text-white text-lg 
-                                rounded-lg uppercase inline-block mb-4"
+                                rounded-lg uppercase inline-block mb-8"
                             >
                                 Coming soon!
                             </div>
-                            <h3 class="text-6xl text-left">
+                            <h3 class="text-6xl text-left leading-[69px]">
                                 Activity brings credibility
                             </h3>
                             <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
