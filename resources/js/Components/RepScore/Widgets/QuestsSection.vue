@@ -83,7 +83,7 @@ const props = defineProps({
                     </div>
                     <div class="flex justify-between mb-4">
                         <div class="w-10 h-10 flex items-center justify-center bg-[#353535] rounded-full mr-4">
-                            <img src="path_to_unlock_icon" alt="Unlock" class="w-5 h-5"/>
+                            <img src="" alt="Unlock" class="w-5 h-5"/>
                         </div>
                         <p class="text-[#A1B3A0] text-xs font-bold">{{ quest.canAccess ? 'UNLOCKED' : 'LOCKED' }}</p>
                     </div>
