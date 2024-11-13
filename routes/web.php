@@ -39,7 +39,7 @@ Route::domain(env('REP_DOMAIN'))->group(function(){
     Route::get('/terms-of-service',[HomeController::class,'reputationTerms']);
 
     // TODO - uncomment when reputation score privacy policy is ready
-    // Route::get('/privacy-policy',[HomeController::class,'reputationPrivacyPolicy']);
+    Route::get('/privacy-policy',[HomeController::class,'reputationPrivacyPolicy']);
 });
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
