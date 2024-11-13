@@ -25,31 +25,30 @@ class RepCheckUserCompletion
             if (!$request->is('name-service') && !$request->is('name-service/*')) {
                 return redirect('/name-service');
             }
-        } else {
-            // Prevent access to /name-service if afns is already set
-            if ($request->is('name-service') || $request->is('name-service/*')) {
-                return redirect('/generate-identity');
-            }
-        }
-
-        if (empty($user->profile['profile_address'])) {
+            // Allow access to /name-service
+        } elseif (empty($user->profile['profile_address'])) {
             if (!$request->is('generate-identity') && !$request->is('generate-identity/*')) {
                 return redirect('/generate-identity');
             }
-        } else {
-            // Prevent access to /generate-identity if profile_address is set
-            if ($request->is('generate-identity') || $request->is('generate-identity/*')) {
-                return redirect('/select-role');
+            // Allow access to /generate-identity
+            if ($request->is('name-service') || $request->is('name-service/*')) {
+                // Prevent access to /name-service if afns is set
+                return redirect('/generate-identity');
             }
-        }
-
-        if (empty($user->profile['preferredRole'])) {
+        } elseif (empty($user->profile['preferredRole'])) {
             if (!$request->is('select-role') && !$request->is('select-role/*')) {
                 return redirect('/select-role');
             }
+            // Allow access to /select-role
+            if ($request->is('name-service') || $request->is('name-service/*') || $request->is('generate-identity') || $request->is('generate-identity/*')) {
+                // Prevent access to previous steps
+                return redirect('/select-role');
+            }
         } else {
-            // Prevent access to /select-role if preferredRole is set
-            if ($request->is('select-role') || $request->is('select-role/*')) {
+            // All steps completed, prevent access to onboarding routes
+            if ($request->is('name-service') || $request->is('name-service/*') ||
+                $request->is('generate-identity') || $request->is('generate-identity/*') ||
+                $request->is('select-role') || $request->is('select-role/*')) {
                 return redirect('/dashboard');
             }
         }
