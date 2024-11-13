@@ -1,7 +1,7 @@
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
-import {nodePolyfills} from 'vite-plugin-node-polyfills';
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 export default defineConfig({
     plugins: [
@@ -15,16 +15,25 @@ export default defineConfig({
         }),
         vue(),
         nodePolyfills({
-            protocolImports: true,
+            protocolImports: true, // Enables protocol imports for Node modules
         }),
     ],
     resolve: {
         alias: {
+            // Use polyfill paths for browser compatibility
             process: 'rollup-plugin-node-polyfills/polyfills/process-es6',
             buffer: 'rollup-plugin-node-polyfills/polyfills/buffer-es6',
         },
     },
+    build: {
+        commonjsOptions: {
+            transformMixedEsModules: true, // Enables compatibility with mixed modules
+        },
+        rollupOptions: {
+            external: [], // Avoid marking essential modules like Vue as external
+        },
+    },
     define: {
-        global: 'globalThis',
+        global: 'globalThis', // For Node compatibility in the browser
     },
 });
