@@ -1,6 +1,7 @@
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import inject from '@rollup/plugin-inject';
 
 export default defineConfig({
     plugins: [
@@ -22,12 +23,27 @@ export default defineConfig({
                 }
             },
         }),
-
+        inject({
+            Buffer: ['buffer', 'Buffer'],
+        }),
     ],
 
+    resolve: {
+        alias: {
+            util: 'util/',
+            buffer: 'buffer/',
+            stream: 'stream-browserify',
+            http: 'http-browserify',
+            https: 'https-browserify',
+        },
+    },
+
     optimizeDeps: {
-        include: ['color', 'mersenne-twister'],
-        // @ts-ignore
-        allowNodeBuiltins: ['stream']
-    }
+        include: ['color', 'mersenne-twister', 'buffer', 'util', 'stream', 'http', 'https'],
+        allowNodeBuiltins: ['stream'],
+    },
+
+    define: {
+        global: {}, // Define 'global' for browser compatibility
+    },
 });

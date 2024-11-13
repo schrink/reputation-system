@@ -1,6 +1,7 @@
 import './bootstrap';
 import '../css/fonts.css';
 import '../css/app.css';
+import { appKit } from './utils/reownAppkit';
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
 
@@ -19,6 +20,7 @@ import 'floating-vue/dist/style.css'
 
 // import function to register Swiper custom elements
 import { register } from 'swiper/element/bundle';
+
 // register Swiper custom elements
 register();
 
@@ -54,6 +56,7 @@ createInertiaApp({
             bugsnagVue.installVueErrorHandler(app);
         }
 
+        app.config.globalProperties.$appKit = appKit;
         app.mount(el);
     },
     progress: {
