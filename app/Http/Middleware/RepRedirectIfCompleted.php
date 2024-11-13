@@ -15,15 +15,22 @@ class RepRedirectIfCompleted
             return redirect()->route('rep.index');
         }
 
-
-        if ($user && $user->wallet_address == null) {
+        if ($user->wallet_address == null) {
             Auth::logout();
             return redirect()->route('rep.index');
         }
 
+        // If user hasn't completed their profile, redirect to the next required step
+        if (empty($user->afns)) {
+            return redirect('/name-service');
+        }
 
-        if (!empty($user->afns) && !empty($user->wallet_address) && isset($user->profile['preferredRole']) && !empty($user->profile['preferredRole']) && isset($user->profile['profile_address']) && !empty($user->profile['profile_address'])) {
-            return redirect('/dashboard');
+        if (empty($user->profile['profile_address'])) {
+            return redirect('/generate-identity');
+        }
+
+        if (empty($user->profile['preferredRole'])) {
+            return redirect('/select-role');
         }
 
         return $next($request);

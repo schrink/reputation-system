@@ -32,14 +32,14 @@ use App\Http\Controllers\RepScore\ProfileController;
 use App\Http\Controllers\RepScore\RoleController;
 use Laravel\Socialite\Facades\Socialite;
 
-Route::domain(env('REP_DOMAIN'))->group(function(){
+Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/', [HomeController::class, 'landing'])
         ->name('rep.landing');
 });
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     // Root route accessible to unauthenticated users
-     Route::get('/app', [HomeController::class, 'index'])
+    Route::get('/app', [HomeController::class, 'index'])
         ->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
 
@@ -52,18 +52,17 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
     Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
 
     // Setup routes, accessible to authenticated users who haven't completed their profile
-    Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
+    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
         Route::get('/name-service', [AFNSController::class, 'index'])->name('rep.afns');
         Route::post('/name-service', [AFNSController::class, 'register'])->name('rep.registerAfns');
         Route::get('/generate-identity', [IdentityController::class, 'generate'])->name('rep.generateIdentity');
         Route::post('/generate-identity', [IdentityController::class, 'store'])->name('rep.generateIdentityPost');
-
         Route::get('/select-role', [RoleController::class, 'select'])->name('rep.selectRole');
         Route::post('/select-role', [RoleController::class, 'store'])->name('rep.setRole');
     });
 
     // Protected routes, accessible to authenticated users with a complete profile
-    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
+    Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('rep.dashboard');
         Route::get('/profile', [ProfileController::class, 'index'])->name('rep.profile');
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
@@ -72,7 +71,6 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
-
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
