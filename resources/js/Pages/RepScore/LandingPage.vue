@@ -1,16 +1,16 @@
 <script setup>
 
 import {onMounted} from "vue"
-import {Head} from '@inertiajs/vue3';
-import heroImageUrl from '../../../assets/landingpage/hero-image.png'
-import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
-import macbookDemo from '../../../assets/landingpage/macbook.png'
+// import {Head} from '@inertiajs/vue3';
+import heroImageUrl from '../../../assets/landingpage/hero-image.webp'
+import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.webp'
+import macbookDemo from '../../../assets/landingpage/macbook.webp'
 
 // role images
-import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
-import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
-import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
-import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.webp'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.webp'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.webp'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.webp'
 
 // steps images
 import step1 from '../../../assets/landingpage/steps/1.png'
@@ -129,9 +129,6 @@ const howItWorksSteps = [
 </script>
 
 <template>
-    <Head>
-        <title>Reputation Score</title>
-    </Head>
     <div class="bg-[#161616]">
 
         <!-- hero -->
@@ -152,6 +149,7 @@ const howItWorksSteps = [
                         <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors hidden md:block" href="#categories">Categories</a></li>
                         <li><a class="px-4 p-2 inline-block text-white hover:text-[#F25041] transition-colors hidden md:block" href="#faq">FAQ</a></li>
                         <li v-if="userSignupReady === true"><a class="px-4 p-2 inline-block text-white rounded-md border border-rep_primary hover:bg-rep_primary hover:saturate-150 transition-colors" :href="startBuildingLink">Sign Up</a></li>
+                        <li v-else><a class="px-4 p-2 inline-block text-white rounded-md border border-rep_primary hover:bg-rep_primary hover:saturate-150 transition-colors" href="https://apexfusion.org" target="_blank">Apex Fusion</a></li>
                     </ul>
                 </div>
             </nav>
@@ -160,7 +158,13 @@ const howItWorksSteps = [
                 <div class="flex items-center min-h-screen">
                     <div class="md:w-1/2">
                         <div class='relative z-10'>
-                            <h1 class="text-6xl text-left mb-[40px] mt-[120px] md:mt-0 px-4 sm:px-6 lg:px-8">
+                            <div v-if="userSignupReady === false" class='px-4 sm:px-6 lg:px-8 mt-[120px] md:mt-0 mb-4'>
+                                <span :href="startBuildingLink" class="uppercase px-8 py-4 bg-[#F25041] border border-rep_primary bg-opacity-60 text-white text-lg rounded-lg inline-block"
+                                >
+                                    Coming soon!
+                                </span>
+                            </div>
+                            <h1 class="text-6xl text-left mb-[40px] px-4 sm:px-6 lg:px-8">
                                 Activity brings credibility
                             </h1>
                             <p class="mt-8 text-white font-secondary md:max-w-[450px] text-2xl mb-[56px] px-4 sm:px-6 lg:px-8">
@@ -169,14 +173,11 @@ const howItWorksSteps = [
 
                             <img class='block md:hidden' :src="heroMobileImageUrl" alt="">
 
-                            <div class='md:block flex justify-center translate-y-[-140%] md:translate-y-0 px-4 sm:px-6 lg:px-8'>
-                                <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
+                            <div v-if="userSignupReady" class='md:block flex justify-center translate-y-[-140%] md:translate-y-0 px-4 sm:px-6 lg:px-8'>
+                                <a :href="startBuildingLink" class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
                                 >
                                     Start Building Your Reputation
                                 </a>
-                                <div v-else class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
-                                    Coming soon
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -192,15 +193,15 @@ const howItWorksSteps = [
             <div class="sm:px-6 lg:px-8 text-white">
                 <div class="min-h-screen flex flex-col lg:flex-row lg:items-center">
                     <div class="lg:w-1/2 lg:order-1 order-2 lg:mt-0 mt-[60px]">
-                        <img class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0" :src="macbookDemo" alt="Apex Fusion Repusation System Demo">
+                        <img class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0" :src="macbookDemo" loading="lazy" alt="Apex Fusion Repusation System Demo">
                     </div>
                     <div class="lg:w-1/2 lg:order-2 order-1 z-10">
                         <div class='lg:max-w-[454px] lg:ml-[30px]'>
                             <h3 class="text-4xl text-left px-4 md:px-0">
-                                Maximize Your Potential with the Reputation Score
+                                Maximize Your Potential with the Reputation System
                             </h3>
                             <p class="mt-8 text-white font-secondary mt-[32px] px-4 md:px-0">
-                                The Reputation Score measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
+                                The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.
                             </p>
                             <div class='px-4 md:px-0'>
                                 <ul class="list-disc pl-5 mt-[40px]">
@@ -215,10 +216,6 @@ const howItWorksSteps = [
                                 >
                                     Start Building Your Reputation
                                 </a>
-                                <div v-else class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
-                                rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
-                                    Coming soon
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -250,7 +247,7 @@ const howItWorksSteps = [
                             </svg>
                         </div>
                         <div class='mt-[34px] rounded-md w-full'>
-                            <img class='w-full h-full object-contain' :src="step.imgUrl" alt="Apex Res System Wallet Connect">
+                            <img class='w-full h-full object-contain' :src="step.imgUrl" loading="lazy" alt="Apex Res System Wallet Connect">
                         </div>
                     </swiper-slide>
 
@@ -259,9 +256,6 @@ const howItWorksSteps = [
                     <a v-if="userSignupReady" :href="startBuildingLink" class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
                             Start Building Your Reputation
                     </a>
-                    <div v-else class="px-8 py-4 mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block">
-                            Coming soon
-                    </div>
                 </div>
             </div>
         </section>
@@ -356,7 +350,8 @@ const howItWorksSteps = [
                                         </div>
                                         <img 
                                             class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
-                                            :src="role.imgUrl" 
+                                            :src="role.imgUrl"
+                                            loading="lazy"
                                             :alt="`Apex Rep System ${role.title}`"
                                             :style="role.commingSoon === true && 'filter:grayscale(100%)'"
                                             >
@@ -387,6 +382,7 @@ const howItWorksSteps = [
                                         <img 
                                             class='mx-auto w-full h-full min-h-[320px] object-cover inline-block'
                                             :src="role.imgUrl" 
+                                            loading="lazy"
                                             :alt="`Apex Rep System ${role.title}`"
                                             :style="role.commingSoon === true && 'filter:grayscale(100%)'"
                                         >
@@ -463,6 +459,11 @@ const howItWorksSteps = [
                 <div class="min-h-screen lg:flex lg:items-center">
                     <div class="lg:w-1/2">
                         <div class='lg:float-right lg:max-w-[454px] lg:mr-[30px] px-4 lg:px-0'>
+                            <div v-if="userSignupReady === false" class=" capitelize px-8 border border-rep_primary py-4 mt-[40px] bg-rep_primary bg-opacity-60 text-white text-lg 
+                                rounded-lg uppercase inline-block mb-4"
+                            >
+                                Coming soon!
+                            </div>
                             <h3 class="text-6xl text-left">
                                 Activity brings credibility
                             </h3>
@@ -477,12 +478,6 @@ const howItWorksSteps = [
                             >
                                 Start Building Your Reputation
                             </a>
-                            <div v-else class="px-8 py-4 mt-[40px] bg-rep_primary text-white text-lg 
-                                rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase
-                                hidden lg:inline-block"
-                            >
-                                Coming soon
-                            </div>
                         </div>
                     </div>
                     <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
@@ -496,11 +491,6 @@ const howItWorksSteps = [
                             >
                             Start Building Your Reputation
                         </a>
-                        <div v-else class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary 
-                            hover:saturate-150 transition uppercase inline-block"
-                            >
-                            Coming soon
-                        </div>
                     </div>
                 </div>
             </div>
