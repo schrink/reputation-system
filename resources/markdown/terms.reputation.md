@@ -167,7 +167,7 @@ By creating your Profile, you expressly acknowledge and agree to (a) provide acc
 complete information about yourself (if and when required), (b) maintain and promptly update from time to
 time as necessary your information, (c) maintain the highest level of security of your password and other
 credentials and accept all risks of unauthorized access to your Account and the information you provide
-to us, and (d) immediately notify us to support@apexfusion.org if you discover or otherwise suspect any
+to us, and (d) immediately notify us to privacy@foundation.apexfusion.org if you discover or otherwise suspect any
 difficulties with the Site, security breaches related to the Service or your Account. You further accept that
 due to the nature of the Site, Apex Fusion will likely be unable to remedy any issues that arise.
 
@@ -600,7 +600,7 @@ Parties hereby agree to use their best efforts to engage directly and amicably s
 claim or dispute and resolve it in good faith negotiations. Such negotiations shall be considered as a
 condition to either party initiating a dispute resolution mechanism. Any such dispute arising out of or
 related to these Terms is personal to you and Apex Fusion. In the case of a dispute, you must contact us
-by sending an email to support@apexfusion.org so that we can attempt to resolve it without resorting to
+by sending an email to privacy@foundation.apexfusion.org so that we can attempt to resolve it without resorting to
 formal dispute resolution.
 
 ### 16.2. Binding Arbitration
@@ -657,7 +657,7 @@ arbitrate disputes.
 ### 16.6. Opting-out
 You have the right to opt-out and not be bound by the arbitration and class action waiver provisions set
 forth herein by sending written notice of your decision to opt-out by emailing Apex Fusion at
-support@hal8.io. The notice must be sent within thirty (30) days of the first use of the Site, otherwise, you
+privacy@foundation.apexfusion.org. The notice must be sent within thirty (30) days of the first use of the Site, otherwise, you
 shall be bound to arbitrate disputes in accordance with the terms of these Terms.
 
 ## 17. Enforcement of Claims
@@ -697,4 +697,4 @@ INDEMNIFICATION; DISPUTES; TERMINATION; CONTACT.
 We may send you promotional communications by email, including, but not limited to, newsletters, special
 offers, surveys, and other news and information we think will be of interest to you.
 To contact us with any questions or concerns in connection with these Terms, or the Site, use the
-relevant contact information set forth above at support@hal8.io.
+relevant contact information set forth above at privacy@foundation.apexfusion.org.

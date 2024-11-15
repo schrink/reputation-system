@@ -59,4 +59,4 @@ We use cookies and similar tracking technologies to analyze user behavior and im
 We may update this Privacy Policy from time to time. We will notify users of any material changes by posting the updated policy on the Website.
 
 ## 10. Contact Us
-If you have any questions or concerns about this Privacy Policy or our data processing practices, please contact us at info@apexfusion.org.
+If you have any questions or concerns about this Privacy Policy or our data processing practices, please contact us at privacy@foundation.apexfusion.org.
