@@ -40,9 +40,10 @@ export function useWallet() {
                 const wcProvider = new WalletConnectProvider({
                     rpc: {
                         9070: 'https://rpc.nexus.testnet.apexfusion.org/', // Nexus Testnet RPC
-                    }, chainId: 9070,
+                    },
+                    chainId: 9070,
+                    bridge: 'https://bridge.walletconnect.org', // Ensure this bridge URL is correct
                 });
-
                 await wcProvider.enable();
                 providerType.value = 'WalletConnect';
                 const provider = new ethers.BrowserProvider(wcProvider);
