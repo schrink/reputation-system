@@ -20,10 +20,10 @@
     @endif
     
     {{-- og image --}}
-    {{-- @if(isset($page['props']['meta']['og:image']))
+    @if(isset($page['props']['meta']['og:image']))
         <meta property="og:image" content="{{ Vite::asset($page['props']['meta']['og:image']) }}">
         <meta property="twitter:image" content="{{ Vite::asset($page['props']['meta']['og:image']) }}">
-    @endif --}}
+    @endif
     
     {{-- og host and domain --}}
     @if(isset($page['props']['meta']['og:url']))
