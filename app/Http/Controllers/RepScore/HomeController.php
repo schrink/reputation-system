@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\RepSysFAQ;
+use Illuminate\Support\Facades\URL;
+
 
 class HomeController extends Controller
 {
@@ -27,9 +30,45 @@ class HomeController extends Controller
             'title' => 'Reputation System - Apex Fusion',
             'repSysFAQ' => $repSysFAQ,
             'meta'=>[
-                'description'=>'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.'
+                'description'=>'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.',
+                'title'=>'Reputation System - Apex Fusion',
+                'og:image'=> 'resources/assets/landingpage/reputation-system-thumbnail.png',
+                'og:url'=> URL::to('/'),
+
             ]
         ]);
+    }
+    
+    private function findAndParseMarkdown(String $path){
+        if (File::exists($path)) {
+            $markdownContent = File::get($path);
+            return \Illuminate\Support\Str::markdown($markdownContent);
+        }
+        return null;
+    }
+
+    public function reputationTerms(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/terms.reputation.md'));
+        if ($html) return Inertia::render('TermsOfService', ['terms' => $html]);
+        return abort('404');
+    }
+    
+    public function reputationPrivacyPolicy(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/policy.reputation.md'));
+        if ($html) return Inertia::render('PrivacyPolicy', ['policy' => $html]);
+        return abort('404');
+    }
+    
+    public function developersTerms(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/terms.md'));
+        if ($html) return Inertia::render('TermsOfService', ['terms' => $html]);
+        return abort('404');
+    }
+    
+    public function developersPrivacyPolicy(){
+        $html = $this->findAndParseMarkdown(resource_path('markdown/policy.md'));
+        if ($html) return Inertia::render('PrivacyPolicy', ['policy' => $html]);
+        return abort('404');
     }
 
     public function fetchSvg(Request $request)

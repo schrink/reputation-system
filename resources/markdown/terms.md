@@ -42,4 +42,4 @@ These Terms of Use ("Terms") govern your access to and use of apexfusion.org (th
 
 ## 8. Contact Information
 
-8.1. If you have any questions about these Terms, please contact us at Apex Fusion Foundation.
+8.1. If you have any questions about these Terms, please contact us at privacy@foundation.apexfusion.org.

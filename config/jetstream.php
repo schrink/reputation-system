@@ -58,7 +58,7 @@ return [
     */
 
     'features' => [
-        Features::termsAndPrivacyPolicy(),
+        // Features::termsAndPrivacyPolicy(), // manually implemented
 //         Features::profilePhotos(),
         Features::api(),
         // Features::teams(['invitations' => true]),
