@@ -51,6 +51,7 @@
         "animejs": "^3.2.2",
         "canvas-confetti": "^1.9.3",
         "clipboard-copy": "^4.0.1",
+        "color": "^3.2.1",
         "crypto-js": "^4.2.0",
         "date-fns": "^4.1.0",
         "dotenv": "^16.4.5",
