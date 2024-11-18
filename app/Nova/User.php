@@ -142,5 +142,25 @@ class User extends Resource
         ];
     }
 
+    public static function authorizedToView(Request $request, $model)
+    {
+        return $request->user()->can('view user');
+    }
+
+    public static function authorizedToUpdate(Request $request, $model)
+    {
+        return $request->user()->can('update user');
+    }
+
+    public static function authorizedToDelete(Request $request, $model)
+    {
+        return $request->user()->can('delete user');
+    }
+
+    public static function authorizedToCreate(Request $request)
+    {
+        return $request->user()->can('create user');
+    }
+
 
 }
