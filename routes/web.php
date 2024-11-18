@@ -35,6 +35,11 @@ use Laravel\Socialite\Facades\Socialite;
 Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/', [HomeController::class, 'landing'])
         ->name('rep.landing');
+
+    Route::get('/terms-of-service',[HomeController::class,'reputationTerms']);
+
+    // TODO - uncomment when reputation score privacy policy is ready
+    Route::get('/privacy-policy',[HomeController::class,'reputationPrivacyPolicy']);
 });
 
 Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
@@ -114,6 +119,9 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
 
     })->name('rep.badge')->withoutMiddleware([RedirectIfStageFrontIsEnabled::class]);
 });
+
+Route::get('/terms-of-service',[HomeController::class,'developersTerms']);
+Route::get('/privacy-policy',[HomeController::class,'developersPrivacyPolicy']);
 
 
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');

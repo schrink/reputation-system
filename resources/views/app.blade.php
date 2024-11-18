@@ -3,18 +3,44 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    {{-- og type tags --}}
+    <meta property="og:type" content="website">
+    <meta property="twitter:type" content="website">
 
+    {{-- og description --}}
     @if(isset($page['props']['meta']['description']))
         <meta name="description" content="{{ $page['props']['meta']['description'] }}">
+        <meta name="og:description" content="{{ $page['props']['meta']['description'] }}">
+        <meta name="twitter:description" content="{{ $page['props']['meta']['description'] }}">
     @else
         <meta name="description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
+        <meta name="og:description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
+        <meta name="twitter:description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
     @endif
     
+    {{-- og image --}}
+    @if(isset($page['props']['meta']['og:image']))
+        <meta property="og:image" content="{{ $page['props']['meta']['og:image'] }}">
+        <meta property="twitter:image" content="{{ $page['props']['meta']['og:image'] }}">
+    @endif
+    
+    {{-- og host and domain --}}
+    @if(isset($page['props']['meta']['og:url']))
+        <meta property="og:url" content="{{ $page['props']['meta']['og:url'] }}">
+        <meta property="twitter:url" content="{{ $page['props']['meta']['og:url'] }}">
+        <meta property="twitter:domain" content="{{ parse_url($page['props']['meta']['og:url'], PHP_URL_HOST) ?? $page['props']['meta']['og:url'] }}">
+    @endif
+
     {{-- preload title on server if 'title' passed as inertia prop. Otherwise, continue previous behavior --}}
     @if(isset($page['props']['title']) )
         <title>{{ $page['props']['title'] }}</title>
+        <meta property="og:title" content="{{ $page['props']['title'] }}">
+        <meta property="twitter:title" content="{{ $page['props']['title'] }}">
     @else
         <title inertia>{{config('app.name', 'Laravel') }}</title>
+        <meta property="og:title" content="{{config('app.name', 'Laravel') }}">
+        <meta property="twitter:title" content="{{config('app.name', 'Laravel') }}">
     @endif
 
     <!-- Fonts -->
