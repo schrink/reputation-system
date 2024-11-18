@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\RepSysFAQ;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Vite;
 
 
 class HomeController extends Controller
@@ -32,8 +33,9 @@ class HomeController extends Controller
             'meta'=>[
                 'description'=>'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.',
                 'title'=>'Reputation System - Apex Fusion',
-                'og:image'=> 'resources/assets/landingpage/reputation-system-thumbnail.png',
+                'og:image'=> Vite::asset('resources/assets/landingpage/reputation-system-thumbnail.png'),
                 'og:url'=> URL::to('/'),
+
             ]
         ]);
     }
