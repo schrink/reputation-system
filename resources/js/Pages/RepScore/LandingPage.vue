@@ -113,7 +113,7 @@ const roles = [
         title:'Senator',
         imgUrl:senatorImgUrl,
         backgroundColor:'#1087C9',
-        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
+        description:'Become an ambassador for Apex Fusion! Have a brilliant social media post, video or article? Let us know by submitting your activity.',
         attributes:['Participate in decisions','Vote','Governance'],
         commingSoon:true
     }
