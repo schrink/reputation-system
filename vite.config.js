@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite';
+import {defineConfig} from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import {nodePolyfills} from 'vite-plugin-node-polyfills';
 
 export default defineConfig({
     plugins: [
@@ -13,7 +13,17 @@ export default defineConfig({
             ],
             refresh: true,
         }),
-        vue(),
+        vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
+                },
+                compilerOptions: {
+                    isCustomElement: (tag) => ['swiper-slide', 'swiper-container'].includes(tag)
+                }
+            },
+        }),
         nodePolyfills({
             protocolImports: true, // Enables protocol imports for Node modules
         }),
@@ -36,4 +46,9 @@ export default defineConfig({
     define: {
         global: 'globalThis', // For Node compatibility in the browser
     },
+    optimizeDeps: {
+        include: ['color', 'mersenne-twister'],
+        // @ts-ignore
+        allowNodeBuiltins: ['stream']
+    }
 });

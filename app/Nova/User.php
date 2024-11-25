@@ -141,6 +141,6 @@ class User extends Resource
             }),
         ];
     }
-    
+
 
 }

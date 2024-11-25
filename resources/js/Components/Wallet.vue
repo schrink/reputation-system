@@ -46,7 +46,7 @@ if (page.props.auth.user) {
 
         <!-- Content inside -->
         <div class="flex justify-between z-10 items-center">
-            <jazzicon :address="page.props.auth.user.wallet_address" :diameter="24" class="mr-2 flex justify-center items-center"/>
+            <Jazzicon :address="page.props.auth.user.wallet_address" :diameter="24" class="mr-2 flex justify-center items-center"/>
             <span>{{ formattedAddress }}</span>
         </div>
     </div>

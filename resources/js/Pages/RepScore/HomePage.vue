@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import RepScoreLayout from '@/Layouts/RepScoreLayout.vue';
 import imageUrl from '../../../assets/rep-score/login.webp';
@@ -13,7 +13,6 @@ const linkingAccount = ref(false);
 const onWalletConnect = async (type) => {
   try {
     await connectWallet(type);
-    linkingAccount.value = walletConnected.value;
   } catch (error) {
     console.error('Failed to connect wallet:', error);
   }
@@ -27,6 +26,15 @@ const closeModal = () => {
   linkingAccount.value = false;
   walletConnected.value = false;
 };
+
+// Watch walletConnected to update linkingAccount
+watch(walletConnected, (newVal) => {
+  if (newVal) {
+    linkingAccount.value = true;
+  } else {
+    linkingAccount.value = false;
+  }
+});
 </script>
 
 <template>
@@ -43,17 +51,17 @@ const closeModal = () => {
           <h1 class="text-6xl text-left font-brand ml-[-4px]">Activity brings credibility</h1>
           <p class="mt-8 text-white font-secondary">Don't let yours go unnoticed.</p>
           <div v-if="!walletConnected && !linkingAccount">
-            <button
-              @click="onWalletConnect('metamask')"
-              class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition mr-4"
-            >
-              Connect MetaMask
-            </button>
+<!--            <button-->
+<!--              @click="onWalletConnect('metamask')"-->
+<!--              class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition mr-4"-->
+<!--            >-->
+<!--              Connect MetaMask-->
+<!--            </button>-->
             <button
               @click="onWalletConnect('walletconnect')"
-              class="px-8 py-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition"
+              class="px-8 py-4 mt-4 bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition"
             >
-              Connect WalletConnect
+              Connect Wallet
             </button>
           </div>
           <RepModal v-if="linkingAccount" :isOpen="true" hasOverlay hasClose @close="closeModal" class="w-1/3 m-auto">
