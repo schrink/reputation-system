@@ -20,6 +20,7 @@
 
 <script>
 import {usePage} from '@inertiajs/vue3';
+
 const page = usePage();
 export default {
     props: {
@@ -196,7 +197,8 @@ export default {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: -webkit-fill-available;
+    -webkit-width: -webkit-fill-available;
+    width: 100%;
 }
 
 .badge-figure svg {
