@@ -89,7 +89,7 @@ const roles = [
         title:'Citizen',
         imgUrl:citizenImgUrl,
         backgroundColor:'#F25041',
-        description:'Citizen are individuals who hold or stake AP3X token and actively engage with the Apex Fusion network and its decentralized applications.',
+        description: 'The foundational category representing the core of our community.',
         attributes:['Delegators','Community Members','Artists','Make Transactions','Traders','Using dApps, DeFi','OnChain Activities'],
         commingSoon:false
     },
@@ -97,7 +97,7 @@ const roles = [
         title:'Sentinel',
         imgUrl:sentinelImgUrl,
         backgroundColor:'#F5841F',
-        description:'Become a technical contributor for Apex Fusion providing technical contributions to drive innovation and advancement.',
+        description: 'Guardians of our infrastructure, ensuring that the blockchain operates safely and efficiently, such as Stake Pool Operators (SPOs).',
         attributes:['Validators','Network developers','SPO','Tooling providers','OnChain Activities'],
         commingSoon:false
     },
@@ -105,7 +105,7 @@ const roles = [
         title:'Mason',
         imgUrl:masonImgUrl,
         backgroundColor:'#077368',
-        description:'Empower change as an Apex Fusion Ambassador! Share your impactful content through our dashboard and elevate your influence today.',
+        description: 'Builders and innovators, including foundation partners, (dApp) developers, and entrepreneurs.',
         attributes:['Ecosystem Partners','Developers','Companies','Entrepeneurs'],
         commingSoon:false
     },
@@ -113,7 +113,7 @@ const roles = [
         title:'Senator',
         imgUrl:senatorImgUrl,
         backgroundColor:'#1087C9',
-        description:'Become an ambassador for Apex Fusion! Have a brilliant social media post, video or article? Let us know by submitting your activity.',
+        description: 'Heralds of the ecosystem, social media influencers representing our beliefs, writing and promoting our cause, and supporting the governance of the ecosystem.',
         attributes:['Participate in decisions','Vote','Governance'],
         commingSoon:true
     }
