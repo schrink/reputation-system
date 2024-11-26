@@ -16,6 +16,11 @@ import {resolvePageComponent} from 'laravel-vite-plugin/inertia-helpers';
 import {ZiggyVue} from '../../vendor/tightenco/ziggy';
 import FloatingVue from 'floating-vue';
 import 'floating-vue/dist/style.css';
+// import function to register Swiper custom elements
+import { register } from 'swiper/element/bundle';
+
+// register Swiper custom elements
+register();
 
 // Import Reown AppKit dependencies
 import {createAppKit} from '@reown/appkit/vue';
