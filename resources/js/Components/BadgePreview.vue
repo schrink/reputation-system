@@ -92,9 +92,7 @@ export default {
                 position: 'absolute',
                 top: `${this.figurePosition}%`,
                 left: '50%',
-                transform: `translate(-50%, -50%)`,
-                width: '100%',
-                height: '100%',
+                transform: `translate(-50%, -50%) scale(${this.figureScale / 100})`,
             };
         },
         baseFontSize() {
