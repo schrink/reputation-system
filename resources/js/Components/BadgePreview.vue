@@ -20,7 +20,6 @@
 
 <script>
 import {usePage} from '@inertiajs/vue3';
-
 const page = usePage();
 export default {
     props: {
@@ -92,9 +91,7 @@ export default {
                 position: 'absolute',
                 top: `${this.figurePosition}%`,
                 left: '50%',
-                transform: `translate(-50%, -50%)`, // Remove the scale from here
-                width: '100%',
-                height: '100%',
+                transform: `translate(-50%, -50%) scale(${this.figureScale / 100})`,
             };
         },
         baseFontSize() {
@@ -199,12 +196,14 @@ export default {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 100%;
+    width: -webkit-fill-available;
 }
 
 .badge-figure svg {
     max-width: 100%;
     max-height: 100%;
+    width: auto;
+    height: auto;
     display: block;
 }
 

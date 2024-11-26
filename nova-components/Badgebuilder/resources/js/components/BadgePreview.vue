@@ -134,41 +134,55 @@ export default {
 
 <style scoped>
 .badge-container {
-  position: relative;
-  user-select: none;
+    position: relative;
+    user-select: none;
 }
 
 .badge-small {
-  width: 40px;
-  height: 40px;
+    width: 50px;
+    height: 50px;
 }
 
 .badge-medium {
-  width: 100px;
-  height: 100px;
+    width: 120px;
+    height: 120px;
 }
 
 .badge-large {
-  width: 200px;
-  height: 200px;
+    width: 200px;
+    height: 200px;
 }
 
-.badge-background img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
+.badge-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+}
+
+.badge-background svg {
+    width: 100%;
+    height: 100%;
 }
 
 .badge-figure {
-  position: absolute;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: -webkit-fill-available;
 }
 
-.badge-figure img {
-  width: 100%;
-  height: 100%;
+.badge-figure svg {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    display: block;
 }
 
 .badge-text {
-  position: absolute;
+    position: absolute;
 }
 </style>
