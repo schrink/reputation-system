@@ -17,9 +17,5 @@ mix
         __dirname + '/node_modules', // Local node_modules
         'node_modules',
       ],
-    },
-    externals: {
-      '@inertiajs/inertia': 'commonjs @inertiajs/inertia', // Treat as external
-      vuex: 'commonjs vuex', // Treat as external
-    },
+    }
   });

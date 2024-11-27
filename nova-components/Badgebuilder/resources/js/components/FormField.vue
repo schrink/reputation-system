@@ -147,6 +147,23 @@
           :text-scale="textScale"
           size="large"
         />
+
+           <BadgePreview
+          ref="badgePreview"
+          :background-id="selectedBackground"
+          :figure-id="selectedFigure"
+          :text="badgeText"
+          :backgrounds="backgrounds"
+          :figures="figures"
+          :text-position="textPosition"
+          :figure-position="figurePosition"
+          :figure-scale="figureScale"
+          :text-color="textColor"
+          :text-glow-color="textGlowColor"
+          :text-glow-amount="textGlowAmount"
+          :text-scale="textScale"
+          size="medium"
+        />
       </div>
     </template>
   </DefaultField>

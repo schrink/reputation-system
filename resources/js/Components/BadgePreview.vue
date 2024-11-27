@@ -88,11 +88,15 @@ export default {
             };
         },
         figureStyle() {
+            const scale = this.figureScale / 100;
+            const size = scale * 100; // Convert scale to percentage
             return {
                 position: 'absolute',
                 top: `${this.figurePosition}%`,
                 left: '50%',
-                transform: `translate(-50%, -50%) scale(${this.figureScale / 100})`,
+                transform: 'translate(-50%, -50%)',
+                width: `${size}%`,
+                height: `${size}%`,
             };
         },
         baseFontSize() {
@@ -165,13 +169,13 @@ export default {
 }
 
 .badge-small {
-    width: 50px;
-    height: 50px;
+    width: 40px;
+    height: 40px;
 }
 
 .badge-medium {
-    width: 120px;
-    height: 120px;
+    width: 100px;
+    height: 100px;
 }
 
 .badge-large {
@@ -179,32 +183,22 @@ export default {
     height: 200px;
 }
 
-.badge-background {
+.badge-background img {
     position: absolute;
-    width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-}
-
-.badge-background svg {
     width: 100%;
     height: 100%;
 }
 
 .badge-figure {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
     width: 100%;
     height: 100%;
 }
 
-.badge-figure svg {
+.badge-figure img {
     width: 100%;
     height: 100%;
-    display: block;
+    object-fit: contain;
 }
 
 .badge-text {
