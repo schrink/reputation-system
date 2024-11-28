@@ -18,13 +18,13 @@ const form = useForm({
     _method: 'PUT',
     name: props.user.name,
     email: props.user.email,
-    builder: Boolean(props.user.builder),
-    spo: Boolean(props.user.spo),
-    developer: Boolean(props.user.developer),
-    community: Boolean(props.user.community),
-    testnet_ticker: props.user.testnet_ticker,
-    mainnet_address: props.user.mainnet_address,
-    mainnet_ticker: props.user.mainnet_ticker
+    builder: Boolean(props.user.profile?.builder),
+    spo: Boolean(props.user.profile?.spo),
+    developer: Boolean(props.user.profile?.developer),
+    community: Boolean(props.user.profile?.community),
+    testnet_ticker: props.user.profile?.testnet_ticker,
+    mainnet_address: props.user.profile?.mainnet_address,
+    mainnet_ticker: props.user.profile?.mainnet_ticker
 });
 
 const updateProfileInformation = () => {
