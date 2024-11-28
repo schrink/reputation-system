@@ -27,22 +27,20 @@ class CreateNewUser implements CreatesNewUsers
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => $this->passwordRules(),
-            'profile' => ['nullable', 'array'],
-            'profile.affiliated_entity' => ['nullable', 'string', 'max:255'],
-            'profile.discord_username' => ['nullable', 'string', 'max:255'],
-            'profile.social_media_handles' => ['nullable', 'string'],
-            'profile.builder' => ['boolean'],
-            'profile.spo' => ['boolean'],
-            'profile.developer' => ['boolean'],
-            'profile.community' => ['boolean'],
-            'profile.running_project' => ['nullable', 'string', 'max:255'],
-            'profile.testnet_ticker' => $isSpoRole ? ['required', 'string', 'min:3', 'max:255', 'unique:users']
+            'affiliated_entity' => ['nullable', 'string', 'max:255'],
+            'discord_username' => ['nullable', 'string', 'max:255'],
+            'social_media_handles' => ['nullable', 'string'],
+            'builder' => ['boolean'],
+            'spo' => ['boolean'],
+            'developer' => ['boolean'],
+            'community' => ['boolean'],
+            'running_project' => ['nullable', 'string', 'max:255'],
+            'testnet_ticker' => $isSpoRole ? ['required', 'string', 'min:3', 'max:255', 'unique:users']
                 : ['nullable', 'string', 'max:255'],
-            'profile.mainnet_address' => ['nullable', 'string',  'max:255'],
-             'profile.mainnet_ticker' => ['nullable', 'string',  'max:255'],
+            'mainnet_address' => ['nullable', 'string', 'max:255'],
+            'mainnet_ticker' => ['nullable', 'string', 'max:255'],
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
-
         $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
