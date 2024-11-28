@@ -69,13 +69,13 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'email' => $input['email'],
             'email_verified_at' => null,
             'profile' => array_merge($user->profile ?? [], [
-                'builder' => $input['profile']['builder'],
-                'spo' => $input['profile']['spo'],
-                'developer' => $input['profile']['developer'],
-                'community' => $input['profile']['community'],
-                'testnet_ticker' => $isSpoRole ? $input['profile']['testnet_ticker'] : null,
-                'mainnet_address' => $input['profile']['mainnet_address'] ?? null,
-                'mainnet_ticker' => $input['profile']['mainnet_ticker'] ?? null,
+                'builder' => $input['builder'],
+                'spo' => $input['spo'],
+                'developer' => $input['developer'],
+                'community' => $input['community'],
+                'testnet_ticker' => $isSpoRole ? $input['testnet_ticker'] : null,
+                'mainnet_address' => $input['mainnet_address'] ?? null,
+                'mainnet_ticker' => $input['mainnet_ticker'] ?? null,
             ]),
         ])->save();
 
