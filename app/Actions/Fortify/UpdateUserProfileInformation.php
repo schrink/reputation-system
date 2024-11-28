@@ -27,8 +27,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'profile.spo' => ['boolean'],
             'profile.developer' => ['boolean'],
             'profile.community' => ['boolean'],
-            'profile.testnet_ticker' => $isSpoRole ? ['required', 'string', 'min:3', 'max:255', Rule::unique('users', 'profile->testnet_ticker')->ignore($user->id)]
-                : ['nullable', 'string', 'max:255'],
+            'profile.testnet_ticker' => ['nullable', 'string', 'max:255'],
             'profile.mainnet_address' => ['nullable', 'string', 'max:255'],
             'profile.mainnet_ticker' => ['nullable', 'string', 'max:255'],
         ])->validateWithBag('updateProfileInformation');
