@@ -20,8 +20,10 @@ const form = useForm({
     spo: false,
     developer: false,
     community: false,
-    testnet_ticker:'',
+    testnet_ticker: '',
     running_project: '',
+    mainnet_address: '',
+    mainnet_ticker: '',
     terms: false,
 });
 
@@ -164,6 +166,29 @@ const submit = () => {
                             class="mt-1 block w-full"
                         />
                         <InputError class="mt-2" :message="form.errors.testnet_ticker"/>
+                    </div>
+
+                    <!-- conditionaly show if user selects SPO role -->
+                    <div v-if="form.spo" class="mt-4">
+                        <InputLabel for="mainnet_address" value="Mainnet Address"/>
+                        <TextInput
+                            id="mainnet_address"
+                            v-model="form.mainnet_address"
+                            type="text"
+                            class="mt-1 block w-full"
+                        />
+                        <InputError class="mt-2" :message="form.errors.mainnet_address"/>
+                    </div>
+
+                    <div v-if="form.spo" class="mt-4">
+                        <InputLabel for="mainnet_ticker" value="Mainnet Ticker"/>
+                        <TextInput
+                            id="mainnet_ticker"
+                            v-model="form.mainnet_ticker"
+                            type="text"
+                            class="mt-1 block w-full"
+                        />
+                        <InputError class="mt-2" :message="form.errors.mainnet_ticker"/>
                     </div>
 
                     <div class="mt-4">

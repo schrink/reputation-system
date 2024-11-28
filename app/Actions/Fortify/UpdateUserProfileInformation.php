@@ -13,7 +13,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     /**
      * Validate and update the given user's profile information.
      *
-     * @param  array<string, mixed>  $input
+     * @param array<string, mixed> $input
      */
     public function update(User $user, array $input): void
     {
@@ -23,12 +23,14 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
-            'builder' => ['required', 'boolean'],
-            'spo' => ['required', 'boolean'],
-            'developer' => ['required', 'boolean'],
-            'community' => ['required', 'boolean'],
-            'testnet_ticker' => $isSpoRole ? ['required', 'string','min:3','max:255','unique:users'] // if SPO, validate...
-                : ['nullable','string','max:255'], // ...otherwise just basic validation (just in case) (NULL will be added to db regardless)
+            'profile.builder' => ['required', 'boolean'],
+            'profile.spo' => ['required', 'boolean'],
+            'profile.developer' => ['required', 'boolean'],
+            'profile.community' => ['required', 'boolean'],
+            'profile.testnet_ticker' => $isSpoRole ? ['required', 'string', 'min:3', 'max:255', Rule::unique('users', 'profile->testnet_ticker')->ignore($user->id)]
+                : ['nullable', 'string', 'max:255'],
+            'profile.mainnet_address' => ['nullable', 'string', 'max:255'],
+            'profile.mainnet_ticker' => ['nullable', 'string', 'max:255'],
         ])->validateWithBag('updateProfileInformation');
 
         if (isset($input['photo'])) {
@@ -42,11 +44,15 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user->forceFill([
                 'name' => $input['name'],
                 'email' => $input['email'],
-                'builder' => $input['builder'],
-                'spo' => $input['spo'],
-                'developer' => $input['developer'],
-                'community' => $input['community'],
-                'testnet_ticker' => $isSpoRole ? $input['testnet_ticker'] : NULL, // if user deselected the SPO role, their testnet ticker will be removed too
+                'profile' => array_merge($user->profile ?? [], [
+                    'builder' => $input['profile']['builder'],
+                    'spo' => $input['profile']['spo'],
+                    'developer' => $input['profile']['developer'],
+                    'community' => $input['profile']['community'],
+                    'testnet_ticker' => $isSpoRole ? $input['profile']['testnet_ticker'] : null,
+                    'mainnet_address' => $input['profile']['mainnet_address'] ?? null,
+                    'mainnet_ticker' => $input['profile']['mainnet_ticker'] ?? null,
+                ]),
             ])->save();
         }
     }
@@ -54,7 +60,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     /**
      * Update the given verified user's profile information.
      *
-     * @param  array<string, string>  $input
+     * @param array<string, string> $input
      */
     protected function updateVerifiedUser(User $user, array $input): void
     {
@@ -63,11 +69,15 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'name' => $input['name'],
             'email' => $input['email'],
             'email_verified_at' => null,
-            'builder' => $input['builder'],
-            'spo' => $input['spo'],
-            'developer' => $input['developer'],
-            'community' => $input['community'],
-            'testnet_ticker'=> $isSpoRole ? $input['testnet_ticker'] : NULL
+            'profile' => array_merge($user->profile ?? [], [
+                'builder' => $input['profile']['builder'],
+                'spo' => $input['profile']['spo'],
+                'developer' => $input['profile']['developer'],
+                'community' => $input['profile']['community'],
+                'testnet_ticker' => $isSpoRole ? $input['profile']['testnet_ticker'] : null,
+                'mainnet_address' => $input['profile']['mainnet_address'] ?? null,
+                'mainnet_ticker' => $input['profile']['mainnet_ticker'] ?? null,
+            ]),
         ])->save();
 
         $user->sendEmailVerificationNotification();

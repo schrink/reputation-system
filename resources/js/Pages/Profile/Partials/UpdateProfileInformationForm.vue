@@ -1,6 +1,6 @@
 <script setup>
 // import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import {useForm} from '@inertiajs/vue3';
 import ActionMessage from '@/Components/ActionMessage.vue';
 import FormSection from '@/Components/FormSection.vue';
 import InputError from '@/Components/InputError.vue';
@@ -22,11 +22,13 @@ const form = useForm({
     spo: Boolean(props.user.spo),
     developer: Boolean(props.user.developer),
     community: Boolean(props.user.community),
-    testnet_ticker: props.user.testnet_ticker
+    testnet_ticker: props.user.testnet_ticker,
+    mainnet_address: props.user.mainnet_address,
+    mainnet_ticker: props.user.mainnet_ticker
 });
 
 const updateProfileInformation = () => {
-    if(!form.spo) form.testnet_ticker = '' // to visually match what is submitted in the database for testnet_ticker when spo is deselected
+    if (!form.spo) form.testnet_ticker = '' // to visually match what is submitted in the database for testnet_ticker when spo is deselected
 
     form.put(route('user-profile-information.update'), {
         errorBag: 'updateProfileInformation',
@@ -48,7 +50,7 @@ const updateProfileInformation = () => {
         <template #form>
             <!-- Name -->
             <div class="col-span-6 sm:col-span-4">
-                <InputLabel for="name" value="Name" />
+                <InputLabel for="name" value="Name"/>
                 <TextInput
                     id="name"
                     v-model="form.name"
@@ -57,12 +59,12 @@ const updateProfileInformation = () => {
                     required
                     autocomplete="name"
                 />
-                <InputError :message="form.errors.name" class="mt-2" />
+                <InputError :message="form.errors.name" class="mt-2"/>
             </div>
 
             <!-- Email -->
             <div class="col-span-6 sm:col-span-4">
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" value="Email"/>
                 <TextInput
                     id="email"
                     v-model="form.email"
@@ -71,12 +73,12 @@ const updateProfileInformation = () => {
                     required
                     autocomplete="username"
                 />
-                <InputError :message="form.errors.email" class="mt-2" />
+                <InputError :message="form.errors.email" class="mt-2"/>
             </div>
 
             <!-- Roles (builder, spo, developer, and community) -->
             <div class="col-span-6 sm:col-span-4">
-                <InputLabel value="Your roles" />
+                <InputLabel value="Your roles"/>
                 <div class="mt-3">
                     <div class="mt-2.5 flex items-center">
                         <CheckboxInput id="builder" v-model="form.builder"/>
@@ -92,21 +94,36 @@ const updateProfileInformation = () => {
                         <CheckboxInput id="developer" v-model="form.developer"/>
                         <InputLabel for="developer" value="Developer" :inline="true" class="ml-2 hover:cursor-pointer"/>
                     </div>
-                    
+
                     <div class="mt-2.5 flex items-center">
                         <CheckboxInput id="community" v-model="form.community"/>
                         <InputLabel for="community" value="Community" :inline="true" class="ml-2 hover:cursor-pointer"/>
                     </div>
                 </div>
 
-                
+
                 <!-- <InputError :message="form.errors.role" class="mt-2" /> -->
             </div>
             <!-- testnet ticker -->
             <div v-if="form.spo" class="col-span-6 sm:col-span-4">
-                <InputLabel for="testnet_ticker" value="Testnet Ticker" />
-                <TextInput id="testnet_ticker" v-model="form.testnet_ticker" type="text" required class="mt-1 block w-full" />
-                <InputError :message="form.errors.testnet_ticker" class="mt-2" />
+                <InputLabel for="testnet_ticker" value="Testnet Ticker"/>
+                <TextInput id="testnet_ticker" v-model="form.testnet_ticker" type="text" required
+                           class="mt-1 block w-full"/>
+                <InputError :message="form.errors.testnet_ticker" class="mt-2"/>
+            </div>
+
+            <div v-if="form.spo" class="col-span-6 sm:col-span-4">
+                <InputLabel for="mainnet_address" value="Mainnet Address"/>
+                <TextInput id="mainnet_address" v-model="form.mainnet_address" type="text"
+                           class="mt-1 block w-full"/>
+                <InputError :message="form.errors.mainnet_address" class="mt-2"/>
+            </div>
+
+            <div v-if="form.spo" class="col-span-6 sm:col-span-4">
+                <InputLabel for="mainnet_ticker" value="Mainnet Ticker"/>
+                <TextInput id="mainnet_ticker" v-model="form.mainnet_ticker" type="text"
+                           class="mt-1 block w-full"/>
+                <InputError :message="form.errors.mainnet_ticker" class="mt-2"/>
             </div>
         </template>
 
