@@ -2,25 +2,18 @@
 
 namespace App\Nova;
 
-use App\Nova\Metrics\AverageScoreOfCitizenMasonSentinel;
-use App\Nova\Metrics\TotalCitizenScore;
-use App\Nova\Metrics\TotalMasonScore;
-use App\Nova\Metrics\TotalSentinelScore;
-use Illuminate\Http\Request;
+use App\Nova\Actions\ExportAllCsv;
+use App\Nova\Actions\ExportAllSpoCsv;
 use Illuminate\Validation\Rules;
 use Laravel\Nova\Fields\Boolean;
+use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Gravatar;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\MorphToMany;
 use Laravel\Nova\Fields\Password;
 use Laravel\Nova\Fields\Text;
+use Laravel\Nova\Panel;
 use Laravel\Nova\Http\Requests\NovaRequest;
-use Laravel\Nova\Fields\DateTime;
-
-// use Laravel\Nova\Actions\ExportAsCsv;
-use App\Nova\Actions\ExportAllCsv;
-use App\Nova\Actions\ExportAllSpoCsv;
-
 
 class User extends Resource
 {
@@ -75,19 +68,61 @@ class User extends Resource
                 ->creationRules('required', Rules\Password::defaults())
                 ->updateRules('nullable', Rules\Password::defaults()),
 
-            Text::make('Affiliated Entity'),
-            Text::make('Discord Username'),
-            Text::make('Social Media Handles'),
-            Boolean::make('Builder'),
-            Boolean::make('SPO'),
-            Boolean::make('Developer'),
-            Boolean::make('Community'),
-            Text::make('Running Project'),
-            Text::make('Testnet Ticker'),
+            new Panel('Profile Information', $this->profileFields()),
+
             DateTime::make('Email Verified At')->onlyOnDetail(),
 
             MorphToMany::make('Roles', 'roles', \Sereny\NovaPermissions\Nova\Role::class),
             MorphToMany::make('Permissions', 'permissions', \Sereny\NovaPermissions\Nova\Permission::class),
+        ];
+    }
+
+    /**
+     * Get the profile fields.
+     *
+     * @return array
+     */
+    protected function profileFields()
+    {
+        return [
+            Text::make('Affiliated Entity', 'profile->affiliated_entity')
+                ->nullable()
+                ->rules('max:255'),
+
+            Text::make('Discord Username', 'profile->discord_username')
+                ->nullable()
+                ->rules('max:255'),
+
+            Text::make('Social Media Handles', 'profile->social_media_handles')
+                ->nullable(),
+
+            Boolean::make('Builder', 'profile->builder')
+                ->nullable(),
+
+            Boolean::make('SPO', 'profile->spo')
+                ->nullable(),
+
+            Boolean::make('Developer', 'profile->developer')
+                ->nullable(),
+
+            Boolean::make('Community', 'profile->community')
+                ->nullable(),
+
+            Text::make('Running Project', 'profile->running_project')
+                ->nullable()
+                ->rules('max:255'),
+
+            Text::make('Testnet Ticker', 'profile->testnet_ticker')
+                ->nullable()
+                ->rules('max:255'),
+
+            Text::make('Mainnet Address', 'profile->mainnet_address')
+                ->nullable()
+                ->rules('max:255'),
+
+            Text::make('Mainnet Ticker', 'profile->mainnet_ticker')
+                ->nullable()
+                ->rules('max:255'),
         ];
     }
 
@@ -141,6 +176,4 @@ class User extends Resource
             }),
         ];
     }
-
-
 }
