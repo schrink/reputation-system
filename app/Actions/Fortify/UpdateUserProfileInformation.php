@@ -23,13 +23,13 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
-            'profile.builder' => ['boolean'],
-            'profile.spo' => ['boolean'],
-            'profile.developer' => ['boolean'],
-            'profile.community' => ['boolean'],
-            'profile.testnet_ticker' => ['nullable', 'string', 'max:255'],
-            'profile.mainnet_address' => ['nullable', 'string', 'max:255'],
-            'profile.mainnet_ticker' => ['nullable', 'string', 'max:255'],
+            'builder' => ['boolean'],
+            'spo' => ['boolean'],
+            'developer' => ['boolean'],
+            'community' => ['boolean'],
+            'testnet_ticker' => $isSpoRole ? ['required', 'string', 'max:255'] : ['nullable', 'string', 'max:255'],
+            'mainnet_address' => ['nullable', 'string', 'max:255'],
+            'mainnet_ticker' => ['nullable', 'string', 'max:255'],
         ])->validateWithBag('updateProfileInformation');
 
         if (isset($input['photo'])) {
