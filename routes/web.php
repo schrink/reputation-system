@@ -179,6 +179,43 @@ Route::get('/', function () {
 //    return Socialite::driver('telegram')->redirect();
 //});
 
+Route::get('auth/x', function () {
+    return Socialite::driver('x')->stateless()->redirect();
+});
+
+Route::get('auth/x/callback', function () {
+    // Retrieve user data from Socialite
+    $socialUser = Socialite::driver('x')->stateless()->user();
+
+    Auth::login(\App\Models\User::first());
+    // Get the currently authenticated user (assuming they are logged in)
+    $user = Auth::user();
+
+    if ($user) {
+        // Create or update the social account record
+        SocialAccount::updateOrCreate(
+            [
+                'user_id' => $user->id,
+                'provider' => 'telegram',
+                'provider_id' => $socialUser->getId(),
+            ],
+            [
+                'access_token' => $socialUser->token,
+                'refresh_token' => $socialUser->refreshToken ?? null,
+            ]
+        );
+
+        return response()->json([
+            'message' => 'X account linked successfully!',
+        ]);
+    } else {
+        // Optionally handle the case if no user is logged in
+        return response()->json([
+            'error' => 'User not authenticated.',
+        ], 401);
+    }
+});
+
 Route::get('auth/telegram', function () {
     return Socialite::driver('telegram')->stateless()->redirect();
 });
