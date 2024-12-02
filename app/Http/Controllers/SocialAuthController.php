@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use AWS\CRT\Log;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
@@ -18,6 +19,8 @@ class SocialAuthController extends Controller
     public function handleProviderCallback($provider)
     {
         $socialUser = Socialite::driver($provider)->user();
+
+        Log::log('info', 'Social User', ['user' => $socialUser]);
 
         $user = Auth::user();
         $socialAccount = SocialAccount::where('provider', $provider)
