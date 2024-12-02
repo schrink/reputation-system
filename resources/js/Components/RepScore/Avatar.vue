@@ -72,13 +72,13 @@ const avatarUrl = computed(() => {
 
     if (!avatarUrls) return null;
 
-    if (props.score === null || props.score === undefined) {
-        return avatarUrls.default || null;
-    }
 
     // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';
 
+    if (props.score === null || props.score === undefined) {
+        return avatarUrls.default?.[conversionKey] || null;
+    }
     // Determine avatar range based on score
     const rangeKey = props.score >= 1 && props.score <= 2
         ? '1_2'
