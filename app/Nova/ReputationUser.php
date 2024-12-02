@@ -85,8 +85,6 @@ class ReputationUser extends Resource
                     return $role ? $role->name : 'None';
                 })
                 ->nullable(),
-
-            DateTime::make('Email Verified At')->onlyOnDetail(),
         ];
     }
 
