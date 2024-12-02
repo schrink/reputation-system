@@ -11,6 +11,7 @@ use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\Code;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
@@ -36,17 +37,6 @@ class ReputationUser extends Resource
      * @var array
      */
 
-
-    public static function boot()
-    {
-        parent::boot();
-
-        static::updating(function ($user) {
-            if (empty($user->email)) {
-                return false;
-            }
-        });
-    }
 
     public static function label()
     {
@@ -95,7 +85,15 @@ class ReputationUser extends Resource
                 ->displayUsing(function ($role) {
                     return $role ? $role->name : 'None';
                 })
-                ->nullable(),
+                ->nullable()->exceptOnForms(),
+
+            Select::make('Preferred Role', 'profile->preferredRole')
+                ->options([
+                    '1' => 'Citizen',
+                    '2' => 'Mason',
+                    '3' => 'Sentinel',
+                ])
+                ->nullable()->onlyOnForms(),
         ];
     }
 
