@@ -14,7 +14,9 @@ class SocialAuthController extends Controller
 {
     public function redirectToProvider($provider)
     {
-        return Socialite::driver($provider)->redirect();
+        return Socialite::driver($provider)
+            ->scopes(['tweet.read', 'users.read', 'like.read'])
+            ->redirect();
     }
 
     public function handleProviderCallback($provider)
