@@ -76,11 +76,11 @@ class ReputationUser extends Resource
 
             //Code::make('Profile')->json(),
 
-            Text::make('Email')
-                ->sortable()
-                ->rules( 'email', 'max:254')
-                ->creationRules('unique:users,email')
-                ->updateRules('unique:users,email,{{resourceId}}'),
+//            Text::make('Email')
+//                ->sortable()
+//                ->rules( 'email', 'max:254')
+//                ->creationRules('unique:users,email')
+//                ->updateRules('unique:users,email,{{resourceId}}'),
 
             Text::make('Profile Address', 'profile->profile_address')
                 ->nullable()
