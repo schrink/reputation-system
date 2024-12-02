@@ -180,12 +180,12 @@ Route::get('/', function () {
 //});
 
 Route::get('auth/twitter', function () {
-    return Socialite::driver('twitter')->stateless()->redirect();
+    return Socialite::driver('x')->stateless()->redirect();
 });
 
 Route::get('auth/twitter/callback', function () {
     // Retrieve user data from Socialite
-    $socialUser = Socialite::driver('twitter')->stateless()->user();
+    $socialUser = Socialite::driver('x')->stateless()->user();
 
     Auth::login(\App\Models\User::first());
     // Get the currently authenticated user (assuming they are logged in)
