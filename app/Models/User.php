@@ -183,6 +183,6 @@ class User extends Authenticatable implements MustVerifyEmail
         $roleId = $this->profile['preferredRole'] ?? null;
 
         // Create a query to link to the ReputationScoreCategory model
-        return $this->belongsTo(ReputationScoreCategory::class, 'id', 'id')->where('id', $roleId);
+        return $this->belongsTo(ReputationScoreCategory::class, 'preferredRole', 'id')->where('id', $roleId);
     }
 }
