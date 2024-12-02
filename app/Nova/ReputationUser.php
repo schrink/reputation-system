@@ -81,7 +81,7 @@ class ReputationUser extends Resource
                 ->nullable()
                 ->rules('max:255'),
 
-            BelongsTo::make('Preferred Role', 'profile->preferredRole', ReputationScoreCategory::class)
+            BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
                 ->displayUsing(function ($role) {
                     return $role ? $role->name : 'None';
                 })
