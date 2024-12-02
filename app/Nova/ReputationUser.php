@@ -79,9 +79,7 @@ class ReputationUser extends Resource
             Text::make('Email')
                 ->sortable()
                 ->nullable()
-                ->rules( 'email', 'max:254')
-                ->creationRules('unique:users,email')
-                ->updateRules('unique:users,email,{{resourceId}}'),
+                ->rules( 'email', 'max:254'),
 
             Text::make('Profile Address', 'profile->profile_address')
                 ->nullable()
