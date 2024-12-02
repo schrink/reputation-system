@@ -43,7 +43,7 @@ class ReputationUser extends Resource
     }
 
     public static $search = [
-        'id', 'name', 'afns', 'email', 'wallet_address'
+        'id', 'name', 'afns', 'wallet_address'
     ];
 
     /**
