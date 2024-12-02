@@ -37,6 +37,17 @@ class ReputationUser extends Resource
      */
 
 
+    public static function boot()
+    {
+        parent::boot();
+
+        static::updating(function ($user) {
+            if (empty($user->email)) {
+                return false;
+            }
+        });
+    }
+
     public static function label()
     {
         return 'Users';
