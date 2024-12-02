@@ -55,7 +55,7 @@ class Quest extends Resource
             Select::make('Status')->options([
                 'draft' => 'Draft',
                 'published' => 'Published',
-            ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail()->sortable(),
+            ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail(),
 
 //            Badge::make('Status')
 //                ->map([
@@ -72,6 +72,7 @@ class Quest extends Resource
             })
                 ->inlineOnIndex()
                 ->inlineOnDetail()
+                ->sortable()
                 ->hideWhenCreating()
                 ->hideWhenUpdating(),
             SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
