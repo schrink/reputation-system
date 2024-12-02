@@ -76,10 +76,18 @@ function hexToRgba(hex, opacity) {
 function toggleAnswer(index){ 
     const questions = document.querySelectorAll('.answerBox')
     questions.forEach((questionBox, boxIndex)=>{
+        const svgIcon = questionBox.parentElement.querySelector('svg')
         if(boxIndex !== index) {
             questionBox.style.height = '0px'
+            svgIcon.classList.remove('rotate-180')
         } else {
-            questionBox.style.height = questionBox.style.height === '0px' ? questionBox.scrollHeight + 'px' : '0px'
+            if(questionBox.style.height === '0px'){
+                svgIcon.classList.add('rotate-180')
+                questionBox.style.height = questionBox.scrollHeight + 13 + 'px'
+            } else {
+                questionBox.style.height = '0px'
+                svgIcon.classList.remove('rotate-180')
+            }
         }
     })
 }
@@ -443,10 +451,9 @@ const howItWorksSteps = [
                             </button>
                             <div
                                 class="answerBox overflow-hidden mt-3 font-regular transition-height duration-200 px-3"
-                                style="height:0px"
+                                style="height:0px;"
+                                v-html="faq.answer"
                             >
-                                {{ faq.answer }}
-                                <div class='h-4'></div>
                             </div>
                         </div>
                     </div>
