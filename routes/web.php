@@ -196,7 +196,7 @@ Route::get('auth/x/callback', function () {
         SocialAccount::updateOrCreate(
             [
                 'user_id' => $user->id,
-                'provider' => 'telegram',
+                'provider' => 'x',
                 'provider_id' => $socialUser->getId(),
             ],
             [
