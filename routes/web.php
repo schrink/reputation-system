@@ -180,7 +180,7 @@ Route::get('/', function () {
 //});
 
 Route::get('auth/twitter', function () {
-    return Socialite::driver('x')->stateless()->redirect();
+    return Socialite::driver('twitter')->stateless()->redirect();
 });
 
 Route::get('auth/twitter/callback', function () {
