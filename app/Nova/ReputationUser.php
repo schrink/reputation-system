@@ -81,7 +81,7 @@ class ReputationUser extends Resource
                 ->nullable()
                 ->rules('max:255'),
 
-             Text::make('Profile Address', 'profile->preferredRole')
+             Text::make('Preferred Role', 'profile->preferredRole')
                 ->nullable()
                 ->rules('max:255'),
 
@@ -94,10 +94,10 @@ class ReputationUser extends Resource
 
             Select::make('Preferred Role', 'profile->preferredRole')
                 ->options([
-                    '1' => 'Citizen',
-                    '2' => 'Mason',
-                    '3' => 'Sentinel',
-                    '4' => 'Senator',
+                    1 => 'Citizen',
+                    2 => 'Mason',
+                    3 => 'Sentinel',
+                    4 => 'Senator',
                 ])
                 ->nullable()->onlyOnForms(),
         ];
