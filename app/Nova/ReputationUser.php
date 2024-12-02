@@ -74,13 +74,17 @@ class ReputationUser extends Resource
                 ->sortable()
                 ->rules('required', 'max:255'),
 
-            Code::make('Profile')->json(),
+            //Code::make('Profile')->json(),
 
             Text::make('Email')
                 ->sortable()
                 ->rules('required', 'email', 'max:254')
                 ->creationRules('unique:users,email')
                 ->updateRules('unique:users,email,{{resourceId}}'),
+
+            Text::make('Profile Address', 'profile->profile_address')
+                ->nullable()
+                ->rules('max:255'),
 
             BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
                 ->displayUsing(function ($role) {

@@ -91,6 +91,8 @@ class IdentityController extends Controller
                 Log::info('Response from MVPW API', ['response' => $response->json()]);
                 if($response->successful()) {
                     return response()->json(['success' => true, 'contractAddress' => $response->json()['profile_address']]);
+                } else {
+                    return response()->json(['success' => false, 'message' => 'Deployment failed. Profile already deployed.'], 500);
                 }
             }
             return response()->json(['success' => false, 'message' => 'Deployment failed.'], 500);
