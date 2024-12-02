@@ -179,12 +179,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function preferredRole()
     {
-        $roleId = $this->profile['preferredRole'] ?? null;
 
-        if ($roleId) {
-            return $this->belongsTo(ReputationScoreCategory::class, 'profile->preferredRole', 'id');
-        }
-
-        return null;
+        return $this->belongsTo(ReputationScoreCategory::class, 'profile->preferredRole', 'id');
     }
 }
