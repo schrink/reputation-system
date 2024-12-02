@@ -76,11 +76,6 @@ class ReputationUser extends Resource
 
             //Code::make('Profile')->json(),
 
-            Text::make('Email')
-                ->sortable()
-                ->nullable()
-                ->rules( 'email', 'max:254'),
-
             Text::make('Profile Address', 'profile->profile_address')
                 ->nullable()
                 ->rules('max:255'),
