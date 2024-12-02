@@ -3,7 +3,7 @@
         <h2 class="text-3xl text-center font-mono">{{ step.title }}</h2>
         <div class="text-md mt-4 mb-8 text-center w-3/4 m-auto">{{ step.description }}</div>
 
-<!--        <div class="text-sm mt-4 mb-8 text-center w-3/4 m-auto">{{props.step?.script_params?.[0]?.attributes?.description ? props.step.script_params[0].attributes.description : ''}}</div>-->
+        <!--        <div class="text-sm mt-4 mb-8 text-center w-3/4 m-auto">{{props.step?.script_params?.[0]?.attributes?.description ? props.step.script_params[0].attributes.description : ''}}</div>-->
         <div class="video-container">
             <video
                 id="videoPlayer"
@@ -19,7 +19,7 @@
             <RepPrimaryButton
                 @click="submitVideoWatched"
                 :disabled="!videoWatched"
-                :color="reputationScoreCategory.color"
+                :color="getCategoryColors($page.props.auth.user.profile.preferredRole).color"
             >
                 Continue
             </RepPrimaryButton>
@@ -28,12 +28,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import {ref, onMounted, onBeforeUnmount} from 'vue';
 import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
 import 'videojs-youtube';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
-import { usePage } from '@inertiajs/vue3';
+import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
 
 const $page = usePage();
@@ -47,18 +47,19 @@ const emit = defineEmits(['stepCompleted']);
 
 const videoPlayer = ref(null);
 const videoWatched = ref(false);
-const videoSource = ref({ src: '', type: '' });
+const videoSource = ref({src: '', type: ''});
 
 onMounted(() => {
     if (props.step?.script_params?.[0]?.attributes?.video_url) {
         const url = props.step.script_params[0].attributes.video_url;
 
         if (url.includes('youtube.com') || url.includes('youtu.be')) {
-            videoSource.value = { src: `${url}?enablejsapi=1`, type: 'video/youtube' };
+            videoSource.value = {src: `${url}?enablejsapi=1`, type: 'video/youtube'};
         } else {
-            videoSource.value = { src: url, type: 'video/mp4' };
+            videoSource.value = {src: url, type: 'video/mp4'};
         }
-    };
+    }
+    ;
 
     // Initialize Video.js player with only YouTube and HTML5 techs
     videoPlayer.value = videojs('videoPlayer', {
@@ -102,6 +103,7 @@ const submitVideoWatched = async () => {
     justify-content: center;
 
 }
+
 .video-js {
     height: 370px;
     width: 655px;
