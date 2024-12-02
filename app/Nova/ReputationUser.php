@@ -81,9 +81,18 @@ class ReputationUser extends Resource
                 ->nullable()
                 ->rules('max:255'),
 
-//            Text::make('Preferred Role', 'profile->preferredRole')
-//                ->nullable()
-//                ->rules('max:255'),
+            Text::make('Preferred Role', function () {
+                $roles = [
+                    1 => 'Citizen',
+                    2 => 'Mason',
+                    3 => 'Sentinel',
+                    4 => 'Senator',
+                ];
+
+                $preferredRole = $this->profile['preferredRole'] ?? null;
+
+                return $roles[$preferredRole] ?? 'None';
+            })->exceptOnForms(),
 
 
 //            BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
@@ -99,7 +108,7 @@ class ReputationUser extends Resource
                     3 => 'Sentinel',
                     4 => 'Senator',
                 ])
-                ->nullable(),
+                ->nullable()->onlyOnForms(),
         ];
     }
 
