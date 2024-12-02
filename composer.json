@@ -50,6 +50,7 @@
         "socialiteproviders/reddit": "^4.1",
         "socialiteproviders/telegram": "^4.1",
         "socialiteproviders/tiktok": "^5.2",
+        "socialiteproviders/twitter": "^4.1",
         "socialiteproviders/youtube": "^4.1",
         "spatie/browsershot": "^4.3",
         "spatie/image": "^3.7",

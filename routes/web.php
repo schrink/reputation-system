@@ -179,13 +179,13 @@ Route::get('/', function () {
 //    return Socialite::driver('telegram')->redirect();
 //});
 
-Route::get('auth/x', function () {
+Route::get('auth/twitter', function () {
     return Socialite::driver('x')->stateless()->redirect();
 });
 
-Route::get('auth/x/callback', function () {
+Route::get('auth/twitter/callback', function () {
     // Retrieve user data from Socialite
-    $socialUser = Socialite::driver('x')->stateless()->user();
+    $socialUser = Socialite::driver('twitter')->stateless()->user();
 
     Auth::login(\App\Models\User::first());
     // Get the currently authenticated user (assuming they are logged in)
@@ -196,7 +196,7 @@ Route::get('auth/x/callback', function () {
         SocialAccount::updateOrCreate(
             [
                 'user_id' => $user->id,
-                'provider' => 'x',
+                'provider' => 'twitter',
                 'provider_id' => $socialUser->getId(),
             ],
             [
@@ -206,7 +206,7 @@ Route::get('auth/x/callback', function () {
         );
 
         return response()->json([
-            'message' => 'X account linked successfully!',
+            'message' => 'Twitter account linked successfully!',
         ]);
     } else {
         // Optionally handle the case if no user is logged in
