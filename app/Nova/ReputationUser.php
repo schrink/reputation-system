@@ -86,11 +86,11 @@ class ReputationUser extends Resource
                 ->rules('max:255'),
 
 
-            BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
-                ->displayUsing(function ($role) {
-                    return $role ? $role->name : 'None';
-                })
-                ->nullable()->exceptOnForms(),
+//            BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
+//                ->displayUsing(function ($role) {
+//                    return $role ? $role->name : 'None';
+//                })
+//                ->nullable()->exceptOnForms(),
 
             Select::make('Preferred Role', 'profile->preferredRole')
                 ->options([
@@ -99,7 +99,7 @@ class ReputationUser extends Resource
                     3 => 'Sentinel',
                     4 => 'Senator',
                 ])
-                ->nullable()->onlyOnForms(),
+                ->nullable(),
         ];
     }
 
