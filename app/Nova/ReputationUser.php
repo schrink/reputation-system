@@ -92,6 +92,7 @@ class ReputationUser extends Resource
                     '1' => 'Citizen',
                     '2' => 'Mason',
                     '3' => 'Sentinel',
+                    '4' => 'Senator',
                 ])
                 ->nullable()->onlyOnForms(),
         ];
