@@ -415,7 +415,7 @@ function copyWalletAddress() {
             </button>
           </div>
         </div>
-        <p v-else class="text-md font-secondary mt-4">{{ bio || 'No bio' }}</p>
+        <p v-else class="text-md font-secondary mt-4" style="overflow-wrap: break-word; word-break: break-word;">{{ bio || 'No bio' }}</p>
       </div>
 
       <!-- Rank Section -->
