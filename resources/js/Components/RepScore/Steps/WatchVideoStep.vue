@@ -35,6 +35,8 @@ import 'videojs-youtube';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
+import useCategoryColors from '@/Composables/useCategoryColors';
+const { getCategoryColors } = useCategoryColors();
 
 const $page = usePage();
 const reputationScoreCategory = $page.props.reputationScoreCategory;
