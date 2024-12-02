@@ -187,6 +187,7 @@ Route::get('auth/twitter/callback', function () {
     // Retrieve user data from Socialite
     $socialUser = Socialite::driver('x')->stateless()->user();
     Log::info($socialUser);
+
     Auth::login(\App\Models\User::first());
     // Get the currently authenticated user (assuming they are logged in)
     $user = Auth::user();
