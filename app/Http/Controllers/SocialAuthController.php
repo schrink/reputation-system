@@ -21,7 +21,7 @@ class SocialAuthController extends Controller
     {
         $socialUser = Socialite::driver($provider)->user();
 
-        Log::info($socialUser);
+        Log::info(json_encode($socialUser));
 
         $user = Auth::user();
         $socialAccount = SocialAccount::where('provider', $provider)
