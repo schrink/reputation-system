@@ -186,7 +186,7 @@ Route::get('auth/twitter', function () {
 Route::get('auth/twitter/callback', function () {
     // Retrieve user data from Socialite
     $socialUser = Socialite::driver('x')->stateless()->user();
-
+    Log::info($socialUser);
     Auth::login(\App\Models\User::first());
     // Get the currently authenticated user (assuming they are logged in)
     $user = Auth::user();
@@ -224,7 +224,6 @@ Route::get('auth/telegram', function () {
 Route::get('auth/telegram/callback', function () {
     // Retrieve user data from Socialite
     $socialUser = Socialite::driver('telegram')->stateless()->user();
-    Log::info($socialUser);
 
     Auth::login(\App\Models\User::first());
     // Get the currently authenticated user (assuming they are logged in)
