@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\RepSysFAQ;
 use Illuminate\Support\Facades\URL;
+use League\CommonMark\CommonMarkConverter;
 
 
 class HomeController extends Controller
@@ -24,7 +25,16 @@ class HomeController extends Controller
     }
     
     public function landing(){
-        $repSysFAQ = RepSysFAQ::select('question', 'answer', 'sort_order')->orderBy('sort_order')->get();
+        $converter = new CommonMarkConverter();
+
+        $repSysFAQ = RepSysFAQ::select('question', 'answer', 'sort_order')
+            ->orderBy('sort_order')
+            ->get();
+
+        $mappedRepSysFaq = $repSysFAQ->map(function($item) use ($converter){
+            $item->answer = $converter->convertToHtml($item->answer)->getContent();
+            return $item;
+        });
 
         return Inertia::render('RepScore/LandingPage', [
             'title' => 'Reputation System - Apex Fusion',
