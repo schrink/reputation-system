@@ -14,6 +14,7 @@ import RejectedStep from "@/Components/RepScore/Steps/RejectedStep.vue";
 import LockedStep from "@/Components/RepScore/Steps/LockedStep.vue";
 import {differenceInHours} from 'date-fns';
 import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue";
+import WatchVideoStep from "@/Components/RepScore/Steps/WatchVideoStep.vue";
 
 provide('backgroundImage', backgroundImage);
 
@@ -51,6 +52,8 @@ const currentStepComponent = computed(() => {
         return SocialLoginStep;
     } else if (step.script_params[0]?.layout === 'execute_action') {
         return ExecuteActionStep;
+    } else if (step.script_params[0]?.layout === 'watch_video') {
+        return WatchVideoStep;
     } else {
         return InputStep;
     }
