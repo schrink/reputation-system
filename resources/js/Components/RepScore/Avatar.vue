@@ -72,6 +72,10 @@ const avatarUrl = computed(() => {
 
     if (!avatarUrls) return null;
 
+    if (props.score === null || props.score === undefined) {
+        return avatarUrls.default || null;
+    }
+
     // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';
 
