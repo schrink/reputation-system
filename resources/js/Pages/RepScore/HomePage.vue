@@ -19,7 +19,6 @@ const onWalletConnect = async (type) => {
 };
 
 const onAccountLinked = () => {
-  //window.location.href = '/dashboard';
     router.get('/dashboard');
 };
 
