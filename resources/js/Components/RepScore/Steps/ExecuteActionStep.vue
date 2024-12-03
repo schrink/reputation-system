@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-import {ref, computed} from 'vue';
+import {ref, computed, watch} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
@@ -39,6 +39,9 @@ const scriptParams = props.step.script_params[0];
 const currentDescription = computed(() => scriptParams.attributes.description);
 const actionName = computed(() => scriptParams.attributes.action_name);
 
+watch(() => props.step, () => {
+    actionExecuted.value = false;
+});
 const executeAction = async () => {
     try {
         const response = await axios.post('/api/quests/execute-action', {
