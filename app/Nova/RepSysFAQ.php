@@ -5,7 +5,7 @@ namespace App\Nova;
 use Illuminate\Http\Request;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Text;
-use Laravel\Nova\Fields\Textarea;
+use Laravel\Nova\Fields\Markdown;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Outl1ne\NovaSortable\Traits\HasSortableRows;
 
@@ -53,7 +53,7 @@ class RepSysFAQ extends Resource
         return [
             ID::make()->sortable(),
             Text::make('Question')->sortable()->rules('required', 'max:255'),
-            Textarea::make('Answer')->rules('required'),
+            Markdown::make('Answer')->rules('required')->alwaysShow(),
         ];
     }
 

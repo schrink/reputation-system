@@ -224,3 +224,19 @@ html {
     visibility: visible !important;
     border-color: #ffffff !important;
 }
+
+#faq .answerBox ul {
+    list-style: disc;
+    padding-left: 25px;
+}
+
+#faq .answerBox ol {
+    list-style: decimal;
+    padding-left: 25px;
+}
+
+#faq .answerBox ol,
+#faq .answerBox ul,
+#faq .answerBox p {
+    margin:8px;
+}
