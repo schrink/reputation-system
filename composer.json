@@ -36,6 +36,7 @@
         "league/commonmark": "^2.4",
         "league/csv": "^9.16",
         "league/flysystem-aws-s3-v3": "^3.0",
+        "lednerb/nova-action-button-selectors": "^2.0",
         "outl1ne/nova-menu-builder": "^7.1",
         "outl1ne/nova-sortable": "^3.4",
         "overtrue/laravel-follow": "^5.2",

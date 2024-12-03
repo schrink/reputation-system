@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Scopes\PublishedScope;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,8 +30,15 @@ class Quest extends Model implements HasMedia
 
     protected static function booted()
     {
+        static::saving(function ($model) {
+            if (!$model->badge && $model->getOriginal('badge')) {
+                $model->badge = $model->getOriginal('badge');
+            }
+        });
+
         static::saved(function ($model) {
             $model->generateBadge();
+
         });
 
         if (!app()->runningInConsole() && (request()->is('nova-api/*') || request()->is('*/preview'))) {

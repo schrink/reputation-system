@@ -5,6 +5,7 @@ namespace App\Nova;
 
 use Aiman\NestTool\NestTool;
 use App\Nova\Actions\PreviewQuestAction;
+use App\Nova\Actions\ToggleQuestStatus;
 use Davidpiesse\NovaToggle\Toggle;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
@@ -57,24 +58,20 @@ class Quest extends Resource
                 'published' => 'Published',
             ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail(),
 
-//            Badge::make('Status')
-//                ->map([
-//                    'published' => 'success',
-//                    'draft' => 'danger',
-//                ])->hideWhenCreating()->hideWhenUpdating(),
 
-
-            InlineSelect::make('Status', 'status')->options(function () {
-                return [
-                    'published' => 'Published',
-                    'draft' => 'Draft',
-                ];
-            })
-                ->inlineOnIndex()
-                ->inlineOnDetail()
-                ->sortable()
-                ->hideWhenCreating()
-                ->hideWhenUpdating(),
+//            InlineSelect::make('Status', 'status')->options(function () {
+//                return [
+//                    'published' => 'Published',
+//                    'draft' => 'Draft',
+//                ];
+//            })
+//                ->inlineOnIndex()
+//                ->inlineOnDetail()
+//                ->enableOneStepOnIndex()
+//                ->enableOneStepOnDetail()
+//                ->sortable()
+//                ->hideWhenCreating()
+//                ->hideWhenUpdating(),
             SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
                 ->hideFromIndex()
                 ->usingIndexLabel('name')
@@ -82,9 +79,7 @@ class Quest extends Resource
 
             SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
                 ->usingIndexLabel('name')
-                ->usingDetailLabel('name')
-                 ->updateRules('sometimes')
-                ->required(),
+                ->usingDetailLabel('name'),
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
 
@@ -106,6 +101,12 @@ class Quest extends Resource
             HasMany::make('Quest Steps', 'steps', QuestStep::class),
 
             BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
+
+            Badge::make('Status')
+                ->map([
+                    'published' => 'success',
+                    'draft' => 'danger',
+                ])->hideWhenCreating()->hideWhenUpdating(),
 
             NestTool::make()
                 ->usingModel(\App\Models\Quest::class)
@@ -150,6 +151,7 @@ class Quest extends Resource
     {
         return [
             new PreviewQuestAction,
+            ToggleQuestStatus::make()->showOnTableRow(),
         ];
     }
 }

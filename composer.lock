@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3d779f659e72afe1dc697f3a30193e9e",
+    "content-hash": "8f4acc16101428f5bcb96ce6c9c32616",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -4335,6 +4335,54 @@
                 "source": "https://github.com/thephpleague/oauth1-client/tree/v1.10.1"
             },
             "time": "2022-04-15T14:02:14+00:00"
+        },
+        {
+            "name": "lednerb/nova-action-button-selectors",
+            "version": "v2.0.6",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/Lednerb/nova-action-button-selectors",
+                "reference": "0f161cb4d6bcba1ed538ab71d8a28f56ba461444"
+            },
+            "require": {
+                "laravel/nova": "~4.0",
+                "php": "^7.3|^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Lednerb\\ActionButtonSelector\\AssetServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Lednerb\\ActionButtonSelector\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Sascha Brendel",
+                    "email": "mail@lednerb.de"
+                },
+                {
+                    "name": "Pitchayakit Pahamak",
+                    "email": "pitchayakit.p@gmail.com",
+                    "role": "Software Engineer"
+                }
+            ],
+            "description": "A Laravel Nova asset.",
+            "homepage": "https://lednerb.de",
+            "keywords": [
+                "laravel",
+                "nova"
+            ],
+            "time": "2024-02-19T12:14:50+00:00"
         },
         {
             "name": "maennchen/zipstream-php",
