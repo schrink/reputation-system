@@ -199,7 +199,7 @@ class QuestController extends Controller
         if ($step->validation_type === 'manual') {
             $stepCompletion->status = 'pending';
         } else {
-            $stepCompletion->status = $result ? 'completed' : 'rejected';
+            $stepCompletion->status = $result ? 'completed' : 'not_started'; //TODO: Promeni na rejected ili nesto slicno
         }
 
         $inputs = $request->input('inputs');
@@ -332,7 +332,7 @@ class QuestController extends Controller
                         'user_id' => $user->id,
                     ],
                     [
-                        'status' => 'rejected',
+                        'status' => 'not_started', //TODO: Promeni na rejected ili nesto slicno
                     ]
                 );
 
