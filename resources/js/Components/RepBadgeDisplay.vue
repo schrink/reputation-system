@@ -18,7 +18,7 @@
             :text-glow-amount="computedBadgeData.text_glow_amount"
             :text-scale="computedBadgeData.text_scale"
             :size="size"
-            class="cursor-pointer"
+            :class="cssclass"
         />
     </div>
 </template>
@@ -44,6 +44,11 @@ export default {
             type: Object,
             required: false,
             default: () => ({}),
+        },
+        cssclass: {
+            type: String,
+            required: false,
+            default: 'cursor-pointer',
         },
     },
     components: {

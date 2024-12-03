@@ -5,7 +5,7 @@
         </div>
         <div class="text-center mt-[-100px]">
             <RepBadgeDisplay :badge-data="selectedQuest.badge" :size="`large`"
-                             :animations="{ mounted: 'drawAnimate' }"/>
+                             :animations="{ mounted: 'drawAnimate' }" cssclass=""/>
         </div>
         <h2 class="text-3xl text-center font-mono">Reward Claimed!</h2>
         <div class="text-sm mt-4 text-center w-3/4 m-auto mb-4">You have successfully claimed the reward for completing your
