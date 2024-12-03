@@ -115,7 +115,7 @@ const questTitleClass = (quest) => {
                         <div class="bg-[#262626] p-2 rounded">
                             <div class="text-sm">Activities</div>
                             <div>
-                                <span class="text-sm">{{
+                                <span class="text-sm font-bold">{{
                                         quest.activities.map(activity => activity.name).join(', ')
                                     }}</span>
                             </div>
