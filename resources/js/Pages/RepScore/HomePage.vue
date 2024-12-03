@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import RepScoreLayout from '@/Layouts/RepScoreLayout.vue';
 import imageUrl from '../../../assets/rep-score/login.webp';
 import RepModal from '@/Components/RepModal.vue';
@@ -19,7 +19,8 @@ const onWalletConnect = async (type) => {
 };
 
 const onAccountLinked = () => {
-  window.location.href = '/name-service';
+  //window.location.href = '/dashboard';
+    router.get('/dashboard');
 };
 
 const closeModal = () => {
