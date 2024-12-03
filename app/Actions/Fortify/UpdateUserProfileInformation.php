@@ -81,4 +81,32 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 
         $user->sendEmailVerificationNotification();
     }
+
+    public function updateRepScoreProfile(User $user, array $input): void
+    {
+        Validator::make($input, [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'country' => ['nullable', 'string', 'max:255'],
+            'show_on_profile_name' => ['boolean'],
+            'show_on_profile_email' => ['boolean'],
+            'show_on_profile_country' => ['boolean'],
+        ])->validateWithBag('updateProfileInformation');
+
+        $user->forceFill([
+            'name' => $input['name'],
+            'email' => $input['email'],
+            'profile' => array_merge($user->profile ?? [], [
+                'country' => $input['country'] ?? null,
+                'show_on_profile_name' => $input['show_on_profile_name'],
+                'show_on_profile_email' => $input['show_on_profile_email'],
+                'show_on_profile_country' => $input['show_on_profile_country'],
+            ]),
+        ])->save();
+
+        if ($input['email'] !== $user->email &&
+            $user instanceof MustVerifyEmail) {
+            $this->updateVerifiedUser($user, $input);
+        }
+    }
 }

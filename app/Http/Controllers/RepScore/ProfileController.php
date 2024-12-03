@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RepScore;
 
+use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QuestResource;
 use App\Models\Quest;
@@ -252,5 +253,15 @@ class ProfileController extends Controller
             'profile->preferredRole' => $request->input('selectedCategory'),
         ]);
 
+    }
+
+    public function updateRepScoreProfile(Request $request)
+    {
+        $user = $request->user();
+        $action = app(UpdateUserProfileInformation::class);
+
+        $action->updateRepScoreProfile($user, $request->all());
+
+        return back()->with('status', 'profile-information-updated');
     }
 }

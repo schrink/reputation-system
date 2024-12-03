@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\RepScoreController;
@@ -76,6 +77,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
+        Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
