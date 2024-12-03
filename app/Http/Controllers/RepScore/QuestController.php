@@ -251,7 +251,6 @@ class QuestController extends Controller
         $this->validatePreviewMode($request);
 
         $request->validate([
-            'script_path' => 'required|string',
             'step_id' => 'required|integer',
         ]);
 
