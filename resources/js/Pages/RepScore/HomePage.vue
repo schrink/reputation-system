@@ -6,12 +6,19 @@ import imageUrl from '../../../assets/rep-score/login.webp';
 import RepModal from '@/Components/RepModal.vue';
 import WalletAccountLink from "@/Components/WalletAccountLink.vue";
 import { useWallet, walletAddress, walletConnected } from '@/Composables/useWallet';
+import Bugsnag from "@bugsnag/js";
 
 const { connectWallet, providerType } = useWallet();
 const linkingAccount = ref(false);
 
 const onWalletConnect = async (type) => {
   try {
+
+      Bugsnag.notify('User clicked connect wallet button', function (report) {
+        report.metadata = {
+          type: type,
+        };
+      });
     await connectWallet(type);
   } catch (error) {
     console.error('Failed to connect wallet:', error);
