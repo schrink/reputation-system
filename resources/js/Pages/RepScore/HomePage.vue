@@ -13,12 +13,6 @@ const linkingAccount = ref(false);
 
 const onWalletConnect = async (type) => {
   try {
-
-      Bugsnag.notify('User clicked connect wallet button', function (report) {
-        report.metadata = {
-          type: type,
-        };
-      });
     await connectWallet(type);
   } catch (error) {
     console.error('Failed to connect wallet:', error);
