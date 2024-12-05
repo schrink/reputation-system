@@ -5,6 +5,7 @@ import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
 const appKit = inject('appKit');
+console.log('AppKit:', appKit);
 import {useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
 
