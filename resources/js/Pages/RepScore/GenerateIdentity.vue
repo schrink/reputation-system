@@ -4,6 +4,10 @@ import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
+import { useAppKitProvider, useAppKitAccount } from "@reown/appkit/vue";
+
+const { address, isConnected } = useAppKitAccount();
+const { walletProvider } = useAppKitProvider('eip155');
 
 import {ZkWalletRegistration} from "@/utils/ZkWalletRegistration";
 import securityService from '@/utils/securityService';
@@ -78,13 +82,10 @@ let provider = null;
 let signer = null;
 
 onMounted(async () => {
-    if (window.ethereum) {
-        provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send('eth_requestAccounts', []); // Request account access
-        signer = await provider.getSigner();
+    if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
-        alert("Please install MetaMask");
+        alert("Please install wallet");
     }
 });
 
@@ -94,7 +95,15 @@ async function deployContract() {
         loading.value = true;
         await nextTick()
         if (!signer) {
-            alert('MetaMask is not connected. Please connect MetaMask.');
+            alert('Wallet is not connected. Please connect Wallet.');
+            return;
+        }
+
+        const ethersProvider = new ethers.BrowserProvider(walletProvider);
+        const signer = await ethersProvider.getSigner();
+
+        if (!isConnected) {
+            alert('User not connected');
             return;
         }
 
