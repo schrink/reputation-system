@@ -83,10 +83,11 @@ let signer = null;
 
 onMounted(async () => {
     setTimeout(() => {
-        const {address, status, isConnected} = useAppKitAccount()
-        console.log('Connected:', isConnected, address, status, walletProvider);
+
+        console.log('Connected:', appkit.address, appkit.status, appkit.isConnected);
     }, 1000);
 
+    console.log('Connected:', appkit.address, appkit.status, appkit.isConnected);
 /*    if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
