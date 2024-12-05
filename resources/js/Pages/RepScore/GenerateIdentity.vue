@@ -84,7 +84,7 @@ let signer = null;
 onMounted(async () => {
     setTimeout(() => {
         const {address, status, isConnected} = useAppKitAccount()
-        console.log('Connected:', isConnected, address, status);
+        console.log('Connected:', isConnected, address, status, walletProvider);
     }, 1000);
 
     if (isConnected) {
