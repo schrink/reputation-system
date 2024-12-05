@@ -82,6 +82,7 @@ let provider = null;
 let signer = null;
 
 onMounted(async () => {
+    console.log('Connected:', isConnected, address);
     if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
