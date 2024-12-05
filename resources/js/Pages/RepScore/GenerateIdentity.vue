@@ -6,7 +6,7 @@ import {ethers} from 'ethers';
 import axios from 'axios';
 import { useAppKitProvider, useAppKitAccount } from "@reown/appkit/vue";
 
-const { address, status, isConnected } = useAppKitAccount()
+
 const { walletProvider } = useAppKitProvider('eip155');
 
 import {ZkWalletRegistration} from "@/utils/ZkWalletRegistration";
@@ -82,6 +82,7 @@ let provider = null;
 let signer = null;
 
 onMounted(async () => {
+    const { address, status, isConnected } = useAppKitAccount()
     console.log('Connected:', isConnected, address, status);
     if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
