@@ -4,10 +4,10 @@ import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
-import { useAppKitProvider, useAppKitAccount } from "@reown/appkit/vue";
+import {useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
 
-const { walletProvider } = useAppKitProvider('eip155');
+const {walletProvider} = useAppKitProvider('eip155');
 
 import {ZkWalletRegistration} from "@/utils/ZkWalletRegistration";
 import securityService from '@/utils/securityService';
@@ -82,12 +82,15 @@ let provider = null;
 let signer = null;
 
 onMounted(async () => {
-    const { address, status, isConnected } = useAppKitAccount()
-    console.log('Connected:', isConnected, address, status);
+    setTimeout(() => {
+        const {address, status, isConnected} = useAppKitAccount()
+        console.log('Connected:', isConnected, address, status);
+    }, 1000);
+
     if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
-        alert("Please install wallet");
+        //   alert("Please install wallet");
     }
 });
 
@@ -421,8 +424,12 @@ async function getSignature({h0, psk, scAddress}) {
 }
 
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 </style>
