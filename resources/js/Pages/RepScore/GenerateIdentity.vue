@@ -5,7 +5,7 @@ import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
 const appKit = inject('appKit');
-console.log('AppKit:', appKit);
+
 import {useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
 
@@ -84,12 +84,9 @@ let provider = null;
 let signer = null;
 
 onMounted(async () => {
-    setTimeout(() => {
 
-        console.log('Connected:', appkit.address, appkit.status, appkit.isConnected);
-    }, 1000);
 
-    console.log('Connected:', appkit.address, appkit.status, appkit.isConnected);
+    console.log('Connected:', appKit.address, appKit.status, appKit.isConnected);
 /*    if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
