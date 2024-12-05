@@ -87,11 +87,11 @@ onMounted(async () => {
         console.log('Connected:', isConnected, address, status, walletProvider);
     }, 1000);
 
-    if (isConnected) {
+/*    if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
         //   alert("Please install wallet");
-    }
+    }*/
 });
 
 async function deployContract() {
