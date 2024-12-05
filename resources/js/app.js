@@ -112,7 +112,7 @@ const siweConfig = createSIWEConfig({
     },
 });
 
-createAppKit({
+const appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],
     defaultNetwork: nexusTestnet,
@@ -167,6 +167,7 @@ createInertiaApp({
         const app = createApp({render: () => h(App, props)})
             .use(plugin)
             .use(ZiggyVue)
+            .use(appKit)
             .use(FloatingVue, {
                 themes: {
                     'my-theme': {
