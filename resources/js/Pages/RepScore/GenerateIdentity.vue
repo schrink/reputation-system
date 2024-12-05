@@ -86,7 +86,7 @@ let signer = null;
 onMounted(async () => {
 
 
-    console.log('Connected:', appKit.address, appKit.status, appKit.isConnected);
+    console.log('Connected:', appKit.getAddress(), appKit.status, appKit.isConnected);
 /*    if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
     } else {
