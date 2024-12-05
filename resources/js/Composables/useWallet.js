@@ -1,5 +1,5 @@
-import { ref, watch } from 'vue';
-import { BrowserProvider, ethers } from 'ethers';
+import {ref, watch} from 'vue';
+import {BrowserProvider, ethers} from 'ethers';
 import {
     useAppKit,
     useAppKitAccount,
@@ -9,7 +9,7 @@ import {
 import axios from 'axios';
 
 export const walletAddress = ref(null);
-export const walletConnected = ref(false); // True only if login succeeds
+export const walletConnected = ref(false);
 export const providerType = ref(null);
 
 export function useWallet() {
@@ -18,71 +18,61 @@ export function useWallet() {
     const events = useAppKitEvents();
     const providerRef = ref(null);
 
-    // Check if WalletConnect is already connected on page load
-    const initializeWalletConnect = async () => {
-        const { walletProvider } = useAppKitProvider('eip155');
-        if (walletProvider) {
-            // WalletConnect session exists, try to use it
-            providerRef.value = walletProvider;
-            const provider = new BrowserProvider(walletProvider);
-            const signer = await provider.getSigner();
-            const network = await provider.getNetwork();
-            const chainId = Number(network.chainId);
-
-            if (chainId !== 9070) {
-                alert('Please switch to the Nexus Testnet.');
-                return;
-            }
-
-            walletAddress.value = await signer.getAddress();
-            providerType.value = 'WalletConnect';
-
-            // Attempt server-side login
-            const loginSuccess = await performServerSideLogin(signer);
-            walletConnected.value = loginSuccess;
-        }
-    };
-
-    // Call initialize on page load
-    initializeWalletConnect();
-
     // Watch for AppKit events
     watch(
         () => events.data.event,
         async (newEvent) => {
+            //console.log('AppKit Event:', newEvent, events.data.properties);
+
             if (newEvent === 'MODAL_CLOSE' && events.data.properties.connected) {
+                //console.log(account.value.address);
+
                 walletAddress.value = account.value.address;
 
-                const { walletProvider } = useAppKitProvider('eip155');
+                // Get the provider
+                const {walletProvider} = useAppKitProvider('eip155');
+
+                console.log('Provider', walletProvider);
                 if (walletProvider) {
                     providerRef.value = walletProvider;
+
                     const provider = new BrowserProvider(walletProvider);
                     const signer = await provider.getSigner();
 
+                    // Check network
                     const network = await provider.getNetwork();
                     const chainId = Number(network.chainId);
-
                     if (chainId !== 9070) {
                         alert('Please switch to the Nexus Testnet.');
+                        walletConnected.value = false;
                         return;
                     }
 
+                    // Perform server-side login
                     const loginSuccess = await performServerSideLogin(signer);
-                    walletConnected.value = loginSuccess;
-                    providerType.value = 'WalletConnect';
+                    if (loginSuccess) {
+                        walletConnected.value = true;
+                        providerType.value = 'WalletConnect';
+                    } else {
+                        console.error('Server-side login failed.');
+                    }
+                } else {
+                    console.error('Provider is not available after connection.');
                 }
             } else if (newEvent === 'wallet_disconnected') {
+                // Wallet has been disconnected
                 walletConnected.value = false;
                 walletAddress.value = null;
                 providerType.value = null;
             }
         },
-        { immediate: true }
+        {immediate: true}
     );
 
     const connectWallet = async (type) => {
         try {
             if (type === 'metamask') {
+                // MetaMask logic
                 const ethereum = window.ethereum;
                 if (!ethereum || !ethereum.isMetaMask) {
                     alert('MetaMask not detected. Please install MetaMask.');
@@ -98,28 +88,39 @@ export function useWallet() {
 
                 if (chainId !== 9070) {
                     alert('Please switch to the Nexus Testnet in MetaMask.');
+                    walletConnected.value = false;
                     return;
                 }
 
+                // Perform server-side login
                 const loginSuccess = await performServerSideLogin(signer);
                 if (loginSuccess) {
                     walletAddress.value = await signer.getAddress();
                     walletConnected.value = true;
                     providerType.value = 'MetaMask';
+                } else {
+                    console.error('Server-side login failed.');
                 }
             } else if (type === 'walletconnect') {
-                const { walletProvider } = useAppKitProvider('eip155');
-                if (walletProvider) {
-                    const provider = new BrowserProvider(walletProvider);
-                    const signer = await provider.getSigner();
+                console.log('WalletConnect je tip');
+                console.log('WalletConnected:', providerType.value);
+                if (walletConnected.value) {
 
-                    const loginSuccess = await performServerSideLogin(signer);
-                    if (!loginSuccess) {
-                        console.error('Server-side login failed.');
+                    const {walletProvider} = useAppKitProvider('eip155');
+                    if (walletProvider) {
+                        const provider = new BrowserProvider(walletProvider);
+                        const signer = await provider.getSigner();
+
+                        const loginSuccess = await performServerSideLogin(signer);
+                        if (!loginSuccess) {
+                            console.error('Server-side login failed.');
+                        }
+                        return;
+                    } else {
+                        console.error('WalletProvider not awailable.');
                     }
-                    return;
                 } else {
-                    // Open WalletConnect modal if not connected
+                    // Ako nije povezan, otvori WalletConnect modal
                     await appKit.open();
                     providerType.value = 'WalletConnect';
                 }
@@ -142,7 +143,7 @@ export function useWallet() {
             const signature = await signer.signMessage(message);
 
             await axios.post('/login/wallet', {
-                wallet_address: await signer.getAddress(),
+                wallet_address: walletAddress.value,
                 signature,
                 message,
             });

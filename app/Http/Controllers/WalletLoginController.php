@@ -8,9 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Elliptic\EC;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 use Jijunair\LaravelReferral\Models\Referral;
 use kornrunner\Keccak;
 
@@ -18,24 +21,88 @@ class WalletLoginController extends Controller
 {
     public function login(Request $request)
     {
-        $address = $request->input('wallet_address');
+        Log::info('Wallet login request', $request->all());
+        $address = $request->input('address');
         $signature = $request->input('signature');
         $message = $request->input('message');
 
-        if ($this->verifySignature($message, $signature, $address)) {
+        if ($this->verifySiweMessage($message, $signature, $address)) {
             $user = User::where('wallet_address', $address)->first();
+
+            $request->session()->put('siwe', [
+                'address' => $address,
+                'chainId' => 9070,
+                'is_new_user' => $user ? false : true,
+            ]);
 
             if ($user) {
                 // User already exists
                 Auth::login($user);
-                return response()->json(['success' => true, 'is_new_user' => false]);
+                return response()->json(['status' => true, 'is_new_user' => false]);
             } else {
                 // Prompt user to link existing account or create a new one
-                return response()->json(['success' => true, 'is_new_user' => true]);
+                return response()->json(['status' => true, 'is_new_user' => true]);
             }
+
+
         }
 
-        return response()->json(['success' => false], 401);
+        return response()->json(['status' => false, 'error' => 'Invalid signature'], 401);
+    }
+
+    public function logoutSession(Request $request)
+    {
+        Auth::logout();
+        $request->session()->forget('siwe');
+        return response()->json(['status' => true]);
+    }
+    public function createAccountPage()
+    {
+        return Inertia::render('RepScore/CreateAccount');
+    }
+
+    public function verifySiweMessage($message, $signature)
+    {
+        $projectId = '8fc1d5803629addfa1302f5091d63b56'; // Ensure this is set in your .env file
+
+        // Escape shell arguments to prevent injection
+        $escapedMessage = escapeshellarg($message);
+        $escapedSignature = escapeshellarg($signature);
+        $escapedProjectId = escapeshellarg($projectId);
+
+        // Command to execute the Node.js script
+        $nodeScriptPath = base_path('node-scripts/mvpw-utilities/siweVerify.mjs');
+        $command = "node {$nodeScriptPath} $escapedMessage $escapedSignature $escapedProjectId 2>&1";
+
+        // Execute the command
+        exec($command, $output, $returnVar);
+
+        Log::info('SIWE verification output', ['output' => $output, 'returnVar' => $returnVar]);
+        // Check the return value
+        if ($returnVar === 0) {
+            // Valid SIWE message
+            return true;
+        } else {
+            // Invalid SIWE message
+            return false;
+        }
+    }
+
+
+    public function generateNonce()
+    {
+        $nonce = Str::random(32);
+        Cache::put($nonce, true, now()->addMinutes(10)); // Cache the nonce for 10 minutes
+        return response()->json(['nonce' => $nonce]);
+    }
+
+    public function getSession(Request $request)
+    {
+        Log::info('Get session', $request->session()->all());
+        if ($request->session()->has('siwe')) {
+            return response()->json($request->session()->get('siwe'));
+        }
+        return response()->json(null, 401);
     }
 
     public function linkAccount(Request $request)
@@ -104,27 +171,5 @@ class WalletLoginController extends Controller
         Auth::login($user);
 
         return response()->json(['success' => true]);
-    }
-
-    private function verifySignature($message, $signature, $address)
-    {
-        $messageHash = Keccak::hash("\x19Ethereum Signed Message:\n" . strlen($message) . $message, 256);
-
-        $signature = substr($signature, 2); // Remove "0x" prefix
-        $r = '0x' . substr($signature, 0, 64); // First 64 characters for `r`
-        $s = '0x' . substr($signature, 64, 64); // Next 64 characters for `s`
-        $v = hexdec(substr($signature, 128, 2)); // Last 2 characters for `v`
-
-        // MetaMask returns `v` as 27 or 28, elliptic expects 0 or 1
-        if ($v >= 27) {
-            $v -= 27;
-        }
-
-        $ec = new EC('secp256k1');
-        $pubKey = $ec->recoverPubKey($messageHash, ['r' => $r, 's' => $s], $v);
-
-        $recoveredAddress = '0x' . substr(Keccak::hash(substr(hex2bin($pubKey->encode('hex')), 1), 256), 24);
-
-        return strtolower($recoveredAddress) === strtolower($address);
     }
 }

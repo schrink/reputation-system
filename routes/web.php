@@ -50,9 +50,13 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
+    Route::get('/login/session', [WalletLoginController::class, 'getSession']);
+    Route::get('/logout/session', [WalletLoginController::class, 'logoutSession']);
+    Route::get('/login/create-account', [WalletLoginController::class, 'createAccountPage']);
     Route::post('/link-account', [WalletLoginController::class, 'linkAccount']);
     Route::get('/account-exists', [WalletLoginController::class, 'accountExists']);
     Route::post('/create-account', [WalletLoginController::class, 'createAccount']);
+    Route::get('/siwe/nonce', [WalletLoginController::class, 'generateNonce']);
 
     Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
     Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);

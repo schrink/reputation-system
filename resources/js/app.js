@@ -16,22 +16,22 @@ import {resolvePageComponent} from 'laravel-vite-plugin/inertia-helpers';
 import {ZiggyVue} from '../../vendor/tightenco/ziggy';
 import FloatingVue from 'floating-vue';
 import 'floating-vue/dist/style.css';
-// import function to register Swiper custom elements
-import { register } from 'swiper/element/bundle';
+import {register} from 'swiper/element/bundle';
 
-// register Swiper custom elements
 register();
 
 // Import Reown AppKit dependencies
 import {createAppKit} from '@reown/appkit/vue';
 import {EthersAdapter} from '@reown/appkit-adapter-ethers';
 import {defineChain} from '@reown/appkit/networks';
+import {createSIWEConfig, formatMessage, getAddressFromMessage} from '@reown/appkit-siwe';
+
 
 const metadata = {
     name: 'Apex Fusion',
     description: 'ApexFusion RepSys',
     url: 'https://reputation.apexfusion.org',
-    icons: ['https://reputation.apexfusion.org/favicon.ico'],
+    icons: ['https://rep.apex-faucet.test/sample-profile.png'],
 };
 
 const nexusTestnet = defineChain({
@@ -61,12 +61,64 @@ const nexusTestnet = defineChain({
 
 const projectId = '8fc1d5803629addfa1302f5091d63b56';
 
+
+const siweConfig = createSIWEConfig({
+    getMessageParams: async () => {
+        return {
+            domain: window.location.host,
+            uri: window.location.origin,
+            chains: [nexusTestnet.id],
+            statement: 'Sign in to Apex Fusion Reputation System',
+        };
+    },
+    createMessage: ({address, ...args}) => formatMessage(args, address),
+    getNonce: async () => {
+        console.log('Fetching nonce');
+        const response = await fetch('/siwe/nonce', {method: 'GET'});
+        const {nonce} = await response.json();
+        console.log('Nonce:', nonce);
+        return nonce;
+    },
+    getSession: async () => {
+        console.log('Fetching session');
+        const response = await fetch('/login/session', {method: 'GET'});
+
+        return response.ok ? response.json() : null;
+    },
+    verifyMessage: async ({message, signature}) => {
+        console.log('Verifying message');
+        const address = getAddressFromMessage(message);
+        const response = await axios.post('/login/wallet', {
+            message,
+            signature,
+            address
+        });
+        return response.data.status;
+
+    },
+    onSignIn: async (session) => {
+         const response = await axios.get('/login/session');
+        if (response.data.is_new_user) {
+            window.location.href = '/login/create-account';
+        } else {
+
+            window.location.href = '/dashboard';
+        }
+    },
+    signOut: async () => {
+        console.log('Signing out');
+        await axios.get('/logout/session');
+        window.location.href = '/app';
+    },
+});
+
 createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],
     defaultNetwork: nexusTestnet,
     metadata,
     projectId,
+    siweConfig,
     customWallets: [
         {
             desktop_link: "",
@@ -78,13 +130,19 @@ createAppKit({
             app_store: "https://apps.apple.com/us/app/route3-wallet/id6737125674",
         },
     ],
-    debug: false,
+    debug: true,
     featuredWalletIds: [],
     features: {
         email: false,
         socials: [],
-        emailShowWallets: false, // default is true
+        emailShowWallets: false,
+        swaps: false,
+        onramp: false,
     },
+    themeVariables: {
+        '--w3m-accent': '#F25041',
+        '--w3m-border-radius-master': '1px',
+    }
 });
 
 

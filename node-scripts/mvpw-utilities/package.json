@@ -12,6 +12,7 @@
   "dependencies": {
     "big-integer": "^1.6.52",
     "poseidon-hash": "^1.0.1",
-    "poseidon-lite": "^0.3.0"
+    "poseidon-lite": "^0.3.0",
+    "@reown/appkit-siwe": "^1.5.3"
   }
 }

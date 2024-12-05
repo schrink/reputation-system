@@ -6,7 +6,6 @@ import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 const emit = defineEmits(['account-linked']);
 const props = defineProps({
     walletAddress: {
-        type: String,
         required: true,
     },
 });

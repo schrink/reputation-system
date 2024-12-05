@@ -20,7 +20,7 @@ export default defineConfig({
                     includeAbsolute: false,
                 },
                 compilerOptions: {
-                    isCustomElement: (tag) => ['swiper-slide', 'swiper-container'].includes(tag)
+                    isCustomElement: (tag) => ['swiper-slide', 'swiper-container', 'appkit-connect-button', 'appkit-account-button'].includes(tag)
                 }
             },
         }),
