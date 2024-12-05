@@ -1,9 +1,10 @@
 <script setup>
-import {onMounted, provide, reactive, ref, nextTick} from 'vue';
+import {onMounted, provide, reactive, ref, nextTick, inject} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
+const appKit = inject('appKit');
 import {useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
 

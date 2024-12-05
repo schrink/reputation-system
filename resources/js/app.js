@@ -168,6 +168,7 @@ createInertiaApp({
             .use(plugin)
             .use(ZiggyVue)
             .use(appKit)
+            .provide('appKit', appKit)
             .use(FloatingVue, {
                 themes: {
                     'my-theme': {
