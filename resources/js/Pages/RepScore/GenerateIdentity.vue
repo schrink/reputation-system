@@ -84,6 +84,10 @@ const isConnected = ref(false);
 let provider = null;
 let signer = null;
 
+onMounted(() => {
+    steps[0].completed = true;
+});
+
 watch(account, (newValue, oldValue) => {
     if (newValue) {
         steps[0].completed = true; // Mark the first step as complete
