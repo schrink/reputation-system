@@ -98,9 +98,8 @@ async function deployContract() {
         loading.value = true;
         await nextTick()
 
-        //const walletProvider = await appKitProvider.walletProvider;
         const {walletProvider} = useAppKitProvider('eip155');
-        console.log('Wallet provider:', walletProvider);
+        //console.log('Wallet provider:', walletProvider);
         const ethersProvider = new ethers.BrowserProvider(walletProvider);
         const signer = await ethersProvider.getSigner();
 
