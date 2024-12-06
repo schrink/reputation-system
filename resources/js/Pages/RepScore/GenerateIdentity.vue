@@ -1,5 +1,5 @@
 <script setup>
-import {onMounted, provide, reactive, ref, nextTick, inject} from 'vue';
+import {onMounted, provide, reactive, ref, nextTick, watch} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
@@ -24,6 +24,7 @@ const props = usePage().props; // h0, ssk1, ssk2, and psk come from here
 const form = reactive({
     profile_address: ''
 });
+
 
 // To track steps progress
 const steps = reactive([
@@ -82,26 +83,27 @@ const toggleFaq = (index) => {
     });
 };
 
+const isConnected = ref(false);
 let provider = null;
 let signer = null;
 
-onMounted(async () => {
-
-
-    const isConnected = await account.value.isConnected;
-
-    if (isConnected) {
+watch(account, (newValue, oldValue) => {
+    if (newValue) {
         steps[0].completed = true; // Mark the first step as complete
+    } else {
+        steps[0].completed = false; // Mark the first step as incomplete
     }
-});
+}, {deep: true});
 
 async function deployContract() {
 
     try {
         loading.value = true;
         await nextTick()
-        const isConnected = await account.value.isConnected;
-        const walletProvider = await appKitProvider.walletProvider;
+
+        //const walletProvider = await appKitProvider.walletProvider;
+        const {walletProvider} = useAppKitProvider('eip155');
+        console.log('Wallet provider:', walletProvider);
         const ethersProvider = new ethers.BrowserProvider(walletProvider);
         const signer = await ethersProvider.getSigner();
 
