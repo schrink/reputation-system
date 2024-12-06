@@ -4,12 +4,14 @@ import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
-const appKit = inject('appKit');
 
-import {useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
+import {useAppKit, useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
+const appKit = useAppKit();
 
-const {walletProvider} = useAppKitProvider('eip155');
+const account = useAppKitAccount();
+
+const appKitProvider = useAppKitProvider('eip155');
 
 import {ZkWalletRegistration} from "@/utils/ZkWalletRegistration";
 import securityService from '@/utils/securityService';
@@ -86,12 +88,11 @@ let signer = null;
 onMounted(async () => {
 
 
-    console.log('Connected:', appKit.getAddress(), appKit.status, appKit);
-/*    if (isConnected) {
+    const isConnected = await account.value.isConnected;
+
+    if (isConnected) {
         steps[0].completed = true; // Mark the first step as complete
-    } else {
-        //   alert("Please install wallet");
-    }*/
+    }
 });
 
 async function deployContract() {
@@ -99,13 +100,16 @@ async function deployContract() {
     try {
         loading.value = true;
         await nextTick()
+        const isConnected = await account.value.isConnected;
+        const walletProvider = await appKitProvider.walletProvider;
+        const ethersProvider = new ethers.BrowserProvider(walletProvider);
+        const signer = await ethersProvider.getSigner();
+
         if (!signer) {
             alert('Wallet is not connected. Please connect Wallet.');
             return;
         }
 
-        const ethersProvider = new ethers.BrowserProvider(walletProvider);
-        const signer = await ethersProvider.getSigner();
 
         if (!isConnected) {
             alert('User not connected');
