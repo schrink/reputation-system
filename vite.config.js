@@ -44,6 +44,7 @@ export default defineConfig({
         },
     },
     define: {
+        'window.LIT_DEV_MODE': false,
         global: 'globalThis', // For Node compatibility in the browser
     },
     optimizeDeps: {

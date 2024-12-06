@@ -101,7 +101,7 @@ async function deployContract() {
         const {walletProvider} = useAppKitProvider('eip155');
         //console.log('Wallet provider:', walletProvider);
         const ethersProvider = new ethers.BrowserProvider(walletProvider);
-        const signer = await ethersProvider.getSigner();
+        signer = await ethersProvider.getSigner();
 
         if (!signer) {
             alert('Wallet is not connected. Please connect Wallet.');
@@ -157,7 +157,7 @@ async function deployContract() {
     }
 }
 
-async function getSignature({h0, psk, scAddress}) {
+async function getSignature({h0, psk, scAddress, walletAddress}) {
     try {
 
         const walletAddress = await signer.getAddress();

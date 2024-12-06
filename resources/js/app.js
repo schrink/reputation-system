@@ -2,6 +2,7 @@ import './bootstrap';
 import '../css/fonts.css';
 import '../css/app.css';
 
+window.LIT_DEV_MODE = false;
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
 
@@ -167,8 +168,6 @@ createInertiaApp({
         const app = createApp({render: () => h(App, props)})
             .use(plugin)
             .use(ZiggyVue)
-            .use(appKit)
-            .provide('appKit', appKit)
             .use(FloatingVue, {
                 themes: {
                     'my-theme': {
