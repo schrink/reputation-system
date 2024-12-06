@@ -5,13 +5,10 @@ import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers} from 'ethers';
 import axios from 'axios';
 
-import {useAppKit, useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
-
-const appKit = useAppKit();
+import { useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
 const account = useAppKitAccount();
 
-const appKitProvider = useAppKitProvider('eip155');
 
 import {ZkWalletRegistration} from "@/utils/ZkWalletRegistration";
 import securityService from '@/utils/securityService';
