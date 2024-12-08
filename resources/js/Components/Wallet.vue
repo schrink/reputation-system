@@ -1,7 +1,9 @@
 <script setup>
 import {Head, Link, usePage} from '@inertiajs/vue3';
 import Jazzicon from 'vue3-jazzicon/src/components';
+import { useAppKit} from "@reown/appkit/vue";
 
+const appkit = useAppKit();
 
 const page = usePage();
 
@@ -18,6 +20,10 @@ if (page.props.auth.user) {
 
 }
 
+
+const openModal = () => {
+    appkit.open()
+}
 </script>
 
 
@@ -45,7 +51,7 @@ if (page.props.auth.user) {
         </div>
 
         <!-- Content inside -->
-        <div class="flex justify-between z-10 items-center">
+        <div class="flex justify-between z-10 items-center" @click="openModal">
             <Jazzicon :address="page.props.auth.user.wallet_address" :diameter="24" class="mr-2 flex justify-center items-center"/>
             <span>{{ formattedAddress }}</span>
         </div>
