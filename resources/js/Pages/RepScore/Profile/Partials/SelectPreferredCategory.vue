@@ -19,7 +19,14 @@ const updateProfileInformation = () => {
     form.put(route('rep.profile.updateRole'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
+        // onSuccess: () => {
+        //     form.reset('selectedCategory'); // Reset form to avoid stale state
+        // },
     });
+};
+
+const updateCategory = (newCategoryId) => {
+    form.selectedCategory = newCategoryId; // Update selected category
 };
 </script>
 
@@ -30,7 +37,9 @@ const updateProfileInformation = () => {
         </template>
 
         <template #description>
-            <p class="mb-4">You can represent a different category, but please note that the maximum score allowed will be limited to this new category.</p>
+            <p class="mb-4">
+                You can represent a different category, but please note that the maximum score allowed will be limited to this new category.
+            </p>
         </template>
 
         <template #form>
@@ -41,7 +50,7 @@ const updateProfileInformation = () => {
                     :category="category"
                     :isSelected="form.selectedCategory === category.id"
                     :index="index"
-                    @update:selectedCategory="form.selectedCategory = $event"
+                    @update:selectedCategory="updateCategory"
                 />
             </div>
         </template>
@@ -52,8 +61,11 @@ const updateProfileInformation = () => {
                     Saved.
                 </ActionMessage>
 
-                <RepPrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing"
-                                  :color="props.reputationScoreCategory?.color">
+                <RepPrimaryButton
+                    :class="{ 'opacity-25': form.processing }"
+                    :disabled="form.processing"
+                    :color="props.reputationScoreCategory?.color"
+                >
                     Save Changes
                 </RepPrimaryButton>
             </div>

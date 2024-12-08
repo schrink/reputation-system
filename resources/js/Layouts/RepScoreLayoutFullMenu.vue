@@ -30,7 +30,7 @@ onMounted(() => {
         openModal(hasOverlay, hasClose);
     });
 
-     window.addEventListener('close-modal', (event) => {
+    window.addEventListener('close-modal', (event) => {
         closeModal();
     });
 });
@@ -77,9 +77,11 @@ const backgroundImage = inject('backgroundImage', '')
                                 Hall of Fame
                             </RepNavLink>
 
-                            <Link href="/profile" class="text-gray-600 hover:text-gray-800">
+                            <!--                            <Link href="/profile" class="text-gray-600 hover:text-gray-800">-->
+                            <div class="cursor-pointer">
                                 <Wallet/>
-                            </Link>
+                            </div>
+                            <!--                            </Link>-->
 
                         </div>
                         <!-- Authentication Links -->
