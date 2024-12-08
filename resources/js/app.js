@@ -131,14 +131,17 @@ const appKit = createAppKit({
             app_store: "https://apps.apple.com/us/app/route3-wallet/id6737125674",
         },
     ],
-    debug: true,
+    debug: false,
     featuredWalletIds: [],
+    privacyPolicyUrl: 'https://reputation.apexfusion.org/privacy-policy',
+    termsConditionsUrl: 'https://reputation.apexfusion.org/terms-of-service',
     features: {
         email: false,
         socials: [],
         emailShowWallets: false,
         swaps: false,
         onramp: false,
+        legalCheckbox: true,
     },
     themeVariables: {
         '--w3m-accent': '#F25041',
