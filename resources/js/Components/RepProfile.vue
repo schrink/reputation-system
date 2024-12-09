@@ -344,6 +344,7 @@ function copyWalletAddress() {
                             </div>
 
                             <!-- Country -->
+                            <span class="w-1"></span>
                             <svg
                                 v-if="user.profile['country'] && user.profile.show_on_profile_country"
                                 width="16"
