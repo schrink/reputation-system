@@ -32,7 +32,7 @@ const metadata = {
     name: 'Apex Fusion',
     description: 'ApexFusion RepSys',
     url: 'https://reputation.apexfusion.org',
-    icons: ['https://rep.apex-faucet.test/sample-profile.png'],
+    icons: ['https://reputation.apexfusion.org/sample-profile.png'],
 };
 
 const nexusTestnet = defineChain({

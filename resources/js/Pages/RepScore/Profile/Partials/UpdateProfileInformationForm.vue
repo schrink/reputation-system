@@ -24,9 +24,9 @@ const form = useForm({
     name: props.user.name,
     email: props.user.email,
     country: props.user.profile?.country || '',
-    show_on_profile_name: Boolean(props.user.show_on_profile_name),
-    show_on_profile_email: Boolean(props.user.show_on_profile_email),
-    show_on_profile_country: Boolean(props.user.show_on_profile_country),
+    show_on_profile_name: Boolean(props.user.profile?.show_on_profile_name),
+    show_on_profile_email: Boolean(props.user.profile?.show_on_profile_email),
+    show_on_profile_country: Boolean(props.user.profile?.show_on_profile_country),
 });
 
 const options = [
