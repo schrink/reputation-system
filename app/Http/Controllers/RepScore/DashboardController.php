@@ -75,7 +75,7 @@ class DashboardController extends Controller
                     'id' => $user->id,
                     'afns' => $user->afns,
                     'totalScore' => $averageScore,
-                    'categoryId' => (int)$user->profile['preferredRole'] ?? 1,
+                    'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
                 ];
             })
             ->sortByDesc('totalScore')
