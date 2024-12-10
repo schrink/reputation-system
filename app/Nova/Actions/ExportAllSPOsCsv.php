@@ -22,8 +22,8 @@ class ExportAllSpoCsv extends Action
     /**
      * Perform the action on the given models.
      *
-     * @param  \Laravel\Nova\Fields\ActionFields  $fields
-     * @param  \Illuminate\Support\Collection  $models
+     * @param \Laravel\Nova\Fields\ActionFields $fields
+     * @param \Illuminate\Support\Collection $models
      * @return mixed
      */
     public function handle(ActionFields $fields, Collection $models)
@@ -46,7 +46,16 @@ class ExportAllSpoCsv extends Action
 
         // Insert the rows
         foreach ($filteredModels as $model) {
-            $csv->insertOne($model->toArray());
+            $data = $model->toArray();
+
+            // Convert JSON fields to strings
+            foreach ($data as $key => $value) {
+                if (is_array($value) || is_object($value)) {
+                    $data[$key] = json_encode($value, JSON_UNESCAPED_UNICODE);
+                }
+            }
+
+            $csv->insertOne($data);
         }
 
         $fileName = now()->format('Y-m-d_H-i-s') . '_spos_export.csv';
