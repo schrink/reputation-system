@@ -30,20 +30,16 @@ class ExportAllCsv extends Action
         // Create a CSV writer instance
         $csv = Writer::createFromFileObject(new SplTempFileObject());
 
-        // Insert the headers
-        $csv->insertOne(array_keys($models->first()->toArray()));
+        // Get the first model to determine columns
+        $firstModel = $models->first();
+
+        // Flatten the first model to determine all possible columns
+        $headers = $this->flattenArray($firstModel->toArray(), '', '_');
+        $csv->insertOne(array_keys($headers));
 
         // Insert the rows
         foreach ($models as $model) {
-            $data = $model->toArray();
-
-            // Convert JSON or array fields to JSON strings
-            foreach ($data as $key => $value) {
-                if (is_array($value) || is_object($value)) {
-                    $data[$key] = json_encode($value, JSON_UNESCAPED_UNICODE);
-                }
-            }
-
+            $data = $this->flattenArray($model->toArray(), '', '_');
             $csv->insertOne($data);
         }
 
@@ -64,6 +60,24 @@ class ExportAllCsv extends Action
 
         // Return the download link
         return Action::download(Storage::url($filePath), $fileName);
+    }
+
+
+    private function flattenArray(array $array, string $prefix = '', string $separator = '_')
+    {
+        $flattened = [];
+
+        foreach ($array as $key => $value) {
+            $flattenedKey = $prefix . $key;
+
+            if (is_array($value) || is_object($value)) {
+                $flattened += $this->flattenArray((array)$value, $flattenedKey . $separator, $separator);
+            } else {
+                $flattened[$flattenedKey] = $value;
+            }
+        }
+
+        return $flattened;
     }
 
     /**
