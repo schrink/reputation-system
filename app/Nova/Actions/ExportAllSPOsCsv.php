@@ -30,7 +30,7 @@ class ExportAllSpoCsv extends Action
     {
         // Filter models to only include those with SPO field set to true
         $filteredModels = $models->filter(function ($model) {
-            return $model->spo == true;
+            return $model->profile['spo'] ?? false;
         });
 
         // If there are no models with SPO set to true, return an error
