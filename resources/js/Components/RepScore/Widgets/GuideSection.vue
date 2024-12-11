@@ -1,5 +1,4 @@
 <script setup>
-
 import { ref, onMounted } from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
@@ -9,10 +8,19 @@ const props = defineProps({
   items: Array
 });
 
+const currentVideo = ref(props.items[0].tv_item.source);
+const selectedIndex = ref(0);
+
+const playVideo = (source, index) => {
+  currentVideo.value = source;
+  selectedIndex.value = index;
+  const player = videojs('main-video');
+  player.src({ type: 'video/youtube', src: source });
+  player.play();
+};
+
 onMounted(() => {
-  props.items.forEach((item, index) => {
-    videojs(`video-${index}`);
-  });
+  videojs('main-video');
 });
 </script>
 
@@ -20,20 +28,38 @@ onMounted(() => {
   <div class="w-2/3 border-[#353535] border mr-10 p-8 relative">
     <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
     <h3 class="mb-4 text-sm text-[#A1B3A0]">Discover how to build and leverage your reputation across multiple platforms.</h3>
-    <div class="grid grid-cols-2 gap-4">
-      <div v-for="(item, index) in items" :key="item.id" class="flex justify-start items-center space-x-6">
+    <div class="flex">
+      <div class="flex-1">
         <video
-          :id="`video-${index}`"
+          id="main-video"
           class="video-js vjs-default-skin"
           controls
           preload="auto"
-          width="300"
-          height="150"
+          width="500"
+          height="280"
         >
-          <source :src="item.tv_item.source" type="video/youtube" />
+          <source :src="currentVideo" type="video/youtube" />
         </video>
-        <h3>{{ item.tv_item.title }}</h3>
+      </div>
+      <div class="flex-1">
+        <ul class="ml-4">
+          <li
+            v-for="(item, index) in items"
+            :key="item.id"
+            :class="{'text-primary': selectedIndex === index}"
+            class="cursor-pointer mb-6"
+            @click="playVideo(item.tv_item.source, index)"
+          >
+            <h3>{{ item.tv_item.title }}</h3>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.text-primary {
+  color: #F25041;
+}
+</style>

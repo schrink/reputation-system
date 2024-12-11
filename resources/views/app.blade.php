@@ -52,13 +52,13 @@
 
 
      <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
-    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />
+{{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
     @inertiaHead
-      <script src="{{ asset('js/video.min.js') }}"></script>
-    <script src="{{ asset('js/nuevo.min.js') }}"></script>
+{{--      <script src="{{ asset('js/video.min.js') }}"></script>--}}
+{{--    <script src="{{ asset('js/nuevo.min.js') }}"></script>--}}
 </head>
 <body class="font-sans antialiased text-white {{ request()->routeIs('rep.badge') ? 'bg-transparent' : 'bg-[#1B1B1B]' }}">
     @inertia
