@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
@@ -10,17 +10,26 @@ const props = defineProps({
 
 const currentVideo = ref(props.items[0].tv_item.source);
 const selectedIndex = ref(0);
+let player;
 
 const playVideo = (source, index) => {
   currentVideo.value = source;
   selectedIndex.value = index;
-  const player = videojs('main-video');
   player.src({ type: 'video/youtube', src: source });
   player.play();
 };
 
 onMounted(() => {
-  videojs('main-video');
+  player = videojs('main-video');
+  player.src({ type: 'video/youtube', src: currentVideo.value });
+  player.play();
+});
+
+watch(currentVideo, (newSource) => {
+  if (player) {
+    player.src({ type: 'video/youtube', src: newSource });
+    player.play();
+  }
 });
 </script>
 
