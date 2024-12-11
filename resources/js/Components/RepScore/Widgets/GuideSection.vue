@@ -1,53 +1,45 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
 
 const props = defineProps({
-  items: Array, // Lista video fajlova
+  items: Array, // Array of videos
 });
 
-const currentVideo = ref(props.items[0]?.tv_item.source); // Trenutni video
-const selectedIndex = ref(0); // Selektovani video indeks
-let player = null; // Video.js player instance
+const currentVideo = ref(props.items[0].tv_item.source); // Current video source
+const selectedIndex = ref(0); // Index of the currently selected video
+let player = null; // Reference to the Video.js player
 
 const playVideo = (source, index) => {
   currentVideo.value = source;
   selectedIndex.value = index;
 
   if (player) {
-    // Promeni izvor samo ako je player spreman
-    player.ready(() => {
-      player.src({ type: 'video/youtube', src: source });
-      player.play();
-    });
+    // Update the source of the existing player without reinitializing
+    player.src({ type: 'video/youtube', src: source });
+    player.play();
   }
 };
 
 onMounted(() => {
-  // Inicijalizacija Video.js player-a
-  player = videojs('main-video', {
-    techOrder: ['youtube'], // Koristi YouTube kao primarnu tehnologiju
-    controls: true,
-    autoplay: false,
-    preload: 'auto',
-  });
-
-  // Postavi početni izvor kada je player spreman
-  player.ready(() => {
-    if (currentVideo.value) {
-      player.src({ type: 'video/youtube', src: currentVideo.value });
-      player.play();
-    }
-  });
+  // Initialize the Video.js player only once
+  if (!player) {
+    player = videojs('main-video', {}, function () {
+      this.src({ type: 'video/youtube', src: currentVideo.value });
+      this.ready(() => {
+        this.play();
+      });
+    });
+  }
 });
 
-onBeforeUnmount(() => {
-  // Uništi player kada se komponenta ukloni
+watch(currentVideo, (newSource) => {
+  // Update player source if the video changes
   if (player) {
-    player.dispose(); // Oslobađa sve resurse povezane sa player-om
-    player = null;
+    player.src({ type: 'video/youtube', src: newSource });
+    player.play();
   }
 });
 </script>
@@ -59,7 +51,7 @@ onBeforeUnmount(() => {
       Discover how to build and leverage your reputation across multiple platforms.
     </h3>
     <div class="flex">
-      <!-- Glavni Video Player -->
+      <!-- Main Video Player -->
       <div class="flex-1">
         <video
           id="main-video"
@@ -71,7 +63,7 @@ onBeforeUnmount(() => {
         ></video>
       </div>
 
-      <!-- Plejlista -->
+      <!-- Playlist -->
       <div class="flex-1">
         <ul class="ml-4">
           <li
