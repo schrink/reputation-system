@@ -11,7 +11,7 @@ class TVPlaylistItem extends Model
 
     protected $fillable = ['playlist_id', 'tv_item_id', 'order'];
 
-    public function item()
+    public function tvItem()
     {
         return $this->belongsTo(TVItem::class, 'tv_item_id');
     }
