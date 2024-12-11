@@ -1,9 +1,93 @@
 <script setup>
-import { computed, provide, ref } from 'vue';
+import { computed, provide, ref, onMounted } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import useCategoryColors from '@/Composables/useCategoryColors';
+import 'shepherd.js/dist/css/shepherd.css';
+import Shepherd from 'shepherd.js';
+
+const tour = new Shepherd.Tour({
+  useModalOverlay: true,
+  defaultStepOptions: {
+    classes: 'shadow-md bg-purple-dark',
+    scrollTo: true
+  }
+});
+
+tour.addStep({
+  id: 'welcome1',
+  text: `<div class="prose">
+  <h2>Welcome!</h2>
+  <p>This is your character, your virtual avatar on this adventure!</p>
+  <ul>
+    <li><strong>Level 1 to 5:</strong> Your character levels up as you complete quests.</li>
+    <li><strong>Badges:</strong> Earn badges by solving quests—each badge represents a milestone in your journey.</li>
+  </ul>
+  <p>
+    <span role="img" aria-label="Pro tip">💡</span>
+    <strong>Pro tip:</strong> Want to switch categories to update your character? Head to Settings anytime.
+  </p>
+</div>`,
+  attachTo: {
+    element: '.welcome1',
+    on: 'right'
+  },
+  buttons: [
+    {
+      text: 'Next',
+      action: tour.next
+    }
+  ]
+});
+
+tour.addStep({
+  id: 'welcome2',
+  text: `<div class="prose">
+  <h3>Your journey begins now!</h3>
+  <p>
+    Complete your first quest to earn reward points and start tracking your progress.
+    Watch your progress bar come to life as you succeed!
+  </p>
+</div>`,
+  attachTo: {
+    element: '.welcome2',
+    on: 'left'
+  },
+  buttons: [
+    {
+      text: 'Next',
+      action: tour.next
+    }
+  ]
+});
+
+
+// tour.addStep({
+//   id: 'welcome3',
+//   text: `<div class="prose">
+//   <h2>Welcome to the Leaderboard!</h2>
+//   <p>What You’ll See:</p>
+//   <ul>
+//     <li>The all-time top characters across all categories.</li>
+//     <li>The top player in each category.</li>
+//   </ul>
+//   <p>
+//     <span role="img" aria-label="Pro tip">💡</span>
+//     Keep solving quests to climb the ranks and secure your spot among the legends!
+//   </p>
+// </div>`,
+//   attachTo: {
+//     element: '.welcome3',
+//     on: 'top'
+//   },
+//   buttons: [
+//     {
+//       text: 'Next',
+//       action: tour.next
+//     }
+//   ]
+// });
 
 
 import UserGreeting from '@/Components/RepScore/Widgets/UserGreeting.vue';
@@ -39,6 +123,12 @@ const level = computed(() => {
     if (score < 9) return 4;
     return 5;
 });
+
+onMounted(() => {
+    if(page.props.averageScore == 1) {
+        tour.start();
+    }
+});
 </script>
 
 <template>
@@ -57,7 +147,7 @@ const level = computed(() => {
             :questsByDay="page.props.questsByDay"
         />
 
-        <div class="flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative">
+        <div class="flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
             <Leaderboard :topUsers="page.props.topUsers" />
             <TopCharacters :topCharacters="page.props.topCharacters" />
         </div>

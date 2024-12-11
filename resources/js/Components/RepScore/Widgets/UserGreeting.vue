@@ -4,6 +4,7 @@ import Avatar from '@/Components/RepScore/Avatar.vue';
 import ProgressBar from '@/Components/ProgressBar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
 import RepQuestProgressChart from "@/Components/RepQuestProgressChart.vue";
+import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 
 const props = defineProps({
     user: Object,
@@ -19,7 +20,7 @@ const props = defineProps({
 <template>
     <!-- User Greeting Section -->
     <div class="flex space-x-2 font-secondary mt-[160px]">
-        <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px]" :style="{
+        <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px] welcome1" :style="{
              boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
          }">
             <h1 class="text-2xl relative z-10 w-full">Hi, Citizen {{ user.name }}!</h1>
@@ -55,7 +56,7 @@ const props = defineProps({
             </div>
         </div>
 
-        <div class="w-1/3 bg-[#1B1B1B] border-[#353535] border"
+        <div class="w-1/3 bg-[#1B1B1B] border-[#353535] border welcome2"
              :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
             <div class="flex items-start justify-between p-6 text-white w-full max-w-md">
                 <div>
@@ -72,7 +73,7 @@ const props = defineProps({
                                        :color="preferredCategory.color"/>
                 <div v-else
                      class="h-[200px] m-6 border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
-                    Start some quests<br> to see data
+                    <ProfileButton   :color="preferredCategory.color" link="/quests">Start some quests</ProfileButton>
                 </div>
             </div>
         </div>

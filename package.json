@@ -70,6 +70,7 @@
         "notyf": "^3.10.0",
         "poseidon-lite": "^0.3.0",
         "puppeteer": "^23.5.3",
+        "shepherd.js": "^14.3.0",
         "simple-code-editor": "2.0.9",
         "svgmap": "^2.11.1",
         "swiper": "^11.1.14",

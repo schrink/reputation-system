@@ -240,3 +240,7 @@ html {
 #faq .answerBox p {
     margin:8px;
 }
+
+.shepherd-button  {
+    background-color: #F25041 !important;
+}
