@@ -13,7 +13,7 @@ const {getCategoryColors} = useCategoryColors();
 <template>
     <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8">
         <div class="w-full mx-auto text-sm rounded-lg">
-            <h2 class="text-white text-lg mb-4">Recent Activities</h2>
+            <h2 class="text-white text-lg mb-4">Live Quest Activity</h2>
             <!-- Table Header -->
             <div class="grid grid-cols-12 text-gray-400 text-xs py-2 border-b border-gray-700">
                 <span class="col-span-1">#</span>

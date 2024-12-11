@@ -119,7 +119,7 @@ const goToNextStep = () => {
             <title>Reputation Score</title>
         </Head>
         <div class="flex justify-start items-end ml-1 mb-6">
-            <h2 class="mt-[130px] text-xl font-semibold mr-2">All Quests:</h2>
+            <h2 class="mt-[130px] text-xl font-semibold mr-2">Your Available Quests:</h2>
             <!-- Your SVG icon -->
         </div>
         <div class="relative rounded-sm" :style="{
