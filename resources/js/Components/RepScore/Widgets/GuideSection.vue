@@ -15,20 +15,29 @@ let player;
 const playVideo = (source, index) => {
   currentVideo.value = source;
   selectedIndex.value = index;
-  player.src({ type: 'video/youtube', src: source });
-  player.play();
+  if (player) {
+    player.src({ type: 'video/youtube', src: source });
+    player.ready(() => {
+      player.play();
+    });
+  }
 };
 
 onMounted(() => {
-  player = videojs('main-video');
-  player.src({ type: 'video/youtube', src: currentVideo.value });
-  player.play();
+  player = videojs('main-video', {}, function() {
+    this.src({ type: 'video/youtube', src: currentVideo.value });
+    this.ready(() => {
+      this.play();
+    });
+  });
 });
 
 watch(currentVideo, (newSource) => {
   if (player) {
     player.src({ type: 'video/youtube', src: newSource });
-    player.play();
+    player.ready(() => {
+      player.play();
+    });
   }
 });
 </script>
