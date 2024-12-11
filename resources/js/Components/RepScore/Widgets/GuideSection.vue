@@ -5,39 +5,41 @@ import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
 
 const props = defineProps({
-  items: Array
+  items: Array, // Array of videos
 });
 
-const currentVideo = ref(props.items[0].tv_item.source);
-const selectedIndex = ref(0);
-let player;
+const currentVideo = ref(props.items[0].tv_item.source); // Current video source
+const selectedIndex = ref(0); // Index of the currently selected video
+let player = null; // Reference to the Video.js player
 
 const playVideo = (source, index) => {
   currentVideo.value = source;
   selectedIndex.value = index;
+
   if (player) {
+    // Update the source of the existing player without reinitializing
     player.src({ type: 'video/youtube', src: source });
-    player.ready(() => {
-      player.play();
-    });
+    player.play();
   }
 };
 
 onMounted(() => {
-  player = videojs('main-video', {}, function() {
-    this.src({ type: 'video/youtube', src: currentVideo.value });
-    this.ready(() => {
-      this.play();
+  // Initialize the Video.js player only once
+  if (!player) {
+    player = videojs('main-video', {}, function () {
+      this.src({ type: 'video/youtube', src: currentVideo.value });
+      this.ready(() => {
+        this.play();
+      });
     });
-  });
+  }
 });
 
 watch(currentVideo, (newSource) => {
+  // Update player source if the video changes
   if (player) {
     player.src({ type: 'video/youtube', src: newSource });
-    player.ready(() => {
-      player.play();
-    });
+    player.play();
   }
 });
 </script>
@@ -45,8 +47,11 @@ watch(currentVideo, (newSource) => {
 <template>
   <div class="w-2/3 border-[#353535] border mr-10 p-8 relative">
     <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
-    <h3 class="mb-4 text-sm text-[#A1B3A0]">Discover how to build and leverage your reputation across multiple platforms.</h3>
+    <h3 class="mb-4 text-sm text-[#A1B3A0]">
+      Discover how to build and leverage your reputation across multiple platforms.
+    </h3>
     <div class="flex">
+      <!-- Main Video Player -->
       <div class="flex-1">
         <video
           id="main-video"
@@ -55,16 +60,16 @@ watch(currentVideo, (newSource) => {
           preload="auto"
           width="500"
           height="280"
-        >
-          <source :src="currentVideo" type="video/youtube" />
-        </video>
+        ></video>
       </div>
+
+      <!-- Playlist -->
       <div class="flex-1">
         <ul class="ml-4">
           <li
             v-for="(item, index) in items"
             :key="item.id"
-            :class="{'text-primary': selectedIndex === index}"
+            :class="{ 'text-primary': selectedIndex === index }"
             class="cursor-pointer mb-6"
             @click="playVideo(item.tv_item.source, index)"
           >
