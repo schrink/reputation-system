@@ -125,8 +125,10 @@ const level = computed(() => {
 });
 
 onMounted(() => {
-    if(page.props.averageScore == 1) {
+    const hasSeenTour = localStorage.getItem('hasSeenTour');
+    if (!hasSeenTour && page.props.averageScore === 1) {
         tour.start();
+        localStorage.setItem('hasSeenTour', 'true');
     }
 });
 </script>
