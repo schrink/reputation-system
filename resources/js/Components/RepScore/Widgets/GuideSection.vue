@@ -1,23 +1,23 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
 
 const props = defineProps({
-  items: Array, // Array of videos
+  items: Array, // Lista video fajlova
 });
 
-const currentVideo = ref(props.items[0].tv_item.source); // Initial video
-const selectedIndex = ref(0); // Selected index
-let player = null; // Reference to the Video.js player
+const currentVideo = ref(props.items[0]?.tv_item.source); // Trenutni video
+const selectedIndex = ref(0); // Selektovani video indeks
+let player = null; // Video.js player instance
 
 const playVideo = (source, index) => {
   currentVideo.value = source;
   selectedIndex.value = index;
 
   if (player) {
-    // Only update the source if the player is ready
+    // Promeni izvor samo ako je player spreman
     player.ready(() => {
       player.src({ type: 'video/youtube', src: source });
       player.play();
@@ -26,19 +26,29 @@ const playVideo = (source, index) => {
 };
 
 onMounted(() => {
-  // Initialize the Video.js player only once
+  // Inicijalizacija Video.js player-a
   player = videojs('main-video', {
-    techOrder: ['youtube'], // Use YouTube as the primary tech
+    techOrder: ['youtube'], // Koristi YouTube kao primarnu tehnologiju
     controls: true,
     autoplay: false,
     preload: 'auto',
   });
 
-  // Set the initial source after the player is ready
+  // Postavi početni izvor kada je player spreman
   player.ready(() => {
-    player.src({ type: 'video/youtube', src: currentVideo.value });
-    player.play();
+    if (currentVideo.value) {
+      player.src({ type: 'video/youtube', src: currentVideo.value });
+      player.play();
+    }
   });
+});
+
+onBeforeUnmount(() => {
+  // Uništi player kada se komponenta ukloni
+  if (player) {
+    player.dispose(); // Oslobađa sve resurse povezane sa player-om
+    player = null;
+  }
 });
 </script>
 
@@ -49,7 +59,7 @@ onMounted(() => {
       Discover how to build and leverage your reputation across multiple platforms.
     </h3>
     <div class="flex">
-      <!-- Main Video Player -->
+      <!-- Glavni Video Player -->
       <div class="flex-1">
         <video
           id="main-video"
@@ -61,7 +71,7 @@ onMounted(() => {
         ></video>
       </div>
 
-      <!-- Playlist -->
+      <!-- Plejlista -->
       <div class="flex-1">
         <ul class="ml-4">
           <li
