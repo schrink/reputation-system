@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    
+
     {{-- og type tags --}}
     <meta property="og:type" content="website">
     <meta property="twitter:type" content="website">
@@ -18,13 +18,13 @@
         <meta name="og:description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
         <meta name="twitter:description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
     @endif
-    
+
     {{-- og image --}}
     @if(isset($page['props']['meta']['og:image']))
         <meta property="og:image" content="{{ $page['props']['meta']['og:image'] }}">
         <meta property="twitter:image" content="{{ $page['props']['meta']['og:image'] }}">
     @endif
-    
+
     {{-- og host and domain --}}
     @if(isset($page['props']['meta']['og:url']))
         <meta property="og:url" content="{{ $page['props']['meta']['og:url'] }}">
@@ -52,10 +52,13 @@
 
 
      <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
+    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
     @inertiaHead
+      <script src="{{ asset('js/video.min.js') }}"></script>
+    <script src="{{ asset('js/nuevo.min.js') }}"></script>
 </head>
 <body class="font-sans antialiased text-white {{ request()->routeIs('rep.badge') ? 'bg-transparent' : 'bg-[#1B1B1B]' }}">
     @inertia
