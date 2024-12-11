@@ -7,6 +7,7 @@ use App\Http\Resources\QuestResource;
 use App\Models\Quest;
 use App\Models\QuestStepCompletion;
 use App\Models\QuestUserCompletion;
+use App\Models\TVPlaylist;
 use App\Models\User;
 use App\Models\ReputationScoreCategory;
 use Carbon\Carbon;
@@ -221,6 +222,9 @@ class DashboardController extends Controller
                 'resource_href' => $article['resource_href'],
             ];
         });
+
+         $guideTVItems = $this->getGuideTVItems();
+
         return Inertia::render('RepScore/Dashboard', [
             'title' => 'Reputation System Dashboard',
             'user' => $user,
@@ -238,6 +242,19 @@ class DashboardController extends Controller
             'userCount' => $userCount,
             'uncompletedQuests' => $uncompletedQuests,
             'latestNews' => $latestNews,
+            'guideTVItems' => $guideTVItems,
         ]);
+    }
+
+    public function getGuideTVItems()
+    {
+        $playlist = TVPlaylist::where('name', 'Guide')->first();
+
+        if ($playlist) {
+            $tvItems = $playlist->items()->with(['tvItem'])->take(4)->get();
+            return $tvItems;
+        }
+
+        return collect();
     }
 }

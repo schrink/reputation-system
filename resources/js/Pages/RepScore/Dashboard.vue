@@ -165,7 +165,7 @@ onMounted(() => {
         </div>
 
         <div class="flex font-secondary mt-10 border-[#353535] border relative">
-            <GuideSection />
+            <GuideSection :items="page.props.guideTVItems" />
             <UsersByCountries :countriesData="page.props.formattedCountriesData" />
         </div>
     </rep-score-layout-full-menu>
