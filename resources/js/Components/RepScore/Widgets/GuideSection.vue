@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, onBeforeUnmount } from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
@@ -8,7 +8,7 @@ const props = defineProps({
   items: Array, // Array of videos
 });
 
-const currentVideo = ref(props.items[0].tv_item.source); // Current video source
+const currentVideo = ref(props.items[0]?.tv_item.source); // Current video source
 const selectedIndex = ref(0); // Index of the currently selected video
 let player = null; // Reference to the Video.js player
 
@@ -40,6 +40,14 @@ watch(currentVideo, (newSource) => {
   if (player) {
     player.src({ type: 'video/youtube', src: newSource });
     player.play();
+  }
+});
+
+onBeforeUnmount(() => {
+  // Dispose of the Video.js player when the component is unmounted
+  if (player) {
+    player.dispose(); // Releases all resources and detaches the player from the DOM
+    player = null;
   }
 });
 </script>
