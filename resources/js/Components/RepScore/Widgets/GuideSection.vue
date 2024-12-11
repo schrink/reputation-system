@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted } from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
@@ -8,8 +8,8 @@ const props = defineProps({
   items: Array, // Array of videos
 });
 
-const currentVideo = ref(props.items[0].tv_item.source); // Current video source
-const selectedIndex = ref(0); // Index of the currently selected video
+const currentVideo = ref(props.items[0].tv_item.source); // Initial video
+const selectedIndex = ref(0); // Selected index
 let player = null; // Reference to the Video.js player
 
 const playVideo = (source, index) => {
@@ -17,30 +17,28 @@ const playVideo = (source, index) => {
   selectedIndex.value = index;
 
   if (player) {
-    // Update the source of the existing player without reinitializing
-    player.src({ type: 'video/youtube', src: source });
-    player.play();
+    // Only update the source if the player is ready
+    player.ready(() => {
+      player.src({ type: 'video/youtube', src: source });
+      player.play();
+    });
   }
 };
 
 onMounted(() => {
   // Initialize the Video.js player only once
-  if (!player) {
-    player = videojs('main-video', {}, function () {
-      this.src({ type: 'video/youtube', src: currentVideo.value });
-      this.ready(() => {
-        this.play();
-      });
-    });
-  }
-});
+  player = videojs('main-video', {
+    techOrder: ['youtube'], // Use YouTube as the primary tech
+    controls: true,
+    autoplay: false,
+    preload: 'auto',
+  });
 
-watch(currentVideo, (newSource) => {
-  // Update player source if the video changes
-  if (player) {
-    player.src({ type: 'video/youtube', src: newSource });
+  // Set the initial source after the player is ready
+  player.ready(() => {
+    player.src({ type: 'video/youtube', src: currentVideo.value });
     player.play();
-  }
+  });
 });
 </script>
 
