@@ -1,5 +1,5 @@
 <script setup>
-import {ref, nextTick, computed} from 'vue';
+import {ref, nextTick, computed, onMounted} from 'vue';
 import RepBadgeDisplay from './RepBadgeDisplay.vue';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 
@@ -7,6 +7,7 @@ const props = defineProps({
     quest: Object,
     index: Number,
     isPreview: Boolean,
+    selected: Boolean,
 });
 
 const emit = defineEmits(['openModal']);
@@ -22,6 +23,18 @@ const uniqueCategories = computed(() => {
     );
 });
 
+onMounted(() => {
+    console.log('selected', props.selected);
+    if (props.selected) {
+        nextTick(() => {
+            expansionPanel.value.scrollIntoView({behavior: 'smooth'});
+        });
+
+        setTimeout(() => {
+            expanded.value = true;
+        }, 1000);
+    }
+});
 const claim = (stepIndex) => {
     emit('openModal', props.quest, stepIndex);
 };

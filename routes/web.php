@@ -79,6 +79,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
+        Route::get('/quests/{id}', [QuestController::class, 'index'])->name('rep.quests');
         Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');

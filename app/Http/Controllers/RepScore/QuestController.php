@@ -23,29 +23,28 @@ use Inertia\Inertia;
 class QuestController extends Controller
 {
     // WEB Methods
-    public function index()
+    /* $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
+     $query->where('user_id', $user->id)
+         ->where('completed', true);
+ })
+     ->orWhereHas('userCompletions', function ($query) use ($user) {
+         $query->where('user_id', $user->id)
+             ->where('completed', true)
+             ->where('completed_at', '>=', Carbon::now()->subHour());
+     })
+     ->with([
+         'steps' => function ($query) {
+             $query->orderBy('sort_order', 'asc');
+         },
+         'steps.stepCompletions' => function ($query) use ($user) {
+             $query->where('user_id', $user->id);
+         },
+         'questActivities.reputationScoreCategory',
+     ])
+     ->get();*/
+    public function index($id = null)
     {
         $user = Auth::user();
-
-        /* $quests = Quest::whereDoesntHave('userCompletions', function ($query) use ($user) {
-             $query->where('user_id', $user->id)
-                 ->where('completed', true);
-         })
-             ->orWhereHas('userCompletions', function ($query) use ($user) {
-                 $query->where('user_id', $user->id)
-                     ->where('completed', true)
-                     ->where('completed_at', '>=', Carbon::now()->subHour());
-             })
-             ->with([
-                 'steps' => function ($query) {
-                     $query->orderBy('sort_order', 'asc');
-                 },
-                 'steps.stepCompletions' => function ($query) use ($user) {
-                     $query->where('user_id', $user->id);
-                 },
-                 'questActivities.reputationScoreCategory',
-             ])
-             ->get();*/
 
         $quests = Quest::with([
             'steps' => function ($query) {
@@ -62,12 +61,21 @@ class QuestController extends Controller
             }])
             ->orderBy('is_completed')
             ->get();
+
         $formattedQuests = QuestResource::collection($quests)->toArray(request());
 
+        $openQuest = null;
+        if ($id !== null) {
+            $quest = $quests->where('id', $id)->first();
+            if ($quest) {
+                $openQuest = (new QuestResource($quest))->toArray(request());
+            }
+        }
 
         return Inertia::render('RepScore/Quests', [
             'title' => 'Quests',
-            'quests' => QuestResource::collection($quests)->toArray(request()),
+            'quests' => $formattedQuests,
+            'openQuest' => $openQuest,
         ]);
     }
 

@@ -1,5 +1,5 @@
 <script setup>
-import {computed, provide, ref, watch, nextTick} from 'vue';
+import {computed, provide, ref, watch, onMounted} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
@@ -22,8 +22,16 @@ const page = usePage();
 
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const quests = computed(() => page.props.quests);
+const openQuest = page.props.openQuest;
 const selectedQuest = ref(null);
 const currentStepIndex = ref(0);
+
+onMounted(() => {
+    if (openQuest) {
+        openModal(openQuest);
+        selectedQuest.value = openQuest;
+    }
+});
 
 const currentStepComponent = computed(() => {
     if (!selectedQuest.value || !selectedQuest.value.steps || currentStepIndex.value === -1) {
@@ -119,7 +127,7 @@ const goToNextStep = () => {
       borderColor: reputationScoreCategory.color,
     }">
             <div v-for="(quest, index) in quests" :key="index">
-                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"/>
+                <RepQuestRow :quest="quest" :index="index" @openModal="openModal" :selected="selectedQuest?.id == quest.id"/>
             </div>
         </div>
 
