@@ -2,11 +2,15 @@
 import Avatar from '@/Components/RepScore/Avatar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
 import { Link } from '@inertiajs/vue3';
-
+const emit = defineEmits(['openModal']);
 const props = defineProps({
     uncompletedQuests: Array,
     preferredCategory: Object,
 });
+
+const claim = (quest) => {
+    emit('openModal', quest, 0);
+};
 </script>
 
 <template>
@@ -42,13 +46,13 @@ const props = defineProps({
                     <p class="text-white text-sm">{{ uncompletedQuests[0].canAccess ? 'UNLOCKED' : 'LOCKED' }}</p>
                 </div>
                 <div class="flex space-x-4 justify-center">
-                    <ProfileButton :color="preferredCategory.color" :link="`/quest/${uncompletedQuests[0].id}`">
-                        Details
-                    </ProfileButton>
+<!--                    <ProfileButton :color="preferredCategory.color" :link="`/quest/${uncompletedQuests[0].id}`">-->
+<!--                        Details-->
+<!--                    </ProfileButton>-->
                     <ProfileButton
                         v-if="uncompletedQuests[0].canAccess"
                         :color="preferredCategory.color"
-                        :link="`/quest/${uncompletedQuests[0].id}/start`"
+                    @click=claim(uncompletedQuests[0].id)
                     >
                         Start
                     </ProfileButton>
