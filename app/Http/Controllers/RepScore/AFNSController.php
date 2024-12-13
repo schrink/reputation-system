@@ -12,6 +12,11 @@ class AFNSController extends Controller
 {
     public function index()
     {
+        if (!Auth::user()->wallet_address) {
+            Auth::logout();
+            return redirect()->route('rep.index');
+        }
+
         return Inertia::render('RepScore/Afns', [
             'title' => 'Register Name Service',
         ]);
