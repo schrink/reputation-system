@@ -14,7 +14,7 @@ if (page.props.auth.user) {
     if (page.props.auth.user.afns) {
         formattedAddress = address + '.apex';
     } else {
-        formattedAddress = address.slice(0, 6) + '...' + address.slice(-6);
+        formattedAddress = address?.slice(0, 6) + '...' + address?.slice(-6);
         // formattedAddress = address;
     }
 
