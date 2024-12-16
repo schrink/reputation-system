@@ -165,8 +165,8 @@ async function deployContract() {
 async function getSignature({h0, psk, scAddress, walletAddress}) {
     try {
 
-        const wddress = await signer.getAddress();
-        const walletAddress = getAddress(wddress);
+        const walAddress = await signer.getAddress();
+        const walletAddress = getAddress(walAddress);
 
         const s0 = await signer.signMessage(h0); // ECDSA signature for h0 (Merkle root)
         steps[2].completed = true; // Mark the sign Merkle root step as complete
