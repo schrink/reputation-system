@@ -546,7 +546,7 @@ function copyWalletAddress() {
                         :style="{
               boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`,
             }"
-                        v-for="(quest, index) in profileData.quests.data.slice(0, 15)"
+                        v-for="(quest, index) in profileData.quests.data.slice(0, 12)"
                         :key="index"
                     >
                         <img :src="quest.badge.image_urls['small']" alt=""/>
