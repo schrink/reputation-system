@@ -12,6 +12,10 @@ class SocialAccount extends Model
 
     protected $fillable = ['user_id', 'provider', 'provider_id', 'access_token', 'refresh_token', 'show_on_profile'];
 
+    protected $casts = [
+        'metadata' => 'array',
+    ];
+
     protected static function booted()
     {
         if (!app()->runningInConsole() && request()->is('nova-api/*')) {
