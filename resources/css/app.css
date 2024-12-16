@@ -244,3 +244,5 @@ html {
 .shepherd-button  {
     background-color: #F25041 !important;
 }
+
+.vjs-loading-spinner{display:none!important;}
