@@ -542,7 +542,7 @@ function copyWalletAddress() {
                 </div>
                 <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
                     <div
-                        class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-4px] flex justify-center items-center"
+                        class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-8px] flex justify-center items-center"
                         :style="{
               boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`,
             }"
