@@ -45,7 +45,9 @@ class ProfileController extends Controller
         $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
 
         // Fetch quests in bulk
-        $quests = Quest::whereIn('id', $questIds)->get();
+        $quests = Quest::whereIn('id', $questIds)
+            ->orderBy('quest_user_completions.completed_at', 'desc')
+            ->get();
         $quests = QuestResource::collection($quests);
 
         // Last 3 completed
