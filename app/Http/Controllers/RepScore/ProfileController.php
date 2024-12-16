@@ -39,6 +39,7 @@ class ProfileController extends Controller
         $allQuestsCompleted = QuestUserCompletion::with('quest')
             ->where('user_id', $user->id)
             ->whereNotNull('completed_at') // Check for non-null completion
+            ->orderBy('completed_at', 'desc') // Order by completion date
             ->get();
 
         // Extract quest IDs for completed quests
@@ -46,7 +47,6 @@ class ProfileController extends Controller
 
         // Fetch quests in bulk
         $quests = Quest::whereIn('id', $questIds)
-            ->orderBy('quest_user_completions.completed_at', 'desc')
             ->get();
         $quests = QuestResource::collection($quests);
 

@@ -537,7 +537,7 @@ function copyWalletAddress() {
                         :style="{ color: getCategoryColors(profile['preferredRole']).color }"
                         class="text-sm"
                     >
-            View All
+<!--            View All-->
           </span>
                 </div>
                 <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
