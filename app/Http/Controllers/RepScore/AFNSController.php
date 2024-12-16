@@ -23,18 +23,33 @@ class AFNSController extends Controller
         ]);
     }
 
-     public function checkNameAvailability(Request $request)
+    public function checkNameAvailability(Request $request)
     {
         $name = $request->input('name');
+
+        $user = Auth::user();
 
         try {
             $response = Http::get(config('services.afns.base_url') . '/domains/' . $name);
             $isAvailable = $response->json('data.error') === 'domain_not_found';
 
+            $domainData = $response->json('data');
+
             Log::info('Checking domain availability', [
                 'name' => $name,
                 'is_available' => $response,
             ]);
+
+            if ($response->successful() && isset($domainData['domainOwner']) && $domainData['domainOwner'] === $user->wallet_address) {
+                // Domain is already registered to the user's wallet address
+                $user->afns = $name;
+                $user->save();
+
+                return response()->json([
+                    'available' => 'already_registered',
+                ]);
+            }
+
             return response()->json([
                 'available' => $isAvailable,
             ]);
@@ -46,6 +61,7 @@ class AFNSController extends Controller
             ], 500);
         }
     }
+
     public function register(Request $request)
     {
         $request->validate([
@@ -55,7 +71,7 @@ class AFNSController extends Controller
         $domainName = $request->input('name');
         $user = Auth::user();
 
-        $response = Http::post(config('services.afns.base_url') .'/domains', [
+        $response = Http::post(config('services.afns.base_url') . '/domains', [
             'domainName' => $domainName,
             'initValues' => [
                 [
