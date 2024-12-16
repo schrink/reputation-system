@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -30,6 +31,10 @@ class AFNSController extends Controller
             $response = Http::get(config('services.afns.base_url') . '/domains/' . $name);
             $isAvailable = $response->json('data.error') === 'domain_not_found';
 
+            Log::info('Checking domain availability', [
+                'name' => $name,
+                'is_available' => $response,
+            ]);
             return response()->json([
                 'available' => $isAvailable,
             ]);

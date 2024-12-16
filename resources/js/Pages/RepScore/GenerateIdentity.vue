@@ -16,7 +16,7 @@ import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 
 provide('backgroundImage', backgroundImage);
 
-const props = usePage().props; // h0, ssk1, ssk2, and psk come from here
+const props = usePage().props;
 
 const form = reactive({
     profile_address: ''
@@ -90,9 +90,9 @@ onMounted(() => {
 
 watch(account, (newValue, oldValue) => {
     if (newValue) {
-        steps[0].completed = true; // Mark the first step as complete
+        steps[0].completed = true;
     } else {
-        steps[0].completed = false; // Mark the first step as incomplete
+        steps[0].completed = false;
     }
 }, {deep: true});
 
@@ -103,7 +103,7 @@ async function deployContract() {
         await nextTick()
 
         const {walletProvider} = useAppKitProvider('eip155');
-        //console.log('Wallet provider:', walletProvider);
+
         const ethersProvider = new ethers.BrowserProvider(walletProvider);
         signer = await ethersProvider.getSigner();
 
@@ -141,7 +141,7 @@ async function deployContract() {
 
         if (response.status === 200) {
             const {contractAddress} = response.data;
-            steps[1].completed = true; // Mark the deploy step as complete
+            steps[1].completed = true;
             loading.value = false;
 
             // Continue with signature and registration steps
@@ -169,7 +169,7 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
         const walletAddress = getAddress(walAddress);
 
         const s0 = await signer.signMessage(h0); // ECDSA signature for h0 (Merkle root)
-        steps[2].completed = true; // Mark the sign Merkle root step as complete
+        steps[2].completed = true;
 
         const cryptSignature = await signer.signMessage(scAddress); // ECDSA signature for the deployed contract address
         steps[3].completed = true;
@@ -200,7 +200,7 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
                     throw new Error(`Error while registering the profile. Status code: ${response.status}`);
                 }
 
-                steps[4].completed = true; // Mark the register identity step as complete
+                steps[4].completed = true;
 
                 loading.value = false;
 
@@ -241,7 +241,7 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
                 }
 
                 form.profile_address = scAddress;
-                //steps[5].completed = true; // Mark the final step complete
+                //steps[5].completed = true;
                 setTimeout(() => {
                     router.post('/generate-identity', form);
                 }, 800);
