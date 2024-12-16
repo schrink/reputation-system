@@ -37,6 +37,7 @@ const checkNameAvailability = async () => {
         });
 
         if (response.data.available === 'already_registered') {
+            loading.value = true;
             router.get('/generate-identity')
         }
 
