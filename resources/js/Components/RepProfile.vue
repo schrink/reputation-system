@@ -568,7 +568,7 @@ function copyWalletAddress() {
                     :key="index"
                     class="w-full md:w-1/3 border border-[#353535] rounded-lg p-6"
                     :style="{
-            background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.preferredRole).color_rgb}, 0.5))`,
+            background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
           }"
                 >
                     <div class="flex flex-col justify-center mb-8">
