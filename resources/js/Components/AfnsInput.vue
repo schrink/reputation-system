@@ -76,6 +76,7 @@ const allValidationsPass = computed(() =>
                     id="apex-name"
                     autocomplete="off"
                     type="text"
+                    maxlength="16"
                     v-model="form.name"
                     @input="validateName"
                     :class="allValidationsPass ? 'focus:ring-green-500 border-green-500' : 'focus:ring-red-500'"
