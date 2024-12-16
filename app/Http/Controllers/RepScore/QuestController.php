@@ -84,6 +84,9 @@ class QuestController extends Controller
 
         // Ensure all necessary relationships are loaded
         $quest->load([
+             'steps' => function ($query) {
+                $query->orderBy('sort_order', 'asc');
+            },
             'steps.stepCompletions' => function ($query) {
                 $query->where('user_id', Auth::id());
             },
