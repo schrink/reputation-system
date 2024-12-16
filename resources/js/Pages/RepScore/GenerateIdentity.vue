@@ -2,7 +2,7 @@
 import {onMounted, provide, reactive, ref, nextTick, watch} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
-import {ethers} from 'ethers';
+import {ethers, getAddress} from 'ethers';
 import axios from 'axios';
 
 import { useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
@@ -128,10 +128,11 @@ async function deployContract() {
         const rootBigInt = BigInt(merkleRoot);
 
         const walletAddress = await signer.getAddress();
+        const checksumAddress = getAddress(walletAddress);
         const signature = await signer.signMessage(merkleRoot);
 
         const payload = {
-            wallet_address: walletAddress,
+            wallet_address: checksumAddress,
             merkle_root: rootBigInt.toString(),
             signature: signature,
         };
