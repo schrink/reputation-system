@@ -26,7 +26,7 @@ const isNameAvailable = ref(false);
 
 
 // Validation checks
-const validateLength = (input) => input.length >= 8;
+const validateLength = (input) => input.length >= 8 && input.length <= 16;
 const validateLowercase = (input) => /^[a-z]+$/.test(input.replace(/[._-]/g, ''));
 const validateCharacters = (input) => /^[a-z0-9-_]+$/.test(input);
 
@@ -104,7 +104,7 @@ const allValidationsPass = computed(() =>
 
                     </span>
                     </div>
-                    <span class="ml-2">Minimum of 8 characters</span>
+                    <span class="ml-2">Between 8 and 16 characters</span>
                 </li>
                 <li class="flex items-center">
                     <div class="w-4 h-4 flex justify-center items-center rounded-full border"

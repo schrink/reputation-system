@@ -44,7 +44,7 @@ class AFNSController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|min:8|alpha_dash',
+            'name' => 'required|string|min:8|max:16|alpha_dash',
         ]);
 
         $domainName = $request->input('name');
