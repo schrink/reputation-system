@@ -137,7 +137,8 @@ class ProfileController extends Controller
 
     public function otherProfile(Request $request)
     {
-        $profileData = $this->getUserProfileData($request->id);
+        $user = User::where('afns', $request->id)->first();
+        $profileData = $this->getUserProfileData($user->id);
 
         return Inertia::render('RepScore/Profile', [
             'title' => 'Reputation Score Profile',
