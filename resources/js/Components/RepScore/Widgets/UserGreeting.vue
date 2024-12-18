@@ -34,7 +34,7 @@ const props = defineProps({
 
 
             <div class="absolute right-0 bottom-0 z-0 w-[422px]">
-                <Avatar :category-id="preferredCategory.id" :size="422" :score="averageScore"/>
+                <Avatar :category-id="preferredCategory.id" :size="422" :score="level"/>
             </div>
 
 
