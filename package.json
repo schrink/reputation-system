@@ -78,6 +78,7 @@
         "videojs-vimeo": "^2.0.2",
         "videojs-youtube": "^3.0.1",
         "vue-echarts": "^7.0.3",
+        "vue-matomo": "^4.2.0",
         "vue3-jazzicon": "^0.1.4",
         "web3-signer-provider": "^2.0.0",
         "web3modal": "^1.9.12"

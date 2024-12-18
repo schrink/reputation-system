@@ -6,6 +6,9 @@ window.LIT_DEV_MODE = false;
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
 
+import VueMatomo from 'vue-matomo'
+
+
 window.global = window;
 import {Buffer} from 'buffer';
 
@@ -98,7 +101,7 @@ const siweConfig = createSIWEConfig({
 
     },
     onSignIn: async (session) => {
-         const response = await axios.get('/login/session');
+        const response = await axios.get('/login/session');
         if (response.data.is_new_user) {
             window.location.href = '/login/create-account';
         } else {
@@ -177,7 +180,11 @@ createInertiaApp({
                         $extend: 'tooltip',
                     },
                 },
-            });
+            })
+            .use(VueMatomo, {
+                host: 'https://apexfusion.matomo.cloud/',
+                siteId: 1
+            })
 
         if (bugsnagVue) {
             bugsnagVue.installVueErrorHandler(app);
@@ -189,3 +196,5 @@ createInertiaApp({
         color: '#4B5563',
     },
 });
+
+window._paq.push(['trackPageView']);
