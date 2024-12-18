@@ -93,9 +93,9 @@ const deleteSpo = (spo) => {
                             <td class="px-6 py-4">
                                 {{ spo.ticker }}
                             </td>
-                            <td class="px-6 py-4">
-                                <img :src="'/storage/' + spo.info.url_png_logo" alt="" width="30" v-if="spo.info.url_png_logo">
-                                <img :src="'/storage/' + spo.info.url_png_icon_64x64" alt="" width="30" v-else-if="spo.info.url_png_icon_64x64">
+                            <td class="px-6 py-4" v-if="spo.info">
+                                <img :src="'/storage/' + spo.info?.url_png_logo" alt="" width="30" v-if="spo.info?.url_png_logo">
+                                <img :src="'/storage/' + spo.info?.url_png_icon_64x64" alt="" width="30" v-else-if="spo.info?.url_png_icon_64x64">
                             </td>
                             <td class="px-6 py-4 flex space-x-2">
                                 <ExternalLinkIcon v-tooltip:[spo.id]="{
