@@ -1,6 +1,7 @@
 <script setup>
 import Avatar from '@/Components/RepScore/Avatar.vue';
 import useCategoryColors from '@/Composables/useCategoryColors';
+import {Link} from '@inertiajs/vue3';
 
 const props = defineProps({
     topCharacters: Array
