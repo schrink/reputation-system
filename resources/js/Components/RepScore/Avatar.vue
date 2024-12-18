@@ -76,21 +76,23 @@ const avatarUrl = computed(() => {
     // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';
 
-    if (props.score === null || props.score === undefined) {
-        return avatarUrls.default?.[conversionKey] || null;
-    }
-    // Determine avatar range based on score
-    const rangeKey = props.score >= 1 && props.score <= 2
-        ? '1_2'
-        : props.score >= 3 && props.score <= 4
-            ? '3_4'
-            : props.score >= 5 && props.score <= 6
-                ? '5_6'
-                : props.score >= 7 && props.score <= 8
-                    ? '7_8'
-                    : '9_10';
+    const score = props.score;
+    let rangeKey;
 
-    console.log(rangeKey, conversionKey);
+    if (score >= 1 && score < 3) {
+        rangeKey = '1_2';
+    } else if (score >= 3 && score < 5) {
+        rangeKey = '3_4';
+    } else if (score >= 5 && score < 7) {
+        rangeKey = '5_6';
+    } else if (score >= 7 && score < 9) {
+        rangeKey = '7_8';
+    } else if (score >= 9 && score <= 10) {
+        rangeKey = '9_10';
+    } else {
+        rangeKey = '1_2';
+    }
+
     // Access the avatar URL based on the range and conversion size, with fallbacks
     return avatarUrls[rangeKey]?.[conversionKey] || avatarUrls[rangeKey]?.original || avatarUrls.default || null;
 });
