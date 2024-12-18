@@ -197,4 +197,4 @@ createInertiaApp({
     },
 });
 
-window._paq.push(['trackPageView']);
+//window._paq.push(['trackPageView']);
