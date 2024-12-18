@@ -81,7 +81,6 @@ const siweConfig = createSIWEConfig({
         return nonce;
     },
     getSession: async () => {
-        console.log('Fetching session');
         const response = await fetch('/login/session', {method: 'GET'});
 
         return response.ok ? response.json() : null;

@@ -24,7 +24,7 @@ const uniqueCategories = computed(() => {
 });
 
 onMounted(() => {
-    console.log('selected', props.selected);
+
     if (props.selected) {
         nextTick(() => {
             expansionPanel.value.scrollIntoView({behavior: 'smooth'});

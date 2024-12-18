@@ -117,7 +117,6 @@ const preferredCategory = computed(() => {
 // Level calculation
 const level = computed(() => {
     const score = page.props.preferredCategoryScore;
-    console.log('preferredCategoryScore:' + score);
     if (score < 3) return 1;
     if (score < 5) return 2;
     if (score < 7) return 3;
