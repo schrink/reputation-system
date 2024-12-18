@@ -114,4 +114,9 @@ return [
         'avatar_default_extension' => env('DISCORD_EXTENSION_DEFAULT', 'png'), // only pick from jpg, png, webp
     ],
 
+    'bugsnag_api_keys' => [
+        'reputation.apexfusion.org' => env('BUGSNAG_API_KEY_REP', ''),
+        'developers.apexfusion.org' => env('BUGSNAG_API_KEY_DEV', ''),
+    ],
+
 ];

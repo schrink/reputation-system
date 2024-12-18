@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+
+use Bugsnag\Client;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +22,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+
+        $host = request() ? request()->getHost() : null;
+        $keys = config('services.bugsnag_api_keys');
+
+        if ($host && isset($keys[$host])) {
+            Client::make($keys[$host]);
+        } else {
+            // Fallback API key if domain isn't listed
+            Client::make('BUGSNAG_API_KEY');
+        }
+
         Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
             $event->extendSocialite('telegram', \SocialiteProviders\Telegram\Provider::class);
 //            $event->extendSocialite('twitter', \SocialiteProviders\Twitter\Provider::class);
