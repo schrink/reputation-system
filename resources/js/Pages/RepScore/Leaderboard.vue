@@ -82,7 +82,7 @@ const { getCategoryColors } = useCategoryColors();
 
                     <!-- View Profile Link -->
                     <div class="px-6 py-2 text-center">
-                        <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.id}`"
+                        <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                               class="hover:underline font-mono text-sm text-rep_primary">
                             View Profile
                         </Link>
