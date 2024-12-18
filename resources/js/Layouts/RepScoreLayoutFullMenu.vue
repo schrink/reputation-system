@@ -53,7 +53,7 @@ const backgroundImage = inject('backgroundImage', '')
                         <div class="shrink-0 flex items-center">
                             <Link href="/" class="flex items-center">
                                 <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm text-white font-mono">Apex Rep Sys</span>
+                                <span class="ml-3 text-sm text-white font-mono">Reputation System</span>
                             </Link>
                         </div>
 
