@@ -90,6 +90,7 @@ const avatarUrl = computed(() => {
                     ? '7_8'
                     : '9_10';
 
+    console.log(rangeKey, conversionKey);
     // Access the avatar URL based on the range and conversion size, with fallbacks
     return avatarUrls[rangeKey]?.[conversionKey] || avatarUrls[rangeKey]?.original || avatarUrls.default || null;
 });
