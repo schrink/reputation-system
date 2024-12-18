@@ -510,7 +510,7 @@ class QuestController extends Controller
                 // Total points for this activity
                 $totalPoints = $previousPoints + $currentPoints;
 
-                $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 20000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
+                $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 10000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
                 $weightedScore = round($calculatedScore * $activity->weight, 8);
 
                 $logEntries[] = [
