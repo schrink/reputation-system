@@ -14,9 +14,12 @@
         <meta name="og:description" content="{{ $page['props']['meta']['description'] }}">
         <meta name="twitter:description" content="{{ $page['props']['meta']['description'] }}">
     @else
-        <meta name="description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
-        <meta name="og:description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
-        <meta name="twitter:description" content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
+        <meta name="description"
+              content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
+        <meta name="og:description"
+              content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
+        <meta name="twitter:description"
+              content="Build scalable dApps on a UTXO-based, EVM-compatible platform. Explore comprehensive docs, tools, APIs, and resources. Join the Apex Fusion developer community today.">
     @endif
 
     {{-- og image --}}
@@ -29,7 +32,8 @@
     @if(isset($page['props']['meta']['og:url']))
         <meta property="og:url" content="{{ $page['props']['meta']['og:url'] }}">
         <meta property="twitter:url" content="{{ $page['props']['meta']['og:url'] }}">
-        <meta property="twitter:domain" content="{{ parse_url($page['props']['meta']['og:url'], PHP_URL_HOST) ?? $page['props']['meta']['og:url'] }}">
+        <meta property="twitter:domain"
+              content="{{ parse_url($page['props']['meta']['og:url'], PHP_URL_HOST) ?? $page['props']['meta']['og:url'] }}">
     @endif
 
     {{-- preload title on server if 'title' passed as inertia prop. Otherwise, continue previous behavior --}}
@@ -51,18 +55,39 @@
         rel="stylesheet">
 
 
-     <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
-{{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
+    <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
+    {{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
     @inertiaHead
-{{--      <script src="{{ asset('js/video.min.js') }}"></script>--}}
-{{--    <script src="{{ asset('js/nuevo.min.js') }}"></script>--}}
+    {{--      <script src="{{ asset('js/video.min.js') }}"></script>--}}
+    {{--    <script src="{{ asset('js/nuevo.min.js') }}"></script>--}}
 </head>
-<body class="font-sans antialiased text-white {{ request()->routeIs('rep.badge') ? 'bg-transparent' : 'bg-[#1B1B1B]' }}">
-    @inertia
+<body
+    class="font-sans antialiased text-white {{ request()->routeIs('rep.badge') ? 'bg-transparent' : 'bg-[#1B1B1B]' }}">
+@inertia
 </body>
 @inertia
+<!-- Matomo -->
+<script>
+    var _paq = window._paq = window._paq || [];
+    /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+    _paq.push(["setDocumentTitle", document.domain + "/" + document.title]);
+    _paq.push(["setCookieDomain", "*.reputation.apexfusion.org"]);
+    _paq.push(['trackPageView']);
+    _paq.push(['enableLinkTracking']);
+    (function () {
+        var u = "https://apexfusion.matomo.cloud/";
+        _paq.push(['setTrackerUrl', u + 'matomo.php']);
+        _paq.push(['setSiteId', '1']);
+        var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+        g.async = true;
+        g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js';
+        s.parentNode.insertBefore(g, s);
+    })();
+</script>
+<!-- End Matomo Code -->
+
 </body>
 </html>
