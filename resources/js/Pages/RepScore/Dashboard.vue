@@ -1,6 +1,6 @@
 <script setup>
-import { computed, provide, ref, onMounted } from 'vue';
-import { Head, usePage } from '@inertiajs/vue3';
+import {computed, provide, ref, onMounted} from 'vue';
+import {Head, usePage} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import useCategoryColors from '@/Composables/useCategoryColors';
@@ -8,16 +8,16 @@ import 'shepherd.js/dist/css/shepherd.css';
 import Shepherd from 'shepherd.js';
 
 const tour = new Shepherd.Tour({
-  useModalOverlay: true,
-  defaultStepOptions: {
-    classes: 'shadow-md bg-purple-dark',
-    scrollTo: true
-  }
+    useModalOverlay: true,
+    defaultStepOptions: {
+        classes: 'shadow-md bg-purple-dark',
+        scrollTo: true
+    }
 });
 
 tour.addStep({
-  id: 'welcome1',
-  text: `<div class="prose">
+    id: 'welcome1',
+    text: `<div class="prose">
   <h2>Welcome!</h2>
   <p>This is your character, your virtual avatar on this adventure!</p>
   <ul>
@@ -29,37 +29,37 @@ tour.addStep({
     <strong>Pro tip:</strong> Want to switch categories to update your character? Head to Settings anytime.
   </p>
 </div>`,
-  attachTo: {
-    element: '.welcome1',
-    on: 'right'
-  },
-  buttons: [
-    {
-      text: 'Next',
-      action: tour.next
-    }
-  ]
+    attachTo: {
+        element: '.welcome1',
+        on: 'right'
+    },
+    buttons: [
+        {
+            text: 'Next',
+            action: tour.next
+        }
+    ]
 });
 
 tour.addStep({
-  id: 'welcome2',
-  text: `<div class="prose">
+    id: 'welcome2',
+    text: `<div class="prose">
   <h3>Your journey begins now!</h3>
   <p>
     Complete your first quest to earn reward points and start tracking your progress.
     Watch your progress bar come to life as you succeed!
   </p>
 </div>`,
-  attachTo: {
-    element: '.welcome2',
-    on: 'left'
-  },
-  buttons: [
-    {
-      text: 'Next',
-      action: tour.next
-    }
-  ]
+    attachTo: {
+        element: '.welcome2',
+        on: 'left'
+    },
+    buttons: [
+        {
+            text: 'Next',
+            action: tour.next
+        }
+    ]
 });
 
 
@@ -104,7 +104,7 @@ provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 const user = ref(page.props.user);
-const { getCategoryColors } = useCategoryColors();
+const {getCategoryColors} = useCategoryColors();
 
 const repScoreCategories = ref(page.props.repScoreCategories);
 
@@ -117,6 +117,7 @@ const preferredCategory = computed(() => {
 // Level calculation
 const level = computed(() => {
     const score = page.props.preferredCategoryScore;
+    console.log('preferredCategoryScore:' + score);
     if (score < 3) return 1;
     if (score < 5) return 2;
     if (score < 7) return 3;
@@ -150,23 +151,23 @@ onMounted(() => {
         />
 
         <div class="flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
-            <Leaderboard :topUsers="page.props.topUsers" />
-            <TopCharacters :topCharacters="page.props.topCharacters" />
+            <Leaderboard :topUsers="page.props.topUsers"/>
+            <TopCharacters :topCharacters="page.props.topCharacters"/>
         </div>
 
         <div class="flex font-secondary mt-10 border-[#353535] border relative">
-            <RecentActivities :recentActions="page.props.recentActions" />
-            <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount" />
+            <RecentActivities :recentActions="page.props.recentActions"/>
+            <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
         </div>
 
         <div class="flex font-secondary mt-10 space-x-4">
-            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory" />
-            <NewsSection :latestNews="page.props.latestNews" />
+            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>
+            <NewsSection :latestNews="page.props.latestNews"/>
         </div>
 
         <div class="flex font-secondary mt-10 border-[#353535] border relative">
-            <GuideSection :items="page.props.guideTVItems" />
-            <UsersByCountries :countriesData="page.props.formattedCountriesData" />
+            <GuideSection :items="page.props.guideTVItems"/>
+            <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
         </div>
     </rep-score-layout-full-menu>
 </template>
