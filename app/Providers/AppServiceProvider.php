@@ -4,8 +4,6 @@ namespace App\Providers;
 
 
 use Bugsnag\BugsnagLaravel\Facades\Bugsnag;
-use Bugsnag\Client;
-use Bugsnag\Handler;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,18 +23,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
 
-        $host = request() ? request()->getHost() : null;
-        $keys = config('services.bugsnag_api_keys');
-
-        $apiKey = $keys[$host] ?? 'BUGSNAG_API_KEY';
-        // Create a new Bugsnag client with the correct API key.
-        $client = Client::make($apiKey);
-
-        // Register the error handler using this new client.
-        Handler::register($client);
-
-        // Rebind the 'bugsnag' instance in the container to this new client.
-        $this->app->instance('bugsnag', $client);
+        Bugsnag::registerCallback(function ($report) {
+            if (request()) {
+                $domain = request()->getHost();
+                $report->setContext($domain);
+                $report->addMetaData(['domain' => ['host' => $domain]]);
+            }
+        });
 
         Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
             $event->extendSocialite('telegram', \SocialiteProviders\Telegram\Provider::class);
