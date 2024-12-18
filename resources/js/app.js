@@ -6,9 +6,6 @@ window.LIT_DEV_MODE = false;
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
 
-import VueMatomo from 'vue-matomo'
-
-
 window.global = window;
 import {Buffer} from 'buffer';
 
@@ -181,10 +178,6 @@ createInertiaApp({
                     },
                 },
             })
-            .use(VueMatomo, {
-                host: 'https://apexfusion.matomo.cloud/',
-                siteId: 1
-            })
 
         if (bugsnagVue) {
             bugsnagVue.installVueErrorHandler(app);
@@ -197,4 +190,3 @@ createInertiaApp({
     },
 });
 
-//window._paq.push(['trackPageView']);
