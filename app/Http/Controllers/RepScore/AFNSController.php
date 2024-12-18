@@ -71,6 +71,11 @@ class AFNSController extends Controller
         $domainName = $request->input('name');
         $user = Auth::user();
 
+        Log::info('Attempting to register domain', [
+            'user_id' => $user->id,
+            'domain_name' => $domainName,
+        ]);
+
         $response = Http::post(config('services.afns.base_url') . '/domains', [
             'domainName' => $domainName,
             'initValues' => [
@@ -86,8 +91,19 @@ class AFNSController extends Controller
             $user->afns = $domainName;
             $user->save();
 
+            Log::info('Domain registered successfully', [
+                'user_id' => $user->id,
+                'domain_name' => $domainName,
+            ]);
+
             return redirect()->route('rep.generateIdentity')->with('success', 'Domain registered successfully.');
         }
+
+        Log::error('Failed to register domain', [
+            'user_id' => $user->id,
+            'domain_name' => $domainName,
+            'response' => $response->body(),
+        ]);
 
         return back()->withErrors(['error' => 'Failed to register domain. Please try again later.']);
     }
