@@ -74,7 +74,9 @@
     var _paq = window._paq = window._paq || [];
     /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
     _paq.push(["setDocumentTitle", document.domain + "/" + document.title]);
-    _paq.push(["setCookieDomain", "*.reputation.apexfusion.org"]);
+    _paq.push(["setCookieDomain", "*.apexfusion.org"]);
+    _paq.push(["setDomains", ["*.reputation.apexfusion.org","*.developers.apexfusion.org"]]);
+    _paq.push(["enableCrossDomainLinking"]);
     _paq.push(['trackPageView']);
     _paq.push(['enableLinkTracking']);
     (function () {
