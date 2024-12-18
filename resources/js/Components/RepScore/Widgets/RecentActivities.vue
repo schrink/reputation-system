@@ -29,7 +29,7 @@ const {getCategoryColors} = useCategoryColors();
                 <span class="text-[#F5841F] col-span-3 flex items-center"
                       :style="{color: getCategoryColors(recentAction.preferredRole).color}">
             <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore" :size="30" class="mr-3"/>
-            <Link :href="`/profile/${recentAction.userId}`">{{ recentAction.userAfns }}.apex</Link>
+            <Link :href="`/profile/${recentAction.userAfns}`">{{ recentAction.userAfns }}.apex</Link>
                 </span>
                 <div class="col-span-4 text-white flex items-center ">
                 <span class="flex items-center mr-3" v-for="(point, idx) in recentAction.points"

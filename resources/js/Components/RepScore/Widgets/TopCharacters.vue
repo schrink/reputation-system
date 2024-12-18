@@ -18,7 +18,9 @@ const { getCategoryColors } = useCategoryColors();
             }">
                 <p v-if="ind < 1" class="absolute left-8 top-9">Top Characters</p>
 
+                <Link :href="`/profile/${topUser.afns}`">
                 <Avatar :category-id="topCharacter.categoryId" :score="topCharacter.scoreInCategory" :size="146" class="mb-4"/>
+                </Link>
 
                 <div class="w-8 h-8 top-[225px] left-1/2 transform -translate-x-1/2 rounded-full flex justify-center items-center absolute bg-[#F5841F] text-black font-mono">
                     {{ ind + 1 }}
