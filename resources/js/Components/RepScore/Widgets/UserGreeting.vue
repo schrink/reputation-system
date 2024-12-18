@@ -10,11 +10,14 @@ const props = defineProps({
     user: Object,
     preferredCategory: Object,
     preferredCategoryScore: Number,
+    level: Number,
     quests: Array,
     weeklyQuestsCompleted: Number,
     averageScore: Number,
     questsByDay: Array
 });
+
+
 </script>
 
 <template>
@@ -73,7 +76,7 @@ const props = defineProps({
                                        :color="preferredCategory.color"/>
                 <div v-else
                      class="h-[200px] m-6 border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
-                    <ProfileButton   :color="preferredCategory.color" link="/quests">Start some quests</ProfileButton>
+                    <ProfileButton :color="preferredCategory.color" link="/quests">Start some quests</ProfileButton>
                 </div>
             </div>
         </div>

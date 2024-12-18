@@ -255,7 +255,7 @@ function copyWalletAddress() {
         <div
             class="absolute flex justify-center left-[90px] top-[-90px] rounded-full w-[180px] h-[180px]  border border-1 border-[#524D4D]"
         >
-            <Avatar :categoryId="profile['preferredRole']" :size="180" :gradient="true"/>
+            <Avatar :categoryId="profile['preferredRole']" :size="180" :score="props.profileData.preferredCategoryScore" :gradient="true"/>
             <div
                 class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
                 :style="{
@@ -443,7 +443,7 @@ function copyWalletAddress() {
                 style="background-color: rgba(38, 38, 38 , 0.4)"
             >
                 <div class="absolute bottom-0 z-0">
-                    <Avatar :size="180" :category-id="profile['preferredRole']" :background="false"/>
+                    <Avatar :size="180" :category-id="profile['preferredRole']" :score="props.profileData.preferredCategoryScore" :background="false"/>
                 </div>
 
                 <div class="relative z-10 p-6 flex justify-end">

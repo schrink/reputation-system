@@ -114,6 +114,16 @@ const preferredCategory = computed(() => {
     return repScoreCategories.value.find(category => category.id === preferredRole);
 });
 
+// Level calculation
+const level = computed(() => {
+    const score = page.props.preferredCategoryScore;
+    console.log('preferredCategoryScore:' + score);
+    if (score < 3) return 1;
+    if (score < 5) return 2;
+    if (score < 7) return 3;
+    if (score < 9) return 4;
+    return 5;
+});
 
 onMounted(() => {
     const hasSeenTour = localStorage.getItem('hasSeenTour');
@@ -134,6 +144,7 @@ onMounted(() => {
             :user="user"
             :preferredCategory="preferredCategory"
             :preferredCategoryScore="page.props.preferredCategoryScore"
+            :level="level"
             :quests="page.props.allQuestsCompleted.data"
             :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
             :averageScore="page.props.averageScore"
