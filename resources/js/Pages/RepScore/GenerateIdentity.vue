@@ -371,7 +371,8 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
 
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" v-else
                                          xmlns="http://www.w3.org/2000/svg">
-                                        <circle cx="12" cy="12" r="12" fill="white"/>
+                                        <circle cx="12" cy="12" r="12" fill="#A1B3A0"/>
+                                        <rect x="6" y="11" width="12" height="2" rx="1" fill="#161616"/>
                                     </svg>
 
 
