@@ -559,7 +559,7 @@ function copyWalletAddress() {
         <div class="mt-8">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-white text-lg font-bold">Completed Quests</h2>
-                <Link href="/quests" class="text-[#F5841F] text-sm">See All</Link>
+                <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">See All</Link>
             </div>
             <div class="flex flex-col md:flex-row w-full space-y-5 md:space-y-0 md:space-x-4">
                 <div
