@@ -5,7 +5,7 @@ import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 import {ethers, getAddress} from 'ethers';
 import axios from 'axios';
 
-import { useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
+import {useAppKitProvider, useAppKitAccount} from "@reown/appkit/vue";
 
 const account = useAppKitAccount();
 
@@ -84,7 +84,7 @@ const toggleFaq = (index) => {
         faqs.forEach((faq, i) => {
             faq.expanded = i === index ? !faq.expanded : false;
         });
-    }, 100); // Adjust the debounce timeout if needed
+    }, 100);
 };
 const isConnected = ref(false);
 let provider = null;
@@ -361,13 +361,19 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
                                  @click="toggleFaq(index)">
                                 <h3 class="font-medium text-white">{{ faq.question }}</h3>
                                 <button class="text-white" @click="toggleFaq(index)">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" v-if="!faq.expanded"
                                          xmlns="http://www.w3.org/2000/svg">
                                         <circle cx="12" cy="12" r="12" fill="#A1B3A0"/>
                                         <path
                                             d="M6.81623 12.8162H11.1838V17.1838C11.1838 17.6277 11.5489 18 12 18C12.4511 18 12.8162 17.6277 12.8162 17.1838V12.8162H17.1838C17.6277 12.8162 18 12.4511 18 12C18 11.5489 17.6277 11.1838 17.1838 11.1838H12.8162V6.81623C12.8162 6.37232 12.4511 6 12 6C11.5489 6 11.1838 6.37232 11.1838 6.81623V11.1838H6.81623C6.37232 11.1838 6 11.5489 6 12C6 12.4511 6.37232 12.8162 6.81623 12.8162Z"
                                             fill="#161616"/>
                                     </svg>
+
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" v-else
+                                         xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="12" r="12" fill="white"/>
+                                    </svg>
+
 
                                 </button>
                             </div>
