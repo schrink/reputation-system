@@ -51,6 +51,7 @@ function submit() {
             <div class="flex justify-end">
                 <button
                     @click="submit"
+                    v-if="form.selectedCard"
                     :disabled="!form.selectedCard"
                     class="px-6 py-2 text-white bg-red-500 rounded-md shadow-md hover:bg-red-600 focus:outline-none focus:ring-0"
                     v-text="form.selectedCard ? 'Continue' : 'Skip'"
