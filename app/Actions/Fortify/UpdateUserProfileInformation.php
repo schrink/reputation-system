@@ -86,7 +86,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     {
         Validator::make($input, [
             'name' => [ 'string', 'max:255'],
-            'email' => [ 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email' => [ 'max:255', Rule::unique('users')->ignore($user->id)],
             'country' => ['nullable', 'string', 'max:255'],
             'show_on_profile_name' => ['boolean'],
             'show_on_profile_email' => ['boolean'],
