@@ -74,12 +74,18 @@ const faqs = reactive([
 
 const loading = ref(false);
 
-const toggleFaq = (index) => {
-    faqs.forEach((faq, i) => {
-        faq.expanded = i === index ? !faq.expanded : false;
-    });
-};
+let faqToggleTimeout = null;
 
+const toggleFaq = (index) => {
+    // Clear any pending toggles
+    if (faqToggleTimeout) clearTimeout(faqToggleTimeout);
+
+    faqToggleTimeout = setTimeout(() => {
+        faqs.forEach((faq, i) => {
+            faq.expanded = i === index ? !faq.expanded : false;
+        });
+    }, 100); // Adjust the debounce timeout if needed
+};
 const isConnected = ref(false);
 let provider = null;
 let signer = null;
