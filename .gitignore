@@ -23,4 +23,4 @@ yarn-error.log
 /ethereum-sender/node_modules/
 /qodana.yaml
 /package-lock.json
-/node-scripts/mvpw-utilities/
+/node-scripts/mvpw-utilities/node_modules
