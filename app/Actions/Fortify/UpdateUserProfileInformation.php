@@ -85,8 +85,8 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     public function updateRepScoreProfile(User $user, array $input): void
     {
         Validator::make($input, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'name' => [ 'string', 'max:255'],
+            'email' => [ 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'country' => ['nullable', 'string', 'max:255'],
             'show_on_profile_name' => ['boolean'],
             'show_on_profile_email' => ['boolean'],
