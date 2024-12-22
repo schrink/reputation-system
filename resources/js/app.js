@@ -108,7 +108,7 @@ const siweConfig = createSIWEConfig({
     signOut: async () => {
         console.log('Signing out');
         await axios.get('/logout/session');
-        window.location.href = '/app';
+        window.location.href = '/';
     },
 });
 

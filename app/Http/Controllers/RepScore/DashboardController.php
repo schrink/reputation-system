@@ -179,26 +179,55 @@ class DashboardController extends Controller
         $preferredRoleId = $user->profile['preferredRole'];
 
         // Retrieve four uncompleted quests for the user's preferred role
-        $uncompletedQuests = Quest::whereHas('questActivities', function ($query) use ($preferredRoleId) {
-            $query->where('reputation_score_category_id', $preferredRoleId);
-        })
+        $uncompletedQuests = Quest::select(
+            'quests.id as quest_id',
+            'quests.name as quest_name',
+            'quest_activity_quest.weight as points',
+            'quest_activity_quest.quest_activity_id',
+            'quest_activities.reputation_score_category_id'
+        )
+            ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
+            ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
+            ->whereHas('questActivities', function ($query) use ($preferredRoleId) {
+                $query->where('reputation_score_category_id', $preferredRoleId);
+            })
             ->whereDoesntHave('userCompletions', function ($query) use ($user) {
                 $query->where('user_id', $user->id)
                     ->whereNotNull('completed_at'); // Exclude completed quests
             })
-            ->take(4)
+            ->take(10) // Take more initially to allow for grouping
             ->get()
-            ->map(function ($quest) use ($user) {
+            ->groupBy(function ($quest) {
+                // Group by quest name and user preferred role for aggregation
+                return $quest->quest_name . '|' . $quest->reputation_score_category_id;
+            })
+            ->map(function ($groupedItems) {
+                // Take the first item as a base for other fields
+                $firstItem = $groupedItems->first();
+
+                // Fetch the quest to get the badge URL
+                $quest = Quest::find($firstItem->quest_id);
+                $badgeMedia = $quest->getFirstMedia('badge');
+                $stepsCount = $quest->steps()->count();
+
+                // Consolidate points and fetch associated category details
+                $pointsArray = $groupedItems->map(function ($item) {
+                    return [
+                        'points' => $item->points,
+                        'reputation_score_category_id' => $item->reputation_score_category_id
+                    ];
+                })->all();
+
                 return [
-                    'id' => $quest->id,
-                    'name' => $quest->name,
-                    'categoryId' => $quest->questActivities[0]->reputation_score_category_id,
-                    'description' => $quest->description,
-                    'badge' => $quest->getFirstMediaUrl('badge', 'small'), // Get badge URL
-                    'points' => $quest->questActivities->sum('pivot.weight'),
-                    'canAccess' => $quest->canAccess($user->id),
+                    'questId' => $firstItem->quest_id,
+                    'questName' => $firstItem->quest_name,
+                    'preferredRole' => $firstItem->reputation_score_category_id, // User's preferred role ID
+                    'points' => $pointsArray,
+                    'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
+                    'steps' => $stepsCount,
                 ];
-            });
+            })
+            ->values();
 
         $latestNews = Cache::remember('latest_news', 120, function () {
             $response = Http::get('https://thefusenews.com/api/public-news', [
@@ -223,7 +252,7 @@ class DashboardController extends Controller
             ];
         });
 
-         $guideTVItems = $this->getGuideTVItems();
+        $guideTVItems = $this->getGuideTVItems();
 
         return Inertia::render('RepScore/Dashboard', [
             'title' => 'Reputation System Dashboard',

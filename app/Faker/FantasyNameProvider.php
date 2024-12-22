@@ -35,8 +35,9 @@ class FantasyNameProvider extends Base
         'Vael', 'Velora', 'Zaran', 'Ignia', 'Noctis', 'Ryder', 'Sable', 'Ryker', 'Taron', 'Valda', 'Xyra',
         'Orionis', 'Cryos', 'Zenara', 'Vulcan', 'Tempest', 'Quorra', 'Axel', 'Kyros', 'Triton', 'Reaper',
         'Corvus', 'Thorne', 'Astrel', 'Myst', 'Solix', 'Stellar', 'Sirius', 'Falcon', 'Zerek', 'Calypso',
-        'Brion', 'Lyric', 'Freyja', 'Galen', 'Elion', 'Nox', 'Rune', 'Quorra', 'Kyra', 'Lyra', 'Vesperon', 'Kira',
-        'Vlad', 'Sava', 'Alex', 'Armando', 'Andrej', 'Gerasimos', 'Chuck', 'David', 'Nick', 'Filip', 'Tom', 'Rob'
+        'Brion', 'Lyric', 'Freyja', 'Galen', 'Ivor', 'Elion', 'Nox', 'Rune', 'Quorra', 'Kyra', 'Lyra', 'Vesperon', 'Kira',
+        'Vlad', 'Sava', 'Alex', 'Mando', 'Andrey', 'Gerasimos', 'Chuck', 'David', 'Nick', 'Philipo', 'Tom', 'Roberto', 'Masha',
+        'Zarre', 'Yvan'
     ];
 
     protected static $lastNames = [

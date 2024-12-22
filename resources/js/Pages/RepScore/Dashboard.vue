@@ -99,6 +99,7 @@ import QuestsSection from '@/Components/RepScore/Widgets/QuestsSection.vue';
 import NewsSection from '@/Components/RepScore/Widgets/NewsSection.vue';
 import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
 import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
+import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
 
 provide('backgroundImage', backgroundImage);
 
@@ -150,24 +151,32 @@ onMounted(() => {
             :questsByDay="page.props.questsByDay"
         />
 
+
+        <div class="flex font-secondary mt-10 space-x-4">
+            <GuideSection :items="page.props.guideTVItems"/>
+            <NewsSection :latestNews="page.props.latestNews"/>
+        </div>
+
+        <div class="flex font-secondary mt-10 space-x-4">
+            <UncompletedQuests :quests="page.props.uncompletedQuests"/>
+        </div>
+
+
+        <div class="flex font-secondary mt-10 border-[#353535] border relative">
+            <RecentActivities :recentActions="page.props.recentActions"/>
+        </div>
+
         <div class="flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
             <Leaderboard :topUsers="page.props.topUsers"/>
             <TopCharacters :topCharacters="page.props.topCharacters"/>
         </div>
 
+
         <div class="flex font-secondary mt-10 border-[#353535] border relative">
-            <RecentActivities :recentActions="page.props.recentActions"/>
             <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
-        </div>
-
-        <div class="flex font-secondary mt-10 space-x-4">
-            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>
-            <NewsSection :latestNews="page.props.latestNews"/>
-        </div>
-
-        <div class="flex font-secondary mt-10 border-[#353535] border relative">
-            <GuideSection :items="page.props.guideTVItems"/>
+            <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
             <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
         </div>
+
     </rep-score-layout-full-menu>
 </template>

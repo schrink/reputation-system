@@ -4,6 +4,8 @@ namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
@@ -23,8 +25,14 @@ class HomeController extends Controller
             'title' => 'Reputation System',
         ]);
     }
-    
-    public function landing(){
+
+    public function landing(Request $request){
+
+
+        if($request->has('re')) {
+            Cookie::queue('re', $request->get('re'), 60 * 24 * 30);
+        }
+
         $converter = new CommonMarkConverter();
 
         $repSysFAQ = RepSysFAQ::select('question', 'answer', 'sort_order')
@@ -47,7 +55,7 @@ class HomeController extends Controller
             ]
         ]);
     }
-    
+
     private function findAndParseMarkdown(String $path){
         if (File::exists($path)) {
             $markdownContent = File::get($path);
@@ -61,19 +69,19 @@ class HomeController extends Controller
         if ($html) return Inertia::render('TermsOfService', ['terms' => $html]);
         return abort('404');
     }
-    
+
     public function reputationPrivacyPolicy(){
         $html = $this->findAndParseMarkdown(resource_path('markdown/policy.reputation.md'));
         if ($html) return Inertia::render('PrivacyPolicy', ['policy' => $html]);
         return abort('404');
     }
-    
+
     public function developersTerms(){
         $html = $this->findAndParseMarkdown(resource_path('markdown/terms.md'));
         if ($html) return Inertia::render('TermsOfService', ['terms' => $html]);
         return abort('404');
     }
-    
+
     public function developersPrivacyPolicy(){
         $html = $this->findAndParseMarkdown(resource_path('markdown/policy.md'));
         if ($html) return Inertia::render('PrivacyPolicy', ['policy' => $html]);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 
+use App\Models\RegistrationLink;
 use Faker\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,6 +57,7 @@ class WalletLoginController extends Controller
         $request->session()->forget('siwe');
         return response()->json(['status' => true]);
     }
+
     public function createAccountPage()
     {
         return Inertia::render('RepScore/CreateAccount');
@@ -113,6 +115,15 @@ class WalletLoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $ref = Cookie::get('re');
+        if ($ref) {
+            $link = RegistrationLink::where('token', $ref)->firstOrFail();
+
+            if (!$link->isAvailable()) {
+                abort(403, 'Registration link is no longer valid.');
+            }
+        }
+
         $user = User::where('email', $request->input('email'))->first();
 
         if ($user && Hash::check($request->input('password'), $user->password)) {
@@ -148,6 +159,15 @@ class WalletLoginController extends Controller
             'wallet_address' => ['required', 'string', 'max:255'],
         ]);
 
+        $ref = Cookie::get('re');
+        if ($ref) {
+            $link = RegistrationLink::where('token', $ref)->firstOrFail();
+
+            if (!$link->isAvailable()) {
+                return redirect()->route('login')->with('error', 'Registration link is no longer valid.');
+            }
+        }
+
         $walletAddress = $request->input('wallet_address');
         $faker = Factory::create();
 
@@ -167,6 +187,7 @@ class WalletLoginController extends Controller
             $referrer = Referral::userByReferralCode($referralCode);
             $user->createReferralAccount($referrer->id);
         }
+
 
         Auth::login($user);
 
