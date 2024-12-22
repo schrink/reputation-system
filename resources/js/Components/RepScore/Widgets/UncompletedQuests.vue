@@ -1,6 +1,7 @@
 <script setup>
 import { usePage } from '@inertiajs/vue3';
 import useCategoryColors from '@/Composables/useCategoryColors';
+import Avatar from '@/Components/RepScore/Avatar.vue';
 
 const page = usePage();
 const props = defineProps({
