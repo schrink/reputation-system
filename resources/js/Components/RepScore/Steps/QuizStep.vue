@@ -90,7 +90,8 @@ import {usePage} from "@inertiajs/vue3";
 import axios from 'axios';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import useCategoryColors from '@/Composables/useCategoryColors';
-const { getCategoryColors } = useCategoryColors();
+
+const {getCategoryColors} = useCategoryColors();
 
 const backgroundImage = inject('backgroundImage', '')
 
@@ -99,7 +100,7 @@ const reputationScoreCategory = $page.props.reputationScoreCategory;
 
 const props = defineProps({
     step: Object,
-     isPreview: Boolean,
+    isPreview: Boolean,
 });
 
 const emit = defineEmits(['stepCompleted']);
@@ -138,12 +139,8 @@ const submitAllAnswers = async () => {
             step_id: props.step.step_id,
             answers: selectedAnswers.value,
         });
+        emit('stepCompleted'); // Emit to notify parent
 
-        if (response.data.is_correct) {
-            emit('stepCompleted'); // Emit to notify parent
-        } else {
-            alert('Some answers are incorrect. Please try again.');
-        }
     } catch (error) {
         console.error('Error submitting answers:', error);
     }

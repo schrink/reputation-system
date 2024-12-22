@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
+use App\Nova\Feedback;
 use App\Nova\RepSysFAQ;
 use App\Nova\TVItem;
 use App\Nova\Activity;
@@ -40,6 +41,7 @@ use Laravel\Nova\Menu\MenuItem;
 use Laravel\Nova\Menu\MenuSection;
 use Laravel\Nova\Nova;
 use Laravel\Nova\NovaApplicationServiceProvider;
+
 
 class NovaServiceProvider extends NovaApplicationServiceProvider
 {
@@ -134,6 +136,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                 MenuSection::make('Admin', [
                     MenuItem::resource(User::class),
                     MenuItem::link('Backups', 'backups'),
+                    MenuItem::resource(Feedback::class),
                     MenuItem::link('Roles', 'resources/roles'),
                     MenuItem::link('Permissions', 'resources/permissions')
                 ])->icon('adjustments')->collapsable()->canSee(function ($request) {
@@ -191,6 +194,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     {
         return [
             \Outl1ne\MenuBuilder\MenuBuilder::make(),
+
             (new \Sereny\NovaPermissions\NovaPermissions())->canSee(function ($request) {
                 return $request->user()->isSuperAdmin();
             }),

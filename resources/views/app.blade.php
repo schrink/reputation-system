@@ -57,6 +57,7 @@
 
     <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
     {{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
+    <script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
@@ -70,26 +71,29 @@
 </body>
 @inertia
 @if(env('APP_ENV') === 'production')
-<script>
-    var _paq = window._paq = window._paq || [];
-    /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
-    _paq.push(["setDocumentTitle", document.domain + "/" + document.title]);
-    _paq.push(["setCookieDomain", "*.apexfusion.org"]);
-    _paq.push(["setDomains", ["*.reputation.apexfusion.org","*.developers.apexfusion.org"]]);
-    _paq.push(["enableCrossDomainLinking"]);
-    _paq.push(['trackPageView']);
-    _paq.push(['enableLinkTracking']);
-    (function () {
-        var u = "https://apexfusion.matomo.cloud/";
-        _paq.push(['setTrackerUrl', u + 'matomo.php']);
-        _paq.push(['setSiteId', '1']);
-        var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
-        g.async = true;
-        g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js';
-        s.parentNode.insertBefore(g, s);
-    })();
-</script>
-@endif
+    <script>
+        var _paq = window._paq = window._paq || [];
+        /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+        _paq.push(["setDocumentTitle", document.domain + "/" + document.title]);
+        _paq.push(["setCookieDomain", "*.apexfusion.org"]);
+        _paq.push(["setDomains", ["*.reputation.apexfusion.org", "*.developers.apexfusion.org"]]);
+        _paq.push(["enableCrossDomainLinking"]);
+        _paq.push(['trackPageView']);
+        _paq.push(['enableLinkTracking']);
+        (function () {
+            var u = "https://apexfusion.matomo.cloud/";
+            _paq.push(['setTrackerUrl', u + 'matomo.php']);
+            _paq.push(['setSiteId', '1']);
+            var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+            g.async = true;
+            g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js';
+            s.parentNode.insertBefore(g, s);
+        })();
+    </script>
+    @endif
 
-</body>
+    @if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']))
+        @include('kustomer::kustomer')
+    @endif
+    </body>
 </html>

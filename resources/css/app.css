@@ -246,3 +246,10 @@ html {
 }
 
 .vjs-loading-spinner{display:none!important;}
+
+.kustomer-feedback-component {
+    z-index: 999999;
+}
+.kustomer-feedback-component .kustomer-popup .kustomer-container section.kustomer-feedbacks .kustomer-feedback p {
+    color: rgba(0, 0, 0, 0.88);
+}

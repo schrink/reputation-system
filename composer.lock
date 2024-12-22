@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1d275f51e94009dda553fd177976da04",
+    "content-hash": "68edd548cdd5af5e214b757eb2f10ea2",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -4977,6 +4977,113 @@
                 "source": "https://github.com/jmespath/jmespath.php/tree/2.8.0"
             },
             "time": "2024-09-04T18:46:31+00:00"
+        },
+        {
+            "name": "mydnic/laravel-kustomer",
+            "version": "v1.10.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mydnic/laravel-feedback-component.git",
+                "reference": "8813f3728156dae63f249a5c4fb593ff8b8e2e43"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mydnic/laravel-feedback-component/zipball/8813f3728156dae63f249a5c4fb593ff8b8e2e43",
+                "reference": "8813f3728156dae63f249a5c4fb593ff8b8e2e43",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/framework": "^7.0|^8.0|^9.0|^10.0|^11.0",
+                "php": ">=8.0"
+            },
+            "require-dev": {
+                "mockery/mockery": "^1.3",
+                "orchestra/testbench": "^3.7.8|^9.0",
+                "phpunit/phpunit": "^7.5|^10.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Mydnic\\Kustomer\\KustomerServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Mydnic\\Kustomer\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Clément Rigo",
+                    "email": "rigoclement@mydnic.be"
+                }
+            ],
+            "description": "Open Source Feedback Interface for Laravel",
+            "homepage": "https://github.com/mydnic/laravel-feedback-component",
+            "keywords": [
+                "customer",
+                "feedback",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/mydnic/laravel-feedback-component/issues",
+                "source": "https://github.com/mydnic/laravel-feedback-component/tree/v1.10.0"
+            },
+            "time": "2024-02-28T08:52:47+00:00"
+        },
+        {
+            "name": "mydnic/nova-kustomer",
+            "version": "v1.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mydnic/nova-kustomer.git",
+                "reference": "59831d7786904fd711a212f94e6a2922bd18e7a5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mydnic/nova-kustomer/zipball/59831d7786904fd711a212f94e6a2922bd18e7a5",
+                "reference": "59831d7786904fd711a212f94e6a2922bd18e7a5",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.1.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Mydnic\\NovaKustomer\\ToolServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Mydnic\\NovaKustomer\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Laravel Nova Kustomer Feedback Tool",
+            "keywords": [
+                "feedback",
+                "kustomer",
+                "laravel",
+                "mydnic",
+                "nova"
+            ],
+            "support": {
+                "issues": "https://github.com/mydnic/nova-kustomer/issues",
+                "source": "https://github.com/mydnic/nova-kustomer/tree/master"
+            },
+            "time": "2019-12-18T08:58:16+00:00"
         },
         {
             "name": "nesbot/carbon",

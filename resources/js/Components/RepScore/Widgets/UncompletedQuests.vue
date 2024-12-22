@@ -2,6 +2,7 @@
 import { usePage } from '@inertiajs/vue3';
 import useCategoryColors from '@/Composables/useCategoryColors';
 import Avatar from '@/Components/RepScore/Avatar.vue';
+import RepButton from "@/Components/RepButton.vue";
 
 const page = usePage();
 const props = defineProps({
@@ -60,6 +61,10 @@ const {getCategoryColors} = useCategoryColors();
                         <p class="text-white text-sm">
                             {{ quest.steps }} step<span v-if="quest.steps > 1"></span>
                         </p>
+                    </div>
+
+                    <div>
+                        <RepButton link="/quests" text="Start Quest" />
                     </div>
                 </div>
             </div>
