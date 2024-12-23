@@ -23,6 +23,7 @@ use Whitecube\NovaFlexibleContent\Layouts\Preset;
 class QuestStep extends Resource
 {
     use HasSortableRows;
+
     public static $model = \App\Models\QuestStep::class;
 
     public static $title = 'name';
@@ -97,6 +98,14 @@ class QuestStep extends Resource
 
 
             Flexible::make('Parameters', 'script_params')
+                ->menu('flexible-search-menu',
+                    [
+                        'selectLabel' => 'Press enter to select',
+                        // the property on the layout entry
+                        'label' => 'title',
+                        // 'top', 'bottom', 'auto'
+                        'openDirection' => 'top',
+                    ])
                 ->preset(new class extends Preset {
                     public function handle(Flexible $field)
                     {
@@ -200,14 +209,14 @@ class QuestStep extends Resource
                             Text::make('Action Name', 'action_name')
                                 ->rules('required', 'max:255')->fullWidth()->help('Will be on the button'),
                             Flexible::make('Parameters', 'parameters')
-                                        ->addLayout('Field', 'field', [
-                                            Text::make('Key')->fullWidth()
-                                                ->rules('required', 'max:255'),
-                                            Text::make('Value')
-                                                ->rules('required', 'max:255')->fullWidth(),
-                                        ])
-                                        ->fullWidth()
-                                        ->button('Add Parameter')
+                                ->addLayout('Field', 'field', [
+                                    Text::make('Key')->fullWidth()
+                                        ->rules('required', 'max:255'),
+                                    Text::make('Value')
+                                        ->rules('required', 'max:255')->fullWidth(),
+                                ])
+                                ->fullWidth()
+                                ->button('Add Parameter')
                         ]);
 
 
