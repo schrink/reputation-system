@@ -13,6 +13,7 @@ use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\Trix;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Resource;
 use Outl1ne\NovaSortable\Traits\HasSortableRows;
@@ -179,6 +180,11 @@ class QuestStep extends Resource
                             Textarea::make('Description')->rules('nullable')->fullWidth(),
                             Text::make('Video URL', 'video_url')
                                 ->rules('required', 'url')->fullWidth(),
+                        ]);
+
+
+                        $field->addLayout('Display Text', 'display_text', [
+                            Trix::make('Description')->rules('nullable')->fullWidth(),
                         ]);
 
                         $field->addLayout('Connect EVM Wallet', 'connect_evm_wallet', [

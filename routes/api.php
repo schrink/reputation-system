@@ -33,6 +33,7 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::post('/quests/connect-wallet', [QuestController::class, 'connectWallet']);
     Route::post('/quests/connect-eternl-wallet', [QuestController::class, 'connectEternlWallet']);
     Route::post('/quests/execute-action', [QuestController::class, 'executeAction']);
+    Route::post('/quests/display-text', [QuestController::class, 'displayText']);
     Route::post('/identity/verify-and-deploy', [IdentityController::class, 'verifyAndDeployContract']);
     Route::post('/identity/register-profile', [IdentityController::class, 'registerProfile']);
     Route::post('/identity/update-user', [IdentityController::class, 'updateUser']);

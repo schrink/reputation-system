@@ -279,6 +279,28 @@ class QuestController extends Controller
     }
 
 
+    public function displayText(Request $request)
+    {
+        $this->validatePreviewMode($request);
+
+        $request->validate([
+            'step_id' => 'required|integer',
+        ]);
+
+        $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
+        $stepCompletion->status = 'completed';
+        $stepCompletion->save();
+
+        // Check if the quest is completed
+        $this->checkIfQuestCompleted($request->input('step_id'), Auth::id());
+
+        return response()->json([
+            'status' => $stepCompletion->status,
+            'message' => 'Step status updated.',
+        ]);
+    }
+
+
     public function executeAction(Request $request)
     {
         $request->validate([

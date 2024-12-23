@@ -15,6 +15,7 @@ import LockedStep from "@/Components/RepScore/Steps/LockedStep.vue";
 import {differenceInHours} from 'date-fns';
 import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue";
 import WatchVideoStep from "@/Components/RepScore/Steps/WatchVideoStep.vue";
+import DisplayTextStep from "@/Components/RepScore/Steps/DisplayTextStep.vue";
 
 provide('backgroundImage', backgroundImage);
 
@@ -62,6 +63,8 @@ const currentStepComponent = computed(() => {
         return ExecuteActionStep;
     } else if (step.script_params[0]?.layout === 'watch_video') {
         return WatchVideoStep;
+    } else if (step.script_params[0]?.layout === 'display_text') {
+        return DisplayTextStep;
     } else {
         return InputStep;
     }
@@ -127,7 +130,8 @@ const goToNextStep = () => {
       borderColor: reputationScoreCategory.color,
     }">
             <div v-for="(quest, index) in quests" :key="index">
-                <RepQuestRow :quest="quest" :index="index" @openModal="openModal" :selected="selectedQuest?.id == quest.id"/>
+                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"
+                             :selected="selectedQuest?.id == quest.id"/>
             </div>
         </div>
 
