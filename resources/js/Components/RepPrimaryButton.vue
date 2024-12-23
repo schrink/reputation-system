@@ -1,6 +1,3 @@
-To remove the hover effect when the button is disabled, you can add a condition to check if the button is disabled before applying the hover effect. Here's the updated code:
-
-```vue
 <script setup>
 import { ref } from 'vue';
 
@@ -36,4 +33,3 @@ const isHovered = ref(false);
         <slot/>
     </button>
 </template>
-```
