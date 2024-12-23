@@ -49,8 +49,11 @@ class ProcessNexusFaucetRequest implements ShouldQueue
                 'originChain' => 'prime',
                 'destinationAddress' => $address,
                 'amount' => $amount,
-                'senderAddress' => $paymentAddress
+                'senderAddress' => $paymentAddress,
+                "utxoCacheKey" => "daa48807-1be3-4839-b558-c719992cba2a"
             ];
+
+
 
             // Send POST request to external API
             $response = Http::post('https://web-api-bridge.ethernal.tech/transaction/createCardano', $payload);
