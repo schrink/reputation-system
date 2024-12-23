@@ -65,7 +65,7 @@ const {getCategoryColors} = useCategoryColors();
                 </div>
 
                 <div class="">
-                    <RepButton link="/quests" text="Start Quest" borderRadius="0.2rem" class="w-full" :color="getCategoryColors(quest.points[0].reputation_score_category_id).color"/>
+                    <RepButton :link="`/quests/${quest.questId}`" text="Start Quest" borderRadius="0.2rem" class="w-full" :color="getCategoryColors(quest.points[0].reputation_score_category_id).color"/>
                 </div>
 
             </div>
