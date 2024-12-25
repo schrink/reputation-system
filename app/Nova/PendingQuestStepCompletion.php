@@ -2,7 +2,9 @@
 
 namespace App\Nova;
 
+use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\ID;
+use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\KeyValue;
 use Laravel\Nova\Fields\DateTime;
@@ -32,12 +34,12 @@ class PendingQuestStepCompletion extends Resource
         return [
             ID::make()->sortable(),
 
-            Text::make('Quest Step ID', 'quest_step_id')
-                ->sortable(),
-            Text::make('Quest Completion ID', 'quest_completion_id')
-                ->sortable(),
-            Text::make('User ID', 'user_id')
-                ->sortable(),
+            BelongsTo::make('Quest Step', 'questStep', QuestStep::class)
+                ->displayUsing(function ($questStep) {
+                    return $questStep ? $questStep->name : 'N/A';
+                }),
+
+            BelongsTo::make('User'),
 
             // Use KeyValue for JSON field
             KeyValue::make('Proofs', 'proofs')
@@ -46,10 +48,25 @@ class PendingQuestStepCompletion extends Resource
                 ->valueLabel('Value') // Label for the value column
                 ->sortable()
                 ->resolveUsing(function ($value) {
-                    return json_decode($value, true); // Decode JSON for display
-                }),
+                    $decoded = json_decode($value, true);
+                    return array_map(function ($item) {
+                        if (filter_var($item, FILTER_VALIDATE_URL)) {
+                            return '<a href="' . $item . '" target="_blank">' . $item . '</a>';
+                        }
+                        return $item;
+                    }, $decoded);
+                })
+                ->asHtml(),
 
-            Text::make('Status'),
+            Select::make('Status')
+                ->options([
+                    'not_started' => 'Not Started',
+                    'pending' => 'Pending',
+                    'completed' => 'Completed',
+                    'rejected' => 'Rejected',
+                ])
+                ->rules('required')
+                ->displayUsingLabels(),
             DateTime::make('Locked At'),
             DateTime::make('Created At'),
             DateTime::make('Updated At'),

@@ -8,6 +8,7 @@ use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\BelongsTo;
+use Laravel\Nova\Fields\KeyValue;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
@@ -37,7 +38,7 @@ class QuestStepCompletion extends Resource
 
             // Display Quest related to the Quest Step
             Text::make('Quest', 'quest_title')
-            ->hideWhenCreating()->hideWhenUpdating(),
+                ->hideWhenCreating()->hideWhenUpdating(),
 
             BelongsTo::make('User'),
 
@@ -53,7 +54,21 @@ class QuestStepCompletion extends Resource
 
             DateTime::make('Locked At')->nullable(),
 
-            Code::make('Proofs')->readonly()->json(),
+            KeyValue::make('Proofs', 'proofs')
+                ->rules('json') // Ensures valid JSON format
+                ->keyLabel('Key') // Label for the key column
+                ->valueLabel('Value') // Label for the value column
+                ->sortable()
+                ->resolveUsing(function ($value) {
+                    $decoded = json_decode($value, true);
+                    return array_map(function ($item) {
+                        if (filter_var($item, FILTER_VALIDATE_URL)) {
+                            return '<a href="' . $item . '" target="_blank">' . $item . '</a>';
+                        }
+                        return $item;
+                    }, $decoded);
+                })
+                ->asHtml(),
 
 
         ];
