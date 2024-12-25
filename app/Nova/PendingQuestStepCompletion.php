@@ -2,6 +2,7 @@
 
 namespace App\Nova;
 
+use App\Nova\Actions\VerifyStep;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Select;
@@ -70,7 +71,7 @@ class PendingQuestStepCompletion extends Resource
     public function actions(NovaRequest $request)
     {
         return [
-            new \App\Nova\Actions\VerifyStep,
+            VerifyStep::make()->showOnTableRow(),
         ];
     }
 }

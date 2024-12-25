@@ -92,7 +92,7 @@
     </script>
     @endif
 
-    @if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']))
+    @if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']) && !Str::endsWith(request()->getPathInfo(), 'fetch-svg'))
         @include('kustomer::kustomer')
     @endif
     </body>
