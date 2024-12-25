@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
 use App\Nova\Feedback;
+use App\Nova\PendingQuestStepCompletion;
 use App\Nova\RepSysFAQ;
 use App\Nova\TVItem;
 use App\Nova\Activity;
@@ -94,6 +95,8 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                 }),
 
                 MenuSection::make('Rep System', [
+
+                    MenuItem::resource(PendingQuestStepCompletion::class),
                     MenuItem::resource(ReputationScoreCategory::class),
                     MenuItem::resource(QuestActivity::class),
                     MenuItem::resource(Quest::class),
