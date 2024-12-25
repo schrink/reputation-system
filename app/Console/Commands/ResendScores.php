@@ -43,7 +43,6 @@ class ResendScores extends Command
             });
 
 
-
         // Now each $logs element is just one QuestActivityLog (the largest score)
         foreach ($logs as $log) {
             // You can safely do $log->user_id, $log->score, etc.
@@ -61,16 +60,17 @@ class ResendScores extends Command
 
             try {
 
-            $response = Http::withHeaders([
-                'X-API-KEY' => env('MVPW_API_KEY'),
-                'Content-Type' => 'application/json',
-            ])->post(config('services.mvp.base_url') . '/score', ['scores' => $apiData]);
+                $response = Http::withHeaders([
+                    'X-API-KEY' => env('MVPW_API_KEY'),
+                    'Content-Type' => 'application/json',
+                ])->post(config('services.mvp.base_url') . '/score', ['scores' => $apiData]);
 
-            if ($response->successful()) {
-                Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
-            } else {
-                Log::error('Failed to post score to MVP API', ['response' => $response->body()]);
-            }
+                if ($response->successful()) {
+                    Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
+                } else {
+                    Log::error('Failed to post score to MVP API', ['response' => $response->body()]);
+                    Log::info('Data', ['data' => $apiData]);
+                }
             } catch (\Exception $e) {
                 Log::error('Error posting score to MVP API', ['error' => $e->getMessage()]);
             }
