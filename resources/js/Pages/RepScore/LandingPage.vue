@@ -38,6 +38,10 @@ onMounted(() => {
         isMobile.value = true
     }
 
+    if(/Mobi|Android/i.test(navigator.userAgent)) {
+        isMobile.value = true
+    }
+
     // swiper element
     const stepsSliderEl = document.querySelector('swiper-container');
     const rolesSliderEl = document.querySelector('#role-slider-container');
