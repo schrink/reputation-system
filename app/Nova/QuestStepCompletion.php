@@ -59,7 +59,9 @@ class QuestStepCompletion extends Resource
                 ->keyLabel('Key') // Label for the key column
                 ->valueLabel('Value') // Label for the value column
                 ->sortable()
-            ,
+                ->resolveUsing(function ($value) {
+                    return json_decode($value, true); // Decode JSON for display
+                }),
 
 
 

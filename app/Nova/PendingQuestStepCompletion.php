@@ -46,7 +46,10 @@ class PendingQuestStepCompletion extends Resource
                 ->rules('json') // Ensures valid JSON format
                 ->keyLabel('Key') // Label for the key column
                 ->valueLabel('Value') // Label for the value column
-                ->sortable(),
+                ->sortable()
+                ->resolveUsing(function ($value) {
+                    return json_decode($value, true); // Decode JSON for display
+                }),
 
             Select::make('Status')
                 ->options([
