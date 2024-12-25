@@ -84,7 +84,7 @@ class QuestController extends Controller
 
         // Ensure all necessary relationships are loaded
         $quest->load([
-             'steps' => function ($query) {
+            'steps' => function ($query) {
                 $query->orderBy('sort_order', 'asc');
             },
             'steps.stepCompletions' => function ($query) {
@@ -194,7 +194,6 @@ class QuestController extends Controller
         $this->validatePreviewMode($request);
 
         $request->validate([
-            'script_path' => 'required|string',
             'step_id' => 'required|integer',
             'inputs' => 'required|array',
         ]);
@@ -203,13 +202,12 @@ class QuestController extends Controller
         $step = QuestStep::findOrFail($request->input('step_id'));
         $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
 
-        // Call the external method to handle verification
-        $result = $this->handleVerification($request);
-
         // Update the stepCompletion status based on the result
         if ($step->validation_type === 'manual') {
             $stepCompletion->status = 'pending';
         } else {
+            // Call the external method to handle verification
+            $result = $this->handleVerification($request);
             $stepCompletion->status = $result ? 'completed' : 'not_started'; //TODO: Promeni na rejected ili nesto slicno
         }
 
