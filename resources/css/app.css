@@ -245,7 +245,7 @@ html {
     background-color: #F25041 !important;
 }
 
-
+.vjs-loading-spinner{visibility:hidden!important;}
 
 .kustomer-feedback-component {
     z-index: 999999;
