@@ -489,7 +489,7 @@ class QuestController extends Controller
         return $correctAnswers;
     }
 
-    private function checkIfQuestCompleted($questStepId, $userId)
+    public function checkIfQuestCompleted($questStepId, $userId)
     {
         $questStep = QuestStep::find($questStepId);
         $quest = $questStep->quest;

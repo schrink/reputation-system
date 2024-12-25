@@ -49,7 +49,8 @@ class PendingQuestStepCompletion extends Resource
                 ->sortable()
                 ->resolveUsing(function ($value) {
                     return json_decode($value, true); // Decode JSON for display
-                }),
+                })->readonly(),
+
 
             Select::make('Status')
                 ->options([
@@ -63,6 +64,13 @@ class PendingQuestStepCompletion extends Resource
             DateTime::make('Locked At'),
             DateTime::make('Created At'),
             DateTime::make('Updated At'),
+        ];
+    }
+
+    public function actions(NovaRequest $request)
+    {
+        return [
+            new \App\Nova\Actions\VerifyStep,
         ];
     }
 }
