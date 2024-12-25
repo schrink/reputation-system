@@ -36,7 +36,7 @@ class FantasyNameProvider extends Base
         'Orionis', 'Cryos', 'Zenara', 'Vulcan', 'Tempest', 'Quorra', 'Axel', 'Kyros', 'Triton', 'Reaper',
         'Corvus', 'Thorne', 'Astrel', 'Myst', 'Solix', 'Stellar', 'Sirius', 'Falcon', 'Zerek', 'Calypso',
         'Brion', 'Lyric', 'Freyja', 'Galen', 'Ivor', 'Elion', 'Nox', 'Rune', 'Quorra', 'Kyra', 'Lyra', 'Vesperon', 'Kira',
-        'Vlad', 'Sava', 'Alex', 'Mando', 'Andrey', 'Gerasimos', 'Chuck', 'David', 'Nick', 'Philipo', 'Tom', 'Roberto', 'Masha',
+        'Vlad', 'Sava', 'Djo', 'Alex', 'Mando', 'Andrey', 'Gerasimos', 'Chuck', 'David', 'Nick', 'Philipo', 'Tom', 'Roberto', 'Masha',
         'Zarre', 'Yvan'
     ];
 
