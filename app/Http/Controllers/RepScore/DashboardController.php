@@ -197,10 +197,7 @@ class DashboardController extends Controller
             })
             ->take(10) // Take more initially to allow for grouping
             ->get()
-            ->groupBy(function ($quest) {
-                // Group by quest name and user preferred role for aggregation
-                return $quest->quest_name . '|' . $quest->reputation_score_category_id;
-            })
+            ->groupBy('quest_id') // Group by quest ID to ensure uniqueness
             ->map(function ($groupedItems) {
                 // Take the first item as a base for other fields
                 $firstItem = $groupedItems->first();
