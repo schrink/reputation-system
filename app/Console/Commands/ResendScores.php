@@ -42,40 +42,39 @@ class ResendScores extends Command
                 return $group->sortByDesc('score')->first();
             });
 
+        $allScores = [];
 
-        // Now each $logs element is just one QuestActivityLog (the largest score)
         foreach ($logs as $log) {
-            // You can safely do $log->user_id, $log->score, etc.
             $walletAddress = User::find($log->user_id)->wallet_address;
             $activityIdentifier = QuestActivity::find($log->activity_id)->identifier;
 
-
-            // Build API payload and mark sent_to_api_at
-            $apiData = [
+            $allScores[] = [
                 'walletAddress' => $walletAddress,
                 'activityId' => $activityIdentifier,
-                'score' => $log->score,
+                'score' => (float)$log->score,
             ];
+
+            // Mark that record as sent
             $log->update(['sent_to_api_at' => now()]);
+        }
 
-            try {
+// Now send them all in one POST request
+        try {
+            $response = Http::withHeaders([
+                'X-API-KEY' => env('MVPW_API_KEY'),
+                'Content-Type' => 'application/json',
+            ])->post(
+                config('services.mvp.base_url') . '/score',
+                ['scores' => $allScores]
+            );
 
-                $response = Http::withHeaders([
-                    'X-API-KEY' => env('MVPW_API_KEY'),
-                    'Content-Type' => 'application/json',
-                ])->post(config('services.mvp.base_url') . '/score', ['scores' => $apiData]);
-
-                if ($response->successful()) {
-                    Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
-                } else {
-                    Log::error('Failed to post score to MVP API', ['response' => $response->body()]);
-                    Log::info('Data', ['data' => $apiData]);
-                }
-            } catch (\Exception $e) {
-                Log::error('Error posting score to MVP API', ['error' => $e->getMessage()]);
+            if ($response->successful()) {
+                Log::info('Successfully posted scores to MVP API', ['data' => $allScores]);
+            } else {
+                Log::error('Failed to post scores to MVP API', ['response' => $response->body()]);
             }
-
-            sleep(1); // Sleep for 1 second to avoid rate limiting
+        } catch (\Exception $e) {
+            Log::error('Error posting scores to MVP API', ['error' => $e->getMessage()]);
         }
 
 
