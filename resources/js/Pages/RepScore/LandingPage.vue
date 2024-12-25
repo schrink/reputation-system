@@ -34,7 +34,7 @@ const isMobile = ref(false)
 
 onMounted(() => {
 
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 1200) {
         isMobile.value = true
     }
 
