@@ -28,8 +28,17 @@ onMounted(() => {
   if (!player) {
     player = videojs('main-video', {}, function () {
       this.src({ type: 'video/youtube', src: currentVideo.value });
-      this.ready(() => {
+
+      this.on('ready', () => {
         this.play();
+      });
+
+      // Ensure poster is hidden when the video starts playing
+      this.on('play', () => {
+        const videoElement = document.querySelector('#main-video');
+        if (videoElement) {
+          videoElement.removeAttribute('poster');
+        }
       });
     });
   }
@@ -68,6 +77,7 @@ onBeforeUnmount(() => {
           preload="auto"
           width="500"
           height="280"
+          poster=""
         ></video>
       </div>
 
