@@ -159,7 +159,7 @@ class WalletLoginController extends Controller
         $user = User::where('wallet_address', $walletAddress)->first();
         $re = Cookie::get('re');
 
-        $reAllowed = RegistrationLink::where('token', $re)->where('uses', '<=', 'max_uses')->first();
+        $reAllowed = RegistrationLink::where('token', $re)->first();
 
         return response()->json(['exists' => $user !== null, 'registrationAllowed' => $reAllowed ? true : false]);
     }
