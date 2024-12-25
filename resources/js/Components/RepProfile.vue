@@ -591,7 +591,7 @@ function copyWalletAddress() {
                                 Completed
                             </div>
                         </div>
-                        <h3 class="text-white text-2xl font-semibold">{{ quest.questName }}</h3>
+                        <h3 class="text-white text-2xl font-semibold min-h-32">{{ quest.questName }}</h3>
                     </div>
                     <div
                         class="flex items-center justify-between mb-8 p-3 rounded text-sm"
