@@ -64,6 +64,7 @@ class IdentityController extends Controller
             return response()->json(['success' => false, 'error' => 'Missing required fields'], 400);
         }
 
+        Log::info('Verifying and deploying contract', ['message' => $message, 'signature' => $signature, 'user' => $user]);
         // Step 1: Call the external API to verify the signature
         $verificationResponse = Http::post(env('REPSCORE_API_SERVICES') . '/signatures/verify-signature', [
             'message' => $message,
@@ -71,15 +72,20 @@ class IdentityController extends Controller
             'user' => $user,
         ]);
 
+        Log::info('Verification response', ['response' => $verificationResponse->json()]);
         if (!$verificationResponse->successful() || !$verificationResponse->json()['success']) {
             return response()->json(['success' => false, 'message' => 'Invalid signature'], 400);
         }
+
+        Log::info('Signature verified successfully.');
 
         // Step 2: Call Node.js API to deploy the contract
         $deployResponse = Http::post(env('REPSCORE_API_SERVICES') . '/contracts/identity-contract-deploy', [
             'userAddress' => $user,
             'initTreeRoot' => $message
         ]);
+
+        Log::info('Contract deployment response', ['response' => $deployResponse->json()]);
 
         if ($deployResponse->successful() && $deployResponse->json()['success']) {
             $contractAddress = $deployResponse->json()['contractAddress'];
