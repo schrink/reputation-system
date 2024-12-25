@@ -41,6 +41,8 @@ class WalletLoginController extends Controller
                 Auth::login($user);
                 return response()->json(['status' => true, 'is_new_user' => false]);
             } else {
+
+
                 // Prompt user to link existing account or create a new one
                 return response()->json(['status' => true, 'is_new_user' => true]);
             }
@@ -130,6 +132,12 @@ class WalletLoginController extends Controller
             $user->wallet_address = $request->input('wallet_address');
             $user->save();
 
+            $ref = Cookie::get('re');
+            if ($ref) {
+                $link = RegistrationLink::where('token', $ref)->firstOrFail();
+                $link->uses++;
+                $link->save();
+            }
             $referralCode = Cookie::get(config('referral.cookie_name'));
             if ($referralCode) {
                 $referrer = Referral::userByReferralCode($referralCode);
@@ -149,8 +157,11 @@ class WalletLoginController extends Controller
         $walletAddress = $request->query('walletAddress');
 
         $user = User::where('wallet_address', $walletAddress)->first();
+        $re = Cookie::get('re');
 
-        return response()->json(['exists' => $user !== null]);
+        $reAllowed = RegistrationLink::where('token', $re)->first();
+
+        return response()->json(['exists' => $user !== null, 'registrationAllowed' => $reAllowed->isAvailable()]);
     }
 
     public function createAccount(Request $request)
@@ -181,6 +192,11 @@ class WalletLoginController extends Controller
             'email_verified_at' => now(),
 
         ]);
+
+        if ($ref) {
+            $link->uses++;
+            $link->save();
+        }
 
         $referralCode = Cookie::get(config('referral.cookie_name'));
         if ($referralCode) {

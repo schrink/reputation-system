@@ -195,12 +195,7 @@ const howItWorksSteps = [
                  If mobile => hidden.
             -->
             <li v-if="userSignupReady && !isMobile" >
-              <a
-                class="p-2 ml-2 inline-block text-white rounded-md border border-rep_primary hover:bg-rep_primary hover:saturate-150 transition-colors"
-                :href="startBuildingLink"
-              >
-                Sign Up
-              </a>
+               <appkit-connect-button label="Sign Up"/>
             </li>
 
             <!-- If userSignupReady is NOT true => show Apex Fusion link -->
@@ -270,12 +265,7 @@ const howItWorksSteps = [
                   v-if="userSignupReady"
                   class="md:block flex justify-center translate-y-[-140%] md:translate-y-0 px-4 sm:px-6 lg:px-8"
                 >
-                  <a
-                    :href="startBuildingLink"
-                    class="px-8 py-[13px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
-                  >
-                    Start Building Your Reputation
-                  </a>
+                   <appkit-connect-button label="START BUILDING YOUR REPUTATION"/>
                 </div>
               </template>
             </div>
@@ -324,14 +314,10 @@ const howItWorksSteps = [
                 </ul>
               </div>
               <div class="text-center lg:text-left px-4 md:px-0">
-                <a
-                  v-if="userSignupReady && !isMobile"
-                  :href="startBuildingLink"
-                  class="px-8 py-[13px] mt-[40px] bg-rep_primary text-white text-lg
-                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
-                >
-                  Start Building Your Reputation
-                </a>
+
+
+                  <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
+                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
               </div>
             </div>
           </div>
@@ -400,13 +386,9 @@ const howItWorksSteps = [
         </swiper-container>
 
         <div class="text-center">
-          <a
-            v-if="userSignupReady && !isMobile"
-            :href="startBuildingLink"
-            class="px-8 py-[13px] mt-[64px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block"
-          >
-            Start Building Your Reputation
-          </a>
+
+                  <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
+                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
         </div>
       </div>
     </section>
@@ -764,15 +746,9 @@ const howItWorksSteps = [
               </p>
 
               <!-- desktop button -->
-              <a
-                v-if="userSignupReady && !isMobile"
-                :href="startBuildingLink"
-                class="px-8 py-[13px] mt-[40px] bg-rep_primary text-white text-lg
-                       rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase
-                       hidden lg:inline-block"
-              >
-                Start Building Your Reputation
-              </a>
+
+                  <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
+                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
             </div>
           </div>
           <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">

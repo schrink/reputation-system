@@ -20,6 +20,7 @@ const {
 // States
 const walletConnected = ref(false);
 const accountExists = ref(false);
+const registrationAllowed = ref(false);
 const showAccountLinkForm = ref(false);
 const creatingNewAccount = ref(false);
 const email = ref('');
@@ -32,9 +33,10 @@ watch(
         walletConnected.value = newAddress !== null;
         if (walletConnected.value) {
             // Check if the wallet is already associated with an account
-            checkAccountExists(newAddress).then((exists) => {
-                accountExists.value = exists;
-                if (!exists) {
+            checkAccountExists(newAddress).then((resp) => {
+                accountExists.value = resp.exists;
+                registrationAllowed.value = resp.registrationAllowed;
+                if (!resp.exists) {
                     // Prompt user to either link an existing account or create a new one
                     showAccountLinkForm.value = false;
                     creatingNewAccount.value = false;
@@ -91,6 +93,11 @@ const createNewAccount = async () => {
         errorMessage.value = error.message;
     }
 };
+
+const goBackHome = () => {
+    emit('account-linked');
+    window.location.href = '/';
+};
 </script>
 
 <template>
@@ -101,7 +108,8 @@ const createNewAccount = async () => {
         walletConnected &&
         !accountExists &&
         !showAccountLinkForm &&
-        !creatingNewAccount
+        !creatingNewAccount &&
+        registrationAllowed
       "
         >
             <!-- Title -->
@@ -190,6 +198,21 @@ const createNewAccount = async () => {
             </p>
             <div class="flex justify-end">
                 <RepPrimaryButton @click="createNewAccount">Proceed</RepPrimaryButton>
+            </div>
+            <div v-if="errorMessage">
+                <p>{{ errorMessage }}</p>
+            </div>
+        </div>
+
+        <div v-if="!registrationAllowed" class="space-y-4">
+            <h2 class="text-2xl font-semibold mb-4 ">Beta registration is full. Try again in few days.</h2>
+            <p>
+                Our beta is now temporary closed for new registrations as we are unrolling it in waves. But the excitement is just beginning! We're going to open the floodgate again, and new registrations will open very soon.
+            </p>
+
+            <p>Follow Apex Fusion channels to stay in the loop and check again!</p>
+            <div class="flex justify-end">
+                <RepPrimaryButton @click="goBackHome">Go Home</RepPrimaryButton>
             </div>
             <div v-if="errorMessage">
                 <p>{{ errorMessage }}</p>

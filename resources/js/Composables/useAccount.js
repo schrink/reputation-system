@@ -32,7 +32,7 @@ export function useAccount() {
       const response = await axios.get(
         `/account-exists?walletAddress=${walletAddress}`
       );
-      return response.data.exists;
+      return response.data;
     } catch (error) {
       console.error('Failed to check account existence:', error);
       return false;

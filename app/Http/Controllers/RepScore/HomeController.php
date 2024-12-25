@@ -30,7 +30,7 @@ class HomeController extends Controller
 
 
         if($request->has('re')) {
-            Cookie::queue('re', $request->get('re'), 60 * 24 * 30);
+            Cookie::queue('re', $request->get('re'), 60 * 24 * 30, null, null, false, false);
         }
 
         $converter = new CommonMarkConverter();
