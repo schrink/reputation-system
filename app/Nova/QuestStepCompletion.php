@@ -67,8 +67,8 @@ class QuestStepCompletion extends Resource
                         }
                         return $item;
                     }, $decoded);
-                })
-                ->asHtml(),
+                }),
+
 
 
         ];

@@ -55,8 +55,7 @@ class PendingQuestStepCompletion extends Resource
                         }
                         return $item;
                     }, $decoded);
-                })
-                ->asHtml(),
+                }),
 
             Select::make('Status')
                 ->options([
