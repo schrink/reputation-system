@@ -514,7 +514,7 @@ class QuestController extends Controller
                 $stepCompletion->save();
             }
 
-            $walletAddress = Auth::user()->wallet_address;
+            $walletAddress = User::find($userId)->wallet_address;
 
             $logEntries = [];
             $activityScores = [];
