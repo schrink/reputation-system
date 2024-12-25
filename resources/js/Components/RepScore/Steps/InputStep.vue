@@ -132,7 +132,7 @@ const submitAllData = async () => {
             inputs: formData.value
         });
 
-        if (response.data.status === 'completed') {
+        if (response.data.status === 'completed' || response.data.status === 'pending') {
             emit('stepCompleted'); // Emit to notify parent
         } else {
             alert('Step was rejected.');
