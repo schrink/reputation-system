@@ -161,7 +161,7 @@ class WalletLoginController extends Controller
 
         $reAllowed = RegistrationLink::where('token', $re)->first();
 
-        return response()->json(['exists' => $user !== null, 'registrationAllowed' => $reAllowed ? true : false]);
+        return response()->json(['exists' => $user !== null, 'registrationAllowed' => true]);
     }
 
     public function createAccount(Request $request)

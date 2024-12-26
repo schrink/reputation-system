@@ -37,7 +37,7 @@ class FantasyNameProvider extends Base
         'Corvus', 'Thorne', 'Astrel', 'Myst', 'Solix', 'Stellar', 'Sirius', 'Falcon', 'Zerek', 'Calypso',
         'Brion', 'Lyric', 'Freyja', 'Galen', 'Ivor', 'Elion', 'Nox', 'Rune', 'Quorra', 'Kyra', 'Lyra', 'Vesperon', 'Kira',
         'Vlad', 'Sava', 'Djo', 'Alex', 'Mando', 'Andrey', 'Gerasimos', 'Chuck', 'David', 'Nick', 'Philipo', 'Tom', 'Roberto', 'Masha',
-        'Zarre', 'Yvan'
+        'Zarre', 'Yvan', 'Lazarux'
     ];
 
     protected static $lastNames = [
