@@ -79,6 +79,8 @@ class QuestStep extends Resource
                     // Hardcoded options
                     $hardcodedOptions = [
                         'developer_portal_account' => 'DevPortal Account',
+                        'streak_verification' => 'Streak Verification',
+                        'referral_verification' => 'Referral Verification',
 //                        'dev_portal_email_verification' => 'DevPortal Email Verification',
                     ];
 
@@ -136,6 +138,7 @@ class QuestStep extends Resource
                                             Select::make('Type')->options([
                                                 'text' => 'Text',
                                                 'textarea' => 'Textarea',
+                                                'hidden' => 'Hidden',
                                                 'file' => 'File',
                                                 'image' => 'Image',
                                                 'email' => 'Email',

@@ -310,7 +310,6 @@ class QuestController extends Controller
         $user = Auth::user();
         $stepId = $request->input('step_id');
         $scriptPath = $request->input('script_path');
-
         $scriptApiUrl = config('services.verification.base_url');
         Log::info('Script API URL', ['url' => $scriptApiUrl]);
 
@@ -320,64 +319,97 @@ class QuestController extends Controller
         $this->extractParameters($step->script_params, $params);
 
         if ($scriptPath === 'TelegramGroupVerification') {
-            $account = SocialAccount::where('user_id', Auth::id())
-                ->where('provider', 'telegram')
-                ->firstOrFail();
+            $this->handleTelegramVerification($params);
+        } elseif ($scriptPath === 'streak_verification') {
+            return $this->handleStreakVerification($params);
+        } elseif ($scriptPath === 'referral_verification') {
+            return $this->handleReferralVerification($params, $stepId, $user);
+        }
+        // Handle API verification for other script paths
+        return $this->handleApiVerification($scriptApiUrl, $scriptPath, $params, $stepId, $user);
 
-            $params['botToken'] = env('TELEGRAM_TOKEN');
-            //$params['chatId'] = env('TELEGRAM_AF_COMMUNITY_CHAT_ID');
-            $params['userId'] = $account->provider_id;
-            Log::info('Telegram verification parameters', $params);
+    }
+
+    private function handleTelegramVerification(&$params)
+    {
+        $account = SocialAccount::where('user_id', Auth::id())
+            ->where('provider', 'telegram')
+            ->firstOrFail();
+
+        $params['botToken'] = env('TELEGRAM_TOKEN');
+        $params['userId'] = $account->provider_id;
+
+        Log::info('Telegram verification parameters', $params);
+    }
+
+    private function handleStreakVerification($params)
+    {
+        $user = Auth::user();
+
+        if ($user->login_streak >= $params['streak_number']) {
+            return true;
         }
 
+        return false;
+    }
+
+    private function handleReferralVerification($params, $stepId, $user)
+    {
+        $refCount = $user->referrals->count();
+
+        if ($refCount >= $params['referrals_number']) {
+            return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
+        }
+
+        return $this->updateStepCompletion($stepId, $user, 'not_started', 'Rejected.');
+    }
+
+    private function handleApiVerification($scriptApiUrl, $scriptPath, $params, $stepId, $user)
+    {
         try {
-            Log::info('Making POST request to verification API', ['url' => "{$scriptApiUrl}/api/{$scriptPath}", 'params' => $params]);
+            Log::info('Making POST request to verification API', [
+                'url' => "{$scriptApiUrl}/api/scripts/{$scriptPath}",
+                'params' => $params,
+            ]);
+
             $response = Http::post("{$scriptApiUrl}/api/scripts/{$scriptPath}", $params);
 
             Log::info('API response received', ['response' => $response->json()]);
 
             if ($response->successful() && $response->json('success') === true) {
-                $stepCompletion = QuestStepCompletion::updateOrCreate(
-                    [
-                        'quest_step_id' => $stepId,
-                        'user_id' => $user->id,
-                    ],
-                    [
-                        'status' => 'completed',
-                        'completed_at' => now(),
-                    ]
-                );
-
-                Log::info('Step marked as completed', ['stepCompletion' => $stepCompletion]);
-
-                $this->checkIfQuestCompleted($stepId, $user->id);
-
-                return response()->json([
-                    'status' => $stepCompletion->status,
-                    'message' => 'Verified.',
-                ]);
-            } else {
-                $stepCompletion = QuestStepCompletion::updateOrCreate(
-                    [
-                        'quest_step_id' => $stepId,
-                        'user_id' => $user->id,
-                    ],
-                    [
-                        'status' => 'not_started', //TODO: Promeni na rejected ili nesto slicno
-                    ]
-                );
-
-                Log::info('Step marked as rejected', ['stepCompletion' => $stepCompletion]);
-
-                return response()->json([
-                    'status' => $stepCompletion->status,
-                    'message' => 'Rejected.',
-                ]);
+                return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
             }
+
+            return $this->updateStepCompletion($stepId, $user, 'not_started', 'Rejected.');
         } catch (\Exception $e) {
             Log::error('Exception during API request', ['error' => $e->getMessage()]);
             return redirect()->back()->withErrors('An error occurred while verifying the action.');
         }
+    }
+
+    private function updateStepCompletion($stepId, $user, $status, $message)
+    {
+        $stepCompletion = QuestStepCompletion::updateOrCreate(
+            [
+                'quest_step_id' => $stepId,
+                'user_id' => $user->id,
+            ],
+            [
+                'status' => $status,
+                'completed_at' => $status === 'completed' ? now() : null,
+            ]
+        );
+
+        Log::info("Step marked as {$status}", ['stepCompletion' => $stepCompletion]);
+
+        if ($status === 'completed') {
+            $this->checkIfQuestCompleted($stepId, $user->id);
+        }
+
+        return response()->json([
+            'status' => $stepCompletion->status,
+            'message' => $message,
+        ]);
     }
 
     private function extractParameters(array $data, &$params)

@@ -16,7 +16,7 @@
             ></span>
         </div>
 
-        <p class="text-center w-2/3 pb-4 m-auto text-slate-300">{{currentDescription}}</p>
+        <p class="text-center w-2/3 pb-4 m-auto text-slate-300">{{ currentDescription }}</p>
         <!-- Display the current set of input fields in the current screen -->
         <div v-for="(field, index) in currentFields" :key="index" class="mb-4 w-5/6 m-auto">
             <component
@@ -79,6 +79,7 @@ import TextareaInput from '@/Components/RepScore/Inputs/TextareaInput.vue';
 import FileInput from '@/Components/RepScore/Inputs/FileInput.vue';
 import ImageInput from '@/Components/RepScore/Inputs/ImageInput.vue';
 import CodeInput from '@/Components/RepScore/Inputs/CodeInput.vue';
+import HiddenInput from '@/Components/RepScore/Inputs/HiddenInput.vue';
 
 const backgroundImage = inject('backgroundImage', '');
 const props = defineProps({
@@ -148,6 +149,8 @@ const getFieldComponent = (type) => {
     switch (type) {
         case 'text':
             return TextInput;
+        case 'hidden':
+            return HiddenInput;
         case 'email':
             return EmailInput;
         case 'password':
