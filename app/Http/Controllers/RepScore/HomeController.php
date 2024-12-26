@@ -21,9 +21,10 @@ class HomeController extends Controller
 {
     public function index()
     {
-        return Inertia::render('RepScore/HomePage', [
-            'title' => 'Reputation System',
-        ]);
+        return redirect()->route('rep.index');
+//        return Inertia::render('RepScore/HomePage', [
+//            'title' => 'Reputation System',
+//        ]);
     }
 
     public function landing(Request $request){
