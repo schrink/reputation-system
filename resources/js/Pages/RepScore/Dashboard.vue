@@ -100,6 +100,7 @@ import NewsSection from '@/Components/RepScore/Widgets/NewsSection.vue';
 import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
 import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
 import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
+import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
 
 provide('backgroundImage', backgroundImage);
 
@@ -172,10 +173,12 @@ onMounted(() => {
         </div>
 
 
-        <div class="flex font-secondary mt-10 border-[#353535] border relative">
+        <div class="flex font-secondary mt-10 border-[#353535] relative">
             <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
             <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
             <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
+
+            <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
         </div>
 
     </rep-score-layout-full-menu>

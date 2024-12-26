@@ -303,7 +303,7 @@ function copyWalletAddress() {
 
                         <div
                             class="flex items-center space-x-2 mt-2"
-                            v-if="user.id === page.props.auth.user.id && 1 == 2"
+                            v-if="user.id === page.props.auth.user.id"
                         >
                             <p class="text-white font-secondary text-sm">{{ referralLinkText }}</p>
                             <!-- Copy Referral Link Icon -->

@@ -37,29 +37,29 @@ class HandleInertiaRequests extends Middleware
      * @return array<string, mixed>
      */
     public function share(Request $request): array
-{
-    return array_merge(parent::share($request), [
-        'mainMenu' => nova_get_menu_by_slug('header'),
-        'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
-            return ReputationScoreCategory::all()->map(function ($category) {
-                $category->avatarUrls = [
-                    'default' => $category->getAvatarConversionUrls(), // Default avatar with all conversions
-                    '1_2' => $category->getAvatarConversionUrls('1_2') ?: $category->getAvatarConversionUrls(),
-                    '3_4' => $category->getAvatarConversionUrls('3_4') ?: $category->getAvatarConversionUrls(),
-                    '5_6' => $category->getAvatarConversionUrls('5_6') ?: $category->getAvatarConversionUrls(),
-                    '7_8' => $category->getAvatarConversionUrls('7_8') ?: $category->getAvatarConversionUrls(),
-                    '9_10' => $category->getAvatarConversionUrls('9_10') ?: $category->getAvatarConversionUrls(),
-                ];
+    {
+        return array_merge(parent::share($request), [
+            'mainMenu' => nova_get_menu_by_slug('header'),
+            'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
+                return ReputationScoreCategory::all()->map(function ($category) {
+                    $category->avatarUrls = [
+                        'default' => $category->getAvatarConversionUrls(), // Default avatar with all conversions
+                        '1_2' => $category->getAvatarConversionUrls('1_2') ?: $category->getAvatarConversionUrls(),
+                        '3_4' => $category->getAvatarConversionUrls('3_4') ?: $category->getAvatarConversionUrls(),
+                        '5_6' => $category->getAvatarConversionUrls('5_6') ?: $category->getAvatarConversionUrls(),
+                        '7_8' => $category->getAvatarConversionUrls('7_8') ?: $category->getAvatarConversionUrls(),
+                        '9_10' => $category->getAvatarConversionUrls('9_10') ?: $category->getAvatarConversionUrls(),
+                    ];
 
-                return $category;
-            });
-        }),
-        'domain' => 'https://' . env('REP_DOMAIN'),
-        'flash' => [
-            'status' => Session::get('status'),
-            'success' => Session::get('success'),
-            'error' => Session::get('error'),
-        ]
-    ]);
-}
+                    return $category;
+                });
+            }),
+            'domain' => 'https://' . env('REP_DOMAIN'),
+            'flash' => [
+                'status' => Session::get('status'),
+                'success' => Session::get('success'),
+                'error' => Session::get('error'),
+            ]
+        ]);
+    }
 }

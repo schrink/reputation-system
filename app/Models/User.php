@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -181,5 +182,29 @@ class User extends Authenticatable implements MustVerifyEmail
     {
 
         return $this->belongsTo(ReputationScoreCategory::class, 'profile->preferredRole', 'id');
+    }
+
+    public function updateLoginStreak()
+    {
+        $today = Carbon::today();
+
+        if ($this->last_login_date) {
+            $lastLogin = Carbon::parse($this->last_login_date);
+
+            if ($lastLogin->isYesterday()) {
+                // Increment the streak if last login was yesterday
+                $this->login_streak += 1;
+            } elseif (!$lastLogin->isToday()) {
+                // Reset streak if last login wasn't today or yesterday
+                $this->login_streak = 1;
+            }
+        } else {
+            // First login
+            $this->login_streak = 1;
+        }
+
+        // Update the last login date
+        $this->last_login_date = $today->toDateString();
+        $this->save();
     }
 }

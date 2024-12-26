@@ -145,7 +145,6 @@ class WalletLoginController extends Controller
             }
 
             Auth::login($user);
-
             return response()->json(['success' => true]);
         }
 
@@ -206,7 +205,6 @@ class WalletLoginController extends Controller
 
 
         Auth::login($user);
-
         return response()->json(['success' => true]);
     }
 }

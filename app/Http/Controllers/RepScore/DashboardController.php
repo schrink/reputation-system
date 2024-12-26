@@ -269,6 +269,7 @@ class DashboardController extends Controller
             'uncompletedQuests' => $uncompletedQuests,
             'latestNews' => $latestNews,
             'guideTVItems' => $guideTVItems,
+            'referralLink' => $user->getReferralLink(),
         ]);
     }
 

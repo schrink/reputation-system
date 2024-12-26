@@ -38,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
+        Event::listen('Illuminate\Auth\Events\Login', 'App\Listeners\UpdateLoginStreakListener@handle');
+
         Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
             $event->extendSocialite('telegram', \SocialiteProviders\Telegram\Provider::class);
 //            $event->extendSocialite('twitter', \SocialiteProviders\Twitter\Provider::class);

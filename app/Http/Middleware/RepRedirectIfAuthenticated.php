@@ -20,7 +20,7 @@ class RepRedirectIfAuthenticated
                 return redirect('/select-role');
             }
 
-            return redirect('/profile');
+            return redirect('/dashboard');
         }
 
         return $next($request);
