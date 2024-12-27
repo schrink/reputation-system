@@ -99,7 +99,7 @@ const goToNextStep = () => {
         onSuccess: () => {
 
             console.log('reloaded');
-            console.log(page.props.quests.value, selectedQuest.value.id);
+            console.log(page.props.quests, selectedQuest.value.id);
             // Find and update selectedQuest with the reloaded data
             const updatedQuest = page.props.quests.value.find(quest => quest.id === selectedQuest.value.id);
 
