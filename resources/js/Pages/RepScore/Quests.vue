@@ -99,7 +99,6 @@ const goToNextStep = () => {
         onSuccess: () => {
 
             nextTick(() => {
-                console.log(quests.value, quests);
                 // Find and update selectedQuest with the reloaded data
                 const updatedQuest = Object.values(quests.value).find(
                     quest => quest.id === selectedQuest.value.id
