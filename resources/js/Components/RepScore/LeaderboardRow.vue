@@ -5,8 +5,7 @@ import Avatar from "@/Components/RepScore/Avatar.vue";
 import FollowButton from "@/Components/RepScore/FollowButton.vue";
 
 const props = defineProps({
-    user: Object, // User data for the row
-    index: Number, // User's rank in the leaderboard
+    user: Object, // User data for the row, including rank
     loggedInUserId: {
         type: Number,
         default: null, // ID of the logged-in user for comparison
@@ -42,7 +41,7 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         }"
     >
         <!-- Rank -->
-        <div class="px-6 py-2 text-center">{{ user.rank }}</div>
+        <div class="px-6 py-2 text-center">{{ props.user.rank }}</div>
 
         <!-- Username with Avatar -->
         <div class="px-6 py-2 flex items-center space-x-4">
@@ -59,7 +58,8 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         <!-- View Profile Link -->
         <div class="px-6 py-2 text-center">
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
-                  class="hover:underline font-mono text-sm"  :class=" isLoggedInUser ? 'text-black' : 'text-rep_primary'">
+                  class="hover:underline font-mono text-sm"
+                  :class="isLoggedInUser ? 'text-black' : 'text-rep_primary'">
                 View Profile
             </Link>
         </div>

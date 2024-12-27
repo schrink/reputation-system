@@ -37,13 +37,16 @@ class LeaderboardController extends Controller
                             'provider_id' => $socialAccount->provider_id,
                         ];
                     }),
+                    'rank' => null,
                 ];
             })
             ->sortByDesc('totalScore')
             ->values();
 
-        $users->each(function (&$user, $index) {
-            $user['rank'] = $index + 1; // Real rank starts from 1
+        // Assign ranks to each user
+        $users = $users->map(function ($user, $index) {
+            $user['rank'] = $index + 1; // Assign the rank starting from 1
+            return $user;
         });
 
         $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUser->id);
