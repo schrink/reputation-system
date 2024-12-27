@@ -131,7 +131,7 @@ class QuestController extends Controller
                 'provider_id' => $socialUser['id'],
             ],
             [
-                'show_on_profile' => $request->input('show_on_profile_name'),
+                'show_on_profile' => $request->input('show_on_profile_name') ? 'yes' : 'no',
                 'access_token' => $socialUser['auth_date'] ?? null,
                 'refresh_token' => null,
             ]
