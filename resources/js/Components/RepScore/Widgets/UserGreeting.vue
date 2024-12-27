@@ -45,7 +45,7 @@ const props = defineProps({
                 <div
                     class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-25px] flex justify-center items-center"
                     v-for="(quest, index) in quests.slice(0, 4)" :key="index">
-                    <img :src="quest.badge.image_urls['small']" alt="">
+                    <img :src="quest.badge?.image_urls['small']" alt="">
                 </div>
                 <div v-if="quests.length > 4" class="ml-4 text-xs">+ {{ quests.length - 4 }} more</div>
             </div>

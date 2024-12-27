@@ -1,16 +1,23 @@
 <script setup>
 import { ref, provide, computed } from 'vue';
-import { Head, usePage, Link } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-import FollowButton from "@/Components/RepScore/FollowButton.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
-import Avatar from "@/Components/RepScore/Avatar.vue";
+import LeaderboardRow from "@/Components/RepScore/LeaderboardRow.vue";
 
 provide('backgroundImage', backgroundImage);
 
 const page = usePage();
-const users = computed(() => page.props.users);
+
+// Data from the backend
+const topUsers = computed(() => page.props.topUsers);
+const middleUsers = computed(() => page.props.middleUsers);
+const lastUsers = computed(() => page.props.lastUsers);
+const hasMoreBeforeMiddle = computed(() => page.props.hasMoreBeforeMiddle);
+const hasMoreAfterMiddle = computed(() => page.props.hasMoreAfterMiddle);
+
+// User-specific data
 const loggedInUserId = computed(() => page.props.auth.user.id);
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const repScoreCategories = ref(page.props.repScoreCategories);
@@ -63,37 +70,55 @@ const { getCategoryColors } = useCategoryColors();
                     <div class="px-6 py-3 text-center">Profile</div>
                 </div>
 
-                <!-- User Rows -->
-                <div v-for="(user, index) in users" :key="user.id" class="col-span-5 grid grid-cols-6 items-center text-white my-1 font-mono border-b border-[#524D4D] bg-[#1B1B1B]">
-                    <!-- Rank -->
-                    <div class="px-6 py-2 text-center">{{ index + 1 }}</div>
+                <!-- Top Users -->
+                <LeaderboardRow
+                    v-for="(user, index) in topUsers"
+                    :key="user.id"
+                    :user="user"
+                    :index="index"
+                    :loggedInUserId="loggedInUserId"
+                    :repScoreCategories="repScoreCategories"
+                />
 
-                    <!-- Username with Avatar -->
-                    <div class="px-6 py-2 flex items-center space-x-4">
-                        <Avatar :size="40" :categoryId="user.preferredRole"/>
-                        <span>{{ user.afns }}</span>
-                    </div>
+                <!-- More Indicator Before Middle -->
+                <div v-if="hasMoreBeforeMiddle" class="col-span-5 text-center text-gray-400 my-3 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 
-                    <!-- Role -->
-                    <div class="px-6 py-2 text-center">{{ repScoreCategories[user.preferredRole - 1].name }}</div>
+                <!-- Middle Users -->
+                <LeaderboardRow
+                    v-for="(user, index) in middleUsers"
+                    :key="user.id"
+                    :user="user"
+                    :index="index + topUsers.length"
+                    :loggedInUserId="loggedInUserId"
+                    :repScoreCategories="repScoreCategories"
+                />
 
-                    <!-- Score -->
-                    <div class="px-6 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
+                <!-- More Indicator After Middle -->
+                <div v-if="hasMoreAfterMiddle" class="col-span-5 text-center text-gray-400 my-3 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 
-                    <!-- View Profile Link -->
-                    <div class="px-6 py-2 text-center">
-                        <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
-                              class="hover:underline font-mono text-sm text-rep_primary">
-                            View Profile
-                        </Link>
-                    </div>
-
-                    <!-- Follow Button -->
-                    <div class="px-6 py-0 text-center">
-                        <FollowButton v-if="loggedInUserId !== user.id" :userId="user.id" :initialIsFollowed="user.isFollowed"/>
-                    </div>
-                </div>
+                <!-- Last Users -->
+                <LeaderboardRow
+                    v-for="(user, index) in lastUsers"
+                    :key="user.id"
+                    :user="user"
+                    :index="index + topUsers.length + (middleUsers.length || 0)"
+                    :loggedInUserId="loggedInUserId"
+                    :repScoreCategories="repScoreCategories"
+                />
             </div>
         </div>
     </rep-score-layout-full-menu>
 </template>
+<style scoped>
+.dashed-indicator-container {
+    display: flex;
+    justify-content: center; /* Horizontally centers the content */
+    align-items: center; /* Vertically centers the content */
+    height: 50px; /* Adjust height as needed for your design */
+}
+
+.dashed-indicator {
+    border-top: 2px dashed red; /* Creates the dashed effect */
+    width: 100%; /* Makes it span the full width of the container */
+}
+</style>
