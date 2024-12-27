@@ -42,7 +42,7 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         }"
     >
         <!-- Rank -->
-        <div class="px-6 py-2 text-center">{{ index + 1 }}</div>
+        <div class="px-6 py-2 text-center">{{ user.rank }}</div>
 
         <!-- Username with Avatar -->
         <div class="px-6 py-2 flex items-center space-x-4">

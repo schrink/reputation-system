@@ -42,6 +42,10 @@ class LeaderboardController extends Controller
             ->sortByDesc('totalScore')
             ->values();
 
+        $users->each(function (&$user, $index) {
+            $user['rank'] = $index + 1; // Real rank starts from 1
+        });
+
         $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUser->id);
         $totalUsers = $users->count();
 
