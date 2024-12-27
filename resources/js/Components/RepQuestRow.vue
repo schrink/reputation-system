@@ -8,6 +8,7 @@ const props = defineProps({
     index: Number,
     isPreview: Boolean,
     selected: Boolean,
+    locked: Boolean,
 });
 
 const emit = defineEmits(['openModal']);
@@ -93,7 +94,7 @@ const questTitleClass = (quest) => {
         <div class="flex justify-between items-center cursor-pointer" @click="toggleExpand">
             <div class="flex items-center space-x-4 font-secondary">
                 <div class="flex items-center justify-center w-6 h-6 text-white rounded-full">
-                    {{ index + 1 }}
+                    {{ parseInt(props.index) + 1 }}
                 </div>
                 <div>
                     <h3 class="text-base text-white"><span :class="questTitleClass(quest)">{{ quest.title }}</span></h3>
@@ -164,7 +165,7 @@ const questTitleClass = (quest) => {
                             <!-- Step Title -->
                             <span :class="stepTitleClass(step)" class="text-gray-200">{{ step.title }}</span>
                             <!-- Claim Button -->
-                            <button v-if="stepIndex === firstIncompleteStepIndex || isPreview"
+                            <button v-if="(stepIndex === firstIncompleteStepIndex && !locked) || isPreview"
                                     @click="claim(stepIndex)"
                                     class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1">
                                 Claim

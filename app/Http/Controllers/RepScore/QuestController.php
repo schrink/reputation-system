@@ -46,6 +46,7 @@ class QuestController extends Controller
     {
         $user = Auth::user();
 
+
         $quests = Quest::with([
             'steps' => function ($query) {
                 $query->orderBy('sort_order', 'asc');
@@ -62,7 +63,16 @@ class QuestController extends Controller
             ->orderBy('is_completed')
             ->get();
 
-        $formattedQuests = QuestResource::collection($quests)->toArray(request());
+
+        // Razdvajanje na otključane i zaključane
+        [$unlocked, $locked] = $quests->partition(function ($quest) use ($user) {
+            return $quest->canBeUnlockedBy($user);
+        });
+
+        $formattedUnlockedQuests = QuestResource::collection($unlocked)->toArray(request());
+
+        $formattedLockedQuests = QuestResource::collection($locked)->toArray(request());
+
 
         $openQuest = null;
         if ($id !== null) {
@@ -74,7 +84,8 @@ class QuestController extends Controller
 
         return Inertia::render('RepScore/Quests', [
             'title' => 'Quests',
-            'quests' => $formattedQuests,
+            'quests' => $formattedUnlockedQuests,
+            'lockedQuests' => $formattedLockedQuests,
             'openQuest' => $openQuest,
         ]);
     }

@@ -23,6 +23,7 @@ const page = usePage();
 
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const quests = computed(() => page.props.quests);
+const lockedQuests = computed(() => page.props.lockedQuests);
 const openQuest = page.props.openQuest;
 const selectedQuest = ref(null);
 const currentStepIndex = ref(0);
@@ -132,6 +133,26 @@ const goToNextStep = () => {
             <div v-for="(quest, index) in quests" :key="index">
                 <RepQuestRow :quest="quest" :index="index" @openModal="openModal"
                              :selected="selectedQuest?.id == quest.id"/>
+            </div>
+        </div>
+
+        <div class="flex justify-start items-end ml-1 mb-6" v-if="lockedQuests.length > 0">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M7.9987 29.333C7.26536 29.333 6.63759 29.0719 6.11536 28.5497C5.59314 28.0275 5.33203 27.3997 5.33203 26.6663V13.333C5.33203 12.5997 5.59314 11.9719 6.11536 11.4497C6.63759 10.9275 7.26536 10.6663 7.9987 10.6663H9.33203V7.99967C9.33203 6.15523 9.98203 4.58301 11.282 3.28301C12.582 1.98301 14.1543 1.33301 15.9987 1.33301C17.8431 1.33301 19.4154 1.98301 20.7154 3.28301C22.0154 4.58301 22.6654 6.15523 22.6654 7.99967V10.6663H23.9987C24.732 10.6663 25.3598 10.9275 25.882 11.4497C26.4043 11.9719 26.6654 12.5997 26.6654 13.333V26.6663C26.6654 27.3997 26.4043 28.0275 25.882 28.5497C25.3598 29.0719 24.732 29.333 23.9987 29.333H7.9987ZM15.9987 22.6663C16.732 22.6663 17.3598 22.4052 17.882 21.883C18.4043 21.3608 18.6654 20.733 18.6654 19.9997C18.6654 19.2663 18.4043 18.6386 17.882 18.1163C17.3598 17.5941 16.732 17.333 15.9987 17.333C15.2654 17.333 14.6376 17.5941 14.1154 18.1163C13.5931 18.6386 13.332 19.2663 13.332 19.9997C13.332 20.733 13.5931 21.3608 14.1154 21.883C14.6376 22.4052 15.2654 22.6663 15.9987 22.6663ZM11.9987 10.6663H19.9987V7.99967C19.9987 6.88856 19.6098 5.94412 18.832 5.16634C18.0543 4.38856 17.1098 3.99967 15.9987 3.99967C14.8876 3.99967 13.9431 4.38856 13.1654 5.16634C12.3876 5.94412 11.9987 6.88856 11.9987 7.99967V10.6663Z"
+                    fill="white"/>
+            </svg>
+
+            <h2 class="mt-[40px] text-xl font-semibold ml-2">Locked Quests:</h2>
+            <!-- Your SVG icon -->
+        </div>
+        <div class="relative rounded-sm" :style="{
+      boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
+      borderColor: reputationScoreCategory.color,
+    }">
+            <div v-for="(quest, ind) in lockedQuests" :key="`locked-${ind}`">
+                <RepQuestRow :quest="quest" :index="ind" :locked="true"
+                />
             </div>
         </div>
 

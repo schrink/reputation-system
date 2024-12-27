@@ -210,7 +210,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function hasCompletedQuest($questId)
     {
-        return $this->completedQuests()->where('id', $questId)->exists();
+        return $this->completedQuests()
+            ->where('quests.id', $questId) // Dodato ime tabele
+            ->exists();
     }
 
     public function completedQuests()

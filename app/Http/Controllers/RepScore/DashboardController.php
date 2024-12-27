@@ -195,8 +195,13 @@ class DashboardController extends Controller
                 $query->where('user_id', $user->id)
                     ->whereNotNull('completed_at'); // Exclude completed quests
             })
-            ->take(10) // Take more initially to allow for grouping
             ->get()
+            ->filter(function ($quest) use ($user) {
+                // Check if the quest can be unlocked by the user
+                $fullQuest = Quest::find($quest->quest_id);
+                return $fullQuest && $fullQuest->canBeUnlockedBy($user);
+            })
+            ->take(10) // Take more initially to allow for grouping
             ->groupBy('quest_id') // Group by quest ID to ensure uniqueness
             ->map(function ($groupedItems) {
                 // Take the first item as a base for other fields
