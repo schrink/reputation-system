@@ -549,7 +549,7 @@ function copyWalletAddress() {
                         v-for="(quest, index) in profileData.quests.data.slice(0, 15)"
                         :key="index"
                     >
-                        <img :src="quest.badge.image_urls['small']" alt=""/>
+                        <img :src="quest.badge?.image_urls['small']" alt=""/>
                     </div>
                 </div>
             </div>

@@ -26,7 +26,7 @@ const props = defineProps({
         <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px] welcome1" :style="{
              boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
          }">
-            <h1 class="text-2xl relative z-10 w-full">Hi, Citizen {{ user.name }}!</h1>
+            <h1 class="text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} {{ user.name }}!</h1>
 
             <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">
                 <span v-if="weeklyQuestsCompleted === 0">Let's complete your first quest this week!</span>
