@@ -207,4 +207,15 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->last_login_date = $today->toDateString();
         $this->save();
     }
+
+    public function hasCompletedQuest($questId)
+    {
+        return $this->completedQuests()->where('id', $questId)->exists();
+    }
+
+    public function completedQuests()
+    {
+        return $this->belongsToMany(Quest::class, 'quest_user_completions', 'user_id', 'quest_id')
+            ->whereNotNull('completed_at');
+    }
 }

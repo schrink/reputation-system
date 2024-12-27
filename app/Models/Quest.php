@@ -53,23 +53,6 @@ class Quest extends Model implements HasMedia
         return $this->name . ' - ' . Str::limit($this->description, 150);
     }
 
-
-    public function canAccess($userId)
-    {
-        // If the quest has no parent, it's accessible
-        if (is_null($this->parent_id)) {
-            return true;
-        }
-
-        // Check if the user has completed the parent quest
-        $parentCompletion = QuestUserCompletion::where('user_id', $userId)
-            ->where('quest_id', $this->parent_id)
-            ->where('completed', true)
-            ->exists();
-
-        return $parentCompletion;
-    }
-
     public function reputationScoreCategory()
     {
         return $this->belongsTo(ReputationScoreCategory::class);
@@ -199,4 +182,24 @@ class Quest extends Model implements HasMedia
         return $this->hasMany(QuestActivityLog::class);
     }
 
+    public function dependencies()
+    {
+        return $this->belongsToMany(Quest::class, 'quest_dependencies', 'quest_id', 'dependency_quest_id');
+    }
+
+    public function dependentQuests()
+    {
+        return $this->belongsToMany(Quest::class, 'quest_dependencies', 'dependency_quest_id', 'quest_id');
+    }
+
+
+    public function canBeUnlockedBy(User $user)
+    {
+        foreach ($this->dependencies as $dependency) {
+            if (!$user->hasCompletedQuest($dependency->id)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

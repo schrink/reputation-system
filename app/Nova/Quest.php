@@ -77,9 +77,15 @@ class Quest extends Resource
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
 
+             SelectPlus::make('Dependencies', 'dependencies', Quest::class)
+                ->usingIndexLabel('name')
+                ->usingDetailLabel('name'),
+
             SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
+
+
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
 
@@ -101,6 +107,8 @@ class Quest extends Resource
             HasMany::make('Quest Steps', 'steps', QuestStep::class),
 
             BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
+
+            BelongsToMany::make('Quests That Depend', 'dependentQuests', Quest::class)->help('Quests that must be completed before this quest can be started.'),
 
             Badge::make('Status')
                 ->map([
