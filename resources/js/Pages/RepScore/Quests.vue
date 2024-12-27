@@ -1,5 +1,5 @@
 <script setup>
-import {computed, provide, ref, watch, onMounted} from 'vue';
+import {computed, provide, ref, watch, onMounted, nextTick} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
@@ -98,18 +98,22 @@ const goToNextStep = () => {
         only: ['quests'],
         onSuccess: () => {
 
-            // Find and update selectedQuest with the reloaded data
-            const updatedQuest = page.props.quests.find(quest => quest.id === selectedQuest.value.id);
+            nextTick(() => {
+                console.log(quests.value, quests);
+                // Find and update selectedQuest with the reloaded data
+                const updatedQuest = quests.value.find(quest => quest.id === selectedQuest.value.id);
 
-            if (updatedQuest) {
-                selectedQuest.value = updatedQuest; // Replace the entire object
-            }
+                if (updatedQuest) {
+                    selectedQuest.value = updatedQuest; // Replace the entire object
+                }
 
-            // Recalculate currentStepIndex
-            currentStepIndex.value = firstIncompleteStepIndex.value;
-            if (currentStepIndex.value === selectedQuest.value.steps.length) {
-                // All steps are completed
-            }
+                // Recalculate currentStepIndex
+                currentStepIndex.value = firstIncompleteStepIndex.value;
+                if (currentStepIndex.value === selectedQuest.value.steps.length) {
+                    // All steps are completed
+                }
+            });
+
         }
     });
 
