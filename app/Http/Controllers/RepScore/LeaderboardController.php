@@ -64,12 +64,14 @@ class LeaderboardController extends Controller
             if ($currentUserIndex < 10) {
                 $topUsers = $users->take(15);
                 $hasMoreAfterMiddle = $totalUsers > 15;
-
+                $lastUsers = $users->slice(-5);
                 // Rule 2: If the user is in the middle, show the first 10, an indicator, the user's group, and another indicator
             } elseif ($currentUserIndex >= 10 && $currentUserIndex < $totalUsers - 5) {
                 $middleUsers = $users->slice(max(0, $currentUserIndex - 2), 5);
                 $hasMoreBeforeMiddle = true;
-                $hasMoreAfterMiddle = $currentUserIndex + 2 < $totalUsers - 1;
+//                $hasMoreAfterMiddle = $currentUserIndex + 2 < $totalUsers - 1;
+                $hasMoreAfterMiddle = true;
+                $lastUsers = $users->slice(-5);
 
                 // Rule 3: If the user is in the last 5, show the first 10, an indicator, and the last 5
             } elseif ($currentUserIndex >= $totalUsers - 5) {
