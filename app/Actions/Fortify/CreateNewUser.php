@@ -35,7 +35,7 @@ class CreateNewUser implements CreatesNewUsers
             'developer' => ['boolean'],
             'community' => ['boolean'],
             'running_project' => ['nullable', 'string', 'max:255'],
-            'testnet_ticker' => $isSpoRole ? ['required', 'string', 'min:3', 'max:255', 'unique:users']
+            'testnet_ticker' => $isSpoRole ? ['required', 'string', 'min:3', 'max:255']
                 : ['nullable', 'string', 'max:255'],
             'mainnet_address' => ['nullable', 'string', 'max:255'],
             'mainnet_ticker' => ['nullable', 'string', 'max:255'],
