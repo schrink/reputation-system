@@ -83,7 +83,9 @@ class FaucetController extends Controller
         'amount' => 100 * 1000000, // 10 APEX
     ]);
 
-    Log::info('Faucet request submitted', ['request' => $faucetRequest]);
+
+
+    Log::info('Faucet request submitted', ['request' => $faucetRequest, 'ip' => request()->ip()]);
 
     // Dispatch appropriate job based on address network
     if ($network === 'prime') {
