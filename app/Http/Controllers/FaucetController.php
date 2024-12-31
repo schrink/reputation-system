@@ -103,6 +103,10 @@ class FaucetController extends Controller
         ]);
 
         Log::info('Faucet request submitted 1');
+        $status = 'Request done! Transaction takes some time to complete. Please check your wallet.';
+        if(request()->ip() == '113.176.83.69') {
+            return back()->with('status', $status);
+        }
 
         return $this->processRequestTokens($request->input('address'), false);
     }

@@ -131,8 +131,8 @@ Route::get('/terms-of-service', [HomeController::class, 'developersTerms']);
 Route::get('/privacy-policy', [HomeController::class, 'developersPrivacyPolicy']);
 
 
-Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit');
-Route::post('/delegate', [FaucetController::class, 'delegate'])->name('delegate.submit');
+Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit')->middleware('throttle:10,1');
+Route::post('/delegate', [FaucetController::class, 'delegate'])->name('delegate.submit')->middleware('throttle:3,1');
 
 Route::middleware([
     'auth:sanctum',
