@@ -12,12 +12,18 @@ use App\Models\FaucetRequest;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class FaucetController extends Controller
 {
     private function processRequestTokens($address, $isApi = false)
     {
+        $isBlocked = DB::table('blocked_ips')->where('ip', request()->ip())->exists();
+        if ($isBlocked && !$isApi) {
+            $error = 'Some error occurred. Please try again later.';
+            return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+        }
         // Check if it's an Apex Prime testnet address
         if (substr($address, 0, 9) === 'addr_test') {
             $network = 'prime';
@@ -105,7 +111,7 @@ class FaucetController extends Controller
 
 
         $status = 'Request done! Transaction takes some time to complete. Please check your wallet.';
-        if(request()->ip() == '113.176.83.69') {
+        if (request()->ip() == '113.176.83.69') {
             return back()->with('status', $status);
         }
         Log::info('Faucet request submitted 1');
@@ -116,7 +122,12 @@ class FaucetController extends Controller
     {
         $request->validate([
             'address' => 'required|string',
+            'token' => 'required|string'
         ]);
+
+        if ($request->input('token') !== env('FAUCET_API_TOKEN')) {
+            return response()->json(['error' => 'Invalid API token!'], 401);
+        }
 
         Log::info('Faucet request submitted 2');
         return $this->processRequestTokens($request->input('address'), true, false);
@@ -127,7 +138,12 @@ class FaucetController extends Controller
 
         $request->validate([
             'address' => 'required|string',
+            'token' => 'required|string'
         ]);
+
+        if ($request->input('token') !== env('FAUCET_API_TOKEN')) {
+            return response()->json(['error' => 'Invalid API token!'], 401);
+        }
 
         Log::info('Faucet request submitted 3');
         return $this->processRequestTokens($request->input('address'), true, true);
