@@ -148,7 +148,7 @@ class User extends Resource
     public function filters(NovaRequest $request)
     {
         return [
-             new SpoFilter,
+            new SpoFilter,
         ];
     }
 
@@ -179,7 +179,24 @@ class User extends Resource
 //                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
 //            }),
 
-            ExportAsCsv::make()->canSee(function ($request) {
+            ExportAsCsv::make()->withFormat(function ($model) {
+                return [
+                    'ID' => $model->getKey(),
+                    'Name' => $model->name,
+                    'Email Address' => $model->email,
+                    'Affiliated Entity' => $model->profile['affiliated_entity'] ?? '',
+                    'Discord Username' => $model->profile['discord_username'] ?? '',
+                    'Social Media Handles' => $model->profile['social_media_handles'] ?? '',
+                    'Builder' => $model->profile['builder'] ? 'Yes' : 'No',
+                    'SPO' => $model->profile['spo'] ? 'Yes' : 'No',
+                    'Developer' => $model->profile['developer'] ? 'Yes' : 'No',
+                    'Community' => $model->profile['community'] ? 'Yes' : 'No',
+                    'Running Project' => $model->profile['running_project'] ?? '',
+                    'Testnet Ticker' => $model->profile['testnet_ticker'] ?? '',
+                    'Mainnet Address' => $model->profile['mainnet_address'] ?? '',
+                    'Mainnet Ticker' => $model->profile['mainnet_ticker'] ?? '',
+                ];
+            })->canSee(function ($request) {
                 return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
             }),
         ];
