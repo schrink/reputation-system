@@ -48,6 +48,7 @@ class FaucetRequest extends Resource
             ID::make()->sortable(),
             Text::make('Address'),
             Text::make('Status'),
+            Text::make('IP'),
             Number::make('Amount')->displayUsing(function ($amount) {
                 return $amount / 1000000 . ' APEX';
             }),
