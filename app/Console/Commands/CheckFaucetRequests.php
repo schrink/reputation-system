@@ -20,6 +20,7 @@ class CheckFaucetRequests extends Command
         $requests = DB::table('faucet_requests')
             ->select('ip', DB::raw('count(*) as request_count'))
             ->where('created_at', '>', now()->subDay())
+            ->where('ip', '!=', NULL)
             ->groupBy('ip')
             ->having('request_count', '>', $threshold)
             ->get();
