@@ -17,7 +17,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::post('/faucet', [FaucetController::class, 'requestTokensApi']);
+Route::post('/faucet', [FaucetController::class, 'requestTokensApi'])->middleware('throttle:3,1');
 
 Route::get('/txStatus/primeToNexus/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
 Route::get('/txStatus/nexusToPrime/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);

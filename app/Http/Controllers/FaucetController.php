@@ -17,94 +17,92 @@ use Illuminate\Support\Facades\Log;
 class FaucetController extends Controller
 {
     private function processRequestTokens($address, $isApi = false)
-{
-    // Check if it's an Apex Prime testnet address
-    if (substr($address, 0, 9) === 'addr_test') {
-        $network = 'prime';
-    }
-    // Check if it's a Vector address
-    elseif (substr($address, 0, 11) === 'vector_test') {
-        $network = 'vector';
-    }
-    // Check if it's an EVM-compatible Nexus address (0x...)
-    elseif (substr($address, 0, 2) === '0x') {
-        $network = 'nexus';
-    }
-    else {
-        $error = 'Invalid address format. Please enter a valid Apex Prime, Vector, or Nexus address!';
-        return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
-    }
-
-    $client = new Client();
-
-    if($network == 'prime') {
-        try {
-            $client->get('http://localhost:3033/addresses/' . $address);
-        } catch (RequestException $e) {
-            if ($e->getResponse()->getStatusCode() == 400) {
-                $error = 'Invalid address for this network or malformed address format.';
-                return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
-            }
-        }
-    }
-
-    if (!auth()->check()) {
-        $ipAddress = request()->ip();
-        $lastFaucetRequest = FaucetRequest::where(function ($query) use ($address, $ipAddress) {
-            $query->where('address', $address)
-                ->orWhere('ip', $ipAddress);
-        })
-            ->where('created_at', '>', now()->subDay())
-            ->first();
-
-        if ($lastFaucetRequest && !$isApi) {
-            $error = 'Unregistered users can only make a faucet request once every 24 hours!';
+    {
+        // Check if it's an Apex Prime testnet address
+        if (substr($address, 0, 9) === 'addr_test') {
+            $network = 'prime';
+        } // Check if it's a Vector address
+        elseif (substr($address, 0, 11) === 'vector_test') {
+            $network = 'vector';
+        } // Check if it's an EVM-compatible Nexus address (0x...)
+        elseif (substr($address, 0, 2) === '0x') {
+            $network = 'nexus';
+        } else {
+            $error = 'Invalid address format. Please enter a valid Apex Prime, Vector, or Nexus address!';
             return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
         }
-    }
 
-    if (auth()->check()) {
-        $requestsToday = FaucetRequest::where('user_id', auth()->id())
-            ->whereDate('created_at', '>', now()->subDay())
-            ->count();
+        $client = new Client();
 
-        if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin() && !$isApi) {
-            if ($requestsToday >= 5) {
-                $error = 'Registered users can only make 5 faucet requests every 24 hours!';
+        if ($network == 'prime') {
+            try {
+                $client->get('http://localhost:3033/addresses/' . $address);
+            } catch (RequestException $e) {
+                if ($e->getResponse()->getStatusCode() == 400) {
+                    $error = 'Invalid address for this network or malformed address format.';
+                    return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+                }
+            }
+        }
+
+        if (!auth()->check()) {
+            $ipAddress = request()->ip();
+            $lastFaucetRequest = FaucetRequest::where(function ($query) use ($address, $ipAddress) {
+                $query->where('address', $address)
+                    ->orWhere('ip', $ipAddress);
+            })
+                ->where('created_at', '>', now()->subDay())
+                ->first();
+
+            if ($lastFaucetRequest && !$isApi) {
+                $error = 'Unregistered users can only make a faucet request once every 24 hours!';
                 return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
             }
         }
+
+        if (auth()->check()) {
+            $requestsToday = FaucetRequest::where('user_id', auth()->id())
+                ->whereDate('created_at', '>', now()->subDay())
+                ->count();
+
+            if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin() && !$isApi) {
+                if ($requestsToday >= 5) {
+                    $error = 'Registered users can only make 5 faucet requests every 24 hours!';
+                    return $isApi ? response()->json(['error' => $error]) : back()->with('error', $error);
+                }
+            }
+        }
+
+        // Create FaucetRequest entry in DB
+        $faucetRequest = FaucetRequest::create([
+            'address' => $address,
+            'user_id' => auth()->check() ? auth()->id() : 0,
+            'amount' => 100 * 1000000, // 10 APEX
+        ]);
+
+
+        Log::info('Faucet request submitted', ['request' => $faucetRequest, 'ip' => request()->ip()]);
+
+        // Dispatch appropriate job based on address network
+        if ($network === 'prime') {
+            ProcessFaucetRequest::dispatch($faucetRequest)->onQueue('faucet');
+        } elseif ($network === 'vector') {
+            ProcessVectorFaucetRequest::dispatch($faucetRequest)->onQueue('faucet_slow');
+        } elseif ($network === 'nexus') {
+            ProcessTurboNexusTransaction::dispatch($faucetRequest)->onQueue('faucet_nexus');
+        }
+
+        $status = 'Request submitted successfully! Transaction takes some time to complete. Please check your wallet.';
+        return $isApi ? response()->json(['status' => $status]) : back()->with('status', $status);
     }
-
-    // Create FaucetRequest entry in DB
-    $faucetRequest = FaucetRequest::create([
-        'address' => $address,
-        'user_id' => auth()->check() ? auth()->id() : 0,
-        'amount' => 100 * 1000000, // 10 APEX
-    ]);
-
-
-
-    Log::info('Faucet request submitted', ['request' => $faucetRequest, 'ip' => request()->ip()]);
-
-    // Dispatch appropriate job based on address network
-    if ($network === 'prime') {
-        ProcessFaucetRequest::dispatch($faucetRequest)->onQueue('faucet');
-    } elseif ($network === 'vector') {
-        ProcessVectorFaucetRequest::dispatch($faucetRequest)->onQueue('faucet_slow');
-    } elseif ($network === 'nexus') {
-        ProcessTurboNexusTransaction::dispatch($faucetRequest)->onQueue('faucet_nexus');
-    }
-
-    $status = 'Request submitted successfully! Transaction takes some time to complete. Please check your wallet.';
-    return $isApi ? response()->json(['status' => $status]) : back()->with('status', $status);
-}
 
     public function requestTokens(Request $request)
     {
         $request->validate([
             'address' => 'required|string',
         ]);
+
+        Log::info('Faucet request submitted 1');
 
         return $this->processRequestTokens($request->input('address'), false);
     }
@@ -115,6 +113,7 @@ class FaucetController extends Controller
             'address' => 'required|string',
         ]);
 
+        Log::info('Faucet request submitted 2');
         return $this->processRequestTokens($request->input('address'), true, false);
     }
 
@@ -125,6 +124,7 @@ class FaucetController extends Controller
             'address' => 'required|string',
         ]);
 
+        Log::info('Faucet request submitted 3');
         return $this->processRequestTokens($request->input('address'), true, true);
 
     }
