@@ -46,4 +46,4 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
 
 Route::get('documentation/search', [DocumentationController::class, 'search']);
 
-Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
+//Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
