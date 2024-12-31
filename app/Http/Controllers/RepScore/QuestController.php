@@ -332,9 +332,15 @@ class QuestController extends Controller
         if ($scriptPath === 'TelegramGroupVerification') {
             $this->handleTelegramVerification($params);
         } elseif ($scriptPath === 'streak_verification') {
-            return $this->handleStreakVerification($params);
+            $result =  $this->handleStreakVerification($params);
+            if($result){
+                return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
+            }
         } elseif ($scriptPath === 'referral_verification') {
-            return $this->handleReferralVerification($params, $stepId, $user);
+            $result = $this->handleReferralVerification($params, $stepId, $user);
+            if($result){
+                return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
+            }
         }
         // Handle API verification for other script paths
         return $this->handleApiVerification($scriptApiUrl, $scriptPath, $params, $stepId, $user);
@@ -358,8 +364,6 @@ class QuestController extends Controller
         $user = Auth::user();
         $streak_no = (int)$params['streak_number'];
 
-        Log::info('Streak verification parameters', $params);
-        Log::info('User login streak', ['streak' => $user->login_streak]);
         if ($user->login_streak >= $streak_no) {
             return true;
         }
