@@ -356,9 +356,11 @@ class QuestController extends Controller
     private function handleStreakVerification($params)
     {
         $user = Auth::user();
+        $streak_no = (int)$params['streak_number'];
 
-        Log::info('Streak verification parameters', $params, $user->login_streak);
-        if ($user->login_streak >= $params['streak_number']) {
+        Log::info('Streak verification parameters', $params);
+        Log::info('User login streak', ['streak' => $user->login_streak]);
+        if ($user->login_streak >= $streak_no) {
             return true;
         }
 
