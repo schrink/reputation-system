@@ -4,6 +4,7 @@ namespace App\Nova;
 
 use App\Nova\Actions\ExportAllCsv;
 use App\Nova\Actions\ExportAllSpoCsv;
+use App\Nova\Filters\SpoFilter;
 use Illuminate\Validation\Rules;
 use Laravel\Nova\Actions\ExportAsCsv;
 use Laravel\Nova\Fields\Boolean;
@@ -146,7 +147,9 @@ class User extends Resource
      */
     public function filters(NovaRequest $request)
     {
-        return [];
+        return [
+             new SpoFilter,
+        ];
     }
 
     /**
@@ -169,12 +172,12 @@ class User extends Resource
     public function actions(NovaRequest $request)
     {
         return [
-            ExportAllCsv::make()->canSee(function ($request) {
-                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
-            }),
-            ExportAllSpoCsv::make()->canSee(function ($request) {
-                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
-            }),
+//            ExportAllCsv::make()->canSee(function ($request) {
+//                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+//            }),
+//            ExportAllSpoCsv::make()->canSee(function ($request) {
+//                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+//            }),
 
             ExportAsCsv::make()->canSee(function ($request) {
                 return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
