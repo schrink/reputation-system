@@ -78,6 +78,7 @@ class FaucetController extends Controller
             'address' => $address,
             'user_id' => auth()->check() ? auth()->id() : 0,
             'amount' => 100 * 1000000, // 10 APEX
+            'ip' => request()->ip(),
         ]);
 
 
