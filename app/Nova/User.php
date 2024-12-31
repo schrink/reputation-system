@@ -5,6 +5,7 @@ namespace App\Nova;
 use App\Nova\Actions\ExportAllCsv;
 use App\Nova\Actions\ExportAllSpoCsv;
 use Illuminate\Validation\Rules;
+use Laravel\Nova\Actions\ExportAsCsv;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Gravatar;
@@ -172,6 +173,10 @@ class User extends Resource
                 return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
             }),
             ExportAllSpoCsv::make()->canSee(function ($request) {
+                return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
+            }),
+
+            ExportAsCsv::make()->canSee(function ($request) {
                 return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
             }),
         ];
