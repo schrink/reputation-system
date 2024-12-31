@@ -357,6 +357,7 @@ class QuestController extends Controller
     {
         $user = Auth::user();
 
+        Log::info('Streak verification parameters', $params, $user->login_streak);
         if ($user->login_streak >= $params['streak_number']) {
             return true;
         }
