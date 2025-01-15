@@ -33,21 +33,19 @@ use App\Http\Controllers\RepScore\ProfileController;
 use App\Http\Controllers\RepScore\RoleController;
 use Laravel\Socialite\Facades\Socialite;
 
+
 Route::domain(env('REP_DOMAIN'))->group(function () {
+    Route::get('/', [HomeController::class, 'landing'])
+        ->name('rep.index');
+    // Root route accessible to unauthenticated users
+    Route::get('/app', [HomeController::class, 'index'])
+        ->middleware(RepRedirectIfAuthenticated::class);
 
 
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
 
     // TODO - uncomment when reputation score privacy policy is ready
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
-});
-
-Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
-    Route::get('/', [HomeController::class, 'landing'])
-        ->name('rep.index');
-    // Root route accessible to unauthenticated users
-    Route::get('/app', [HomeController::class, 'index'])
-        ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::get('/login/session', [WalletLoginController::class, 'getSession']);

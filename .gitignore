@@ -24,3 +24,4 @@ yarn-error.log
 /qodana.yaml
 /package-lock.json
 /node-scripts/mvpw-utilities/node_modules
+/public/build/
