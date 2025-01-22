@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "68edd548cdd5af5e214b757eb2f10ea2",
+    "content-hash": "6c65800d39bacd2e125f8384c6f73d34",
     "packages": [
         {
             "name": "algolia/algoliasearch-client-php",
@@ -11901,6 +11901,78 @@
     ],
     "packages-dev": [
         {
+            "name": "aschmelyun/fleet",
+            "version": "v1.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/aschmelyun/fleet.git",
+                "reference": "bc5d0ce36d528e442c822af784b24f8517747fd7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/aschmelyun/fleet/zipball/bc5d0ce36d528e442c822af784b24f8517747fd7",
+                "reference": "bc5d0ce36d528e442c822af784b24f8517747fd7",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1",
+                "spatie/laravel-package-tools": "^1.13.0",
+                "symfony/process": "^6.2|^7.0",
+                "symfony/yaml": "^6.2|^7.0"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.0",
+                "nunomaduro/collision": "^6.0",
+                "nunomaduro/larastan": "^2.0.1",
+                "orchestra/testbench": "^7.0",
+                "pestphp/pest": "^1.21",
+                "pestphp/pest-plugin-laravel": "^1.1",
+                "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan-deprecation-rules": "^1.0",
+                "phpstan/phpstan-phpunit": "^1.0",
+                "phpunit/phpunit": "^9.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Aschmelyun\\Fleet\\FleetServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Aschmelyun\\Fleet\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Andrew Schmelyun",
+                    "email": "me@aschmelyun.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Run multiple Laravel Sail websites on your local environment",
+            "homepage": "https://github.com/aschmelyun/fleet",
+            "keywords": [
+                "aschmelyun",
+                "docker",
+                "fleet",
+                "laravel",
+                "sail",
+                "traefik"
+            ],
+            "support": {
+                "issues": "https://github.com/aschmelyun/fleet/issues",
+                "source": "https://github.com/aschmelyun/fleet/tree/v1.1.1"
+            },
+            "time": "2024-06-02T21:10:07+00:00"
+        },
+        {
             "name": "barryvdh/laravel-debugbar",
             "version": "v3.14.6",
             "source": {
@@ -12387,16 +12459,16 @@
         },
         {
             "name": "laravel/sail",
-            "version": "v1.37.1",
+            "version": "v1.40.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/sail.git",
-                "reference": "7efa151ea0d16f48233d6a6cd69f81270acc6e93"
+                "reference": "237e70656d8eface4839de51d101284bd5d0cf71"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/sail/zipball/7efa151ea0d16f48233d6a6cd69f81270acc6e93",
-                "reference": "7efa151ea0d16f48233d6a6cd69f81270acc6e93",
+                "url": "https://api.github.com/repos/laravel/sail/zipball/237e70656d8eface4839de51d101284bd5d0cf71",
+                "reference": "237e70656d8eface4839de51d101284bd5d0cf71",
                 "shasum": ""
             },
             "require": {
@@ -12446,7 +12518,7 @@
                 "issues": "https://github.com/laravel/sail/issues",
                 "source": "https://github.com/laravel/sail"
             },
-            "time": "2024-10-29T20:18:14+00:00"
+            "time": "2025-01-13T16:57:11+00:00"
         },
         {
             "name": "maximebf/debugbar",

@@ -66,7 +66,8 @@ class IdentityController extends Controller
 
         Log::info('Verifying and deploying contract', ['message' => $message, 'signature' => $signature, 'user' => $user]);
         // Step 1: Call the external API to verify the signature
-        $verificationResponse = Http::post(env('REPSCORE_API_SERVICES') . '/signatures/verify-signature', [
+        Log::info('Calling verification API to verify signature on:' . config('services.repservices.base_url') . '/signatures/verify-signature');
+        $verificationResponse = Http::post(config('services.repservices.base_url')  . '/signatures/verify-signature', [
             'message' => $message,
             'signature' => $signature,
             'user' => $user,
@@ -80,7 +81,7 @@ class IdentityController extends Controller
         Log::info('Signature verified successfully.');
 
         // Step 2: Call Node.js API to deploy the contract
-        $deployResponse = Http::post(env('REPSCORE_API_SERVICES') . '/contracts/identity-contract-deploy', [
+        $deployResponse = Http::post(config('services.repservices.base_url')  . '/contracts/identity-contract-deploy', [
             'userAddress' => $user,
             'initTreeRoot' => $message
         ]);

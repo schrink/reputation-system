@@ -146,7 +146,7 @@ class User extends Authenticatable implements MustVerifyEmail
     private function fetchScoresFromExternalAPI()
     {
         $response = Http::withHeaders([
-            'X-API-KEY' => env('MVPW_API_KEY'),
+            'X-API-KEY' => config('services.mvp.api_key'),
             'Content-Type' => 'application/json',
         ])->get(config('services.mvp.base_url') . '/score/' . $this->wallet_address);
 

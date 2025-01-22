@@ -19,12 +19,16 @@ return [
     ],
 
     'mvp' => [
-        'base_url' => env('MVPW_API_BASE_URL'),
-        'api_key' => env('MVPW_API_KEY'),
+        'base_url' => env('MVPW_API_BASE_URL', 'https://apexfusion-score-public-dev.mvpw.io/api'),
+        'api_key' => env('MVPW_API_KEY', '69a4e976-69eb-4052-a95c-8d5db101f96b'),
     ],
 
     'afns' => [
-        'base_url' => env('AFNS_API_BASE_URL'),
+        'base_url' => env('AFNS_API_BASE_URL', 'http://afns:8888'),
+    ],
+
+    'repservices' => [
+           'base_url' => env('REPSCORE_API_SERVICES', 'http://repscore-services:8889'),
     ],
 
     'verification' => [
