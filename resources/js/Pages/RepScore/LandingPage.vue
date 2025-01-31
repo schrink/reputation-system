@@ -257,7 +257,7 @@ const howItWorksSteps = [
                 <p
                   class="mt-8 text-white font-secondary md:max-w-[450px] text-2xl mb-[56px] px-4 sm:px-6 lg:px-8"
                 >
-                  Enhance your blockchain experience with a dynamic, privacy-focused reputation system.
+                  Enhance your blockchain experience with a dynamic, privacy-focused reputation system!
                 </p>
 
                             <img class='block md:hidden' :src="heroMobileImageUrl" alt="">
