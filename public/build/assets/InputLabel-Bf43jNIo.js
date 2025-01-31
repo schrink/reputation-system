@@ -1,1 +1,0 @@
-import{o as a,e as t,t as s,r as l,n as o}from"./app-CFHrLKLo.js";const r={key:0},i={key:1},u={__name:"InputLabel",props:{value:String,inline:Boolean},setup(e){return(n,c)=>(a(),t("label",{class:o(e.inline===!1?"block":" font-medium text-sm text-gray-700 dark:text-gray-300")},[e.value?(a(),t("span",r,s(e.value),1)):(a(),t("span",i,[l(n.$slots,"default")]))],2))}};export{u as _};
