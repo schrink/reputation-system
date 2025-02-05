@@ -45,15 +45,15 @@ const backgroundImage = inject('backgroundImage', '')
     <div :style="{ backgroundImage: `url(${backgroundImage})` }" class=" bg-[#161616] bg-repeat bg-top min-h-screen">
 
 
-        <nav class="">
+        <nav class="relative z-10">
             <div class="mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16">
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center">
+                            <Link href="/" class="flex items-center hover:text-rep_primary_accent">
                                 <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm text-white font-mono">Reputation System</span>
+                                <span class="ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
 
