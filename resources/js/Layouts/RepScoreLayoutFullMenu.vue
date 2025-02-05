@@ -5,6 +5,8 @@ import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
+import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
+import NotificationsSidebar from '@/Components/Notifications/NotificationsSidebar.vue';
 
 const page = usePage();
 const showingNavigationDropdown = ref(false);
@@ -23,6 +25,10 @@ const closeModal = () => {
     isModalOpen.value = false;
 };
 
+const isNotificationBarOpen = ref(false)
+const openNotificationBar = () => isNotificationBarOpen.value = true; // click on the 
+const closeNotificationBar = () => isNotificationBarOpen.value = false; // emit from NotificationsSidebar.vue
+
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {
         const {hasOverlay} = event.detail;
@@ -30,7 +36,7 @@ onMounted(() => {
         openModal(hasOverlay, hasClose);
     });
 
-    window.addEventListener('close-modal', (event) => {
+    window.addEventListener('close-modal', (event) => { 
         closeModal();
     });
 });
@@ -82,9 +88,21 @@ const backgroundImage = inject('backgroundImage', '')
                                 <Wallet/>
                             </div>
                             <!--                            </Link>-->
-
+                            
                         </div>
                         <!-- Authentication Links -->
+                        <div class="cursor-pointer flex items-center ml-3">
+                            <NotificationOpenButton 
+                                :hasUndreadNotifications="false"
+                                @click="openNotificationBar" 
+                            />
+                        </div>
+                        <!-- using hidden instead of v-if for smooth display of images etc -->
+                        <NotificationsSidebar
+                            :class="isNotificationBarOpen === false && 'invisible'" 
+                            @closeNotificationBar="closeNotificationBar"
+                            :notifications="['test','test','test']"
+                        />
 
                     </div>
                 </div>
