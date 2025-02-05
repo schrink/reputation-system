@@ -29,6 +29,81 @@ const isNotificationBarOpen = ref(false)
 const openNotificationBar = () => isNotificationBarOpen.value = true; // click on the 
 const closeNotificationBar = () => isNotificationBarOpen.value = false; // emit from NotificationsSidebar.vue
 
+const notificationArray = ref([
+    {
+        title:"Profile Updated 1",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:true,
+    },
+    {
+        title:"Profile Updated 2",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:false,
+    },
+    {
+        title:"Profile Updated 3",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:true,
+    },
+    {
+        title:"Profile Updated 4",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:false,
+    },
+    {
+        title:"Profile Updated 4",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:false,
+    },
+    {
+        title:"Profile Updated 4",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:false,
+    },
+    {
+        title:"Profile Updated 4",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:false,
+    },
+    {
+        title:"Profile Updated 5",
+        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+        timePassed:'2m',
+        message:'Your personal details were saved successfully. You\'re all set!',
+        ctaText:"View Profile",
+        ctaUrl:"/some-url-here",
+        unread:false,
+    },
+])
+
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {
         const {hasOverlay} = event.detail;
@@ -101,7 +176,7 @@ const backgroundImage = inject('backgroundImage', '')
                         <NotificationsSidebar
                             :class="isNotificationBarOpen === false && 'invisible'" 
                             @closeNotificationBar="closeNotificationBar"
-                            :notifications="['test','test','test']"
+                            :notifications="notificationArray"
                         />
 
                     </div>

@@ -67,39 +67,24 @@ import { defineEmits } from 'vue';
             </div>
 
             <!-- mew notification box -->
-            <div data-unread="true" class="notification my-4 bg-[#262626] text-white p-4 rounded-lg shadow-lg">
-                <div class="flex items-center space-x-2">
-                    <div class="text-green-400 w-[24px] h-[24px] bg-[#000000] rounded-full overflow-hidden">
-                        <img class="w-full h-full object-cover" src="https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg" alt="">
+            <template v-for="(notification,index) in notifications" :key="index">
+                <div v-if="notification.unread === true" class="notification my-4 bg-[#262626] text-white p-4 rounded-lg shadow-lg" :data-unread="notification.unread">
+                    <div class="flex items-center space-x-2">
+                        <div class="text-green-400 w-[24px] h-[24px] bg-[#000000] rounded-full overflow-hidden">
+                            <img class="w-full h-full object-cover" :src="notification.imageSrc" alt="">
+                        </div>
+                        <h3 class="text-[16px] font-medium flex-1">{{notification.title}}</h3>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[10px] text-gray-400 block">{{ notification.timePassed }}</span>
+                            <div v-if="notification.unread" class="w-[8px] h-[8px] bg-[#F25041] rounded-full"></div>
+                        </div>
                     </div>
-                    <h3 class="text-[16px] font-medium flex-1">Profile Updated</h3>
-                    <div class="flex items-center space-x-1.5">
-                        <span class="text-[10px] text-gray-400 block">2m</span>
-                        <div class="w-[8px] h-[8px] bg-[#F25041] rounded-full"></div>
-                    </div>
+                    <p class="mt-2 text-[12px] text-[#A1B3A0]">{{ notification.message }}</p>
+                    <a :href="notification.ctaUrl" class="mt-3 text-[#F25041] text-[12px] font-normal focus:outline-none">
+                        {{ notification.ctaText }}
+                    </a>
                 </div>
-                <p class="mt-2 text-[12px] text-[#A1B3A0]">Your personal details were saved successfully. You're all set!</p>
-                <a href="/some-url-here" class="mt-3 text-[#F25041] text-[12px] font-normal focus:outline-none">
-                    View Profile
-                </a href="/some-url-here">
-            </div>
-            
-            <div data-unread="true" class="notification my-4 bg-[#262626] text-white p-4 rounded-lg shadow-lg">
-                <div class="flex items-center space-x-2">
-                    <div class="text-green-400 w-[24px] h-[24px] bg-[#000000] rounded-full overflow-hidden">
-                        <img class="w-full h-full object-cover" src="https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg" alt="">
-                    </div>
-                    <h3 class="text-[16px] font-medium flex-1">Profile Updated</h3>
-                    <div class="flex items-center space-x-1.5">
-                        <span class="text-[10px] text-gray-400 block">2m</span>
-                        <div class="notification-date-circle w-[8px] h-[8px] bg-[#F25041] rounded-full"></div>
-                    </div>
-                </div>
-                <p class="mt-2 text-[12px] text-[#A1B3A0]">Your personal details were saved successfully. You're all set!</p>
-                <a href="/some-url-here" class="mt-3 text-[#F25041] text-[12px] font-normal focus:outline-none">
-                    View Profile
-                </a href="/some-url-here">
-            </div>
+            </template>
         </div>
 
         <!-- earlier notifications container -->
@@ -110,39 +95,24 @@ import { defineEmits } from 'vue';
             </div>
 
             <!-- notification box -->
-            <div data-unread="false" class="notification my-4 bg-[#262626] text-white p-4 rounded-lg shadow-lg">
-                <div class="flex items-center space-x-2">
-                    <div class="text-green-400 w-[24px] h-[24px] bg-[#000000] rounded-full overflow-hidden">
-                        <img class="w-full h-full object-cover" src="https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg" alt="">
+            <template v-for="(notification,index) in notifications" :key="index">
+                <div v-if="notification.unread === false" class="notification my-4 bg-[#262626] text-white p-4 rounded-lg shadow-lg" :data-unread="notification.unread">
+                    <div class="flex items-center space-x-2">
+                        <div class="text-green-400 w-[24px] h-[24px] bg-[#000000] rounded-full overflow-hidden">
+                            <img class="w-full h-full object-cover" :src="notification.imageSrc" alt="">
+                        </div>
+                        <h3 class="text-[16px] font-medium flex-1">{{notification.title}}</h3>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[10px] text-gray-400 block">{{ notification.timePassed }}</span>
+                            <div v-if="notification.unread" class="w-[8px] h-[8px] bg-[#F25041] rounded-full"></div>
+                        </div>
                     </div>
-                    <h3 class="text-[16px] font-medium flex-1">Profile Updated</h3>
-                    <div class="flex items-center space-x-1.5">
-                        <span class="text-[10px] text-gray-400 block">2m</span>
-                        <div class="w-[8px] h-[8px] bg-[#F25041] rounded-full"></div>
-                    </div>
+                    <p class="mt-2 text-[12px] text-[#A1B3A0]">{{ notification.message }}</p>
+                    <a :href="notification.ctaUrl" class="mt-3 text-[#F25041] text-[12px] font-normal focus:outline-none">
+                        {{ notification.ctaText }}
+                    </a>
                 </div>
-                <p class="mt-2 text-[12px] text-[#A1B3A0]">Your personal details were saved successfully. You're all set!</p>
-                <a href="/some-url-here" class="mt-3 text-[#F25041] text-[12px] font-normal focus:outline-none">
-                    View Profile
-                </a href="/some-url-here">
-            </div>
-            
-            <div data-unread="false" class="notification my-4 bg-[#262626] text-white p-4 rounded-lg shadow-lg">
-                <div class="flex items-center space-x-2">
-                    <div class="text-green-400 w-[24px] h-[24px] bg-[#000000] rounded-full overflow-hidden">
-                        <img class="w-full h-full object-cover" src="https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg" alt="">
-                    </div>
-                    <h3 class="text-[16px] font-medium flex-1">Profile Updated</h3>
-                    <div class="flex items-center space-x-1.5">
-                        <span class="text-[10px] text-gray-400 block">2m</span>
-                        <div class="notification-date-circle w-[8px] h-[8px] bg-[#F25041] rounded-full"></div>
-                    </div>
-                </div>
-                <p class="mt-2 text-[12px] text-[#A1B3A0]">Your personal details were saved successfully. You're all set!</p>
-                <a href="/some-url-here" class="mt-3 text-[#F25041] text-[12px] font-normal focus:outline-none">
-                    View Profile
-                </a href="/some-url-here">
-            </div>
+            </template>
         </div>
         
         <button class="border border-[#F25041] rounded-s block w-full py-2 font-medium text-[14px] hover:bg-[#F25041]">See Previous notifications</button>
