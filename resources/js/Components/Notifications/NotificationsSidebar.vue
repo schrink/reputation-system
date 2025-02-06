@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue';
 import { defineEmits } from 'vue';
     const emit = defineEmits();
     
@@ -13,7 +14,12 @@ import { defineEmits } from 'vue';
         }
     })
 
-    console.log(props.notifications)
+    const readNotificationsVisible = ref(true) // true:show read and unread notifications. false:show only unread notifications.
+    const setReadNotificationsVisible = (value) => readNotificationsVisible.value = value;
+
+    const fetchMoreNofitications = () =>{
+        emit('fetchMoreNofitications')
+    }
 </script>
 
 <style scoped>
@@ -35,7 +41,7 @@ import { defineEmits } from 'vue';
 </style>
 
 <template>
-    <div class="notifications-container max-w-[480px] fixed z-[30] top-0 right-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto">
+    <div style="z-index: 999999;" class="notifications-container max-w-[480px] fixed top-0 right-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto">
         <div class="flex justify-between items-center">
             <h2 class="text-[20px]">Notifications</h2>
             <button @click="closeNotificationBar" class="w-[26px] h-[26px] flex items-center cursor-pointer">
@@ -50,8 +56,12 @@ import { defineEmits } from 'vue';
         <div class="mt-4 flex items-center justify-between">            
             <!-- button container -->
             <div class="flex space-x-1">
-                <button class="p-[4px] px-[10px] text-[14px] font-medium rounded-lg bg-[#F2504166]">All</button>
-                <button class="p-[4px] px-[10px] text-[14px] font-medium rounded-lg">Unread</button>
+                <button @click="setReadNotificationsVisible(true)" :class="{'p-[4px] px-[10px] text-[14px] font-medium rounded-lg': true, 'bg-[#F2504166]': readNotificationsVisible }">
+                    All
+                </button>
+                <button @click="setReadNotificationsVisible(false)" :class="{'p-[4px] px-[10px] text-[14px] font-medium rounded-lg': true, 'bg-[#F2504166]': !readNotificationsVisible }">
+                    Unread
+                </button>
             </div>
 
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -88,7 +98,7 @@ import { defineEmits } from 'vue';
         </div>
 
         <!-- earlier notifications container -->
-        <div class="mt-3">
+        <div v-if="readNotificationsVisible" class="mt-3">
             <div class="flex items-center font-normal text-[12px] uppercase leading-[19px]">
                 <span>Earlier</span>
                 <div class="w-full h-[1px] bg-[#292929] ml-[10px]"></div>
@@ -115,6 +125,6 @@ import { defineEmits } from 'vue';
             </template>
         </div>
         
-        <button class="border border-[#F25041] rounded-s block w-full py-2 font-medium text-[14px] hover:bg-[#F25041]">See Previous notifications</button>
+        <button @click="fetchMoreNofitications" class="border border-[#F25041] rounded-s block w-full py-2 font-medium text-[14px] hover:bg-[#F25041]">See Previous notifications</button>
     </div>
 </template>

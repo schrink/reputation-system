@@ -7,6 +7,7 @@ import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
 import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
 import NotificationsSidebar from '@/Components/Notifications/NotificationsSidebar.vue';
+import { initialMockNotifications } from './initialDummyNotifications'; // TODO AF - remove in production
 
 const page = usePage();
 const showingNavigationDropdown = ref(false);
@@ -26,83 +27,56 @@ const closeModal = () => {
 };
 
 const isNotificationBarOpen = ref(false)
-const openNotificationBar = () => isNotificationBarOpen.value = true; // click on the 
-const closeNotificationBar = () => isNotificationBarOpen.value = false; // emit from NotificationsSidebar.vue
+const openNotificationBar = () => {
+    isNotificationBarOpen.value = true;
+}
 
-const notificationArray = ref([
-    {
-        title:"Profile Updated 1",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:true,
-    },
-    {
-        title:"Profile Updated 2",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:false,
-    },
-    {
-        title:"Profile Updated 3",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:true,
-    },
-    {
-        title:"Profile Updated 4",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:false,
-    },
-    {
-        title:"Profile Updated 4",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:false,
-    },
-    {
-        title:"Profile Updated 4",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:false,
-    },
-    {
-        title:"Profile Updated 4",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:false,
-    },
-    {
-        title:"Profile Updated 5",
-        imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-        timePassed:'2m',
-        message:'Your personal details were saved successfully. You\'re all set!',
-        ctaText:"View Profile",
-        ctaUrl:"/some-url-here",
-        unread:false,
-    },
-])
+// emit from NotificationsSidebar.vue
+const closeNotificationBar = () => {
+    isNotificationBarOpen.value = false;
+    // TODO AF - mark that notifications had been seen after this on this line.
+    // TODO AF - call this method when clicking outside of the notifications sidebar
+}
+
+const notificationArray = ref(initialMockNotifications) // TODO AF - fetch this in production
+
+// If one notification is unread, returns true. Otherwise false.
+const hasUnreadNotifications = notificationArray.value.some(notification => notification.unread === true);
+
+const fetchMoreNofitications = () =>{
+
+    // TODO AF - fetch more notifications here
+    // for now we're just adding new notifications
+    notificationArray.value = [...notificationArray.value,
+        {
+            title:"Profile Updated new 1",
+            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+            timePassed:'2m',
+            message:'Your personal details were saved successfully. You\'re all set!',
+            ctaText:"View Profile",
+            ctaUrl:"/some-url-here",
+            unread:false,
+        },
+        {
+            title:"Profile Updated new 2",
+            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+            timePassed:'2m',
+            message:'Your personal details were saved successfully. You\'re all set!',
+            ctaText:"View Profile",
+            ctaUrl:"/some-url-here",
+            unread:false,
+        },
+        {
+            title:"Profile Updated new 3",
+            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+            timePassed:'2m',
+            message:'Your personal details were saved successfully. You\'re all set!',
+            ctaText:"View Profile",
+            ctaUrl:"/some-url-here",
+            unread:false,
+        },
+    ]
+}
 
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {
@@ -168,15 +142,16 @@ const backgroundImage = inject('backgroundImage', '')
                         <!-- Authentication Links -->
                         <div class="cursor-pointer flex items-center ml-3">
                             <NotificationOpenButton 
-                                :hasUndreadNotifications="false"
+                                :hasUndreadNotifications="hasUnreadNotifications"
                                 @click="openNotificationBar" 
                             />
                         </div>
                         <!-- using hidden instead of v-if for smooth display of images etc -->
                         <NotificationsSidebar
                             :class="isNotificationBarOpen === false && 'invisible'" 
-                            @closeNotificationBar="closeNotificationBar"
                             :notifications="notificationArray"
+                            @closeNotificationBar="closeNotificationBar"
+                            @fetchMoreNofitications="fetchMoreNofitications"
                         />
 
                     </div>
