@@ -146,9 +146,9 @@ const backgroundImage = inject('backgroundImage', '')
                                 @click="openNotificationBar" 
                             />
                         </div>
-                        <!-- using hidden instead of v-if for smooth display of images etc -->
+                        
                         <NotificationsSidebar
-                            :class="isNotificationBarOpen === false && 'invisible'" 
+                            v-if="isNotificationBarOpen"
                             :notifications="notificationArray"
                             @closeNotificationBar="closeNotificationBar"
                             @fetchMoreNofitications="fetchMoreNofitications"

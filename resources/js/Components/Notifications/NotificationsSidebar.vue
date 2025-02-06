@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from 'vue';
-import { defineEmits } from 'vue';
+    import { ref, onMounted, onBeforeUnmount } from 'vue';
+    import { defineEmits } from 'vue';
+
     const emit = defineEmits();
     
     const closeNotificationBar = ()=>{
@@ -20,6 +21,20 @@ import { defineEmits } from 'vue';
     const fetchMoreNofitications = () =>{
         emit('fetchMoreNofitications')
     }
+
+    const handleClickOutside = () => {
+        closeNotificationBar()
+    };
+
+    onMounted(() => {
+        setTimeout(()=> {
+            document.addEventListener('click', handleClickOutside)
+        },1) // TODO AF - best solution to not trigger this right away
+    });
+
+    onBeforeUnmount(() => {
+      document.removeEventListener('click', handleClickOutside);
+    });
 </script>
 
 <style scoped>
@@ -41,7 +56,7 @@ import { defineEmits } from 'vue';
 </style>
 
 <template>
-    <div style="z-index: 999999;" class="notifications-container max-w-[480px] fixed top-0 right-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto">
+    <div @click="(e)=> e.stopPropagation()" class="notifications-container max-w-[480px] fixed z-[9999999] top-0 right-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto">
         <div class="flex justify-between items-center">
             <h2 class="text-[20px]">Notifications</h2>
             <button @click="closeNotificationBar" class="w-[26px] h-[26px] flex items-center cursor-pointer">
