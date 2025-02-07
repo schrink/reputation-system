@@ -62,12 +62,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="w-2/3 border-[#353535] border mr-10 p-8 relative">
+  <div class="lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-8 relative">
     <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
     <h3 class="mb-4 text-sm text-[#A1B3A0]">
       Discover how to build and leverage your reputation across multiple platforms.
     </h3>
-    <div class="flex">
+    <div class="md:flex">
       <!-- Main Video Player -->
       <div class="flex-1">
         <video

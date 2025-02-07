@@ -153,7 +153,7 @@ onMounted(() => {
         />
 
 
-        <div class="flex font-secondary mt-10 space-x-4">
+        <div class="lg:flex font-secondary mt-10">
             <GuideSection :items="page.props.guideTVItems"/>
             <NewsSection :latestNews="page.props.latestNews"/>
         </div>
