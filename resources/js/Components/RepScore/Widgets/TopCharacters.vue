@@ -11,10 +11,10 @@ const { getCategoryColors } = useCategoryColors();
 </script>
 
 <template>
-    <div class="w-2/3">
-        <div class="flex justify-between">
+    <div class="lg:w-2/3">
+        <div class="sm:grid grid-cols-3 justify-between">
             <div v-for="(topCharacter, ind) in topCharacters" :key="topCharacter.id"
-                 class="w-1/3 min-h-[350px] flex pt-24 pb-6 items-center flex-col relative" :style="{
+                 class="min-h-[350px] flex pt-24 pb-6 items-center flex-col relative" :style="{
                 background: `linear-gradient(180deg, rgba(27, 27, 27, 0.7) 16.92%, rgba(${getCategoryColors(topCharacter.categoryId).color_rgb}, 0.7) 80.77%)`
             }">
                 <p v-if="ind < 1" class="absolute left-8 top-9">Top Characters</p>
