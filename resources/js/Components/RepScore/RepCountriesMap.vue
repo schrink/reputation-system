@@ -7,6 +7,14 @@ import {onMounted} from 'vue';
 import svgMap from 'svgmap';
 import 'svgmap/dist/svgMap.min.css';
 
+function determineMapZoom(){
+    if(window.innerWidth >= 640){
+        return 1.3
+    }
+
+    return 1;
+}
+
 onMounted(() => {
     new svgMap({
         targetElementID: 'worldMap',
@@ -14,7 +22,7 @@ onMounted(() => {
         colorMax: '#4AB58E',
         colorNoData: '#262626',
         mouseWheelZoomEnabled: false,
-        initialZoom: 1.3,
+        initialZoom: determineMapZoom(),
         data: {
             data: {
                 score: {
@@ -39,8 +47,8 @@ onMounted(() => {
 
 <style scoped>
 .map-container {
-    width: 110%;
-    margin-left: -14px;
+    /* width: 110%;
+    margin-left: -14px; */
 }
 
 

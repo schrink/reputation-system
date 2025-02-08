@@ -173,7 +173,7 @@ onMounted(() => {
         </div>
 
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-secondary mt-10 border-[#353535] relative">
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-10 border-[#353535] relative">
             <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
             <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
             <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
