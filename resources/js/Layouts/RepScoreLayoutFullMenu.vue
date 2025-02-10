@@ -108,7 +108,7 @@ const backgroundImage = inject('backgroundImage', '')
         </RepModal>
 
         <main class="">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 pb-16">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8 pb-16">
                 <slot/>
             </div>
         </main>

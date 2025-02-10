@@ -67,22 +67,21 @@ onBeforeUnmount(() => {
     <h3 class="mb-4 text-sm text-[#A1B3A0]">
       Discover how to build and leverage your reputation across multiple platforms.
     </h3>
-    <div class="md:flex">
+    <div class="sm:grid grid-cols-8">
       <!-- Main Video Player -->
-      <div class="flex-1">
+      <div class="col-span-6">
         <video
           id="main-video"
           class="video-js vjs-default-skin"
           controls
+          fluid="true"
           preload="auto"
-          width="500"
-          height="280"
           poster=""
         ></video>
       </div>
 
       <!-- Playlist -->
-      <div class="flex-1">
+      <div class="col-span-2">
         <ul class="ml-4">
           <li
             v-for="(item, index) in items"
