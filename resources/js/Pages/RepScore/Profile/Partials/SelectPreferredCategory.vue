@@ -43,7 +43,7 @@ const updateCategory = (newCategoryId) => {
         </template>
 
         <template #form>
-            <div class="flex space-x-4">
+            <div class="col-span-12 grid grid-cols-12 gap-3">
                 <CategoryBox
                     v-for="(category, index) in categories"
                     :key="index"
