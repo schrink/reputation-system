@@ -282,7 +282,7 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
 
         <div class="mx-auto py-6 font-secondary">
             <div class="flex justify-center font-secondary">
-                <div class="w-full bg-dark-900 rounded-lg p-8 text-white shadow-md">
+                <div class="w-full bg-dark-900 rounded-lg text-white shadow-md">
                     <!-- Main Title -->
                     <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
                         <h2 class="order-1 md:order-0 text-3xl font-semibold">Generate Your Reputation Identity</h2>
