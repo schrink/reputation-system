@@ -46,23 +46,18 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         <!-- Username with Avatar -->
         <div class="px-6 py-2 flex items-center space-x-4">
             <Avatar :size="40" :categoryId="user.preferredRole" />
-            <span>{{ user.afns }}</span>
-        </div>
-
-        <!-- Role -->
-        <div class="px-6 py-2 text-center">{{ roleName }}</div>
-
-        <!-- Score -->
-        <div class="px-6 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
-
-        <!-- View Profile Link -->
-        <div class="px-6 py-2 text-center">
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm"
                   :class="isLoggedInUser ? 'text-black' : 'text-rep_primary'">
-                View Profile
+                {{user.afns}}
             </Link>
         </div>
+
+        <!-- Role -->
+        <!-- <div class="px-6 py-2 text-center">{{ roleName }}</div> -->
+
+        <!-- Score -->
+        <div class="px-6 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
 
         <!-- Follow Button -->
         <div class="px-6 py-0 text-center">

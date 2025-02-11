@@ -65,9 +65,9 @@ const { getCategoryColors } = useCategoryColors();
                 >
                     <div class="px-6 py-3 text-center">#</div>
                     <div class="px-6 py-3 ml-12">Username</div>
-                    <div class="px-6 py-3 text-center">Role</div>
+                    <!-- <div class="px-6 py-3 text-center">Role</div> -->
                     <div class="px-6 py-3 text-center">Score</div>
-                    <div class="px-6 py-3 text-center">Profile</div>
+                    <!-- <div class="px-6 py-3 text-center">Profile</div> -->
                 </div>
 
                 <!-- Top Users -->
@@ -80,6 +80,7 @@ const { getCategoryColors } = useCategoryColors();
                     :repScoreCategories="repScoreCategories"
                 />
 
+                
                 <!-- More Indicator Before Middle -->
                 <div v-if="hasMoreBeforeMiddle" class="col-span-5 text-center text-gray-400 my-3 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 
