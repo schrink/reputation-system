@@ -92,16 +92,25 @@ const questTitleClass = (quest) => {
     <div class="bg-[#1B1B1B] p-4 mb-2 rounded-lg border border-[#333] font-secondary">
         <!-- Quest Header -->
         <div class="flex justify-between items-center cursor-pointer" @click="toggleExpand">
-            <div class="flex items-center space-x-4 font-secondary">
+            <div class="flex items-center space-x-2 sm:space-x-4 font-secondary">
                 <div class="flex items-center justify-center w-6 h-6 text-white rounded-full">
                     {{ parseInt(props.index) + 1 }}
                 </div>
                 <div>
                     <h3 class="text-base text-white"><span :class="questTitleClass(quest)">{{ quest.title }}</span></h3>
+                    <div class="flex flex-wrap justify-start gap-2 mt-2">
+                        <div v-for="activity in quest.activities" class="flex md:hidden items-center">
+                            <div class="w-[24px] h-[24px] rounded-full overflow-hidden flex items-right justify-center"
+                                :style="{ backgroundColor: activity.category.color }">
+                                <Avatar :category-id="activity.category.id" :size="24"/>
+                            </div>
+                            <div class="min-w-[67px] text-right">{{ activity.points }} pts</div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="flex items-center text-sm space-x-5">
-                <div v-for="activity in quest.activities" class="flex items-center">
+            <div class="flex items-center justify-end text-sm space-x-5 min-w-[120px]">
+                <div v-for="activity in quest.activities" class="hidden md:flex items-center">
                     <div class="w-10 h-10 rounded-full overflow-hidden flex items-right justify-center pt-1"
                          :style="{ backgroundColor: activity.category.color }">
                         <Avatar :category-id="activity.category.id" :size="40"/>
