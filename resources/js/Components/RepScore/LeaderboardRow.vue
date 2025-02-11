@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import FollowButton from "@/Components/RepScore/FollowButton.vue";
+import useCategoryColors from '@/Composables/useCategoryColors';
+
+const { getCategoryColors } = useCategoryColors();
 
 const props = defineProps({
     user: Object, // User data for the row, including rank
@@ -48,7 +51,8 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
             <Avatar :size="40" :categoryId="user.preferredRole" />
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
-                  :class="isLoggedInUser ? 'text-black' : 'text-rep_primary'">
+                  :class="isLoggedInUser ? 'text-black' : ''"
+                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}">
                 {{user.afns}}
             </Link>
         </div>

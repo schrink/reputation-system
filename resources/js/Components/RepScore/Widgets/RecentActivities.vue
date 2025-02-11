@@ -23,19 +23,18 @@ const {getCategoryColors} = useCategoryColors();
                 <span class="col-span-4">Points</span>
             </div>
 
-            <div v-for="(recentAction, index) in recentActions" :key="index"
-                 class="grid grid-cols-12 py-3 border-b border-gray-700 gap-y-2">
-                <span class="text-white col-span-2 md:col-span-1 pr-3 pt-[5px] leading-1">0{{ index + 1 }}</span>
-                <span class="text-white col-span-10 md:col-span-3 pr-3 pt-[5px] leading-1">
+            <div v-for="(recentAction, index) in recentActions" :key="index" class="grid grid-cols-12 py-3 border-b border-gray-700 gap-y-2">
+                <span class="text-white col-span-1 md:col-span-1 pr-3 pt-[5px] leading-1">0{{ index + 1 }}</span>
+                <span class="text-white col-span-11 md:col-span-3 pr-3 pt-[5px] leading-1">
                     {{ recentAction.questName }}
                 </span>
-                <span class="text-[#F5841F] col-span-5 md:col-span-4 col-start-3 md:col-start-auto" :style="{color: getCategoryColors(recentAction.preferredRole).color}">
+                <span class="text-[#F5841F] col-span-11 sm:col-span-6 col-start-2 md:col-span-4 md:col-start-auto" :style="{color: getCategoryColors(recentAction.preferredRole).color}">
                     <div class="flex items-center">
                         <Avatar :category-id="recentAction.preferredRole" :score="recentAction.totalScore" :size="30" class="mr-3"/>
-                        <Link class="break-all pr-3 text-white leading-none underline" :href="`/profile/${recentAction.userAfns}`">{{ recentAction.userAfns }}.apex</Link>
+                        <Link class="break-all pr-3 leading-none hover:underline" :href="`/profile/${recentAction.userAfns}`">{{ recentAction.userAfns }}.apex</Link>
                     </div>
                 </span>
-                <div class="col-span-5 md:col-span-4 text-white flex items-center flex-wrap space-y-2">
+                <div class="col-span-11 col-start-2 sm:col-span-3 sm:col-start-auto md:col-span-4 text-white flex items-center space-y-2">
                     <span class="flex items-center mr-3" v-for="(point, idx) in recentAction.points"
                         :key="idx">
                         <Avatar :category-id="point.reputation_score_category_id" :score="recentAction.totalScore"
