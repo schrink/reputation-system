@@ -34,17 +34,17 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
 
 <template>
     <div
-        class="col-span-5 grid grid-cols-6 items-center my-1 font-mono border-b border-[#524D4D]"
+        class="col-span-12 grid grid-cols-6 items-center my-1 font-mono border-b border-[#524D4D]"
         :class="{'text-black': isLoggedInUser}"
         :style="{
             backgroundColor: isLoggedInUser ? backgroundColor : '#1B1B1B', // Default dark background
         }"
     >
         <!-- Rank -->
-        <div class="px-6 py-2 text-center">{{ props.user.rank }}</div>
+        <div class="col-span-1 text-center">{{ props.user.rank }}</div>
 
         <!-- Username with Avatar -->
-        <div class="px-6 py-2 flex items-center space-x-4">
+        <div class="col-span-2 py-2 flex items-center space-x-4">
             <Avatar :size="40" :categoryId="user.preferredRole" />
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm"
@@ -54,13 +54,13 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         </div>
 
         <!-- Role -->
-        <!-- <div class="px-6 py-2 text-center">{{ roleName }}</div> -->
+        <!-- <div class="py-2 text-center">{{ roleName }}</div> -->
 
         <!-- Score -->
-        <div class="px-6 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
+        <div class="col-span-1 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
 
         <!-- Follow Button -->
-        <div class="px-6 py-0 text-center">
+        <div class="col-span-2 py-0 text-center">
             <FollowButton v-if="loggedInUserId !== user.id" :userId="user.id" :initialIsFollowed="user.isFollowed" />
         </div>
     </div>
