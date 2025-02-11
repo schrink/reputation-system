@@ -64,9 +64,9 @@ const { getCategoryColors } = useCategoryColors();
                     class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
                     <div class="col-span-1 py-3 text-center">#</div>
-                    <div class="col-span-5 sm:col-span-4 md:col-span-3 py-3">Username</div>
-                    <div class="col-span-2 sm:col-span-3 py-3 text-center">Score</div>
-                    <div class="col-span-4 py-3 text-right px-8">Profile</div>
+                    <div class="col-span-5 md:col-span-7 py-3">Username</div>
+                    <div class="col-span-2 py-3 text-center">Score</div>
+                    <div class="col-span-4 md:col-span-2 py-3 text-center">Profile</div>
                 </div>
 
                 <!-- Top Users -->
