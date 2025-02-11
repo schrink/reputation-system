@@ -355,7 +355,7 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
                     <h2 class="mb-8 ml-2">Things you need to know</h2>
                     <div class="grid grid-cols-2 gap-4 text-sm mb-10">
 
-                        <div v-for="(faq, index) in faqs" :key="faq.question" class="bg-dark-800  rounded-lg">
+                        <div v-for="(faq, index) in faqs" :key="faq.question" class="bg-dark-800  rounded-lg col-span-2 lg:col-span-1">
                             <div class="flex justify-between items-center bg-[#262626] px-4 py-4 cursor-pointer"
                                  @click="toggleFaq(index)">
                                 <h3 class="font-medium text-white">{{ faq.question }}</h3>
