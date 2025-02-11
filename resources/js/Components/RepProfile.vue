@@ -244,7 +244,7 @@ function copyWalletAddress() {
 
         <!-- Background Circle -->
         <div
-            class="absolute md:right-0 left-[-80px] md:left-[unset] md:top-[70px] top-[230px] w-[450px] h-[450px] rounded-full z-0 "
+            class="absolute md:right-0 left-0 md:left-[unset] md:top-[70px] top-[230px] w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] md:w-[450px] md:h-[450px] rounded-full z-0 "
             :style="{
         background: `radial-gradient(circle at 60% 45%, rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.45) 0%, #1B1B1B 50%)`,
       }"
@@ -275,10 +275,10 @@ function copyWalletAddress() {
                     <div>
                         <div class="flex flex-col md:flex-row md:items-center mb-6">
                             <div v-if="user.profile.show_on_profile_name">
-                                <h2 class="text-3xl font-mono font-bold mr-2">{{ user.name }}</h2>
-                                <h3 class="text-xl font-mono font-bold mr-2">{{ user.afns }}.apex</h3>
+                                <h2 class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.name }}</h2>
+                                <h3 class="text-xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h3>
                             </div>
-                            <h2 v-else class="text-3xl font-mono font-bold mr-2">{{ user.afns }}.apex</h2>
+                            <h2 v-else class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h2>
 
                         </div>
                         <div class="flex items-center space-x-2">
