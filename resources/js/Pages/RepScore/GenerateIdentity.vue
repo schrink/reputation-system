@@ -284,9 +284,9 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
             <div class="flex justify-center font-secondary">
                 <div class="w-full bg-dark-900 rounded-lg p-8 text-white shadow-md">
                     <!-- Main Title -->
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-3xl font-semibold">Generate Your Reputation Identity</h2>
-                        <div class="flex justify-center items-center">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                        <h2 class="order-1 md:order-0 text-3xl font-semibold">Generate Your Reputation Identity</h2>
+                        <div class="order-0 md:order-1 flex md:justify-center items-center">
                             <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
                                  xmlns="http://www.w3.org/2000/svg">
                                 <g clip-path="url(#clip0_709_888)">
@@ -352,7 +352,7 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
 
                     <!-- FAQ Section -->
 
-                    <h2 class="mb-8 ml-2">Things you need to know</h2>
+                    <h2 class="mb-8 ml-2 mt-20 lg:mt-0">Things you need to know</h2>
                     <div class="grid grid-cols-2 gap-4 text-sm mb-10">
 
                         <div v-for="(faq, index) in faqs" :key="faq.question" class="bg-dark-800  rounded-lg col-span-2 lg:col-span-1">
