@@ -1,5 +1,5 @@
 <template>
-    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center font-secondary">
+    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center font-secondary px-4">
         <!-- Dark background -->
         <div
             v-if="hasOverlay"
@@ -8,7 +8,7 @@
         </div>
 
         <div
-            class="relative bg-[#1B1B1B] p-8 py-12 rounded-lg shadow-lg z-10 text-white min-w-[620px] max-w-4xl border-2 border-transparent"
+            class="relative bg-[#1B1B1B] p-8 py-12 rounded-lg shadow-lg z-10 text-white max-w-4xl border-2 border-transparent"
             :style="{
                     boxShadow: `0 -12px 54px -13px rgba(${glowColor}, 0.49)`,
                     backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
