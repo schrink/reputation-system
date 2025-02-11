@@ -61,13 +61,12 @@ const { getCategoryColors } = useCategoryColors();
             <div class="grid grid-cols-12">
                 <!-- Table Header Row -->
                 <div
-                    class="col-span-12 grid grid-cols-6 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
+                    class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
-                    <div class="px-6 py-3 col-span-1 text-center">#</div>
-                    <div class="px-6 py-3 col-span-2 ml-12">Username</div>
-                    <!-- <div class="px-6 py-3 col-span-2 text-center">Role</div> -->
-                    <div class="px-6 py-3 col-span-1 text-center">Score</div>
-                    <!-- <div class="px-6 py-3 col-span-2 text-center">Profile</div> -->
+                    <div class="col-span-1 py-3 text-center">#</div>
+                    <div class="col-span-5 sm:col-span-4 md:col-span-3 py-3">Username</div>
+                    <div class="col-span-2 sm:col-span-3 py-3 text-center">Score</div>
+                    <div class="col-span-4 py-3 text-right px-8">Profile</div>
                 </div>
 
                 <!-- Top Users -->
