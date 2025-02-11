@@ -131,10 +131,12 @@ const questTitleClass = (quest) => {
         <transition @enter="enter" @leave="leave">
             <div v-show="expanded" ref="expansionPanel" class="mt-4 p-4 rounded-lg overflow-hidden">
                 <!-- badge -->
-                <div class="mb-4 flex justify-between">
-                    <RepBadgeDisplay :badge-data="quest.badge" :size="`medium`"
-                                     :animations="{ mouseenter: 'highlightBadge' }"/>
-                    <div class="flex items-center">
+                <div class="mb-4 flex flex-col sm:flex-row justify-between">
+                    <div class="flex justify-center">
+                        <RepBadgeDisplay :badge-data="quest.badge" :size="`medium`"
+                                         :animations="{ mouseenter: 'highlightBadge' }"/>
+                    </div>
+                    <div class="flex items-center justify-center sm:justify-start">
                         <div class="bg-[#262626] p-2 rounded">
                             <div class="text-sm">Activities</div>
                             <div>
@@ -165,18 +167,20 @@ const questTitleClass = (quest) => {
                              class="absolute left-3 w-[2px] border-l border-dashed border-white/40 my-[2px]"
                              :style="{ top: '50%', bottom: '0' }"></div>
                         <!-- Step Number -->
-                        <div
-                            class="flex items-center justify-center w-6 h-6 bg-[#F5841F] text-white font-bold rounded-full z-10">
-                            {{ stepIndex + 1 }}
+                        <div>
+                            <div
+                                class="flex items-center justify-center w-6 h-6 bg-[#F5841F] text-white font-bold rounded-full relative z-10">
+                                {{ stepIndex + 1 }}
+                            </div>
                         </div>
                         <!-- Step Content -->
-                        <div class="ml-4 flex justify-between items-center w-full">
+                        <div class="ml-4 flex flex-col sm:flex-row justify-between items-center w-full">
                             <!-- Step Title -->
                             <span :class="stepTitleClass(step)" class="text-gray-200">{{ step.title }}</span>
                             <!-- Claim Button -->
                             <button v-if="(stepIndex === firstIncompleteStepIndex && !locked) || isPreview"
                                     @click="claim(stepIndex)"
-                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1">
+                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1 w-full sm:w-auto mt-2 sm:mt-0">
                                 Claim
                             </button>
                         </div>
