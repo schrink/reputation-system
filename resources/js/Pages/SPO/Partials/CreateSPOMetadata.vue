@@ -47,7 +47,8 @@ const form = useForm({
         about: {
             me: props.spo.info?.about?.me ?? '',
             server: props.spo.info?.about?.server ?? '',
-            company: props.spo.info?.about?.company ?? ''
+            company: props.spo.info?.about?.company ?? '',
+            verification_code: props.spo.info?.about?.verification_code ?? ''
         }
     }
 });
@@ -428,6 +429,15 @@ const clearFileInput = (input) => {
                             placeholder="About Company"
                             class="mt-1 block w-full"
                             autocomplete="about_company"
+                        />
+
+                        <TextInput
+                            id="about_verification_code"
+                            v-model="form.info.about.verification_code"
+                            type="text"
+                            placeholder="Reputation System Verification Code"
+                            class="mt-1 block w-full"
+                            autocomplete="about_verification_code"
                         />
                     </div>
                     <InputError :message="form.errors['info.about']" class="mt-2"/>
