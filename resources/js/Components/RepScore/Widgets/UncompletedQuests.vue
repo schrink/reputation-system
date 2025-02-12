@@ -18,11 +18,11 @@ const {getCategoryColors} = useCategoryColors();
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg font-bold">Quests</h2>
         </div>
-        <div class="flex flex-col md:flex-row w-full justify-between space-y-5 md:space-y-0 md:space-x-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full justify-between gap-4">
             <div
                 v-for="(quest, index) in props.quests.slice(0, 3)"
                 :key="index"
-                class="w-full md:w-1/3 border border-[#353535] rounded-lg p-6"
+                class="w-full border border-[#353535] rounded-lg p-6"
                 :style="{
             background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
           }"

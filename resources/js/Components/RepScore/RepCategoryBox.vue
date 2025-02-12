@@ -9,7 +9,7 @@ const emit = defineEmits(['update:selectedCategory']);
 </script>
 
 <template>
-    <label class="flex items-center">
+    <label class="col-span-6 xl:col-span-3 flex items-center">
         <input
             type="radio"
             :value="category.id"
@@ -19,7 +19,7 @@ const emit = defineEmits(['update:selectedCategory']);
         />
         <span
             :class="[
-                'px-6 py-2 rounded cursor-pointer flex items-center selected-category',
+                'px-6 py-2 rounded cursor-pointer flex items-center selected-category w-full space-x-2',
                 isSelected ? 'selected-category-active' : ''
             ]"
             :style="{
@@ -30,10 +30,10 @@ const emit = defineEmits(['update:selectedCategory']);
             }"
         >
             <div
-                class="w-8 h-8 rounded-full mr-2 overflow-hidden"
+                class="w-8 h-8 rounded-full overflow-hidden"
                 :style="{ background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${category.color_rgb}, 1))` }"
             >
-                <img :src="category.avatar" alt="">
+                <img :src="category.avatar" alt="" class="inline-block w-full h-full object-cover">
             </div>
             <div>
                 <span class="ml-auto">{{ category.name }}</span>

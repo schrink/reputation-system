@@ -215,7 +215,7 @@ function copyWalletAddress() {
 
 <template>
     <div
-        class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm px-[70px] pb-24"
+        class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm px-8 sm:px-[70px] pb-24"
         :style="{
       boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
       borderColor: getCategoryColors(profile['preferredRole']).color,
@@ -244,7 +244,7 @@ function copyWalletAddress() {
 
         <!-- Background Circle -->
         <div
-            class="absolute right-0 top-[70px] w-[450px] h-[450px] rounded-full z-0"
+            class="absolute md:right-0 left-0 md:left-[unset] md:top-[70px] top-[230px] w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] md:w-[450px] md:h-[450px] rounded-full z-0 "
             :style="{
         background: `radial-gradient(circle at 60% 45%, rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.45) 0%, #1B1B1B 50%)`,
       }"
@@ -275,10 +275,10 @@ function copyWalletAddress() {
                     <div>
                         <div class="flex flex-col md:flex-row md:items-center mb-6">
                             <div v-if="user.profile.show_on_profile_name">
-                                <h2 class="text-3xl font-mono font-bold mr-2">{{ user.name }}</h2>
-                                <h3 class="text-xl font-mono font-bold mr-2">{{ user.afns }}.apex</h3>
+                                <h2 class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.name }}</h2>
+                                <h3 class="text-xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h3>
                             </div>
-                            <h2 v-else class="text-3xl font-mono font-bold mr-2">{{ user.afns }}.apex</h2>
+                            <h2 v-else class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h2>
 
                         </div>
                         <div class="flex items-center space-x-2">
@@ -469,10 +469,10 @@ function copyWalletAddress() {
 
         <!-- Score and Achievements Sections -->
         <div
-            class="flex flex-col md:flex-row mt-8 h-auto md:h-[310px] items-stretch space-y-5 md:space-y-0 md:space-x-5"
+            class="flex flex-col lg:flex-row mt-8 h-auto lg:h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5"
         >
             <!-- Total Score Chart -->
-            <div class="bg-[#262626] p-8 rounded-md w-full md:w-1/3 mt-0 h-full z-0">
+            <div class="bg-[#262626] p-8 rounded-md w-full lg:w-1/3 mt-0 h-full z-0">
                 <div class="flex justify-start">
                     <h3 class="mr-1 font-secondary">Total Score</h3>
                     <!-- Info Icon -->
@@ -500,11 +500,11 @@ function copyWalletAddress() {
             </div>
 
             <!-- Category Scores -->
-            <div class="flex flex-wrap w-full md:w-1/3 gap-2 h-full pr-0 md:pr-[8px]">
+            <div class="grid grid-cols-12 w-full lg:w-1/3 gap-2 h-full pr-0 lg:pr-[8px]">
                 <div
                     v-for="(category, index) in reputationScoreCategories"
                     :key="category.id"
-                    class="relative bg-[#262626] p-8 rounded-md w-[calc(50%_-_4px)]"
+                    class="relative bg-[#262626] p-8 rounded-md col-span-12 sm:col-span-6"
                     :style="{
             background:
               hoveredSectionIndex === index
@@ -512,12 +512,12 @@ function copyWalletAddress() {
                 : '#262626',
           }"
                 >
-                    <div class="flex items-center">
-            <span
-                class="w-2 h-2 rounded-full inline-block mr-2"
-                :style="{ background: category.color }"
-            ></span>
-                        <span class="text-white">{{ category.name }}</span>
+                    <div class="flex items-center text-white">
+                        <span
+                            class="w-2 h-2 rounded-full block mr-2"
+                            :style="{ background: category.color }"
+                        ></span>
+                        <span>{{ category.name }}</span>
                     </div>
 
                     <div class="flex justify-start items-center h-full">
@@ -529,7 +529,7 @@ function copyWalletAddress() {
             </div>
 
             <!-- Achievements -->
-            <div class="flex flex-col bg-[#262626] rounded-md w-full md:w-1/3 min-h-60 p-6">
+            <div class="flex flex-col bg-[#262626] rounded-md w-full lg:w-1/3 min-h-60 p-6">
                 <div class="flex justify-between mb-4">
                     <h2 class="text-sm">Achievements</h2>
                     <span

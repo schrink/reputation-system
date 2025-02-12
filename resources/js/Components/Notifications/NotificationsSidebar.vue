@@ -56,7 +56,7 @@
 </style>
 
 <template>
-    <div @click="(e)=> e.stopPropagation()" class="notifications-container max-w-[480px] fixed z-[9999999] top-0 right-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto">
+    <div @click="(e)=> e.stopPropagation()" class="notifications-container w-full md:max-w-[480px] fixed z-[9999999] top-0 right-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto">
         <div class="flex justify-between items-center">
             <h2 class="text-[20px]">Notifications</h2>
             <button @click="closeNotificationBar" class="w-[26px] h-[26px] flex items-center cursor-pointer">

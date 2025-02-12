@@ -25,7 +25,7 @@ function copyToClipboard() {
 
 
 <template>
-    <div class="w-1/3 bg-[#262626] p-10 rounded ml-4 flex flex-col justify-between"
+    <div class="bg-[#262626] p-10 rounded flex flex-col justify-between"
          :style="{
                 background: `radial-gradient(circle at 0% 25%, rgba(${preferredCategory.color_rgb}, 0.45) 0%, #1B1B1B 50%)`,
     }">

@@ -153,7 +153,7 @@ onMounted(() => {
         />
 
 
-        <div class="flex font-secondary mt-10 space-x-4">
+        <div class="lg:flex font-secondary mt-10">
             <GuideSection :items="page.props.guideTVItems"/>
             <NewsSection :latestNews="page.props.latestNews"/>
         </div>
@@ -167,13 +167,13 @@ onMounted(() => {
             <RecentActivities :recentActions="page.props.recentActions"/>
         </div>
 
-        <div class="flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
+        <div class="lg:flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
             <Leaderboard :topUsers="page.props.topUsers"/>
             <TopCharacters :topCharacters="page.props.topCharacters"/>
         </div>
 
 
-        <div class="flex font-secondary mt-10 border-[#353535] relative">
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-10 border-[#353535] relative">
             <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
             <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
             <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
