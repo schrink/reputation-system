@@ -23,6 +23,10 @@ const closeModal = () => {
     isModalOpen.value = false;
 };
 
+const toggleMobileNavigation = () =>{
+    showingNavigationDropdown.value = !showingNavigationDropdown.value
+}
+
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {
         const {hasOverlay} = event.detail;
@@ -51,19 +55,17 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center">
+                            <Link href="/" class="flex items-center text-white hover:text-rep_primary">
                                 <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm text-white font-mono">Reputation System</span>
+                                <span class="ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
-
-
                     </div>
 
-                    <div class="hidden sm:flex sm:items-center sm:ml-6">
+                    <div class="flex items-center ml-6">
 
                         <!-- Navigation Links -->
-                        <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex font-secondary text-sm">
+                        <div class="hidden space-x-8 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
                             <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>
@@ -84,21 +86,40 @@ const backgroundImage = inject('backgroundImage', '')
                             <!--                            </Link>-->
 
                         </div>
-                        <!-- Authentication Links -->
+                        <!-- Mobile Nav Button toggler -->
+                        <div class="block lg:hidden">
+                            <button @click="toggleMobileNavigation()">
+                                <span>Open</span>
+                            </button>
+                        </div>
 
                     </div>
                 </div>
             </div>
 
             <!-- Responsive Navigation Menu -->
-            <div :class="{ 'block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }"
-                 class="sm:hidden">
-                <div class="pt-2 pb-3 space-y-1">
-                    <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">Dashboard</RepNavLink>
-                    <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">Profile</RepNavLink>
-                    <RepNavLink href="/quests" :active="page.url.startsWith('/quests')">Quests</RepNavLink>
-                    <RepNavLink href="/hall-of-fame" :active="page.url.startsWith('/hall-of-fame')">Hall of Fame
-                    </RepNavLink>
+            <!-- hidden on lg: regardless on state -->
+            <div :class="{ 'lg:hidden block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }">
+                <div class="space-y-1 px-4 sm:px-6 lg:px-8 fixed inset-0 bg-[#1B1B1B]">
+                    <div class="h-16 flex items-center justify-between">
+                        <div class="shrink-0 flex items-center">
+                            <Link href="/" class="flex items-center text-white hover:text-rep_primary">
+                                <ApplicationMark class="block h-5 w-auto"/>
+                                <span class="ml-3 text-sm font-mono">Reputation System</span>
+                            </Link>
+                        </div>
+                        
+                        <button @click="toggleMobileNavigation()">
+                            <span>Close</span>
+                        </button>
+                        
+                    </div>
+                    <div class="w-full h-[calc(100%-64px)] flex flex-col items-center justify-center">
+                        <RepNavLink href="/dashboard"><span class="text-[31px] leading-[47px] font-medium">Dashboard</span></RepNavLink>
+                        <RepNavLink href="/profile"><span class="text-[31px] leading-[47px] font-medium">Profile</span></RepNavLink>
+                        <RepNavLink href="/quests"><span class="text-[31px] leading-[47px] font-medium">Quests</span></RepNavLink>
+                        <RepNavLink href="/hall-of-fame"><span class="text-[31px] leading-[47px] font-medium">Hall of fame</span></RepNavLink>
+                    </div>
                 </div>
             </div>
         </nav>
