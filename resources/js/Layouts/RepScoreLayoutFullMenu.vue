@@ -78,6 +78,12 @@ const fetchMoreNofitications = () =>{
     ]
 }
 
+const markAllNotificationsAsRead = () => {
+    // TODO af - actually mark it in the databse
+    // simulating here
+    notificationArray.value = notificationArray.value.map(notification=>{return {...notification, unread:false}})
+}
+
 const toggleMobileNavigation = () =>{
     showingNavigationDropdown.value = !showingNavigationDropdown.value
 }
@@ -173,6 +179,7 @@ const backgroundImage = inject('backgroundImage', '')
                 :notifications="notificationArray"
                 @closeNotificationBar="closeNotificationBar"
                 @fetchMoreNofitications="fetchMoreNofitications"
+                @markAllNotificationsAsRead="markAllNotificationsAsRead"
             />
 
             <!-- Responsive Navigation Menu -->
