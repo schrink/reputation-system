@@ -61,8 +61,7 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
     Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
 
     // Onboarding Routes: Accessible to authenticated users who haven't completed their profile
-    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class]
-        )->group(function () {
+    Route::middleware([RepAuthenticate::class, RepCheckUserCompletion::class])->group(function () {
         Route::get('/name-service', [AFNSController::class, 'index'])->name('rep.afns');
         Route::post('/name-service', [AFNSController::class, 'register'])->name('rep.registerAfns');
         Route::get('/generate-identity', [IdentityController::class, 'generate'])->name('rep.generateIdentity');

@@ -253,29 +253,3 @@ html {
 .kustomer-feedback-component .kustomer-popup .kustomer-container section.kustomer-feedbacks .kustomer-feedback p {
     color: rgba(0, 0, 0, 0.88);
 }
-
-
-/* moved from GenerateIdentity.vue */
-@responsive {
-    .clip-arrow-full {
-        clip-path: polygon(0% 0%, 87% 0%, 100% 50%, 87% 100%, 0% 100%, 13% 50%);
-        border-radius: 3px;
-        margin-left: -20px;
-    }
-
-    .clip-arrow-full span, .clip-arrow-last span {
-        margin-left: 20px;
-    }
-
-    .clip-arrow-first {
-        clip-path: polygon(0 0, 87% 0, 100% 50%, 87% 100%, 0 100%);
-        border-radius: 3px;
-    }
-
-    .clip-arrow-last {
-        clip-path: polygon(0% 0%, 87% 0%, 87% 100%, 0% 100%, 13% 50%);
-        border-radius: 3px;
-        margin-left: -20px;
-        padding-right: 45px;
-    }
-}

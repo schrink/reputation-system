@@ -315,9 +315,9 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
                             <div class="flex items-center flex-col">
                                 <!-- Check if it's the first, last, or an in-between step -->
                                 <div :class="[
-                                    index === 0 ? 'lg:clip-arrow-first' :
-                                    index === steps.length - 1 ? 'lg:clip-arrow-last' :
-                                    'lg:clip-arrow-full',
+                                    index === 0 ? 'clip-arrow-first' :
+                                    index === steps.length - 1 ? 'clip-arrow-last' :
+                                    'clip-arrow-full',
                                     step.completed ? 'bg-white text-black' :
                                     (steps[index - 1] && steps[index - 1].completed ? 'bg-rep_primary text-white' : 'bg-black text-gray-400'),
                                     'w-full lg:w-[210px] xl:w-[250px] h-[64px] flex items-center justify-between p-6'
@@ -391,6 +391,46 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
 </template>
 
 <style>
+/* tailwind lg: */
+@media (width >= 64rem) {
+    .clip-arrow-full {
+        clip-path: polygon(0% 0%, 87% 0%, 100% 50%, 87% 100%, 0% 100%, 13% 50%);
+        border-radius: 3px;
+        margin-left: -15px;
+    }
+    
+    .clip-arrow-full span, .clip-arrow-last span {
+        margin-left: 20px;
+    }
+    
+    .clip-arrow-first {
+        clip-path: polygon(0 0, 87% 0, 100% 50%, 87% 100%, 0 100%);
+        border-radius: 3px;
+    }
+    
+    .clip-arrow-last {
+        clip-path: polygon(0% 0%, 87% 0%, 87% 100%, 0% 100%, 13% 50%);
+        border-radius: 3px;
+        margin-left: -15px;
+        padding-right: 45px;
+    }
+}
+
+/* tailwind xl: */
+@media (width >= 80rem) {
+    .clip-arrow-full {
+        margin-left: -20px;
+    }
+    
+    .clip-arrow-full span, .clip-arrow-last span {
+        margin-left: 20px;
+    }
+    
+    .clip-arrow-last {
+        margin-left: -20px;
+        padding-right: 45px;
+    }
+}
 
 .faq-slide-enter-active,
 .faq-slide-leave-active {
