@@ -315,14 +315,14 @@ const updateProfileInformation = () => {
                         class="mt-1 block w-2/3"
                         autocomplete="name"
                     />
-                    <div class="w-1/3 justify-center flex">
+                    <div class="w-1/3 justify-center flex items-center">
                         <Toggle v-model="form.show_on_profile_name"
                                 :style="{
                                   backgroundColor: form.show_on_profile_name ? props.reputationScoreCategory?.color : '#5F6368',
                                   borderColor: form.show_on_profile_name ? props.reputationScoreCategory?.color : '#5F6368'
                                 }"
                                 :classes="{
-                          container: 'inline-block rounded-full outline-none ',
+                          container: 'inline-block rounded-full outline-none h-6',
                           toggle: 'flex w-12 h-5 rounded-full relative cursor-pointer transition items-center box-content border-2 text-xs leading-none',
                           toggleOn: `justify-start text-white border-transparent`,
                           toggleOff: 'bg-[#5F6368] border-[#5F6368] justify-end text-gray-700',
@@ -354,14 +354,14 @@ const updateProfileInformation = () => {
                         class="mt-1 block w-2/3"
                         autocomplete="username"
                     />
-                    <div class="w-1/3 justify-center flex">
+                    <div class="w-1/3 justify-center flex items-center">
                         <Toggle v-model="form.show_on_profile_email"
                                 :style="{
                                   backgroundColor: form.show_on_profile_email ? props.reputationScoreCategory?.color : '#5F6368',
-                                  borderColor: form.show_on_profile_email ? props.reputationScoreCategory?.color : '#5F6368'
+                                  borderColor: form.show_on_profile_email ? props.reputationScoreCategory?.color : '#5F6368',
                                 }"
                                 :classes="{
-                          container: 'inline-block rounded-full outline-none ',
+                          container: 'inline-block rounded-full outline-none h-6',
                           toggle: 'flex w-12 h-5 rounded-full relative cursor-pointer transition items-center box-content border-2 text-xs leading-none',
                           toggleOn: `justify-start text-white border-transparent`,
                           toggleOff: 'bg-[#5F6368] border-[#5F6368] justify-end text-gray-700',
@@ -393,14 +393,14 @@ const updateProfileInformation = () => {
                         :searchable="true"
                         :classes="{optionSelected: 'text-white bg-gray-500', optionSelectedPointed: 'text-white bg-gray-500 opacity-90'}"
                     />
-                    <div class="w-1/3 justify-center flex">
+                    <div class="w-1/3 justify-center flex items-center">
                         <Toggle v-model="form.show_on_profile_country"
                                 :style="{
                                   backgroundColor: form.show_on_profile_country ? props.reputationScoreCategory?.color : '#5F6368',
                                   borderColor: form.show_on_profile_country ? props.reputationScoreCategory?.color : '#5F6368'
                                 }"
                                 :classes="{
-                          container: 'inline-block rounded-full outline-none ',
+                          container: 'inline-block rounded-full outline-none h-6',
                           toggle: 'flex w-12 h-5 rounded-full relative cursor-pointer transition items-center box-content border-2 text-xs leading-none',
                           toggleOn: `justify-start text-white border-transparent`,
                           toggleOff: 'bg-[#5F6368] border-[#5F6368] justify-end text-gray-700',

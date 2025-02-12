@@ -92,16 +92,25 @@ const questTitleClass = (quest) => {
     <div class="bg-[#1B1B1B] p-4 mb-2 rounded-lg border border-[#333] font-secondary">
         <!-- Quest Header -->
         <div class="flex justify-between items-center cursor-pointer" @click="toggleExpand">
-            <div class="flex items-center space-x-4 font-secondary">
+            <div class="flex items-center space-x-2 sm:space-x-4 font-secondary">
                 <div class="flex items-center justify-center w-6 h-6 text-white rounded-full">
                     {{ parseInt(props.index) + 1 }}
                 </div>
                 <div>
                     <h3 class="text-base text-white"><span :class="questTitleClass(quest)">{{ quest.title }}</span></h3>
+                    <div class="flex flex-wrap justify-start gap-2 mt-2">
+                        <div v-for="activity in quest.activities" class="flex md:hidden items-center">
+                            <div class="w-[24px] h-[24px] rounded-full overflow-hidden flex items-right justify-center"
+                                :style="{ backgroundColor: activity.category.color }">
+                                <Avatar :category-id="activity.category.id" :size="24"/>
+                            </div>
+                            <div class="min-w-[67px] text-right">{{ activity.points }} pts</div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="flex items-center text-sm space-x-5">
-                <div v-for="activity in quest.activities" class="flex items-center">
+            <div class="flex items-center justify-end text-sm space-x-5 min-w-[120px]">
+                <div v-for="activity in quest.activities" class="hidden md:flex items-center">
                     <div class="w-10 h-10 rounded-full overflow-hidden flex items-right justify-center pt-1"
                          :style="{ backgroundColor: activity.category.color }">
                         <Avatar :category-id="activity.category.id" :size="40"/>
@@ -122,10 +131,12 @@ const questTitleClass = (quest) => {
         <transition @enter="enter" @leave="leave">
             <div v-show="expanded" ref="expansionPanel" class="mt-4 p-4 rounded-lg overflow-hidden">
                 <!-- badge -->
-                <div class="mb-4 flex justify-between">
-                    <RepBadgeDisplay :badge-data="quest.badge" :size="`medium`"
-                                     :animations="{ mouseenter: 'highlightBadge' }"/>
-                    <div class="flex items-center">
+                <div class="mb-4 flex flex-col sm:flex-row justify-between">
+                    <div class="flex justify-center">
+                        <RepBadgeDisplay :badge-data="quest.badge" :size="`medium`"
+                                         :animations="{ mouseenter: 'highlightBadge' }"/>
+                    </div>
+                    <div class="flex items-center justify-center sm:justify-start">
                         <div class="bg-[#262626] p-2 rounded">
                             <div class="text-sm">Activities</div>
                             <div>
@@ -156,18 +167,20 @@ const questTitleClass = (quest) => {
                              class="absolute left-3 w-[2px] border-l border-dashed border-white/40 my-[2px]"
                              :style="{ top: '50%', bottom: '0' }"></div>
                         <!-- Step Number -->
-                        <div
-                            class="flex items-center justify-center w-6 h-6 bg-[#F5841F] text-white font-bold rounded-full z-10">
-                            {{ stepIndex + 1 }}
+                        <div>
+                            <div
+                                class="flex items-center justify-center w-6 h-6 bg-[#F5841F] text-white font-bold rounded-full relative z-10">
+                                {{ stepIndex + 1 }}
+                            </div>
                         </div>
                         <!-- Step Content -->
-                        <div class="ml-4 flex justify-between items-center w-full">
+                        <div class="ml-4 flex flex-col sm:flex-row justify-between items-center w-full">
                             <!-- Step Title -->
                             <span :class="stepTitleClass(step)" class="text-gray-200">{{ step.title }}</span>
                             <!-- Claim Button -->
                             <button v-if="(stepIndex === firstIncompleteStepIndex && !locked) || isPreview"
                                     @click="claim(stepIndex)"
-                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1">
+                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-8 py-1 w-full sm:w-auto mt-2 sm:mt-0">
                                 Claim
                             </button>
                         </div>
