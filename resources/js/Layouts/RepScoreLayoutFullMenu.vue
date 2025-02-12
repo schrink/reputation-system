@@ -89,7 +89,11 @@ const backgroundImage = inject('backgroundImage', '')
                         <!-- Mobile Nav Button toggler -->
                         <div class="block lg:hidden">
                             <button @click="toggleMobileNavigation()">
-                                <span>Open</span>
+                                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="8.57129" y="10.7143" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
+                                    <rect x="8.57129" y="18.5714" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
+                                    <rect x="8.57129" y="26.4286" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
+                                </svg>
                             </button>
                         </div>
 
@@ -102,17 +106,28 @@ const backgroundImage = inject('backgroundImage', '')
             <div :class="{ 'lg:hidden block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }">
                 <div class="space-y-1 px-4 sm:px-6 lg:px-8 fixed inset-0 bg-[#1B1B1B]">
                     <div class="h-16 flex items-center justify-between">
-                        <div class="shrink-0 flex items-center">
+                        <div class="shrink-0 flex items-center flex-1">
+                            <!-- logo -->
                             <Link href="/" class="flex items-center text-white hover:text-rep_primary">
                                 <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm font-mono">Reputation System</span>
+                                <span class="hidden md:block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
+
                         
-                        <button @click="toggleMobileNavigation()">
-                            <span>Close</span>
-                        </button>
+                        <div>
+                            <Wallet/>
+                        </div>
                         
+                        <div class="flex-1 flex items-center justify-end">
+                            <button @click="toggleMobileNavigation()">
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="25.3286" height="2.81428" rx="1.40714" transform="matrix(0.706618 0.707596 -0.706618 0.707596 15.5347 13.6607)" fill="white"/>
+                                    <rect width="25.3286" height="2.81428" rx="1.40714" transform="matrix(0.706618 -0.707596 0.706618 0.707596 13.6597 31.4968)" fill="white"/>
+                                </svg>
+                                
+                            </button>
+                        </div>
                     </div>
                     <div class="w-full h-[calc(100%-64px)] flex flex-col items-center justify-center">
                         <RepNavLink href="/dashboard"><span class="text-[31px] leading-[47px] font-medium">Dashboard</span></RepNavLink>
