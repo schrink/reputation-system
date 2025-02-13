@@ -30,13 +30,13 @@ function submit() {
 <!--            <title>Reputation Score</title>-->
         </Head>
 
-        <div class="space-y-8 mt-12 pb-12" >
+        <div class="space-y-8 mt-12 pb-[200px] lg:pb-12" >
             <h2 class="text-4xl font-secondary">Select Your Preferred Role</h2>
 
             <p class="font-secondary">Choosing your role helps customize your experience,<br> ensuring you receive
                 quests that are more relevant to your interests and skills.</p>
 
-            <div class="flex justify-center space-x-2">
+            <div class="grid grid-cols-4 justify-center gap-4">
 
 
                 <RoleCard
@@ -44,7 +44,7 @@ function submit() {
                     :key="index"
                     :cardData="card"
                     v-model="form.selectedCard"
-                    class="flex-1"
+                    class="col-span-4 sm:col-span-2 lg:col-span-1"
                 />
             </div>
 

@@ -4,6 +4,13 @@ import vue from '@vitejs/plugin-vue';
 import {nodePolyfills} from 'vite-plugin-node-polyfills';
 
 export default defineConfig({
+    theme:{
+        extend:{
+            screens:{
+                'xs':'540px'
+            }
+        }
+    },
     plugins: [
         laravel({
             input: [

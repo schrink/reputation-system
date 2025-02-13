@@ -22,8 +22,8 @@ const props = defineProps({
 
 <template>
     <!-- User Greeting Section -->
-    <div class="flex space-x-2 font-secondary mt-[160px]">
-        <div class="w-2/3 bg-[#1B1B1B] border-[#353535] border mr-10 p-8 relative max-h-[400px] welcome1" :style="{
+    <div class="lg:flex font-secondary mt-[160px]">
+        <div class="lg:w-2/3 bg-[#1B1B1B] border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-8 relative max-h-[400px] welcome1" :style="{
              boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
          }">
             <h1 class="text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} {{ user.name }}!</h1>
@@ -36,7 +36,7 @@ const props = defineProps({
             </p>
 
 
-            <div class="absolute right-0 bottom-0 z-0 w-[422px]">
+            <div class="absolute right-0 bottom-0 z-0 w-[290px] md:w-[350px] lg:w-[422px]">
                 <Avatar :category-id="preferredCategory.id" :size="422" :score="preferredCategoryScore"/>
             </div>
 
@@ -59,9 +59,9 @@ const props = defineProps({
             </div>
         </div>
 
-        <div class="w-1/3 bg-[#1B1B1B] border-[#353535] border welcome2"
+        <div class="lg:w-1/3 bg-[#1B1B1B] border-[#353535] border welcome2"
              :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
-            <div class="flex items-start justify-between p-6 text-white w-full max-w-md">
+            <div class="flex items-start justify-between p-6 text-white w-full">
                 <div>
                     <p class="text-lg font-light">Total Score</p>
                     <p class="text-6xl font-bold">{{ averageScore.toFixed(1) }}</p>

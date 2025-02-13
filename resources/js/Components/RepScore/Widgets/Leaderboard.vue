@@ -11,7 +11,7 @@ const { getCategoryColors } = useCategoryColors();
 </script>
 
 <template>
-    <div class="w-1/3 p-8 ">
+    <div class="lg:w-1/3 p-8 ">
         <div class="flex items-center">
             <!-- SVG Icon -->
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -20,7 +20,7 @@ const { getCategoryColors } = useCategoryColors();
             <h2 class="ml-2 text-xl">Leaderboard</h2>
         </div>
 
-        <div class="w-full max-w-md mx-auto p-4 pl-0 text-sm">
+        <div class="w-full lg:max-w-md mx-auto p-4 pl-0 text-sm">
             <!-- Leaderboard Items -->
             <div v-for="(topUser, index) in topUsers" :key="topUser.id" class="flex items-center py-2 border-b border-gray-700">
                 <span class="text-white text-sm w-8">0{{ index + 1 }}</span>

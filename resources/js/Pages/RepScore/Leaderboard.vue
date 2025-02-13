@@ -58,16 +58,15 @@ const { getCategoryColors } = useCategoryColors();
             }"
         >
             <!-- Table Grid Container -->
-            <div class="grid" style="grid-template-columns: 35px 2.5fr 1fr 1fr 1fr;">
+            <div class="grid grid-cols-12">
                 <!-- Table Header Row -->
                 <div
-                    class="col-span-5 grid grid-cols-6 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
+                    class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
-                    <div class="px-6 py-3 text-center">#</div>
-                    <div class="px-6 py-3 ml-12">Username</div>
-                    <div class="px-6 py-3 text-center">Role</div>
-                    <div class="px-6 py-3 text-center">Score</div>
-                    <div class="px-6 py-3 text-center">Profile</div>
+                    <div class="col-span-1 py-3 text-center">#</div>
+                    <div class="col-span-5 md:col-span-7 py-3">Username</div>
+                    <div class="col-span-2 py-3 text-center">Score</div>
+                    <div class="col-span-4 md:col-span-2 py-3 text-center">Profile</div>
                 </div>
 
                 <!-- Top Users -->
@@ -80,6 +79,7 @@ const { getCategoryColors } = useCategoryColors();
                     :repScoreCategories="repScoreCategories"
                 />
 
+                
                 <!-- More Indicator Before Middle -->
                 <div v-if="hasMoreBeforeMiddle" class="col-span-5 text-center text-gray-400 my-3 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 

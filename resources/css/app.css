@@ -248,7 +248,7 @@ html {
 .vjs-loading-spinner{visibility:hidden!important;}
 
 .kustomer-feedback-component {
-    z-index: 999999;
+    z-index: 12;
 }
 .kustomer-feedback-component .kustomer-popup .kustomer-container section.kustomer-feedbacks .kustomer-feedback p {
     color: rgba(0, 0, 0, 0.88);
