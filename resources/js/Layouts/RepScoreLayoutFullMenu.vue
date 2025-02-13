@@ -28,7 +28,7 @@ const toggleMobileNavigation = () =>{
     showingNavigationDropdown.value = !showingNavigationDropdown.value
 }
 
-Echo.private(`App.Models.User.${page.props.user.id}`)
+Echo.private(`App.Models.User.${page.props.auth.user.id}`)
     .notification((notification) => {
         console.log(notification);
         toast("Wow so easy !", {

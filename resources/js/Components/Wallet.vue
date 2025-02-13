@@ -62,7 +62,7 @@ const getConnectedWallet = async () => {
 
         console.log("Currently connected wallet:", connectedWallet.value);
     } catch (error) {
-        console.error('Failed to get connected wallet:', error);
+       // console.error('Failed to get connected wallet:', error);
         connectedWallet.value = null;
     }
 };
