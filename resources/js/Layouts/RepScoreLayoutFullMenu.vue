@@ -5,6 +5,7 @@ import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
+import {toast} from 'vue3-toastify';
 
 const page = usePage();
 const showingNavigationDropdown = ref(false);
@@ -22,6 +23,18 @@ const openModal = (overlay = true, close = true) => {
 const closeModal = () => {
     isModalOpen.value = false;
 };
+
+Echo.private(`App.Models.User.${page.props.user.id}`)
+    .notification((notification) => {
+        console.log(notification);
+        toast("Wow so easy !", {
+            autoClose: 1000,
+            position: toast.POSITION.TOP_RIGHT,
+            type: toast.TYPE.SUCCESS,
+            theme: 'colored'
+        });
+
+    });
 
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {

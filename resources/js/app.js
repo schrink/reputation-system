@@ -28,6 +28,10 @@ import {defineChain} from '@reown/appkit/networks';
 import {createSIWEConfig, formatMessage, getAddressFromMessage} from '@reown/appkit-siwe';
 
 
+import Vue3Toastify from 'vue3-toastify';
+import 'vue3-toastify/dist/index.css';
+
+
 const metadata = {
     name: 'Apex Fusion',
     description: 'ApexFusion RepSys',
@@ -181,6 +185,13 @@ createInertiaApp({
                     },
                 },
             })
+            .use(
+                Vue3Toastify,
+                {
+                    autoClose: 3000,
+                    // ...
+                }
+            )
 
         if (bugsnagVue) {
             bugsnagVue.installVueErrorHandler(app);

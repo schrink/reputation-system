@@ -7,6 +7,7 @@ import useCategoryColors from '@/Composables/useCategoryColors';
 import 'shepherd.js/dist/css/shepherd.css';
 import Shepherd from 'shepherd.js';
 
+
 const tour = new Shepherd.Tour({
     useModalOverlay: true,
     defaultStepOptions: {
@@ -132,7 +133,11 @@ onMounted(() => {
         tour.start();
         localStorage.setItem('hasSeenTour', 'true');
     }
+
 });
+
+
+
 </script>
 
 <template>

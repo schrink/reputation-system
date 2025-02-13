@@ -10,6 +10,7 @@ use App\Models\QuestUserCompletion;
 use App\Models\TVPlaylist;
 use App\Models\User;
 use App\Models\ReputationScoreCategory;
+use App\Notifications\NewMessageNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -23,6 +24,7 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+//        $user->notify(new NewMessageNotification());
         $scores = $user->getReputationScores();
 
         // Retrieve all completed quests and eager load the quest relationship
