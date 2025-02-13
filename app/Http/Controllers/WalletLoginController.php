@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 
 use App\Models\RegistrationLink;
+use App\Models\SocialAccount;
 use Faker\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,22 @@ class WalletLoginController extends Controller
         $signature = $request->input('signature');
         $message = $request->input('message');
 
+        if(Auth::check()) {
+            SocialAccount::updateOrCreate([
+                'user_id' => Auth::id(),
+                'provider' => 'nexus',
+            ], [
+                'provider_id' => $address,
+            ]);
+        }
+
         if ($this->verifySiweMessage($message, $signature, $address)) {
+            $secondary = SocialAccount::where('provider', 'nexus')->where('provider_id', $address)->first();
+
+            if($secondary) {
+                return response()->json(['status' => true, 'is_new_user' => false]);
+            }
+
             $user = User::where('wallet_address', $address)->first();
 
             $request->session()->put('siwe', [

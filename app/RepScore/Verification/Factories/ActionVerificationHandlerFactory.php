@@ -1,0 +1,38 @@
+<?php
+
+namespace App\RepScore\Verification\Factories;
+
+use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
+use App\RepScore\Verification\Handlers\ApiActionVerificationHandler;
+use App\RepScore\Verification\Handlers\ReferralVerificationHandler;
+use App\RepScore\Verification\Handlers\StreakVerificationHandler;
+use App\RepScore\Verification\Handlers\TelegramGroupVerificationHandler;
+use App\RepScore\Verification\Handlers\TxNumNexusVerificationHandler;
+use InvalidArgumentException;
+
+class ActionVerificationHandlerFactory
+{
+    /**
+     * Returns an instance of ActionVerificationHandlerInterface based on the script path.
+     *
+     * @param string $scriptPath
+     * @return ActionVerificationHandlerInterface
+     */
+    public function make(string $scriptPath): ActionVerificationHandlerInterface
+    {
+        $mappings = [
+            'TelegramGroupVerification' => TelegramGroupVerificationHandler::class,
+            'streak_verification'         => StreakVerificationHandler::class,
+            'referral_verification'       => ReferralVerificationHandler::class,
+            'TxNumNexusVerification'     => TxNumNexusVerificationHandler::class,
+            // Add additional mappings as needed.
+        ];
+
+        if (isset($mappings[$scriptPath])) {
+            return app($mappings[$scriptPath]);
+        }
+
+        // Default to the API-based handler.
+        return app(ApiActionVerificationHandler::class);
+    }
+}

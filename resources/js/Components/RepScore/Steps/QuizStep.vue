@@ -106,6 +106,7 @@ const props = defineProps({
 const emit = defineEmits(['stepCompleted']);
 
 const questions = ref(props.step.script_params[0].attributes.questions);
+const scriptParams = props.step.script_params[0];
 const currentQuestionIndex = ref(0);
 const selectedAnswers = ref(Array(questions.value.length).fill(null));
 
@@ -135,7 +136,8 @@ const previousQuestion = () => {
 // Submit all answers at once
 const submitAllAnswers = async () => {
     try {
-        const response = await axios.post('/api/quests/check-answer', {
+        const response = await axios.post('/api/quests/verify', {
+            verifier_type: scriptParams.layout,
             step_id: props.step.step_id,
             answers: selectedAnswers.value,
         });

@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/nova-custom.css',
                 'resources/js/app.js',
                 'resources/css/app.css',
+                'resources/js/wallet-sign.js'
             ],
             refresh: true,
         }),

@@ -89,6 +89,7 @@ const props = defineProps({
 
 const emit = defineEmits(['stepCompleted']);
 const screens = ref(props.step.script_params[0].attributes.screens);
+const scriptParams = props.step.script_params[0];
 const currentScreenIndex = ref(0);
 const formData = ref({});
 
@@ -127,7 +128,8 @@ const previousScreen = () => {
 
 const submitAllData = async () => {
     try {
-        const response = await axios.post('/api/quests/input-data', {
+        const response = await axios.post('/api/quests/verify', {
+            verifier_type: scriptParams.layout,
             script_path: props.step.script_path,
             step_id: props.step.step_id,
             inputs: formData.value

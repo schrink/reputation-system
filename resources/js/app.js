@@ -12,7 +12,7 @@ import {Buffer} from 'buffer';
 window.Buffer = Buffer;
 
 import {createApp, h} from 'vue';
-import {createInertiaApp} from '@inertiajs/vue3';
+import {createInertiaApp, router} from '@inertiajs/vue3';
 import {resolvePageComponent} from 'laravel-vite-plugin/inertia-helpers';
 import {ZiggyVue} from '../../vendor/tightenco/ziggy';
 import FloatingVue from 'floating-vue';
@@ -88,6 +88,7 @@ const siweConfig = createSIWEConfig({
     verifyMessage: async ({message, signature}) => {
         console.log('Verifying message');
         const address = getAddressFromMessage(message);
+
         const response = await axios.post('/login/wallet', {
             message,
             signature,
@@ -97,18 +98,21 @@ const siweConfig = createSIWEConfig({
 
     },
     onSignIn: async (session) => {
+        console.log('Signing in');
         const response = await axios.get('/login/session');
+        console.log(response.data.is_new_user);
         if (response.data.is_new_user) {
             window.location.href = '/login/create-account';
         } else {
 
-            window.location.href = '/dashboard';
+            router.visit('/dashboard');
+          //  window.location.href = '/dashboard';
         }
     },
     signOut: async () => {
         console.log('Signing out');
-        await axios.get('/logout/session');
-        window.location.href = '/';
+        // await axios.get('/logout/session');
+        // window.location.href = '/';
     },
 });
 

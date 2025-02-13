@@ -3,6 +3,8 @@
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
+use App\Http\Controllers\RepScore\QuestViewController;
+use App\Http\Controllers\RepScore\WalletAddController;
 use App\Http\Controllers\RepScoreController;
 use App\Http\Controllers\RepScoreControllers\UserController;
 use App\Http\Controllers\SocialAuthController;
@@ -78,14 +80,16 @@ Route::domain(env('REP_DOMAIN'))->middleware([RedirectIfStageFrontIsEnabled::cla
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
-        Route::get('/quests/{id}', [QuestController::class, 'index'])->name('rep.quests');
-        Route::get('/quests', [QuestController::class, 'index'])->name('rep.quests');
+        Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
+        Route::get('/quests/{id}', [QuestViewController::class, 'listQuests'])->name('rep.quests');
+        Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
     });
 
-    Route::middleware('auth')->get('/quests/{quest}/preview', [QuestController::class, 'preview'])->name('quests.preview');
+    Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');
 
+    Route::middleware('auth')->get('/wallet-sign', [WalletAddController::class, 'sign'])->name('wallet.sign');
 
     // Public route, accessible to all users
     Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');

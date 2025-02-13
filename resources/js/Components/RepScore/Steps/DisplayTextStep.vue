@@ -1,7 +1,6 @@
 <template>
     <div class="min-h-60 pt-12">
-        <h2 class="text-3xl text-center font-mono">{{ step.title }}</h2>
-        <div class="text-sm mt-4 mb-8 text-center w-3/4 m-auto">{{ step.description }}</div>
+        <h2 class="text-3xl text-center font-mono mb-4">{{ step.title }}</h2>
 
         <p class="text-center w-2/3 pb-4 m-auto text-slate-300" v-html="currentDescription"></p>
         <div class="flex flex-col items-center justify-center h-40">
@@ -43,7 +42,8 @@ watch(() => props.step, () => {
 });
 const executeAction = async () => {
     try {
-        const response = await axios.post('/api/quests/display-text', {
+        const response = await axios.post('/api/quests/verify', {
+            verifier_type: scriptParams.layout,
             step_id: props.step.step_id,
         });
 

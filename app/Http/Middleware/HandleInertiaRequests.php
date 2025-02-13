@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ReputationScoreCategory;
+use App\Models\SocialAccount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
@@ -54,6 +55,14 @@ class HandleInertiaRequests extends Middleware
                     return $category;
                 });
             }),
+            'wallets' => fn() => SocialAccount::where('user_id', auth()->id())
+                ->whereIn('provider', ['nexus', 'prime', 'vector'])
+                ->get()->map(function ($wallet) {
+                    return [
+                        'network' => $wallet->provider,
+                        'address' => strtolower($wallet->provider_id),
+                    ];
+                }),
             'domain' => 'https://' . env('REP_DOMAIN'),
             'flash' => [
                 'status' => Session::get('status'),

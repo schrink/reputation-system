@@ -16,6 +16,7 @@ import {differenceInHours} from 'date-fns';
 import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue";
 import WatchVideoStep from "@/Components/RepScore/Steps/WatchVideoStep.vue";
 import DisplayTextStep from "@/Components/RepScore/Steps/DisplayTextStep.vue";
+import GenerateCodeStep from "@/Components/RepScore/Steps/GenerateCodeStep.vue";
 
 provide('backgroundImage', backgroundImage);
 
@@ -66,6 +67,8 @@ const currentStepComponent = computed(() => {
         return WatchVideoStep;
     } else if (step.script_params[0]?.layout === 'display_text') {
         return DisplayTextStep;
+    } else if (step.script_params[0]?.layout === 'generate_code') {
+        return GenerateCodeStep;
     } else {
         return InputStep;
     }

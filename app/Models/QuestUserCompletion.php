@@ -14,6 +14,7 @@ class QuestUserCompletion extends Model
     protected $casts = [
         'completed_at' => 'datetime',
         'scores' => 'array',
+        'completed' => 'boolean',
     ];
 
     public function quest()

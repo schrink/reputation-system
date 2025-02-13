@@ -32,8 +32,14 @@ return [
     ],
 
     'verification' => [
-        'base_url' => env('VERIFICATION_API_BASE_URL'),
+        'base_url' => env('VERIFICATION_API_BASE_URL', 'http://verification-service:8890'),
     ],
+
+    'koios' => [
+        'mainnet' => env('KOIOS_MAINNET_API_URL', 'https://beta-explorer-koios.prime.mainnet.apexfusion.org/api/v1'),
+        'testnet' => env('KOIOS_TESTNET_API_URL', 'https://beta-explorer-koios.prime.testnet.apexfusion.org/api/v1'),
+    ],
+
 
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
