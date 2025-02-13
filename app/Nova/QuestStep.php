@@ -5,6 +5,7 @@ namespace App\Nova;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\Code;
 use Laravel\Nova\Fields\FormData;
@@ -19,6 +20,7 @@ use Laravel\Nova\Resource;
 use Outl1ne\NovaSortable\Traits\HasSortableRows;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Preset;
+use ZiffMedia\NovaSelectPlus\SelectPlus;
 
 class QuestStep extends Resource
 {
@@ -44,7 +46,8 @@ class QuestStep extends Resource
                 ->sortable()
                 ->rules('required', 'max:255'),
 
-            Textarea::make('Description')->rules('nullable'),
+            Textarea::make('Description')->rules('nullable')
+                ->help('Optional description of what it is and how to use it. It will not show in the interface (for internal use).'),
 
 //            Text::make('Script Path', 'script_path')
 //                ->nullable()
@@ -58,6 +61,7 @@ class QuestStep extends Resource
                 ->default('script')
                 ->rules('required'),
 
+
             Select::make('Script', 'script_path')
                 ->options(function () {
                     // Fetch options from the Verification Service API
@@ -65,9 +69,10 @@ class QuestStep extends Resource
                         $response = Http::get(config('services.verification.base_url') . '/api/scripts');
                         if ($response->successful()) {
                             $scripts = $response->json();
+                            Log::info('Scripts fetched', $scripts);
                             // Assuming scripts are returned as an array of script names
                             $fetchedOptions = collect($scripts['scripts'])->mapWithKeys(function ($script) {
-                                return [$script => $script];
+                                return [$script['name'] => ['label' => $script['name'] , 'group' => $script['description']]];
                             })->toArray();
                         } else {
                             $fetchedOptions = [];
@@ -87,6 +92,7 @@ class QuestStep extends Resource
                     // Merge hardcoded options with fetched options
                     return array_merge($hardcodedOptions, $fetchedOptions);
                 })
+                ->searchable()
                 ->displayUsingLabels()
                 ->nullable()
                 ->rules('nullable')
@@ -196,6 +202,10 @@ class QuestStep extends Resource
 
 
                         $field->addLayout('Display Text', 'display_text', [
+                            Trix::make('Description')->rules('nullable')->fullWidth(),
+                        ]);
+
+                        $field->addLayout('Generate Code', 'generate_code', [
                             Trix::make('Description')->rules('nullable')->fullWidth(),
                         ]);
 

@@ -12,7 +12,7 @@ import {Buffer} from 'buffer';
 window.Buffer = Buffer;
 
 import {createApp, h} from 'vue';
-import {createInertiaApp} from '@inertiajs/vue3';
+import {createInertiaApp, router} from '@inertiajs/vue3';
 import {resolvePageComponent} from 'laravel-vite-plugin/inertia-helpers';
 import {ZiggyVue} from '../../vendor/tightenco/ziggy';
 import FloatingVue from 'floating-vue';
@@ -26,6 +26,10 @@ import {createAppKit} from '@reown/appkit/vue';
 import {EthersAdapter} from '@reown/appkit-adapter-ethers';
 import {defineChain} from '@reown/appkit/networks';
 import {createSIWEConfig, formatMessage, getAddressFromMessage} from '@reown/appkit-siwe';
+
+
+import Vue3Toastify from 'vue3-toastify';
+import 'vue3-toastify/dist/index.css';
 
 
 const metadata = {
@@ -88,6 +92,7 @@ const siweConfig = createSIWEConfig({
     verifyMessage: async ({message, signature}) => {
         console.log('Verifying message');
         const address = getAddressFromMessage(message);
+
         const response = await axios.post('/login/wallet', {
             message,
             signature,
@@ -97,18 +102,21 @@ const siweConfig = createSIWEConfig({
 
     },
     onSignIn: async (session) => {
+        console.log('Signing in');
         const response = await axios.get('/login/session');
+        console.log(response.data.is_new_user);
         if (response.data.is_new_user) {
             window.location.href = '/login/create-account';
         } else {
 
-            window.location.href = '/dashboard';
+            router.visit('/dashboard');
+          //  window.location.href = '/dashboard';
         }
     },
     signOut: async () => {
         console.log('Signing out');
-        await axios.get('/logout/session');
-        window.location.href = '/';
+        // await axios.get('/logout/session');
+        // window.location.href = '/';
     },
 });
 
@@ -177,6 +185,13 @@ createInertiaApp({
                     },
                 },
             })
+            .use(
+                Vue3Toastify,
+                {
+                    autoClose: 3000,
+                    // ...
+                }
+            )
 
         if (bugsnagVue) {
             bugsnagVue.installVueErrorHandler(app);

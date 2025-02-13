@@ -8,6 +8,7 @@
     <meta property="og:type" content="website">
     <meta property="twitter:type" content="website">
 
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- og description --}}
     @if(isset($page['props']['meta']['description']))
         <meta name="description" content="{{ $page['props']['meta']['description'] }}">
@@ -57,7 +58,7 @@
 
     <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
     {{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
-    <script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
+
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
@@ -93,6 +94,7 @@
     </script>
     @endif
 
+        <script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
     @if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']) && !Str::endsWith(request()->getPathInfo(), '/fetch-svg') && !Str::contains(request()->getPathInfo(), '/badge/render'))
         @include('kustomer::kustomer')
     @endif

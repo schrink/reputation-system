@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Quest;
+use App\Models\QuestActivity;
+use App\Models\QuestStepCompletion;
+use App\Models\QuestActivityLog;
+use App\Models\QuestUserCompletion;
+use App\Models\User;
+use App\Services\ReputationCalculator;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class QuestStateMachine
+{
+    public function __construct(
+        protected ReputationCalculator $reputationCalculator
+    )
+    {
+        // We inject the ReputationCalculator to handle scoring logic
+    }
+
+    public function moveToState(
+        int    $stepId,
+        int    $userId,
+        string $newStatus,
+        array  $proofs = []
+    ): void
+    {
+        $completion = QuestStepCompletion::firstOrCreate(
+            [
+                'quest_step_id' => $stepId,
+                'user_id' => $userId,
+            ],
+            ['status' => 'not_started']
+        );
+
+        // Store user-submitted proofs (e.g. quiz answers with correct/incorrect info)
+        $completion->proofs = json_encode($proofs);
+
+        // Handle each status case
+        switch ($newStatus) {
+            case 'locked':
+                // Sets a 24h lock period. A separate check can see if locked_at + 24h is expired.
+                $completion->locked_at = now();
+                $completion->status = 'not_started';
+//                $completion->completed_at = null;
+                break;
+
+            case 'rejected':
+                // This could mean a permanent rejection (no more retries).
+                $completion->status = 'rejected';
+                $completion->locked_at = null;
+//                $completion->completed_at = null;
+                break;
+
+            case 'pending':
+                // Possibly waiting for manual or automated verification to switch to completed or rejected later.
+                $completion->status = 'pending';
+                $completion->locked_at = null;
+//                $completion->completed_at = null;
+                break;
+
+            case 'completed':
+                // Mark step completed and check if Quest is also completed.
+                $completion->status = 'completed';
+                $completion->locked_at = null;
+//                $completion->completed_at = now();
+                $completion->save();
+
+                // Check if finishing this step completes the entire Quest.
+                $this->checkIfQuestCompleted($completion->questStep->quest, $userId);
+                return;
+
+            default:
+                // Fallback for any other status if needed.
+                $completion->status = $newStatus;
+                $completion->locked_at = null;
+//                $completion->completed_at = null;
+                break;
+        }
+
+        $completion->save();
+    }
+
+    /**
+     * Checks if the user completed *all* steps of the quest.
+     * If so, handle the entire "quest completion" flow:
+     *   - Mark quest as completed
+     *   - Attach steps to that record
+     *   - Calculate reputation logs & store them
+     *   - (Optionally) call external MVP API
+     */
+    public function checkIfQuestCompleted(Quest $quest, int $userId): void
+    {
+        $totalSteps = $quest->steps()->count();
+
+        $completedSteps = $quest->steps()
+            ->whereHas('stepCompletions', function ($q) use ($userId) {
+                $q->where('user_id', $userId)
+                    ->where('status', 'completed');
+            })
+            ->count();
+
+        if ($totalSteps > 0 && $completedSteps === $totalSteps) {
+            // 1) Mark the quest as completed in quest_user_completions
+            $userCompletion = QuestUserCompletion::firstOrCreate(
+                [
+                    'quest_id' => $quest->id,
+                    'user_id' => $userId,
+                ],
+                [
+                    'completed' => true,
+                    'completed_at' => now(),
+                    'scores' => json_encode([]),
+                ]
+            );
+
+            // 2) Attach completed steps to this quest_user_completions record
+            $this->attachStepCompletions($quest, $userId, $userCompletion->id);
+
+            // 3) Calculate and store scoring logs
+            $this->handleQuestActivities($quest, $userId, $userCompletion);
+        }
+    }
+
+    /**
+     * We link each completed step to the quest_user_completion ID,
+     * so we know these steps belong to that quest completion record.
+     */
+    protected function attachStepCompletions(Quest $quest, int $userId, int $questCompletionId): void
+    {
+        $stepCompletions = QuestStepCompletion::where('user_id', $userId)
+            ->whereIn('quest_step_id', $quest->steps->pluck('id'))
+            ->get();
+
+        foreach ($stepCompletions as $stepCompletion) {
+            $stepCompletion->quest_completion_id = $questCompletionId;
+            $stepCompletion->save();
+        }
+    }
+
+    /**
+     * Delegates scoring to the ReputationCalculator, then
+     * writes logs and calls the external API
+     */
+    protected function handleQuestActivities(Quest $quest, int $userId, QuestUserCompletion $userCompletion): void
+    {
+        // 1) Calculate everything
+        $calculated = $this->reputationCalculator->calculate($quest, $userId);
+
+        // 2) Insert logs
+        if (!empty($calculated['logEntries'])) {
+            QuestActivityLog::insert($calculated['logEntries']);
+        }
+
+        // 3) Update userCompletion->scores
+        $userCompletion->scores = json_encode($calculated['activityScores']);
+        $userCompletion->save();
+
+        // 4) call external MVP API
+        $this->sendScoresToMvp($quest, $userId, $calculated['logEntries'], $userCompletion);
+    }
+
+    /**
+     * Posts the final scores to your external MVP API (if any).
+     * If the response fails, you revert the userCompletion->completed = false
+     */
+    protected function sendScoresToMvp(Quest $quest, int $userId, array $logEntries, QuestUserCompletion $userCompletion): void
+    {
+        $walletAddress = User::find($userId)->wallet_address;
+        if (!$walletAddress) {
+            return; // nothing to do if user doesn't have a wallet
+        }
+
+        // Build array for external API
+        $apiData = array_map(function ($entry) use ($walletAddress) {
+            return [
+                'walletAddress' => $walletAddress,
+                'activityId' => QuestActivity::find($entry['activity_id'])->identifier,
+                'score' => $entry['score'],
+            ];
+        }, $logEntries);
+
+        try {
+            $response = Http::withHeaders([
+                'X-API-KEY' => config('services.mvp.api_key'),
+                'Content-Type' => 'application/json',
+            ])->post(config('services.mvp.base_url') . '/score', [
+                'scores' => $apiData,
+            ]);
+
+            if ($response->successful()) {
+                // Mark logs as "sent"
+                QuestActivityLog::where('user_id', $userId)
+                    ->where('quest_id', $quest->id)
+                    ->whereNull('sent_to_api_at')
+                    ->update(['sent_to_api_at' => now()]);
+
+                Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
+            } else {
+                // Optionally revert userCompletion if external call fails
+                $userCompletion->completed = false;
+                $userCompletion->save();
+                Log::error('Failed to post score to MVP API', ['response' => $response->body()]);
+            }
+        } catch (\Exception $e) {
+            // Optionally revert userCompletion if there's an exception
+            $userCompletion->completed = false;
+            $userCompletion->save();
+            Log::error('Error posting score to MVP API', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Checks if the step is locked for the user.
+     * We lock a step for 24h after a failed attempt.
+     */
+    public function isLocked($stepCompletion)
+    {
+        return $stepCompletion->locked_at && $stepCompletion->locked_at->addHours(24) > now();
+    }
+
+    /**
+     * Returns the proof of a step for a user.
+     */
+    public function getProof($stepId, int|string|null $userId)
+    {
+        return QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $userId)
+            ->firstOrFail()
+            ->proofs;
+    }
+}

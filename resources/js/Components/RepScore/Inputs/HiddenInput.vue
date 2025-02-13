@@ -2,7 +2,7 @@
     <input
         :value="placeholder"
         @input="updateValue"
-        type="text"
+        type="hidden"
         class="bg-white text-black w-full p-2 rounded"
     />
 </template>
@@ -16,6 +16,6 @@ onMounted(() => {
     updateValue();
 });
 const updateValue = (event) => {
-    emit('update:modelValue', event.target.value);
+    emit('update:modelValue', props.placeholder);
 };
 </script>

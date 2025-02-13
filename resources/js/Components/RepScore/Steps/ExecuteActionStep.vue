@@ -44,7 +44,8 @@ watch(() => props.step, () => {
 });
 const executeAction = async () => {
     try {
-        const response = await axios.post('/api/quests/execute-action', {
+        const response = await axios.post('/api/quests/verify', {
+            verifier_type: scriptParams.layout,
             script_path: props.step.script_path,
             step_id: props.step.step_id,
         });

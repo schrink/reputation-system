@@ -5,6 +5,7 @@ import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
+import {toast} from 'vue3-toastify';
 
 const page = usePage();
 const showingNavigationDropdown = ref(false);
@@ -26,6 +27,18 @@ const closeModal = () => {
 const toggleMobileNavigation = () =>{
     showingNavigationDropdown.value = !showingNavigationDropdown.value
 }
+
+Echo.private(`App.Models.User.${page.props.user.id}`)
+    .notification((notification) => {
+        console.log(notification);
+        toast("Wow so easy !", {
+            autoClose: 1000,
+            position: toast.POSITION.TOP_RIGHT,
+            type: toast.TYPE.SUCCESS,
+            theme: 'colored'
+        });
+
+    });
 
 onMounted(() => {
     window.addEventListener('open-modal', (event) => {
@@ -114,18 +127,18 @@ const backgroundImage = inject('backgroundImage', '')
                             </Link>
                         </div>
 
-                        
+
                         <div>
                             <Wallet/>
                         </div>
-                        
+
                         <div class="flex-1 flex items-center justify-end">
                             <button @click="toggleMobileNavigation()">
                                 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <rect width="25.3286" height="2.81428" rx="1.40714" transform="matrix(0.706618 0.707596 -0.706618 0.707596 15.5347 13.6607)" fill="white"/>
                                     <rect width="25.3286" height="2.81428" rx="1.40714" transform="matrix(0.706618 -0.707596 0.706618 0.707596 13.6597 31.4968)" fill="white"/>
                                 </svg>
-                                
+
                             </button>
                         </div>
                     </div>

@@ -8,10 +8,13 @@ use App\Http\Resources\QuestResource;
 use App\Models\Quest;
 use App\Models\QuestUserCompletion;
 use App\Models\ReputationScoreCategory;
+use App\Models\SocialAccount;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Laravel\Jetstream\Agent;
 
@@ -266,5 +269,28 @@ class ProfileController extends Controller
         $action->updateRepScoreProfile($user, $request->all());
 
         return back()->with('status', 'profile-information-updated');
+    }
+
+    public function addWallet(Request $request)
+    {
+        $scriptApiUrl = config('services.verification.base_url');
+
+        $params = [
+            'walletAddress' => $request->address,
+            'network' => 'prime',
+            'signature' => $request->signature,
+            'isTestnet' => false,
+            'isStakingAddress' => false];
+        $response = Http::post("{$scriptApiUrl}/api/scripts/WalletVerification", $params);
+        Log::info('addWallet: API response', ['response' => $response->json()]);
+
+        if($response->json()['result'] === 'success') {
+           SocialAccount::updateOrCreate(
+                ['user_id' => Auth::id(), 'provider' => 'prime', 'provider_id' => $request->address]
+            );
+            return back()->with('status', 'wallet-added');
+        } else {
+            return back()->with('status', 'wallet-not-added');
+        }
     }
 }

@@ -47,6 +47,7 @@ const props = defineProps({
 
 const emit = defineEmits(['stepCompleted']);
 
+const scriptParams = props.step.script_params[0];
 const videoPlayer = ref(null);
 const videoWatched = ref(false);
 const videoSource = ref({src: '', type: ''});
@@ -83,7 +84,8 @@ onBeforeUnmount(() => {
 
 const submitVideoWatched = async () => {
     try {
-        const response = await axios.post('/api/quests/video-watched', {
+        const response = await axios.post('/api/quests/verify', {
+            verifier_type: scriptParams.layout,
             script_path: props.step.script_path,
             step_id: props.step.step_id,
         });

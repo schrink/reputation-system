@@ -2,6 +2,7 @@
 
 import {onMounted, ref} from "vue"
 // import {Head} from '@inertiajs/vue3';
+
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
 import macbookDemo from '../../../assets/landingpage/macbook.webp'
@@ -18,6 +19,12 @@ import step2 from '../../../assets/landingpage/steps/2.png'
 import step3 from '../../../assets/landingpage/steps/3.png'
 import step4 from '../../../assets/landingpage/steps/4.png'
 import ApplicationMark from "@/Components/ApplicationMark.vue";
+
+import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
+import PrimaryButton from "@/Components/PrimaryButton.vue";
+import RepNavLink from "@/Components/RepNavLink.vue";
+import RepButton from "@/Components/RepButton.vue";
+const accountData = useAppKitAccount()
 
 const props = defineProps({
     repSysFAQ: {
@@ -199,7 +206,11 @@ const howItWorksSteps = [
                  If mobile => hidden.
             -->
             <li v-if="userSignupReady && !isMobile" >
-               <appkit-connect-button label="Sign Up"/>
+                <RepButton href="/dashboard" v-if="accountData.isConnected" >
+                    Dashboard
+                </RepButton>
+
+               <appkit-connect-button label="Sign Up" v-else/>
             </li>
 
             <!-- If userSignupReady is NOT true => show Apex Fusion link -->

@@ -9,6 +9,7 @@ use App\Http\Controllers\RepScore\FAQController;
 use App\Http\Controllers\RepScore\QuestController;
 use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
+use App\Http\Controllers\RepScore\VerificationController;
 use App\Http\Controllers\RepScoreController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,13 +28,12 @@ Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements'
 
 Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function () {
     Route::get('/check-domain-availability', [AFNSController::class, 'checkNameAvailability']);
-    Route::post('/quests/check-answer', [QuestController::class, 'checkAnswer']);
-    Route::post('/quests/input-data', [QuestController::class, 'inputData']);
-    Route::post('/quests/video-watched', [QuestController::class, 'videoWatched']);
+
+    Route::post('/quests/verify', [VerificationController::class, 'handle']);
+
     Route::post('/quests/connect-wallet', [QuestController::class, 'connectWallet']);
     Route::post('/quests/connect-eternl-wallet', [QuestController::class, 'connectEternlWallet']);
-    Route::post('/quests/execute-action', [QuestController::class, 'executeAction']);
-    Route::post('/quests/display-text', [QuestController::class, 'displayText']);
+
     Route::post('/identity/verify-and-deploy', [IdentityController::class, 'verifyAndDeployContract']);
     Route::post('/identity/register-profile', [IdentityController::class, 'registerProfile']);
     Route::post('/identity/update-user', [IdentityController::class, 'updateUser']);

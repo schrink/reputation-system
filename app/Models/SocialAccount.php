@@ -10,7 +10,7 @@ class SocialAccount extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'provider', 'provider_id', 'access_token', 'refresh_token', 'show_on_profile'];
+    protected $guarded = [];
 
     protected $casts = [
         'metadata' => 'array',
