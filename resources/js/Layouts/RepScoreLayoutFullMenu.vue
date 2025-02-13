@@ -5,6 +5,9 @@ import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
+import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
+import NotificationsSidebar from '@/Components/Notifications/NotificationsSidebar.vue';
+import { initialMockNotifications } from './initialDummyNotifications'; // TODO AF - remove in production
 import {toast} from 'vue3-toastify';
 
 const page = usePage();
@@ -23,6 +26,64 @@ const openModal = (overlay = true, close = true) => {
 const closeModal = () => {
     isModalOpen.value = false;
 };
+
+const isNotificationBarOpen = ref(false)
+const openNotificationBar = () => {
+    isNotificationBarOpen.value = true;
+}
+
+// emit from NotificationsSidebar.vue
+const closeNotificationBar = () => {
+    isNotificationBarOpen.value = false;
+    // TODO AF - mark that notifications had been seen after this on this line.
+    // TODO AF - call this method when clicking outside of the notifications sidebar
+}
+
+const notificationArray = ref(initialMockNotifications) // TODO AF - fetch this in production
+
+// If one notification is unread, returns true. Otherwise false.
+const hasUnreadNotifications = notificationArray.value.some(notification => notification.unread === true);
+
+const fetchMoreNofitications = () =>{
+
+    // TODO AF - fetch more notifications here
+    // for now we're just adding new notifications
+    notificationArray.value = [...notificationArray.value,
+        {
+            title:"Profile Updated new 1",
+            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+            timePassed:'2m',
+            message:'Your personal details were saved successfully. You\'re all set!',
+            ctaText:"View Profile",
+            ctaUrl:"/some-url-here",
+            unread:false,
+        },
+        {
+            title:"Profile Updated new 2",
+            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+            timePassed:'2m',
+            message:'Your personal details were saved successfully. You\'re all set!',
+            ctaText:"View Profile",
+            ctaUrl:"/some-url-here",
+            unread:false,
+        },
+        {
+            title:"Profile Updated new 3",
+            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
+            timePassed:'2m',
+            message:'Your personal details were saved successfully. You\'re all set!',
+            ctaText:"View Profile",
+            ctaUrl:"/some-url-here",
+            unread:false,
+        },
+    ]
+}
+
+const markAllNotificationsAsRead = () => {
+    // TODO af - actually mark it in the databse
+    // simulating here
+    notificationArray.value = notificationArray.value.map(notification=>{return {...notification, unread:false}})
+}
 
 const toggleMobileNavigation = () =>{
     showingNavigationDropdown.value = !showingNavigationDropdown.value
@@ -70,7 +131,7 @@ const backgroundImage = inject('backgroundImage', '')
                         <div class="shrink-0 flex items-center">
                             <Link href="/" class="flex items-center text-white hover:text-rep_primary">
                                 <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm font-mono">Reputation System</span>
+                                <span class="hidden sm:block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
                     </div>
@@ -99,8 +160,17 @@ const backgroundImage = inject('backgroundImage', '')
                             <!--                            </Link>-->
 
                         </div>
+
+                        <!-- Notifications Links -->
+                        <div class="cursor-pointer flex items-center ml-3">
+                            <NotificationOpenButton
+                                :hasUndreadNotifications="hasUnreadNotifications"
+                                @click="openNotificationBar"
+                            />
+                        </div>
+
                         <!-- Mobile Nav Button toggler -->
-                        <div class="block lg:hidden">
+                        <div class="block lg:hidden flex items-center ml-3">
                             <button @click="toggleMobileNavigation()">
                                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <rect x="8.57129" y="10.7143" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
@@ -110,9 +180,20 @@ const backgroundImage = inject('backgroundImage', '')
                             </button>
                         </div>
 
+
+
                     </div>
                 </div>
             </div>
+
+            <!-- notifications SideBar -->
+            <NotificationsSidebar
+                v-if="isNotificationBarOpen"
+                :notifications="notificationArray"
+                @closeNotificationBar="closeNotificationBar"
+                @fetchMoreNofitications="fetchMoreNofitications"
+                @markAllNotificationsAsRead="markAllNotificationsAsRead"
+            />
 
             <!-- Responsive Navigation Menu -->
             <!-- hidden on lg: regardless on state -->
@@ -123,12 +204,12 @@ const backgroundImage = inject('backgroundImage', '')
                             <!-- logo -->
                             <Link href="/" class="flex items-center text-white hover:text-rep_primary">
                                 <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="hidden md:block ml-3 text-sm font-mono">Reputation System</span>
+                                <span class="hidden sm:block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
 
 
-                        <div>
+                        <div class="flex items-center">
                             <Wallet/>
                         </div>
 
@@ -142,7 +223,7 @@ const backgroundImage = inject('backgroundImage', '')
                             </button>
                         </div>
                     </div>
-                    <div class="w-full h-[calc(100%-64px)] flex flex-col items-center justify-center">
+                    <div class="w-full h-[calc(100%-100px)] flex flex-col items-center justify-center">
                         <RepNavLink href="/dashboard"><span class="text-[31px] leading-[47px] font-medium">Dashboard</span></RepNavLink>
                         <RepNavLink href="/profile"><span class="text-[31px] leading-[47px] font-medium">Profile</span></RepNavLink>
                         <RepNavLink href="/quests"><span class="text-[31px] leading-[47px] font-medium">Quests</span></RepNavLink>
