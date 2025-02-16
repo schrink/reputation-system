@@ -83,6 +83,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
+        Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');
@@ -90,7 +91,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::middleware('auth')->get('/wallet-sign', [WalletAddController::class, 'sign'])->name('wallet.sign');
 
     // Public route, accessible to all users
-    Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
+
 
 });
 Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabled::class])->group(function () {

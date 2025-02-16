@@ -1,14 +1,15 @@
 <script setup>
-import {ref, onMounted, inject} from 'vue';
-import {Head, Link, usePage} from '@inertiajs/vue3';
+import {ref, onMounted, inject, onUnmounted, computed} from 'vue';
+import {Head, Link, usePage, router} from '@inertiajs/vue3';
 import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
 import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
 import NotificationsSidebar from '@/Components/Notifications/NotificationsSidebar.vue';
-import { initialMockNotifications } from './initialDummyNotifications'; // TODO AF - remove in production
 import {toast} from 'vue3-toastify';
+import NotificationItem from "@/Components/Notifications/NotificationItem.vue";
+import axios from 'axios';
 
 const page = usePage();
 const showingNavigationDropdown = ref(false);
@@ -29,79 +30,106 @@ const closeModal = () => {
 
 const isNotificationBarOpen = ref(false)
 const openNotificationBar = () => {
+    refreshNotifications();
     isNotificationBarOpen.value = true;
 }
 
 // emit from NotificationsSidebar.vue
 const closeNotificationBar = () => {
     isNotificationBarOpen.value = false;
+    markAllNotificationsAsRead()
     // TODO AF - mark that notifications had been seen after this on this line.
     // TODO AF - call this method when clicking outside of the notifications sidebar
 }
+const notificationArray = ref(page.props.notifications);
 
-const notificationArray = ref(initialMockNotifications) // TODO AF - fetch this in production
 
-// If one notification is unread, returns true. Otherwise false.
-const hasUnreadNotifications = notificationArray.value.some(notification => notification.unread === true);
+// If one notification is unread, returns true. Otherwise, false.
+const hasUnreadNotifications = computed(() => {
+    return notificationArray.value.some(notification => notification.read_at === null);
+});
 
-const fetchMoreNofitications = () =>{
+const currentPage = ref(1);
+const perPage = 4;
+const loading = ref(false);
+const allLoaded = ref(false);
+const refreshNotifications = async (page = 1) => {
+    if (loading.value || allLoaded.value) return;
 
-    // TODO AF - fetch more notifications here
-    // for now we're just adding new notifications
-    notificationArray.value = [...notificationArray.value,
-        {
-            title:"Profile Updated new 1",
-            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-            timePassed:'2m',
-            message:'Your personal details were saved successfully. You\'re all set!',
-            ctaText:"View Profile",
-            ctaUrl:"/some-url-here",
-            unread:false,
-        },
-        {
-            title:"Profile Updated new 2",
-            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-            timePassed:'2m',
-            message:'Your personal details were saved successfully. You\'re all set!',
-            ctaText:"View Profile",
-            ctaUrl:"/some-url-here",
-            unread:false,
-        },
-        {
-            title:"Profile Updated new 3",
-            imageSrc:'https://i.natgeofe.com/n/4f5aaece-3300-41a4-b2a8-ed2708a0a27c/domestic-dog_thumb_square.jpg',
-            timePassed:'2m',
-            message:'Your personal details were saved successfully. You\'re all set!',
-            ctaText:"View Profile",
-            ctaUrl:"/some-url-here",
-            unread:false,
-        },
-    ]
+    loading.value = true;
+    try {
+        const response = await axios.get('/api/notifications', {
+            params: {page, per_page: perPage},
+        });
+
+        if (response.data.data.length > 0) {
+            notificationArray.value.push(...response.data.data);
+            currentPage.value = page;
+        } else {
+            allLoaded.value = true; // No more notifications to load
+        }
+    } catch (error) {
+        console.error('Failed to fetch notifications', error);
+    } finally {
+        loading.value = false;
+    }
+};
+
+
+const fetchMoreNofitications = () => {
+    refreshNotifications(currentPage.value + 1);
 }
 
-const markAllNotificationsAsRead = () => {
-    // TODO af - actually mark it in the databse
-    // simulating here
-    notificationArray.value = notificationArray.value.map(notification=>{return {...notification, unread:false}})
-}
+// Call when marking all as read
+const markAllNotificationsAsRead = async () => {
+    try {
+        await axios.post('/api/notifications/mark-all-as-read');
+        refreshNotifications();
+    } catch (error) {
+        console.error('Failed to mark notifications as read', error);
+    }
+};
 
-const toggleMobileNavigation = () =>{
+const toggleMobileNavigation = () => {
     showingNavigationDropdown.value = !showingNavigationDropdown.value
 }
 
-Echo.private(`App.Models.User.${page.props.auth.user.id}`)
-    .notification((notification) => {
-        console.log(notification);
-        toast("Wow so easy !", {
-            autoClose: 1000,
-            position: toast.POSITION.TOP_RIGHT,
-            type: toast.TYPE.SUCCESS,
-            theme: 'colored'
+onMounted(() => {
+    const userChannel = `App.Models.User.${page.props.auth.user.id}`;
+    notificationArray.value = page.props.notifications;
+    Echo.private(userChannel)
+        .stopListening('.notification')
+        .notification((notification) => {
+            console.log('Received notification:', notification);
+
+            // Show as toast notification
+            toast(NotificationItem, {
+                type: 'default',
+                theme: 'dark',
+                expandCustomProps: true,
+                autoClose: 6000,
+                closeButton: false,
+                position: "top-right",
+                hideProgressBar: false,
+                progressStyle: {background: 'green'},
+                toastStyle: {
+                    background: 'transparent',
+                    color: '#fff',
+                    padding: '0',
+                    margin: '0',
+                    marginTop: '10px',
+                },
+                contentProps: notification,
+                onClick: async () => {
+                    await axios.post('/api/notifications/mark-as-read', {notification_id: notification.id});
+                },
+                onClose: async () => {
+                    refreshNotifications();
+                }
+            });
         });
 
-    });
 
-onMounted(() => {
     window.addEventListener('open-modal', (event) => {
         const {hasOverlay} = event.detail;
         const {hasClose} = event.detail;
@@ -113,6 +141,10 @@ onMounted(() => {
     });
 });
 
+onUnmounted(() => {
+    const userChannel = `App.Models.User.${page.props.auth.user.id}`;
+    Echo.leave(userChannel);
+});
 
 const backgroundImage = inject('backgroundImage', '')
 
@@ -172,14 +204,17 @@ const backgroundImage = inject('backgroundImage', '')
                         <!-- Mobile Nav Button toggler -->
                         <div class="block lg:hidden flex items-center ml-3">
                             <button @click="toggleMobileNavigation()">
-                                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="8.57129" y="10.7143" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
-                                    <rect x="8.57129" y="18.5714" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
-                                    <rect x="8.57129" y="26.4286" width="22.8571" height="2.14286" rx="1.07143" fill="white"/>
+                                <svg width="40" height="40" viewBox="0 0 40 40" fill="none"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="8.57129" y="10.7143" width="22.8571" height="2.14286" rx="1.07143"
+                                          fill="white"/>
+                                    <rect x="8.57129" y="18.5714" width="22.8571" height="2.14286" rx="1.07143"
+                                          fill="white"/>
+                                    <rect x="8.57129" y="26.4286" width="22.8571" height="2.14286" rx="1.07143"
+                                          fill="white"/>
                                 </svg>
                             </button>
                         </div>
-
 
 
                     </div>
@@ -193,6 +228,7 @@ const backgroundImage = inject('backgroundImage', '')
                 @closeNotificationBar="closeNotificationBar"
                 @fetchMoreNofitications="fetchMoreNofitications"
                 @markAllNotificationsAsRead="markAllNotificationsAsRead"
+                :allLoaded="allLoaded"
             />
 
             <!-- Responsive Navigation Menu -->
@@ -215,19 +251,28 @@ const backgroundImage = inject('backgroundImage', '')
 
                         <div class="flex-1 flex items-center justify-end">
                             <button @click="toggleMobileNavigation()">
-                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect width="25.3286" height="2.81428" rx="1.40714" transform="matrix(0.706618 0.707596 -0.706618 0.707596 15.5347 13.6607)" fill="white"/>
-                                    <rect width="25.3286" height="2.81428" rx="1.40714" transform="matrix(0.706618 -0.707596 0.706618 0.707596 13.6597 31.4968)" fill="white"/>
+                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none"
+                                     xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="25.3286" height="2.81428" rx="1.40714"
+                                          transform="matrix(0.706618 0.707596 -0.706618 0.707596 15.5347 13.6607)"
+                                          fill="white"/>
+                                    <rect width="25.3286" height="2.81428" rx="1.40714"
+                                          transform="matrix(0.706618 -0.707596 0.706618 0.707596 13.6597 31.4968)"
+                                          fill="white"/>
                                 </svg>
 
                             </button>
                         </div>
                     </div>
                     <div class="w-full h-[calc(100%-100px)] flex flex-col items-center justify-center">
-                        <RepNavLink href="/dashboard"><span class="text-[31px] leading-[47px] font-medium">Dashboard</span></RepNavLink>
-                        <RepNavLink href="/profile"><span class="text-[31px] leading-[47px] font-medium">Profile</span></RepNavLink>
-                        <RepNavLink href="/quests"><span class="text-[31px] leading-[47px] font-medium">Quests</span></RepNavLink>
-                        <RepNavLink href="/hall-of-fame"><span class="text-[31px] leading-[47px] font-medium">Hall of fame</span></RepNavLink>
+                        <RepNavLink href="/dashboard"><span
+                            class="text-[31px] leading-[47px] font-medium">Dashboard</span></RepNavLink>
+                        <RepNavLink href="/profile"><span class="text-[31px] leading-[47px] font-medium">Profile</span>
+                        </RepNavLink>
+                        <RepNavLink href="/quests"><span class="text-[31px] leading-[47px] font-medium">Quests</span>
+                        </RepNavLink>
+                        <RepNavLink href="/hall-of-fame"><span class="text-[31px] leading-[47px] font-medium">Hall of fame</span>
+                        </RepNavLink>
                     </div>
                 </div>
             </div>
@@ -244,3 +289,10 @@ const backgroundImage = inject('backgroundImage', '')
         </main>
     </div>
 </template>
+
+<style>
+.Toastify__toast-body {
+    padding: 0;
+    margin: 0;
+}
+</style>

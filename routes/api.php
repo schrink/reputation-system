@@ -6,12 +6,14 @@ use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\RepScore\AFNSController;
 use App\Http\Controllers\RepScore\FAQController;
+use App\Http\Controllers\RepScore\NotificationsController;
 use App\Http\Controllers\RepScore\QuestController;
 use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
 use App\Http\Controllers\RepScore\VerificationController;
 use App\Http\Controllers\RepScoreController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -38,6 +40,11 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::post('/identity/register-profile', [IdentityController::class, 'registerProfile']);
     Route::post('/identity/update-user', [IdentityController::class, 'updateUser']);
     Route::post('/users/{user}/follow', [UserFollowController::class, 'toggleFollow'])->name('users.follow');
+
+
+    Route::get('/notifications', [NotificationsController::class, 'fetchNotifications']);
+    Route::post('/notifications/mark-as-read', [NotificationsController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-as-read', [NotificationsController::class, 'markAllAsRead']);
 });
 
 /* Route::domain(env('REP_DOMAIN'))->group(function () {

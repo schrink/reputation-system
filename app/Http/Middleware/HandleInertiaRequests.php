@@ -55,15 +55,28 @@ class HandleInertiaRequests extends Middleware
                     return $category;
                 });
             }),
-            'wallets' => fn() => SocialAccount::where('user_id', auth()->id())
-                ->whereIn('provider', ['nexus', 'prime', 'vector'])
-                ->get()->map(function ($wallet) {
-                    return [
-                        'network' => $wallet->provider,
-                        'address' => strtolower($wallet->provider_id),
-                    ];
-                }),
+            'wallets' => fn() => auth()->check()
+                ? SocialAccount::where('user_id', auth()->id())
+                    ->whereIn('provider', ['nexus', 'prime', 'vector'])
+                    ->get()->map(function ($wallet) {
+                        return [
+                            'network' => $wallet->provider,
+                            'address' => strtolower($wallet->provider_id),
+                        ];
+                    })
+                : [],
             'domain' => 'https://' . env('REP_DOMAIN'),
+            'notifications' => fn() => auth()->check()
+                ? auth()->user()->unreadNotifications()->limit(5)->get()->map(function ($notification) {
+                    return [
+                        'id' => $notification->id,
+                        'type' => $notification->type,
+                        'data' => $notification->data,
+                        'read_at' => $notification->read_at,
+                        'created_at' => $notification->created_at,
+                    ];
+                })
+                : [],
             'flash' => [
                 'status' => Session::get('status'),
                 'success' => Session::get('success'),

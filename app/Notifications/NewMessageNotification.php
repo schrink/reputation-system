@@ -27,14 +27,23 @@ class NewMessageNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['broadcast'];
+        return ['broadcast', 'database'];
     }
 
     public function toBroadcast($notifiable)
     {
         return new BroadcastMessage([
-            'title' => 'Nova Poruka',
-            'body' => 'Imate novu poruku!',
+            "title" => "New Message",
+            "message" => "You have a new message from marija@apex",
+            "ctaText" => "Read Message",
+            "ctaUrl" => "https://apexfusion.org/messages/marija",
+            "timePassed" => "9 Jan",
+            "unread" => true,
+            "categoryId" => 1,
+            "score" => 1,
+            "displayType" => "avatar", //avatar, image
+            "imageUrl" => "", //custom url for image
+            "imageType" => "success", // success, warning, error, info, reward
         ]);
     }
 
@@ -54,10 +63,19 @@ class NewMessageNotification extends Notification
      *
      * @return array<string, mixed>
      */
-    public function toArray(object $notifiable): array
+    public function toDatabase(object $notifiable): array
     {
         return [
-            //
+            "title" => "New Message",
+            "message" => "You have a new message from marija@apex",
+            "ctaText" => "Read Message",
+            "ctaUrl" => "https://apexfusion.org/messages/marija",
+            "unread" => true,
+            "categoryId" => 1,
+            "score" => 1,
+            "displayType" => "avatar", //avatar, image
+            "imageUrl" => "", //custom url for image
+            "imageType" => "success", // success, warning, error, info, reward
         ];
     }
 }
