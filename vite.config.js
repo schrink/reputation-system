@@ -4,10 +4,10 @@ import vue from '@vitejs/plugin-vue';
 import {nodePolyfills} from 'vite-plugin-node-polyfills';
 
 export default defineConfig({
-    theme:{
-        extend:{
-            screens:{
-                'xs':'540px'
+    theme: {
+        extend: {
+            screens: {
+                'xs': '540px'
             }
         }
     },
@@ -44,11 +44,25 @@ export default defineConfig({
         },
     },
     build: {
+        sourcemap: false,
         commonjsOptions: {
             transformMixedEsModules: true, // Enables compatibility with mixed modules
         },
         rollupOptions: {
             external: [], // Avoid marking essential modules like Vue as external
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules')) {
+                        if (id.includes('vue')) {
+                            return 'vue';
+                        }
+                        if (id.includes('crypto-js')) {
+                            return 'crypto-js';
+                        }
+                       return id.split('/node_modules/')[1].split('/')[0];
+                    }
+                }
+            }
         },
     },
     define: {
