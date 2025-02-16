@@ -1,1 +1,0 @@
-import{_ as o}from"./AppLayout-DAGPmWtd.js";import{c as t,o as r}from"./app-_p2U4ZW_.js";import"./ApplicationMark-51Q4OISc.js";import"./_plugin-vue_export-helper-DlAUqK2U.js";import"./NavLink-W1QuijZX.js";import"./client-BDioUpli.js";/* empty css            */const f={__name:"Tools",setup(m){return(p,e)=>(r(),t(o,{title:"Tools"}))}};export{f as default};

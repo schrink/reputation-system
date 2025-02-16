@@ -20,7 +20,7 @@ import 'floating-vue/dist/style.css';
 import {register} from 'swiper/element/bundle';
 
 
-const ws = new WebSocket("wss://sockets.apexfusion.test/app/bsts290awgm5sleshjvg?protocol=7&client=js&version=8.4.0-rc2&flash=false");
+const ws = new WebSocket("wss://ws.reputation.apexfusion.org/app/bsts290awgm5sleshjvg?protocol=7&client=js&version=8.4.0-rc2&flash=false");
 
 ws.onerror = function(event) {
     console.error("WebSocket error:", event);
