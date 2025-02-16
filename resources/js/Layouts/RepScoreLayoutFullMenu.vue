@@ -59,11 +59,16 @@ const refreshNotifications = async (page = 1) => {
     loading.value = true;
     try {
         const response = await axios.get('/api/notifications', {
-            params: {page, per_page: perPage},
+            params: { page, per_page: perPage },
         });
 
         if (response.data.data.length > 0) {
-            notificationArray.value.push(...response.data.data);
+            // Filter out notifications already present in the array
+            const newNotifications = response.data.data.filter(newNotif =>
+                !notificationArray.value.some(existingNotif => existingNotif.id === newNotif.id)
+            );
+
+            notificationArray.value.push(...newNotifications);
             currentPage.value = page;
         } else {
             allLoaded.value = true; // No more notifications to load
