@@ -63,6 +63,7 @@ return [
         'client_secret' => env('X_CLIENT_SECRET'),
         'redirect' => env('X_REDIRECT_URI'),
         'oauth' => 2,
+        'bearer_token' => env('X_BEARER_TOKEN'),
     ],
 
     'telegram' => [
