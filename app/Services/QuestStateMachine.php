@@ -224,9 +224,14 @@ class QuestStateMachine
      */
     public function isLocked($stepId, $userId)
     {
+        Log::info('QuestStateMachine: checking if step is locked', [
+            'step_id' => $stepId,
+            'user_id' => $userId,
+        ]);
         $stepCompletion  = QuestStepCompletion::where('quest_step_id', $stepId)
             ->where('user_id', $userId)
             ->firstOrFail();
+        Log::info('QuestStateMachine: stepCompletion', ['data' => $stepCompletion]);
         return $stepCompletion->locked_at && $stepCompletion->locked_at->addHours(24) > now();
     }
 
