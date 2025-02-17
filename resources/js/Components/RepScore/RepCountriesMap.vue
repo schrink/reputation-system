@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import {onMounted} from 'vue';
+import {onMounted, ref, watch} from 'vue';
 import svgMap from 'svgmap';
 import 'svgmap/dist/svgMap.min.css';
 
@@ -15,8 +15,16 @@ function determineMapZoom(){
     return 1;
 }
 
-onMounted(() => {
-    new svgMap({
+const mapInstance = ref(null);
+
+const props = defineProps({
+    countriesData: Object
+});
+
+function initMap() {
+    if (mapInstance.value) return; // Prevent duplicate initialization
+
+    mapInstance.value = new svgMap({
         targetElementID: 'worldMap',
         colorMin: '#e30b0b', // Background map color
         colorMax: '#4AB58E',
@@ -33,16 +41,19 @@ onMounted(() => {
                 },
             },
             applyData: 'score',
-            values: {
-                US: {score: 80},
-                BR: {score: 90},
-                CN: {score: 70},
-                IN: {score: 50},
-                // Add more countries as needed
-            },
+            values: props.countriesData || {},
         },
     });
-});
+}
+
+watch(() => props.countriesData, () => {
+    if (mapInstance.value) {
+        mapInstance.value.destroy();
+    }
+    initMap();
+}, { immediate: true });
+
+onMounted(initMap);
 </script>
 
 <style scoped>

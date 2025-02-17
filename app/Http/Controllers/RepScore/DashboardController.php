@@ -24,6 +24,44 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+        $userCount = User::whereNotNull('afns')->count();
+
+        // Fetch visitor data from Matomo API
+        $matomoResponse = Http::get('https://apexfusion.matomo.cloud/index.php', [
+            'module' => 'API',
+            'method' => 'UserCountry.getCountry',
+            'idSite' => '1',
+            'period' => 'year',
+            'date' => 'today',
+            'format' => 'json',
+            'token_auth' => env('MATOMO_API_TOKEN') ?? null,
+        ]);
+
+        Log::info('Matomo response: ' . $matomoResponse->body());
+
+
+        $visitorData = $matomoResponse->successful() ? $matomoResponse->json() : [];
+
+        // Process visitor data into country percentage
+        $totalVisitors = array_sum(array_column($visitorData, 'nb_visits')); // Sum total visits
+        $formattedCountriesData = [];
+
+        foreach ($visitorData as $country) {
+            $countryCode = strtoupper($country['code']); // Ensure it's uppercase like "US"
+            $visitorCount = $country['nb_visits'];
+
+            // Calculate percentage and estimated user count
+            $visitorPercentage = $totalVisitors > 0 ? ($visitorCount / $totalVisitors) : 0;
+            $estimatedUsers = round($visitorPercentage * $userCount); // Approximate users based on real data
+
+            $formattedCountriesData[$countryCode] = [
+                'score' => $estimatedUsers, // Assign estimated users to the map
+            ];
+        }
+
+        Log::info('Formatted countries data: ' . json_encode($formattedCountriesData));
+
+
 //        $user->notify(new NewMessageNotification());
         $scores = $user->getReputationScores();
 
@@ -166,7 +204,7 @@ class DashboardController extends Controller
             ->groupBy('preferred_role')
             ->get()
             ->pluck('user_count', 'preferred_role');
-        $userCount = User::whereNotNull('afns')->count();
+
 
         $categories = ReputationScoreCategory::all();
 
@@ -277,6 +315,7 @@ class DashboardController extends Controller
             'latestNews' => $latestNews,
             'guideTVItems' => $guideTVItems,
             'referralLink' => $user->getReferralLink(),
+            'formattedCountriesData' => $formattedCountriesData,
         ]);
     }
 
