@@ -6,7 +6,7 @@
                 <Avatar :size="30" :categoryId="categoryId" :score="score"/>
             </template>
             <template v-else>
-                <div class="w-[24px] h-[24px]">
+                <div class="w-[30px] h-[30px]">
                     <img class="w-full h-full object-cover" :src="selectedImage" alt="Notification Icon">
                 </div>
             </template>

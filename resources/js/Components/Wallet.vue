@@ -228,11 +228,11 @@ const connectEternl = async () => {
                     </div>
                     <div
                         class="rounded-full w-3 h-3 ml-4"
-                        :class="page.props.auth.user.wallet_address == accountData.address ? 'bg-green-500' : 'bg-gray-500'"
+                        :class="page.props.auth.user.wallet_address.toLowerCase() == accountData.address.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
                     ></div>
                 </div>
 
-                <h2 class="cursor-default my-3">Other wallets</h2>
+                <h2 class="cursor-default my-3" v-if="wallets.length > 0">Other wallets</h2>
                 <div v-for="wallet in wallets" :key="wallet.id"
                      class="flex mb-2 items-center rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
                 >
@@ -250,9 +250,9 @@ const connectEternl = async () => {
                         </div>
                     </div>
                     <!-- Highlight connected wallet -->
-                    <div v-if="wallet.network === 'nexus'" :class="wallet.address === accountData.address ? 'bg-green-500' : 'bg-gray-500'"
+                    <div v-if="wallet.network === 'nexus'" :class="wallet.address.toLowerCase() === accountData.address.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
                          class="rounded-full w-3 h-3 ml-4"></div>
-                    <div v-else :class="wallet.address === connectedWallet ? 'bg-green-500' : 'bg-gray-500'"
+                    <div v-else :class="wallet.address.toLowerCase() === connectedWallet.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
                          class="rounded-full w-3 h-3 ml-4"></div>
                 </div>
 

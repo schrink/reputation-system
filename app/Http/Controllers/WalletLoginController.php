@@ -24,23 +24,26 @@ class WalletLoginController extends Controller
     public function login(Request $request)
     {
         Log::info('Wallet login request', $request->all());
-        $address = $request->input('address');
+        $address = strtolower($request->input('address'));
         $signature = $request->input('signature');
         $message = $request->input('message');
 
-        if(Auth::check()) {
-            SocialAccount::updateOrCreate([
-                'user_id' => Auth::id(),
-                'provider' => 'nexus',
-            ], [
-                'provider_id' => $address,
-            ]);
+        if (Auth::check()) {
+            if (strtolower(Auth::user()->wallet_address) !== $address) {
+                SocialAccount::updateOrCreate([
+                    'user_id' => Auth::id(),
+                    'provider' => 'nexus',
+                ], [
+                    'provider_id' => $address,
+                ]);
+            }
+
         }
 
         if ($this->verifySiweMessage($message, $signature, $address)) {
             $secondary = SocialAccount::where('provider', 'nexus')->where('provider_id', $address)->first();
 
-            if($secondary) {
+            if ($secondary) {
                 return response()->json(['status' => true, 'is_new_user' => false]);
             }
 
