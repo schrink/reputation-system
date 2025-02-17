@@ -217,8 +217,11 @@ class QuestStateMachine
      * Checks if the step is locked for the user.
      * We lock a step for 24h after a failed attempt.
      */
-    public function isLocked($stepCompletion)
+    public function isLocked($stepId, $userId)
     {
+        $stepCompletion  = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $userId)
+            ->firstOrFail();
         return $stepCompletion->locked_at && $stepCompletion->locked_at->addHours(24) > now();
     }
 
