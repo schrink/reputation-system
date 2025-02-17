@@ -22,18 +22,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check Installed PHP
-        run: php -v || echo "PHP not installed"
-
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           tools: composer:v2
-          coverage: none
-
-      - name: Verify PHP Version
-        run: php -v
 
       - name: Install Composer Dependencies
         run: composer install --no-dev --optimize-autoloader
