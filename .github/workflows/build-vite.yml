@@ -12,6 +12,12 @@ jobs:
   build:
     runs-on: arc-runner-set
 
+    env:
+      VITE_REVERB_APP_KEY: ${{ secrets.VITE_REVERB_APP_KEY }}
+      VITE_REVERB_HOST: "ws.reputation.apexfusion.org"
+      VITE_REVERB_PORT: "443"
+      VITE_REVERB_SCHEME: "https"
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -19,11 +25,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18 # Use the same Node.js version as your local env
+          node-version: 20
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm ci # Ensures clean, reproducible install
+        run: npm ci
 
       - name: Build Vite Assets
         run: npm run build
