@@ -81,11 +81,12 @@ class ProfileController extends Controller
 
                 // Fetch the quest to get the badge URL
                 $quest = Quest::find($firstItem->quest_id);
-                try {
-                    $badgeMedia = $quest->getFirstMedia('badge');
-                } catch (\Exception $e) {
-                    $badgeMedia = null;
+                if (!$quest) {
+                    Log::error("Quest not found for quest_id: {$firstItem->quest_id}");
                 }
+
+                $badgeMedia = $quest ? $quest->getFirstMedia('badge') : null;
+
                 $stepsCount = $quest->steps()->count();
 
                 // Consolidate points and fetch associated category details
@@ -288,8 +289,8 @@ class ProfileController extends Controller
         $response = Http::post("{$scriptApiUrl}/api/scripts/WalletVerification", $params);
         Log::info('addWallet: API response', ['response' => $response->json()]);
 
-        if($response->json()['result'] === 'success') {
-           SocialAccount::updateOrCreate(
+        if ($response->json()['result'] === 'success') {
+            SocialAccount::updateOrCreate(
                 ['user_id' => Auth::id(), 'provider' => 'prime', 'provider_id' => $request->address]
             );
             return back()->with('status', 'wallet-added');
