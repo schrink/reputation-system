@@ -69,7 +69,7 @@ class QuestStep extends Resource
                         $response = Http::get(config('services.verification.base_url') . '/api/scripts');
                         if ($response->successful()) {
                             $scripts = $response->json();
-                            Log::info('Scripts fetched', $scripts);
+                            //Log::info('Scripts fetched', $scripts);
                             // Assuming scripts are returned as an array of script names
                             $fetchedOptions = collect($scripts['scripts'])->mapWithKeys(function ($script) {
                                 return [$script['name'] => ['label' => $script['name'] , 'group' => $script['description']]];
