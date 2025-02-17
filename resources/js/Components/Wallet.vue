@@ -228,7 +228,7 @@ const connectEternl = async () => {
                     </div>
                     <div
                         class="rounded-full w-3 h-3 ml-4"
-                        :class="page.props.auth.user.wallet_address.toLowerCase() == accountData.address.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
+                        :class="page.props.auth.user.wallet_address?.toLowerCase() == accountData.address?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
                     ></div>
                 </div>
 
@@ -250,9 +250,9 @@ const connectEternl = async () => {
                         </div>
                     </div>
                     <!-- Highlight connected wallet -->
-                    <div v-if="wallet.network === 'nexus'" :class="wallet.address.toLowerCase() === accountData.address.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
+                    <div v-if="wallet.network === 'nexus'" :class="wallet.address?.toLowerCase() === accountData.address?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
                          class="rounded-full w-3 h-3 ml-4"></div>
-                    <div v-else :class="wallet.address.toLowerCase() === connectedWallet.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
+                    <div v-else :class="wallet.address?.toLowerCase() === connectedWallet?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
                          class="rounded-full w-3 h-3 ml-4"></div>
                 </div>
 
