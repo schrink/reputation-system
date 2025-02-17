@@ -32,12 +32,12 @@ class DashboardController extends Controller
             'method' => 'UserCountry.getCountry',
             'idSite' => '1',
             'period' => 'year',
-            'date' => 'today',
-            'format' => 'json',
+            'date' => 'yesterday',
+            'format' => 'JSON',
             'token_auth' => env('MATOMO_API_TOKEN') ?? null,
         ]);
 
-        Log::info('Matomo response: ' . $matomoResponse->body());
+
 
 
         $visitorData = $matomoResponse->successful() ? $matomoResponse->json() : [];
@@ -58,8 +58,6 @@ class DashboardController extends Controller
                 'score' => $estimatedUsers, // Assign estimated users to the map
             ];
         }
-
-        Log::info('Formatted countries data: ' . json_encode($formattedCountriesData));
 
 
 //        $user->notify(new NewMessageNotification());
