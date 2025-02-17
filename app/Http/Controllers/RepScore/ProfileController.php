@@ -69,39 +69,38 @@ class ProfileController extends Controller
             ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
             ->where('quest_user_completions.user_id', $user->id)
             ->latest('quest_user_completions.created_at')
-            ->take(10) // Take more initially to allow for grouping
+            ->take(10)
             ->get()
             ->groupBy(function ($completion) {
-                // Group by quest name and user preferred role for aggregation
                 return $completion->quest_name . '|' . $completion->preferred_role;
             })
             ->map(function ($groupedItems) {
-                // Take the first item as a base for other fields
                 $firstItem = $groupedItems->first();
 
-                // Fetch the quest to get the badge URL
                 $quest = Quest::find($firstItem->quest_id);
                 if (!$quest) {
                     Log::error("Quest not found for quest_id: {$firstItem->quest_id}");
-                    return null;
+
+                    $badgeMedia = null;
+                    $stepsCount = 0;
+                    $questName = $firstItem->quest_name;
+                } else {
+                    $badgeMedia = $quest->getFirstMedia('badge');
+                    $stepsCount = $quest->steps()->count();
+                    $questName = $quest->name; // Možete ostaviti i $firstItem->quest_name ako želite
                 }
 
-                $badgeMedia = $quest ? $quest->getFirstMedia('badge') : null;
-
-                $stepsCount = $quest->steps()->count();
-
-                // Consolidate points and fetch associated category details
                 $pointsArray = $groupedItems->map(function ($item) {
                     return [
                         'points' => $item->points,
-                        'reputation_score_category_id' => $item->reputation_score_category_id
+                        'reputation_score_category_id' => $item->reputation_score_category_id,
                     ];
                 })->all();
 
                 return [
                     'questId' => $firstItem->quest_id,
-                    'questName' => $firstItem->quest_name,
-                    'preferredRole' => $firstItem->preferred_role, // User's preferred role ID
+                    'questName' => $questName,
+                    'preferredRole' => $firstItem->preferred_role,
                     'points' => $pointsArray,
                     'createdAt' => isset($firstItem->created_at) ? $firstItem->created_at->toDateTimeString() : null,
                     'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
