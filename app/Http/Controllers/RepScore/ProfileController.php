@@ -81,7 +81,11 @@ class ProfileController extends Controller
 
                 // Fetch the quest to get the badge URL
                 $quest = Quest::find($firstItem->quest_id);
-                $badgeMedia = $quest->getFirstMedia('badge');
+                try {
+                    $badgeMedia = $quest->getFirstMedia('badge');
+                } catch (\Exception $e) {
+                    $badgeMedia = null;
+                }
                 $stepsCount = $quest->steps()->count();
 
                 // Consolidate points and fetch associated category details
