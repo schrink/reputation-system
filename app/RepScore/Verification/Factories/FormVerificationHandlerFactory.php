@@ -6,6 +6,7 @@ use App\RepScore\Verification\Contracts\FormVerificationHandlerInterface;
 use App\RepScore\Verification\Handlers\ApiFormVerificationHandler;
 use App\RepScore\Verification\Handlers\DeveloperPortalAccountHandler;
 use App\RepScore\Verification\Handlers\PoolMetadataVerificationHandler;
+use App\RepScore\Verification\Handlers\SubmitTweetForVerificationHandler;
 use InvalidArgumentException;
 
 class FormVerificationHandlerFactory
@@ -24,6 +25,8 @@ class FormVerificationHandlerFactory
         $mappings = [
             'developer_portal_account' => DeveloperPortalAccountHandler::class,
             'PoolMetadataVerification' => PoolMetadataVerificationHandler::class,
+            'tweet_verification' => SubmitTweetForVerificationHandler::class,
+
             // Add new mappings here.
         ];
 

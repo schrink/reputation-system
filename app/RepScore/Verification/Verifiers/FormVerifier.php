@@ -67,10 +67,14 @@ class FormVerifier implements Verifier
             $handler = $factory->make($scriptPath);
             $verified = $handler->verifyFormData($formInputs, $stepId, $scriptPath);
 
-            if ($verified) {
+            if (is_bool($verified)) {
                 $newStatus = 'completed';
                 $message = 'Form verified automatically. Step completed.';
                 $success = true;
+            } else if ($verified == "pending"){
+                $newStatus = 'pending';
+                $message = 'Form submitted. Awaiting verification.';
+                $success = false;
             } else {
                 $newStatus = 'locked';
                 $message = 'Form verification failed. Step locked.';

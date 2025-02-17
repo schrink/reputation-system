@@ -86,6 +86,7 @@ class QuestStep extends Resource
                         'developer_portal_account' => 'DevPortal Account',
                         'streak_verification' => 'Streak Verification',
                         'referral_verification' => 'Referral Verification',
+                        'tweet_verification' => 'Tweet Verification',
 //                        'dev_portal_email_verification' => 'DevPortal Email Verification',
                     ];
 
