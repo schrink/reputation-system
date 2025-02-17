@@ -83,6 +83,7 @@ class ProfileController extends Controller
                 $quest = Quest::find($firstItem->quest_id);
                 if (!$quest) {
                     Log::error("Quest not found for quest_id: {$firstItem->quest_id}");
+                    return null;
                 }
 
                 $badgeMedia = $quest ? $quest->getFirstMedia('badge') : null;
