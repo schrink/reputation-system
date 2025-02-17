@@ -98,22 +98,22 @@ class HomeController extends Controller
             return abort(400, 'URL parameter is missing.');
         }
 
-        Log::info('Fetching SVG from URL: ' . $fileUrl);
+        //Log::info('Fetching SVG from URL: ' . $fileUrl);
 
         try {
             // Parse the URL to extract the path
             $urlPath = parse_url($fileUrl, PHP_URL_PATH);
-            Log::info('Parsed URL Path:', ['urlPath' => $urlPath]);
+           // Log::info('Parsed URL Path:', ['urlPath' => $urlPath]);
 
             // Check if the path starts with '/storage/'
             if (strpos($urlPath, '/storage/') !== 0) {
-                Log::error('URL path does not start with /storage/', ['urlPath' => $urlPath]);
+            //    Log::error('URL path does not start with /storage/', ['urlPath' => $urlPath]);
                 return abort(404, 'Invalid SVG path.');
             }
 
             // Remove '/storage/' from the beginning of the path
             $storagePath = substr($urlPath, strlen('/storage/'));
-            Log::info('Storage Path after removing /storage/ prefix:', ['storagePath' => $storagePath]);
+           // Log::info('Storage Path after removing /storage/ prefix:', ['storagePath' => $storagePath]);
 
             // Determine the appropriate disk based on the path
             if (strpos($storagePath, 'badge-elements/backgrounds/') === 0) {
@@ -127,7 +127,7 @@ class HomeController extends Controller
                 return abort(404, 'Invalid SVG path.');
             }
 
-            Log::info('Determined Storage Disk and Path:', ['disk' => $disk, 'relativePath' => $relativePath]);
+          //  Log::info('Determined Storage Disk and Path:', ['disk' => $disk, 'relativePath' => $relativePath]);
 
             if (Storage::disk($disk)->exists($relativePath)) {
                 $svgContent = Storage::disk($disk)->get($relativePath);
