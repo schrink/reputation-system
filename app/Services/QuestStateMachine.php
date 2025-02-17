@@ -28,6 +28,11 @@ class QuestStateMachine
         array  $proofs = []
     ): void
     {
+        Log::info('QuestStateMachine: moving step to state', [
+            'step_id' => $stepId,
+            'user_id' => $userId,
+            'new_status' => $newStatus,
+        ]);
         $completion = QuestStepCompletion::firstOrCreate(
             [
                 'quest_step_id' => $stepId,
