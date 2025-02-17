@@ -1,66 +1,136 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Reputation System
+### Local development instructions
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+These instructions are for installing the project locally on a mac. It will set up a blockchain network as well as everything necessary to run the project locally.
 
-## About Laravel
+Requierments:
+- laravel valet
+- php installed - v8.3.16
+- Docker
+- you might want to install node, v22.13.1, but maybe not
+- metamask
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Once the requierments from above are fulfilled, open the folder where your valet projects are. In our case:
+```sh
+    cd ~/.config/valet/Sites
+```
+Next, clone these required repositories:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```sh
+git clone https://github.com/Apex-Fusion/afns
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+git clone https://github.com/Apex-Fusion/rep-score-services
 
-## Learning Laravel
+git clone https://github.com/Apex-Fusion/apex-fusion-faucet
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+git clone https://github.com/Apex-Fusion/verification-service
+```
+It's important for these three folders to be directly in the root of the `Sites/` folder:
+```
+| Sites/
+|---- afns/
+|---- rep-score-services/
+|---- apex-fusion-faucet/
+|---- verification-service/
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Next, install composer dependencies in `apex-fusion-faucet/`. 
+Please have your laravel nova credentials ready as you will be prompted for them.
+```sh
+cd apex-fusion-faucet
+cp .env.example .env
+composer install
+```
 
-## Laravel Sponsors
+Before continuing, please open the .env and make sure these lines are commented out like so:
+```env
+# FOR REP SCORE
+# MVPW_API_BASE_URL=
+# MVPW_API_KEY=
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Next, return to the laravel valet `Sites` folder and run the following:
+```sh
+valet secure afns
 
-### Premium Partners
+valet secure rep-score-services
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+valet secure apex-fusion-faucet
 
-## Contributing
+valet proxy reputation.apexfusion.test http://localhost:8081 --secure
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+valet proxy developers.apexfusion.test http://localhost:8081 --secure
+```
 
-## Code of Conduct
+Next, please enter the following command:
+```sh
+alias sail="./vendor/bin/sail"
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+If you type `sail` it should print some output.
 
-## Security Vulnerabilities
+Next, from the root of `apex-fusion-faucet/`, run the following command:
+```sh
+sail up -d
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+This will build the images and start the containers.
 
-## License
+After this, you will have to import the database and replace the existing public folder of the project. 
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The required files, `rep_score_local.gz` and `public.zip`, 
+
+can both be found here:
+`https://drive.google.com/drive/folders/1-MMP_ngiFpQQWnsuW2rOFYcxUG6jUt-K?usp=sharing`.
+
+After downloading both files, please take the `rep_score_local.gz` file, extract its contents and use its script to import the necessary data into your database. The details for how to connect to your docker MySQL database can be found in the `.env` file.
+You may need to append `.sql` to the extracted file for it to work if importing it into table+.
+
+After this, extract the `public.zip` folder, delete the folder `/storage/app/public` from the `apex-fusion-faucet` directory, and inside `./storage/app/`, place the newly extracted `public` folder.
+
+You should then run these commands:
+```sh
+sail php artisan keys:generate
+
+sail php cache:clear
+
+sail php artisan storage:link
+
+sail npm run install
+
+sail npm run dev
+```
+
+
+Next, open metamask and log in with the following private key:
+`0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80`
+
+This is the private key for the address: `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`, which will have 10,000 tAP3X on this local docker blockchain network.
+
+Next, add the following network to your metamask account:
+| |   |
+| --- | --- |
+| Network name | Nexus Testnet |
+| RPC URL | http://localhost:9545 |
+| Chain ID | 9070 |
+| Currency Symbol | tAP3X |
+
+If your docker containers are running, you should see that the address from above has a balance of 10,000 tAP3X.
+
+After this, you may navigate to:
+```https://reputation.apexfusion.test``` and use the reputation system
+
+or navigate to 
+```https://developers.apexfusion.test``` and view the developer portal.
+
+You will also have access to the admin panel (used to manage the developer portal and reputation system):
+```https://developers.apexfusion.test/admin```
+
+You can use the following credentials to log in as an admin:
+
+```
+admin@admin.com
+password
+```
+
