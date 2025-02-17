@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest # Change to arc-runner-set if necessary
+    runs-on: arc-runner-set
 
     env:
       VITE_REVERB_APP_KEY: ${{ secrets.VITE_REVERB_APP_KEY }}
