@@ -87,6 +87,7 @@ class QuestStep extends Resource
                         'streak_verification' => 'Streak Verification',
                         'referral_verification' => 'Referral Verification',
                         'tweet_verification' => 'Tweet Verification',
+                        'faucet_verification' => 'Faucet Verification',
 //                        'dev_portal_email_verification' => 'DevPortal Email Verification',
                     ];
 

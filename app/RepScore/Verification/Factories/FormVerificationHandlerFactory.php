@@ -5,6 +5,7 @@ namespace App\RepScore\Verification\Factories;
 use App\RepScore\Verification\Contracts\FormVerificationHandlerInterface;
 use App\RepScore\Verification\Handlers\ApiFormVerificationHandler;
 use App\RepScore\Verification\Handlers\DeveloperPortalAccountHandler;
+use App\RepScore\Verification\Handlers\FaucetVerificationHandler;
 use App\RepScore\Verification\Handlers\PoolMetadataVerificationHandler;
 use App\RepScore\Verification\Handlers\SubmitTweetForVerificationHandler;
 use InvalidArgumentException;
@@ -26,6 +27,7 @@ class FormVerificationHandlerFactory
             'developer_portal_account' => DeveloperPortalAccountHandler::class,
             'PoolRegistrationVerification' => PoolMetadataVerificationHandler::class,
             'tweet_verification' => SubmitTweetForVerificationHandler::class,
+            'faucet_verification' => FaucetVerificationHandler::class,
 
             // Add new mappings here.
         ];
