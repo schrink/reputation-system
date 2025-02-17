@@ -121,7 +121,7 @@ class WalletLoginController extends Controller
 
     public function getSession(Request $request)
     {
-        Log::info('Get session', $request->session()->all());
+        //Log::info('Get session', $request->session()->all());
         if ($request->session()->has('siwe')) {
             return response()->json($request->session()->get('siwe'));
         }
