@@ -4,30 +4,18 @@ namespace App\RepScore\Verification\Handlers;
 
 use App\Models\Tweet;
 use App\Models\User;
-use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
+use App\RepScore\Verification\Contracts\FormVerificationHandlerInterface;
 
-class SubmitTweetForVerificationHandler implements ActionVerificationHandlerInterface
+class SubmitTweetForVerificationHandler implements FormVerificationHandlerInterface
 {
-    /**
-     * Checks if the user's login streak meets the required value.
-     *
-     * @param array $params Extracted parameters from the quest step.
-     *                       Expected to contain 'streak_number'.
-     * @param int $stepId The quest step identifier.
-     * @param User $user The authenticated user.
-     *
-     * @return bool True if the user's login streak is greater than or equal to the required value;
-     *              false otherwise.
-     */
-    public function verifyAction(array $params, int $stepId, $user): bool
+    public function verifyFormData(array $inputs, int $stepId, string $scriptPath): mixed
     {
-        $tweetId = $this->extractTweetId($params['tweet_url']);
+        $tweetId = $this->extractTweetId($inputs['tweet_url']);
         Tweet::firstOrCreate(['tweet_id' => $tweetId]);
 
         // Return status
         return "pending";
     }
-
 
     private function extractTweetId($url)
     {
