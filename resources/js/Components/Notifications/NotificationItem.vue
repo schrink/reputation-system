@@ -3,7 +3,7 @@
         <div class="flex items-center space-x-2">
             <!-- Avatar -->
             <template v-if="displayType === 'avatar'">
-                <Avatar :size="24" :categoryId="categoryId" :score="score"/>
+                <Avatar :size="30" :categoryId="categoryId" :score="score"/>
             </template>
             <template v-else>
                 <div class="w-[24px] h-[24px]">
