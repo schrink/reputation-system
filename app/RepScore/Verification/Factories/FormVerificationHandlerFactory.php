@@ -24,7 +24,7 @@ class FormVerificationHandlerFactory
         // Map script paths to handler classes.
         $mappings = [
             'developer_portal_account' => DeveloperPortalAccountHandler::class,
-            'PoolMetadataVerification' => PoolMetadataVerificationHandler::class,
+            'PoolRegistrationVerification' => PoolMetadataVerificationHandler::class,
             'tweet_verification' => SubmitTweetForVerificationHandler::class,
 
             // Add new mappings here.
