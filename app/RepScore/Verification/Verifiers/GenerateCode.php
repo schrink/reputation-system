@@ -31,7 +31,7 @@ class GenerateCode implements Verifier
         app(QuestStateMachine::class)->moveToState(
             stepId: $stepId,
             userId: Auth::id(),
-            newStatus: 'completed',
+            newStatus: 'not_started',
             proofs: []
         );
 
