@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Console\Commands;
 
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use App\Models\Tweet;
 use Illuminate\Support\Facades\Http;
@@ -8,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class FetchTweetsCommand extends Command
 {
-    protected $signature   = 'tweets:fetch';
+    protected $signature = 'tweets:fetch';
     protected $description = 'Fetch tweets, including media, from the Twitter API';
 
     public function handle()
@@ -32,12 +34,12 @@ class FetchTweetsCommand extends Command
 
         // 3. Make the Twitter API call with expansions
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer '.config('services.twitter.bearer_token'),
+            'Authorization' => 'Bearer ' . config('services.twitter.bearer_token'),
         ])->get('https://api.twitter.com/2/tweets', [
-            'ids'            => $tweetIds,
-            'tweet.fields'   => 'created_at,text,author_id,conversation_id,attachments',
-            'expansions'     => 'attachments.media_keys,referenced_tweets.id',
-            'media.fields'   => 'type,url,duration_ms,preview_image_url,alt_text',
+            'ids' => $tweetIds,
+            'tweet.fields' => 'created_at,text,author_id,conversation_id,attachments',
+            'expansions' => 'attachments.media_keys,referenced_tweets.id',
+            'media.fields' => 'type,url,duration_ms,preview_image_url,alt_text',
         ]);
 
         Log::info('Twitter API response: ' . $response->body());
@@ -46,9 +48,9 @@ class FetchTweetsCommand extends Command
             return 1;
         }
 
-        $json          = $response->json();
-        $fetchedTweets = $json['data']     ?? [];
-        $includes      = $json['includes'] ?? [];
+        $json = $response->json();
+        $fetchedTweets = $json['data'] ?? [];
+        $includes = $json['includes'] ?? [];
 
         // Prepare a quick lookup: media_key => media object
         $mediaMap = [];
@@ -65,10 +67,15 @@ class FetchTweetsCommand extends Command
                 continue;
             }
 
+
+            $tweetedAt = isset($tw['created_at'])
+                ? Carbon::parse($tw['created_at'])->toDateTimeString()
+                : null;
+
             // Main tweet fields
-            $tweetModel->content         = $tw['text']           ?? '';
-            $tweetModel->tweeted_at      = $tw['created_at']     ?? null;
-            $tweetModel->author_id       = $tw['author_id']      ?? null;
+            $tweetModel->content = $tw['text'] ?? '';
+            $tweetModel->tweeted_at      = $tweetedAt ?? null;
+            $tweetModel->author_id = $tw['author_id'] ?? null;
             $tweetModel->conversation_id = $tw['conversation_id'] ?? null;
 
             // Handle media if present
