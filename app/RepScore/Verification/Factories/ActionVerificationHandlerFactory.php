@@ -27,6 +27,7 @@ class ActionVerificationHandlerFactory
             'referral_verification'       => ReferralVerificationHandler::class,
             'TxNumNexusVerification'     => TxNumNexusVerificationHandler::class,
             'PoolPerformanceVerification' => PoolPerformanceVerificationHandler::class,
+            'PoolTotalBlocksVerification' => PoolPerformanceVerificationHandler::class,
             // Add additional mappings as needed.
         ];
 
