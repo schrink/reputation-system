@@ -2,10 +2,15 @@ import {defineConfig} from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import {nodePolyfills} from 'vite-plugin-node-polyfills';
-import {visualizer} from 'rollup-plugin-visualizer';
-import viteCompression from 'vite-plugin-compression';
 
 export default defineConfig({
+    theme:{
+        extend:{
+            screens:{
+                'xs':'540px'
+            }
+        }
+    },
     plugins: [
         laravel({
             input: [
@@ -28,67 +33,31 @@ export default defineConfig({
             },
         }),
         nodePolyfills({
-            protocolImports: true,
+            protocolImports: true, // Enables protocol imports for Node modules
         }),
-        // visualizer({
-        //     open: true,
-        //     gzipSize: true,
-        //     brotliSize: true,
-        // }),
-        viteCompression({
-            algorithm: 'brotliCompress',
-        })
     ],
     resolve: {
         alias: {
+            // Use polyfill paths for browser compatibility
             // process: 'rollup-plugin-node-polyfills/polyfills/process-es6',
             // buffer: 'rollup-plugin-node-polyfills/polyfills/buffer-es6',
         },
     },
     build: {
-        sourcemap: false,
-        chunkSizeWarningLimit: 1500,
         commonjsOptions: {
-            transformMixedEsModules: true,
+            transformMixedEsModules: true, // Enables compatibility with mixed modules
         },
         rollupOptions: {
-            output: {
-                manualChunks(id) {
-                    if (id.includes('node_modules')) {
-                        if (id.includes('vue')) {
-                            return 'vue';
-                        }
-                        if (id.includes('@emurgo/cardano-serialization-lib-asmjs-gc')) {
-                            return 'cardano-serialization';
-                        }
-                        if (id.includes('video.js')) {
-                            return 'videojs';
-                        }
-                        if (id.includes('confetti')) {
-                            return 'confetti';
-                        }
-                        return 'vendor';
-                    }
-                },
-                chunkFileNames: 'assets/[name]-[hash].js',
-            }
+            external: [], // Avoid marking essential modules like Vue as external
         },
     },
     define: {
         'window.LIT_DEV_MODE': false,
-        global: 'globalThis',
+        global: 'globalThis', // For Node compatibility in the browser
     },
     optimizeDeps: {
-        include: [
-            'color',
-            'mersenne-twister',
-            'vue',
-            'video.js',
-            'confetti',
-            'cardano-serialization'
-        ],
-        exclude: [
-            'vm-browserify' //if not needed
-        ]
+        include: ['color', 'mersenne-twister'],
+        // @ts-ignore
+        allowNodeBuiltins: ['stream']
     }
 });

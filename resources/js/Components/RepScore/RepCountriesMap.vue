@@ -59,12 +59,12 @@ watch(
   () => props.countriesData,
   (newData) => {
     if (mapInstance.value) {
-      // Update the existing map instance with new data
-      mapInstance.value.updateData({
-        values: newData || {},
+      mapInstance.value.update({
+        data: {
+          values: newData || {},
+        },
       });
     } else {
-      // Initialize the map if it hasn't been initialized yet
       initMap();
     }
   },
