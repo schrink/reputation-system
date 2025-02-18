@@ -100,7 +100,9 @@ onBeforeUnmount(() => {
                     </button>
                 </div>
 
-                <div>
+                
+                <!-- TODO AF - re-add this when mark all button is returned -->
+                <!-- <div>
                     <button @click="(event)=> setIsMoreMenuOpen(event,!isMoreMenuOpen)">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
@@ -120,7 +122,7 @@ onBeforeUnmount(() => {
                         </svg>
                         <span>Mark all as read</span>
                     </button>
-                </div>
+                </div> -->
 
             </div>
 

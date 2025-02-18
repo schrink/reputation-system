@@ -58,9 +58,13 @@ valet secure rep-score-services
 
 valet secure apex-fusion-faucet
 
-valet proxy reputation.apexfusion.test http://localhost:8081 --secure
+valet secure verification-service
 
-valet proxy developers.apexfusion.test http://localhost:8081 --secure
+valet proxy reputation.apexfusion http://localhost:8081 --secure
+
+valet proxy developers.apexfusion http://localhost:8081 --secure
+
+valet proxy socket.apexfusion http://localhost:8080 --secure
 ```
 
 Next, please enter the following command:
@@ -100,6 +104,11 @@ sail php artisan storage:link
 sail npm run install
 
 sail npm run dev
+```
+
+In a new terminal window, please run the command
+```sh
+sail php artisan reverb:start
 ```
 
 

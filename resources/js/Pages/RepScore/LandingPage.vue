@@ -41,13 +41,13 @@ const isMobile = ref(false)
 
 onMounted(() => {
 
-    if (window.innerWidth < 1200) {
+    /* if (window.innerWidth < 1200) {
         isMobile.value = true
     }
 
     if(/Mobi|Android/i.test(navigator.userAgent)) {
         isMobile.value = true
-    }
+    } */
 
     // swiper element
     const stepsSliderEl = document.querySelector('swiper-container');
