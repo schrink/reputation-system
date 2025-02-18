@@ -34,7 +34,7 @@ async function initMap() {
     mapInstance.value = new svgMap({
       targetElementID: 'worldMap',
       colorMin: '#604141', // Background map color
-      colorMax: '#b5734a',
+      colorMax: '#bb3636',
       colorNoData: '#262626',
       mouseWheelZoomEnabled: false,
       initialZoom: determineMapZoom(),
