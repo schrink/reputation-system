@@ -30,11 +30,11 @@ export default defineConfig({
         nodePolyfills({
             protocolImports: true,
         }),
-        visualizer({
-            open: true,
-            gzipSize: true,
-            brotliSize: true,
-        }),
+        // visualizer({
+        //     open: true,
+        //     gzipSize: true,
+        //     brotliSize: true,
+        // }),
         viteCompression({
             algorithm: 'brotliCompress',
         })
