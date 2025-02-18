@@ -58,7 +58,7 @@ export default defineConfig({
                         if (id.includes('vue')) {
                             return 'vue';
                         }
-                        if (id.includes('@emurgo/cardano-serialization-lib-asmjs')) {
+                        if (id.includes('@emurgo/cardano-serialization-lib-asmjs-gc')) {
                             return 'cardano-serialization';
                         }
                         if (id.includes('video.js')) {

@@ -14,7 +14,7 @@ let CardanoSerializationLib = null;
 
 const loadCardanoLib = async () => {
     if (!CardanoSerializationLib) {
-        CardanoSerializationLib = await import("@emurgo/cardano-serialization-lib-asmjs");
+        CardanoSerializationLib = await import("@emurgo/cardano-serialization-lib-asmjs-gc");
     }
     return CardanoSerializationLib;
 };
