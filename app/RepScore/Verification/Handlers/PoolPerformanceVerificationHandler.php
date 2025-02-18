@@ -17,7 +17,7 @@ class PoolPerformanceVerificationHandler implements ActionVerificationHandlerInt
     {
         $scriptApiUrl = config('services.verification.base_url');
         $scriptPath   = $params['script_path'] ?? 'default';
-        $stakePool = $user->socialAccounts()->where('provider', 'stake_pool')->first();
+        $stakePool = $user->socialAccounts()->withoutGlobalScopes()->where('provider', 'stake_pool')->first();
         $params['poolBech32'] = $stakePool->provider_id;
         try {
             Log::info('PoolPerformanceVerificationHandler: making API request', [
