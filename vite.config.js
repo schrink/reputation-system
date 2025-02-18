@@ -67,9 +67,6 @@ export default defineConfig({
                         if (id.includes('confetti')) {
                             return 'confetti';
                         }
-                        if (id.includes('ox')) {
-                            return 'ox';
-                        }
                         return 'vendor';
                     }
                 },
@@ -88,7 +85,7 @@ export default defineConfig({
             'vue',
             'video.js',
             'confetti',
-            'ox'
+            'cardano-serialization'
         ],
         exclude: [
             'vm-browserify' //if not needed
