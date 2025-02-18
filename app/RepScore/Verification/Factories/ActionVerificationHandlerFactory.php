@@ -4,6 +4,7 @@ namespace App\RepScore\Verification\Factories;
 
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
 use App\RepScore\Verification\Handlers\ApiActionVerificationHandler;
+use App\RepScore\Verification\Handlers\PoolPerformanceVerificationHandler;
 use App\RepScore\Verification\Handlers\ReferralVerificationHandler;
 use App\RepScore\Verification\Handlers\StreakVerificationHandler;
 use App\RepScore\Verification\Handlers\TelegramGroupVerificationHandler;
@@ -25,6 +26,7 @@ class ActionVerificationHandlerFactory
             'streak_verification'         => StreakVerificationHandler::class,
             'referral_verification'       => ReferralVerificationHandler::class,
             'TxNumNexusVerification'     => TxNumNexusVerificationHandler::class,
+            'PoolPerformanceVerification' => PoolPerformanceVerificationHandler::class,
             // Add additional mappings as needed.
         ];
 
