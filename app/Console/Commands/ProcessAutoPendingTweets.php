@@ -52,18 +52,18 @@ class ProcessAutoPendingTweets extends Command
                 continue;
             }
 
-            // Prepare parameters for the API action verification.
-            $params = [
-                'script_path' => $aiScript,
-                'text' => $tweet->content,
-                'question' => $prompt
-            ];
-
-            Log::info("Processing tweet for completion ID: {$completion->id}");
-            Log::info("AI script: $aiScript");
 
             $handler = new ApiActionVerificationHandler();
             try {
+                // Prepare parameters for the API action verification.
+                $params = [
+                    'script_path' => $aiScript,
+                    'text' => $tweet->content,
+                    'question' => $prompt
+                ];
+                Log::info("Processing tweet for completion ID: {$completion->id}");
+                Log::info("AI script: $aiScript");
+
                 $result = $handler->verifyAction($params, $completion->quest_step_id, $completion->user);
                 $questStateMachine = new QuestStateMachine(new ReputationCalculator());
                 if ($result == "success") {

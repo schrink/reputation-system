@@ -37,6 +37,8 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
                     $completion->save();
                 }
                 return true;
+            } else {
+                return false;
             }
         } catch (\Exception $e) {
             Log::error('ApiActionVerificationHandler: exception', ['error' => $e->getMessage()]);

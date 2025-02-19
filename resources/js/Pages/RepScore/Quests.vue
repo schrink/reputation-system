@@ -53,7 +53,7 @@ const currentStepComponent = computed(() => {
 
     if (step.status === 'completed') {
         return QuestCompleted;
-    } else if (step.status === 'pending') {
+    } else if (step.status === 'pending' || step.status === 'autopending') {
         return StepVerificationPending;
     } else if (step.status === 'rejected') {
         return RejectedStep;
