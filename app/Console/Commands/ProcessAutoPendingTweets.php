@@ -54,16 +54,16 @@ class ProcessAutoPendingTweets extends Command
 
             // Prepare parameters for the API action verification.
             $params = [
-                'script_path' => 'tweet_verification',
-                'tweet_content' => $tweet->content,
-                'tweet_id' => $tweetId,
+                'script_path' => $aiScript,
+                'text' => $tweet->content,
+                'question' => $prompt
             ];
 
             $handler = new ApiActionVerificationHandler();
             try {
                 $result = $handler->verifyAction($params, $completion->quest_step_id, $completion->user);
                 $questStateMachine = new QuestStateMachine(new ReputationCalculator());
-                if ($result) {
+                if ($result == "success") {
                     Log::info("Tweet processed successfully for completion ID: {$completion->id}");
 
                     $questStateMachine->moveToState(

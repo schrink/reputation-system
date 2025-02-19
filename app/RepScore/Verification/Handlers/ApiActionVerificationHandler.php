@@ -3,6 +3,7 @@
 namespace App\RepScore\Verification\Handlers;
 
 use App\Models\User;
+use App\Nova\QuestStepCompletion;
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -16,16 +17,27 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
     public function verifyAction(array $params, int $stepId, $user): bool
     {
         $scriptApiUrl = config('services.verification.base_url');
-        $scriptPath   = $params['script_path'] ?? 'default';
+        $scriptPath = $params['script_path'] ?? 'default';
 
         try {
             Log::info('ApiActionVerificationHandler: making API request', [
-                'url'    => "{$scriptApiUrl}/api/scripts/{$scriptPath}",
+                'url' => "{$scriptApiUrl}/api/scripts/{$scriptPath}",
                 'params' => $params,
             ]);
             $response = Http::post("{$scriptApiUrl}/api/scripts/{$scriptPath}", $params);
             Log::info('ApiActionVerificationHandler: API response', ['response' => $response->json()]);
-            return $response->successful() && $response->json('result') === 'success';
+            $result = $response->successful() && $response->json('result') === 'success';
+
+            if ($result) {
+                if ($response->json('comment')) {
+
+                    //AI Case
+                    $completion = QuestStepCompletion::where('quest_step_id', $stepId)->first();
+                    $completion->proofs['comment'] = $response->json('comment');
+                    $completion->save();
+                }
+                return true;
+            }
         } catch (\Exception $e) {
             Log::error('ApiActionVerificationHandler: exception', ['error' => $e->getMessage()]);
             return false;
