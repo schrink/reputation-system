@@ -59,6 +59,9 @@ class ProcessAutoPendingTweets extends Command
                 'question' => $prompt
             ];
 
+            Log::info("Processing tweet for completion ID: {$completion->id}");
+            Log::info("AI script: $aiScript");
+
             $handler = new ApiActionVerificationHandler();
             try {
                 $result = $handler->verifyAction($params, $completion->quest_step_id, $completion->user);
