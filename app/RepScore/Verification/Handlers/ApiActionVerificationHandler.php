@@ -3,7 +3,7 @@
 namespace App\RepScore\Verification\Handlers;
 
 use App\Models\User;
-use App\Nova\QuestStepCompletion;
+use App\Models\QuestStepCompletion;
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
