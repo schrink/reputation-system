@@ -29,11 +29,11 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
             $result = $response->successful() && $response->json('result') === 'success';
 
             if ($result) {
-                if ($response->json('comment')) {
+                if ($response->json('message')) {
 
                     //AI Case
                     $completion = QuestStepCompletion::find($stepId);
-                    $completion->proofs['comment'] = $response->json('comment');
+                    $completion->proofs['comment'] = $response->json('message');
                     $completion->save();
                 }
                 return true;
