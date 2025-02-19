@@ -35,6 +35,10 @@ class QuestStep extends Resource
         return "Steps";
     }
 
+    public static $search = [
+        'id', 'quest.name', 'name', 'description', 'validation_type', 'script_path'
+    ];
+
     public function fields(Request $request)
     {
         return [
@@ -72,7 +76,7 @@ class QuestStep extends Resource
                             //Log::info('Scripts fetched', $scripts);
                             // Assuming scripts are returned as an array of script names
                             $fetchedOptions = collect($scripts['scripts'])->mapWithKeys(function ($script) {
-                                return [$script['name'] => ['label' => $script['name'] , 'group' => $script['description']]];
+                                return [$script['name'] => ['label' => $script['name'], 'group' => $script['description']]];
                             })->toArray();
                         } else {
                             $fetchedOptions = [];
@@ -243,4 +247,5 @@ class QuestStep extends Resource
             Media::make('Media File')->rules('nullable'), // Optional media field
         ];
     }
+
 }

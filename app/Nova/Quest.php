@@ -38,6 +38,10 @@ class Quest extends Resource
 
     public static $title = 'name';
 
+    public static $search = [
+        'id', 'name', 'description',
+    ];
+
     public function fields(Request $request)
     {
 
@@ -77,14 +81,13 @@ class Quest extends Resource
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
 
-             SelectPlus::make('Dependencies', 'dependencies', Quest::class)
+            SelectPlus::make('Dependencies', 'dependencies', Quest::class)
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
 
             SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
                 ->usingIndexLabel('name')
                 ->usingDetailLabel('name'),
-
 
 
             DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
@@ -160,6 +163,13 @@ class Quest extends Resource
         return [
             new PreviewQuestAction,
             ToggleQuestStatus::make()->showOnTableRow(),
+        ];
+    }
+
+    public function filters(NovaRequest $request): array
+    {
+        return [
+            Filters\StatusFilter::make()
         ];
     }
 }

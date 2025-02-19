@@ -15,6 +15,9 @@ class PendingQuestStepCompletion extends Resource
 {
     public static $model = \App\Models\QuestStepCompletion::class;
 
+    public static $search = [
+        'questStep.name', 'user.name'
+    ];
     public static function indexQuery(NovaRequest $request, $query)
     {
         return $query->where('status', 'pending');
