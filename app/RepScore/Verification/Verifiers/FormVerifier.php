@@ -72,7 +72,7 @@ class FormVerifier implements Verifier
                 $message = 'Form verified automatically. Step completed.';
                 $success = true;
             } else if ($verified == "pending"){
-                $newStatus = 'pending';
+                $newStatus = 'autopending';
                 $message = 'Form submitted. Awaiting verification.';
                 $success = false;
             } else {

@@ -61,8 +61,15 @@ class QuestStateMachine
                 break;
 
             case 'pending':
-                // Possibly waiting for manual or automated verification to switch to completed or rejected later.
+                // Possibly waiting for manual verification to switch to completed or rejected later.
                 $completion->status = 'pending';
+                $completion->locked_at = null;
+//                $completion->completed_at = null;
+                break;
+
+            case 'autopending':
+                // Possibly waiting  automated verification to switch to completed or rejected later.
+                $completion->status = 'autopending';
                 $completion->locked_at = null;
 //                $completion->completed_at = null;
                 break;
@@ -225,10 +232,10 @@ class QuestStateMachine
     public function isLocked($stepId, $userId)
     {
 
-        $stepCompletion  = QuestStepCompletion::where('quest_step_id', $stepId)
+        $stepCompletion = QuestStepCompletion::where('quest_step_id', $stepId)
             ->where('user_id', $userId)
             ->first();
-        if($stepCompletion == null){
+        if ($stepCompletion == null) {
             return false;
         }
         return $stepCompletion->locked_at && $stepCompletion->locked_at->addHours(24) > now();

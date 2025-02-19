@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Services\QuestStateMachine;
+use App\Services\ReputationCalculator;
+use Illuminate\Console\Command;
+use App\Models\QuestStepCompletion;
+use App\Models\Tweet;
+use App\RepScore\Verification\Handlers\ApiActionVerificationHandler;
+use Illuminate\Support\Facades\Log;
+
+class ProcessAutoPendingTweets extends Command
+{
+    protected $signature = 'tweets:process-autopending';
+    protected $description = 'Processes autopending QuestStepCompletions related to tweet verification';
+
+    public function handle()
+    {
+        $completions = QuestStepCompletion::where('status', 'autopending')
+            ->whereHas('questStep', function ($query) {
+                $query->where('script_path', 'tweet_verification');
+            })
+            ->get();
+
+        foreach ($completions as $completion) {
+            // Decode proofs if necessary.
+            $proofs = is_array($completion->proofs)
+                ? $completion->proofs
+                : json_decode($completion->proofs, true);
+
+            $tweetUrl = data_get($proofs, 'tweet_url');
+            $prompt = data_get($proofs, 'prompt');
+            $aiScript = data_get($proofs, 'ai_script');
+
+            if (!$tweetUrl) {
+                Log::warning("No tweet_url found for completion ID: {$completion->id}");
+                continue;
+            }
+
+            $tweetId = $this->extractTweetId($tweetUrl);
+
+            if (!$tweetId) {
+                Log::warning("Invalid tweet URL for completion ID: {$completion->id} - URL: $tweetUrl");
+                continue;
+            }
+
+            $tweet = Tweet::where('tweet_id', $tweetId)->first();
+
+            if (!$tweet) {
+                Log::warning("No matching tweet found for ID: $tweetId (Completion ID: {$completion->id})");
+                continue;
+            }
+
+            // Prepare parameters for the API action verification.
+            $params = [
+                'script_path' => 'tweet_verification',
+                'tweet_content' => $tweet->content,
+                'tweet_id' => $tweetId,
+            ];
+
+            $handler = new ApiActionVerificationHandler();
+            try {
+                $result = $handler->verifyAction($params, $completion->quest_step_id, $completion->user);
+                $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+                if ($result) {
+                    Log::info("Tweet processed successfully for completion ID: {$completion->id}");
+
+                    $questStateMachine->moveToState(
+                        $completion->quest_step_id,
+                        $completion->user_id,
+                        'completed',
+                        $proofs
+                    );
+                } else {
+                    $questStateMachine->moveToState(
+                        $completion->quest_step_id,
+                        $completion->user_id,
+                        'locked',
+                        $proofs
+                    );
+                    Log::error("Failed to process tweet for completion ID: {$completion->id}, moving to locked state.");
+                }
+            } catch (\Exception $e) {
+                Log::error("Failed to process tweet for completion ID: {$completion->id} - {$e->getMessage()}");
+                continue;
+            }
+
+
+        }
+
+        $this->info("Processing completed.");
+    }
+
+    /**
+     * Extract tweet ID from various tweet URL formats.
+     *
+     * This universal regex matches any URL containing "/status" or "/statuses" followed by digits.
+     *
+     * @param string $url
+     * @return string|null
+     */
+    private function extractTweetId($url)
+    {
+        if (preg_match('/\/status(?:es)?\/(\d+)/i', $url, $matches)) {
+            return $matches[1];
+        }
+        return null;
+    }
+}
