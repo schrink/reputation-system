@@ -38,6 +38,13 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
                 }
                 return true;
             } else {
+                if ($response->json('message')) {
+
+                    //AI Case
+                    $completion = QuestStepCompletion::find($stepId);
+                    $completion->proofs['comment'] = $response->json('message');
+                    $completion->save();
+                }
                 return false;
             }
         } catch (\Exception $e) {
