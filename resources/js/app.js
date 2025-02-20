@@ -5,6 +5,7 @@ import '../css/app.css';
 window.LIT_DEV_MODE = false;
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
+import BugsnagPerformance from '@bugsnag/browser-performance'
 
 window.global = window;
 import {Buffer} from 'buffer';
@@ -22,11 +23,11 @@ import {register} from 'swiper/element/bundle';
 
 const ws = new WebSocket("wss://ws.reputation.apexfusion.org/app/bsts290awgm5sleshjvg?protocol=7&client=js&version=8.4.0-rc2&flash=false");
 
-ws.onerror = function(event) {
+ws.onerror = function (event) {
     console.error("WebSocket error:", event);
 };
 
-ws.onopen = function() {
+ws.onopen = function () {
     console.log("WebSocket connection established!");
 };
 
@@ -121,7 +122,7 @@ const siweConfig = createSIWEConfig({
         } else {
 
             router.visit('/dashboard');
-          //  window.location.href = '/dashboard';
+            //  window.location.href = '/dashboard';
         }
     },
     signOut: async () => {
@@ -179,6 +180,7 @@ if (bugsnagApiKey) {
         plugins: [new BugsnagPluginVue()],
     });
     bugsnagVue = Bugsnag.getPlugin('vue');
+    BugsnagPerformance.start(bugsnagApiKey)
 }
 
 
