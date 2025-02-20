@@ -227,7 +227,7 @@ class QuestController extends Controller
             $inputs['password'] = Hash::make($inputs['password']);
         }
 
-        $stepCompletion->proofs = json_encode($inputs);
+        $stepCompletion->proofs = $inputs;
         $stepCompletion->save();
 
         // Check if the quest is completed
@@ -461,7 +461,7 @@ class QuestController extends Controller
         ]);
 
         $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
-        $stepCompletion->proofs = json_encode(['wallet_address' => $request->input('wallet_address')]);
+        $stepCompletion->proofs = ['wallet_address' => $request->input('wallet_address')];
         $stepCompletion->status = 'completed';
         $stepCompletion->save();
 
@@ -509,7 +509,7 @@ class QuestController extends Controller
     private function completeStep($stepCompletion, $submittedAnswers)
     {
         $stepCompletion->status = 'completed';
-        $stepCompletion->proofs = json_encode($submittedAnswers);
+        $stepCompletion->proofs = $submittedAnswers;
         $stepCompletion->locked_at = null;
         $stepCompletion->save();
     }
@@ -517,7 +517,7 @@ class QuestController extends Controller
     private function lockStep($stepCompletion, $submittedAnswers)
     {
 //        $stepCompletion->status = 'locked'; //there is no locked status? do we need it?
-        $stepCompletion->proofs = json_encode($submittedAnswers);
+        $stepCompletion->proofs = $submittedAnswers;
         $stepCompletion->locked_at = now();
         $stepCompletion->save();
     }

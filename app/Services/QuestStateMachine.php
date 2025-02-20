@@ -42,7 +42,7 @@ class QuestStateMachine
         );
 
         // Store user-submitted proofs (e.g. quiz answers with correct/incorrect info)
-        $completion->proofs = json_encode($proofs);
+        $completion->proofs = $proofs;
 
         // Handle each status case
         switch ($newStatus) {
