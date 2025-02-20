@@ -94,7 +94,8 @@ class IdentityController extends Controller
         } else {
             Log::error('Contract deployment failed.', ['response' => $deployResponse->json()]);
             if($deployResponse->json()['message'] == 'Contract deployment failed: User address has already deployed their profile.') {
-                $response = Http::get(env('MVPW_API_BASE_URL') . '/identity/'. $user);
+                $response = Http::get(config('services.mvp.base_url')  . '/identity/'. $user);
+                Log::info('Querying MVPW API for profile address' . config('services.mvp.base_url')  . '/identity/'. $user);
                 Log::info('Response from MVPW API', ['response' => $response->json()]);
                 if($response->successful()) {
                     return response()->json(['success' => true, 'contractAddress' => $response->json()['profile_address']]);
