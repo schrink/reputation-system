@@ -71,8 +71,7 @@ onBeforeUnmount(() => {
                     class="video-js vjs-default-skin"
                     controls
                     preload="auto"
-                    width="500"
-                    height="280"
+                    fluid="true"
                     poster=""
                 ></video>
             </div>
