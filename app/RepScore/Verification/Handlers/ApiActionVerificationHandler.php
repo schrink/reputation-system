@@ -28,25 +28,18 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
             Log::info('ApiActionVerificationHandler: API response', ['response' => $response->json()]);
             $result = $response->successful() && $response->json('result') === 'success';
 
-            if ($result) {
-                if ($response->json('message')) {
+            if ($response->json('message')) {
+            Log::info('This result has meeage', ['message' => $response->json('message')]);
+                //AI Case
+                $completion = QuestStepCompletion::find($stepId);
+                $completion->update([
+                    'proofs->comment' => $response->json('message'),
+                ]);
 
-                    //AI Case
-                    $completion = QuestStepCompletion::find($stepId);
-                    $completion->proofs['comment'] = $response->json('message');
-                    $completion->save();
-                }
-                return true;
-            } else {
-                if ($response->json('message')) {
-
-                    //AI Case
-                    $completion = QuestStepCompletion::find($stepId);
-                    $completion->proofs['comment'] = $response->json('message');
-                    $completion->save();
-                }
-                return false;
+                Log::info('Updated completion with message', ['message' => $response->json('message')]);
             }
+
+            return $result;
         } catch (\Exception $e) {
             Log::error('ApiActionVerificationHandler: exception', ['error' => $e->getMessage()]);
             return false;
