@@ -11,12 +11,12 @@ const { getCategoryColors } = useCategoryColors();
 </script>
 
 <template>
-    <div class="lg:w-1/3 p-8 ">
+    <div class="lg:w-1/3 p-4 sm:p-6 lg:p-8">
         <div class="flex items-center">
             <!-- SVG Icon -->
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <!-- SVG content -->
-            </svg>
+            <!-- <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                
+            </svg> -->
             <h2 class="ml-2 text-xl">Leaderboard</h2>
         </div>
 
