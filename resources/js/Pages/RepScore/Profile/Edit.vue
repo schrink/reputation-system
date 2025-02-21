@@ -29,7 +29,7 @@ defineProps({
 
         }"
         >
-            <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto p-4 sm:p-6">
 
                 <div class="mb-8">
                     <UpdateProfileInformationForm :user="$page.props.auth.user"

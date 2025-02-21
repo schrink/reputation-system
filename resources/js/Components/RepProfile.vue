@@ -215,7 +215,7 @@ function copyWalletAddress() {
 
 <template>
     <div
-        class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm p-4 sm:p-6 lg:p-8 xl:px-[50px] pb-24"
+        class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm p-4 sm:p-6 pb-24"
         :style="{
       boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
       borderColor: getCategoryColors(profile['preferredRole']).color,
@@ -252,7 +252,7 @@ function copyWalletAddress() {
 
         <!-- Avatar -->
         <div
-            class="absolute flex justify-center left-[90px] top-[-90px] rounded-full w-[180px] h-[180px]  border border-1 border-[#524D4D]"
+            class="absolute flex justify-center left-4 md:left-[30px] top-[-90px] rounded-full w-[180px] h-[180px]  border border-1 border-[#524D4D]"
         >
             <Avatar :categoryId="profile['preferredRole']" :size="180" :score="props.profileData.preferredCategoryScore" :gradient="true"/>
             <div
@@ -267,13 +267,13 @@ function copyWalletAddress() {
 
 
         <!-- Main Content -->
-        <div class="mt-36 relative">
+        <div class="mt-20 relative">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
                 <div
                     class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8"
                 >
                     <div>
-                        <div class="flex flex-col md:flex-row md:items-center mb-6">
+                        <div class="flex flex-col md:flex-row md:items-center mb-6 pt-2">
                             <div v-if="user.profile.show_on_profile_name">
                                 <h2 class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.name }}</h2>
                                 <h3 class="text-xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h3>
@@ -385,7 +385,7 @@ function copyWalletAddress() {
         <!-- About and Rank Sections -->
         <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-5 mt-8">
             <!-- About Section -->
-            <div class="relative bg-[#262626] p-4 sm:p-6 lg:p-8 rounded-md w-full md:w-2/3">
+            <div class="relative bg-[#262626] p-4 sm:p-6  rounded-md w-full md:w-2/3">
                 <!-- Edit Icon -->
                 <svg
                     v-if="user.id === page.props.auth.user.id"
@@ -445,7 +445,7 @@ function copyWalletAddress() {
                     <Avatar :size="180" :category-id="profile['preferredRole']" :score="props.profileData.preferredCategoryScore" :background="false"/>
                 </div>
 
-                <div class="relative z-10 p-4 sm:p-6 lg:p-8 flex justify-end">
+                <div class="relative z-10 p-4 sm:p-6  flex justify-end">
                     <div>
                         <span class="text-[#A1B3A0] mr-2">Rank</span>
                         <span>#{{ profileData.userRank }}</span>
@@ -453,7 +453,7 @@ function copyWalletAddress() {
                     </div>
                 </div>
 
-                <div class="z-10 relative bottom-0 mt-[80px] text-base p-4 sm:p-6 lg:p-8">
+                <div class="z-10 relative bottom-0 mt-[80px] text-base p-4 sm:p-6 ">
                     <div class="flex justify-between mb-2">
                         <span>{{ reputationScoreCategories[profile['preferredRole'] - 1].name }}</span>
                         <span>Level {{ level }}<span class="opacity-50">/5</span></span>
@@ -472,7 +472,7 @@ function copyWalletAddress() {
             class="flex flex-col lg:flex-row mt-8 h-auto lg:h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5"
         >
             <!-- Total Score Chart -->
-            <div class="bg-[#262626] p-4 sm:p-6 lg:p-8 rounded-md w-full lg:w-1/3 mt-0 h-full z-0">
+            <div class="bg-[#262626] p-4 sm:p-6  rounded-md w-full lg:w-1/3 mt-0 h-full z-0">
                 <div class="flex justify-start">
                     <h3 class="mr-1 font-secondary">Total Score</h3>
                     <!-- Info Icon -->
@@ -504,7 +504,7 @@ function copyWalletAddress() {
                 <div
                     v-for="(category, index) in reputationScoreCategories"
                     :key="category.id"
-                    class="relative bg-[#262626] p-4 sm:p-6 lg:p-8 rounded-md col-span-6"
+                    class="relative bg-[#262626] p-4 sm:p-6  rounded-md col-span-6"
                     :style="{
             background:
               hoveredSectionIndex === index
@@ -528,7 +528,7 @@ function copyWalletAddress() {
             </div>
 
             <!-- Achievements -->
-            <div class="flex flex-col bg-[#262626] rounded-md w-full lg:w-1/3 min-h-60 p-4 sm:p-6 lg:p-8">
+            <div class="flex flex-col bg-[#262626] rounded-md w-full lg:w-1/3 min-h-60 p-4 sm:p-6 ">
                 <div class="flex justify-between mb-4">
                     <h2 class="text-sm">Achievements</h2>
                     <span
@@ -565,7 +565,7 @@ function copyWalletAddress() {
                     v-if="profileData.last3Completed.length > 0"
                     v-for="(quest, index) in profileData.last3Completed.slice(0, 3)"
                     :key="index"
-                    class="w-full md:w-1/3 border border-[#353535] rounded-lg p-4 sm:p-6 lg:p-8"
+                    class="w-full md:w-1/3 border border-[#353535] rounded-lg p-4 sm:p-6 "
                     :style="{
             background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
           }"

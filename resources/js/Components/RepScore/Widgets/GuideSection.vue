@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6 lg:p-8 relative">
+    <div class="lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6  relative">
         <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
         <h3 class="mb-4 text-sm text-[#A1B3A0]">
             Discover how to build and leverage your reputation across multiple platforms.
