@@ -565,7 +565,7 @@ function copyWalletAddress() {
                     v-if="profileData.last3Completed.length > 0"
                     v-for="(quest, index) in profileData.last3Completed.slice(0, 3)"
                     :key="index"
-                    class="w-full md:w-1/3 border border-[#353535] rounded-lg p-4 sm:p-6 "
+                    class="w-full md:w-1/2 lg:w-1/3 border border-[#353535] rounded-lg p-4 sm:p-6 "
                     :style="{
             background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
           }"
