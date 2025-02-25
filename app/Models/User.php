@@ -145,11 +145,24 @@ class User extends Authenticatable implements MustVerifyEmail
 
     private function fetchScoresFromExternalAPI()
     {
+        $startTime = microtime(true) * 1000; // Start measuring time
+
         $response = Http::withHeaders([
             'X-API-KEY' => config('services.mvp.api_key'),
             'Content-Type' => 'application/json',
         ])->get(config('services.mvp.base_url') . '/score/' . $this->wallet_address);
 
+        
+        $endTime = microtime(true) * 1000; // End measuring time and calculate the duration
+        $executionTime = round($endTime - $startTime, 2);
+
+        // Log the execution time
+        Log::info('fetchScoresFromExternalAPI executed - ', [
+            'wallet_address' => $this->wallet_address,
+            'excecution_time_in_ms' => $executionTime,
+        ]);
+
+        
         if ($response->failed()) {
             Log::error('Failed to fetch reputation scores from external API', ['response' => $response->body()]);
             return null;
