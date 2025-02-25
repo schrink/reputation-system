@@ -220,6 +220,8 @@ class WalletLoginController extends Controller
         if ($referralCode) {
             $referrer = Referral::userByReferralCode($referralCode);
             $user->createReferralAccount($referrer->id);
+        } else {
+            $user->createReferralAccount();
         }
 
 
