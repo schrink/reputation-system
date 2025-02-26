@@ -23,6 +23,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $startTime = microtime(true); // Start measuring time
+        
         $user = Auth::user();
         $userCount = User::whereNotNull('afns')->count();
 
@@ -293,6 +295,17 @@ class DashboardController extends Controller
         });
 
         $guideTVItems = $this->getGuideTVItems();
+
+        $endTime = microtime(true);
+        $executionTime = round($endTime - $startTime, 2);
+
+        if($executionTime >= 2.5){ // logging error if execution time is longer than 2.5 seconds
+            Log::error('Long page load time', [
+                'route' => '/dashboard',
+                'method'=>'DashboardController@index',
+                'excecution_time_in_seconds' => $executionTime
+            ]);
+        }
 
         return Inertia::render('RepScore/Dashboard', [
             'title' => 'Reputation System Dashboard',

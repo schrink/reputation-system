@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Log;
 
 class LeaderboardController extends Controller
 {
     public function index()
     {
+        $startTime = microtime(true); // Start measuring time
+
         $currentUser = Auth::user();
 
         // Fetch and sort all users by total score in descending order
@@ -94,6 +97,18 @@ class LeaderboardController extends Controller
             $lastUsers = $users->slice(-5);
             $hasMoreBeforeMiddle = true;
         }
+
+        $endTime = microtime(true);
+        $executionTime = round($endTime - $startTime, 2);
+
+        if($executionTime >= 2.5){ // logging error if execution time is longer than 2.5 seconds
+            Log::error('Long page load time', [
+                'route' => '/hall-of-fame',
+                'method'=>'LeaderboardController@index',
+                'excecution_time_in_seconds' => $executionTime
+            ]);
+        }
+
 
         return Inertia::render('RepScore/Leaderboard', [
             'title' => 'Hall of Fame',
