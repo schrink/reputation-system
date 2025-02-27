@@ -99,25 +99,27 @@ class DashboardController extends Controller
                 'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
             ];
         })->sortByDesc('totalScore')
-        ->take(5)
-        ->values();
+            ->take(5)
+            ->values();
 
         $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
         $topCharacters = $categories->map(function ($category) use ($relevantUsers, $allScores) {
-            return $relevantUsers->filter(fn($user) => $user->profile['preferredRole'] == $category->id)
-                ->map(function ($user) use ($category, $allScores) {
-                    $scores = $allScores[$user->id] ?? [];
-                    $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+            return $relevantUsers->filter(function ($user) use ($category) {
+                // Safely check if 'preferredRole' exists and matches the category ID
+                return isset($user->profile['preferredRole']) && $user->profile['preferredRole'] == $category->id;
+            })->map(function ($user) use ($category, $allScores) {
+                $scores = $allScores[$user->id] ?? [];
+                $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
 
-                    return [
-                        'id' => $user->id,
-                        'afns' => $user->afns,
-                        'scoreInCategory' => $scores[$category->id] ?? 0,
-                        'categoryName' => $category->name,
-                        'categoryId' => $category->id,
-                        'totalScore' => $totalScore,
-                    ];
-                })->sortByDesc('totalScore')
+                return [
+                    'id' => $user->id,
+                    'afns' => $user->afns,
+                    'scoreInCategory' => $scores[$category->id] ?? 0,
+                    'categoryName' => $category->name,
+                    'categoryId' => $category->id,
+                    'totalScore' => $totalScore,
+                ];
+            })->sortByDesc('totalScore')
                 ->values()
                 ->first();
         })->filter()->values();
@@ -229,10 +231,10 @@ class DashboardController extends Controller
         $endTime = microtime(true);
         $executionTime = round($endTime - $startTime, 2);
 
-        if($executionTime >= 2.5){ // logging error if execution time is longer than 2.5 seconds
+        if ($executionTime >= 2.5) { // logging error if execution time is longer than 2.5 seconds
             Log::error('Long page load time', [
                 'route' => '/dashboard',
-                'method'=>'DashboardController@index',
+                'method' => 'DashboardController@index',
                 'excecution_time_in_seconds' => $executionTime
             ]);
         }
