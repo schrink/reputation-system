@@ -159,7 +159,7 @@ class User extends Authenticatable implements MustVerifyEmail
         $scores = $allScores[$this->id] ?? [1 => 1, 2 => 1, 3 => 1];
 
         // If refresh is requested or score changed recently, dispatch a job
-        if ($refresh || $this->scoreChangedRecently()) {
+        if ($refresh) {
             Log::info('Refreshing directly reputation score for user ' . $this->id);
             $this->fetchScoresForSingleUser($this->wallet_address);
         }
