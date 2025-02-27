@@ -54,7 +54,7 @@ class DashboardController extends Controller
 
         // Fetch scores from cache only
         $allScores = User::getAllReputationScores();
-        $scores = $user->getReputationScores();
+        $scores = $user->getReputationScores(true);
 
         $allQuestsCompleted = QuestUserCompletion::with('quest')
             ->where('user_id', $user->id)
