@@ -181,7 +181,9 @@ class QuestStateMachine
      */
     protected function sendScoresToMvp(Quest $quest, int $userId, array $logEntries, QuestUserCompletion $userCompletion): void
     {
-        $walletAddress = User::find($userId)->wallet_address;
+        $user = User::find($userId);
+        $walletAddress = $user->wallet_address;
+
         if (!$walletAddress) {
             return; // nothing to do if user doesn't have a wallet
         }
@@ -209,6 +211,8 @@ class QuestStateMachine
                     ->where('quest_id', $quest->id)
                     ->whereNull('sent_to_api_at')
                     ->update(['sent_to_api_at' => now()]);
+
+                $user->getReputationScores(true); // Refresh scores from cache
 
                 Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
             } else {
