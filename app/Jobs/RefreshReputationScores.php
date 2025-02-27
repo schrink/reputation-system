@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class RefreshReputationScores implements ShouldQueue
 {
@@ -21,6 +22,7 @@ class RefreshReputationScores implements ShouldQueue
         $chunks = $users->chunk($batchSize);
         $delay = 0;
 
+        Log::info('Refreshing reputation scores for ' . $users->count() . ' users');
         foreach ($chunks as $chunk) {
             FetchUserScoresBatch::dispatch($chunk->pluck('id')->toArray())->delay($delay);
             $delay += $delayIncrement;

@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class RefreshSingleUserScore implements ShouldQueue
 {
@@ -25,6 +26,7 @@ class RefreshSingleUserScore implements ShouldQueue
     {
         $user = User::find($this->userId);
         if ($user) {
+            Log::info('Refreshing with job reputation score for user ' . $user->id);
             $scores = User::fetchScoresForSingleUser($user->wallet_address);
             if ($scores) {
                 $allScores = Cache::get('reputation_scores_all_users', ['scores' => [], 'last_updated' => Carbon::now()]);
