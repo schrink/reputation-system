@@ -5,7 +5,7 @@ const props = defineProps({
 </script>
 
 <template>
-    <div class="lg:w-1/3">
+    <div class="lg:w-1/3 p-2 sm:p-4 lg:p-2">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg">News</h2>
             <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
