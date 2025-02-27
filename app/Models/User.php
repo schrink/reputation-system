@@ -136,7 +136,10 @@ class User extends Authenticatable implements MustVerifyEmail
             return null;
         }
 
-        Log::info('Fetched reputation scores', ['address' => $walletAddress, 'response' => $response->body()]);
+        $responseData = $response->json(); // Decode the JSON response
+        $scores = array_map(fn($scoreItem) => $scoreItem['score'], $responseData['scores'] ?? []);
+        Log::info("Fetched reputation scores: address {$walletAddress}, scores: " . implode(', ', $scores));
+
         $apiScores = $response->json()['scores'] ?? [];
         $scores = [1 => 1, 2 => 1, 3 => 1]; // Default scores
 
