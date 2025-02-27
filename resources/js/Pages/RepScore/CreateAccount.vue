@@ -47,8 +47,7 @@ watch(walletConnected, (newVal) => {
                     <h1 class="text-6xl text-left font-brand ml-[-4px]">Activity brings credibility</h1>
                     <p class="mt-8 mb-4 text-white font-secondary">Don't let yours go unnoticed.</p>
 
-                    <RepModal :isOpen="true" hasOverlay :hasClose="false" @close="closeModal"
-                              class="w-1/3 m-auto">
+                    <RepModal :isOpen="true" hasOverlay :hasClose="false" @close="closeModal">
 <!--                         <appkit-account-button />-->
                         <wallet-account-link @account-linked="onAccountLinked" :wallet-address="walletAddress"/>
                     </RepModal>

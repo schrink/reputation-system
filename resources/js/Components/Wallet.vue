@@ -30,6 +30,9 @@ const { disconnect } = useDisconnect();
 const page = usePage();
 const wallets = page.props.wallets || [];
 
+// getting preferredRole to display wallet avatar, setting to 1 if its unset
+const preferredRole = (page.props.auth.user.profile && page.props.auth.user.profile.preferredRole && page.props.auth.user.profile.preferredRole) ?? 1;
+
 /**
  * Fetches the currently connected Eternl wallet (if available) using Mesh
  * and stores the address as returned (which is in hex format per CIP‑30).
@@ -153,7 +156,7 @@ const logout = async () => {
         ></div>
       </div>
       <div class="flex items-center z-10">
-        <Avatar :category-id="page.props.auth.user.profile.preferredRole" :size="30" class="mr-2" />
+        <Avatar :category-id="preferredRole" :size="30" class="mr-2" />
         <span>{{ formattedAddress }}</span>
       </div>
     </div>

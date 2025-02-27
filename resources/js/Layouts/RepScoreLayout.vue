@@ -1,12 +1,23 @@
 <script setup>
 import {ref, onMounted, inject} from 'vue';
-import {Head, Link, usePage} from '@inertiajs/vue3';
+import {Link, usePage} from '@inertiajs/vue3';
 import Wallet from "@/Components/Wallet.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import NavLink from '@/Components/NavLink.vue';
 
 const page = usePage();
+
+/* if passed to repScoreLayout.vue and set to true
+the padding set around the container will be removed.
+From there the developer should add padding manually to all child elements inside RepScoreLayout.vue */
+const {removeContainerPadding} = defineProps({
+    removeContainerPadding: {
+        type: Boolean,
+        required: false
+    },
+})
+
 const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
@@ -55,7 +66,7 @@ const backgroundImage = inject('backgroundImage', '')
         </RepModal>
 
         <main class="">
-            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div :class="!removeContainerPadding && 'px-6 lg:px-8'" class="max-w-7xl mx-auto">
                 <slot/>
             </div>
         </main>
