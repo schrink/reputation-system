@@ -1,9 +1,15 @@
 <script setup>
-import {ref, provide, reactive} from 'vue';
+import {ref, provide, reactive, onMounted} from 'vue';
 import {Head, usePage} from '@inertiajs/vue3';
 import RepScoreLayout from "@/Layouts/RepScoreLayout.vue";
 
 const {props} = usePage();
+
+/* const pr = defineProps({
+    removeContainer: {
+        type: Boolean
+    },
+}); */
 
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
 import RoleCard from "@/Components/RoleCard.vue";
@@ -22,31 +28,54 @@ const form = reactive({
 function submit() {
     router.post('/select-role', form) // Adjust the route and field accordingly
 }
+
+onMounted(()=>{
+    const selectRolesSliderEl = document.querySelector('#select-roles-slider-container');
+    // swiper parameters
+    const swiperParams = {
+        slidesPerView: 1.3,
+        breakpoints: {
+            580: {
+                slidesPerView: 1.3
+            },
+            640: {
+                slidesPerView: 2.3,
+            },
+            1024: {
+                slidesPerView: 4,
+            },
+        },
+        // This could be used to have slider scroll as user scrolls down, and release when all slides end
+        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
+    };
+
+    Object.assign(selectRolesSliderEl, swiperParams);
+    selectRolesSliderEl.initialize();
+})
 </script>
 
 <template>
-    <rep-score-layout>
+    <rep-score-layout :removeContainerPadding="true">
         <Head>
 <!--            <title>Reputation Score</title>-->
         </Head>
 
         <div class="space-y-8 mt-12 pb-[200px] lg:pb-12" >
-            <h2 class="text-4xl font-secondary">Select Your Preferred Role</h2>
+            <h2 class="text-4xl font-secondary px-6 lg:px-8">Select Your Preferred Role</h2>
 
-            <p class="font-secondary">Choosing your role helps customize your experience,<br> ensuring you receive
+            <p class="font-secondary px-6 lg:px-8">Choosing your role helps customize your experience,<br> ensuring you receive
                 quests that are more relevant to your interests and skills.</p>
 
-            <div class="grid grid-cols-4 justify-center gap-4">
-
-
-                <RoleCard
+            <!-- role swiper -->
+            <swiper-container init="false" class="mt-16 pl-4" id="select-roles-slider-container">
+                <swiper-slide
                     v-for="(card, index) in cards"
                     :key="index"
-                    :cardData="card"
-                    v-model="form.selectedCard"
-                    class="col-span-4 sm:col-span-2 lg:col-span-1"
-                />
-            </div>
+                    class="px-3"
+                >
+                    <RoleCard :cardData="card" v-model="form.selectedCard"/>
+                </swiper-slide>
+            </swiper-container>
 
             <div class="flex justify-end">
                 <button
