@@ -214,7 +214,7 @@ class QuestStateMachine
 
                 $user->getReputationScores(true); // Refresh scores from cache
 
-                Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
+                Log::info("Successfully posted score to MVP API, user {$userId}", ['data' => $apiData]);
             } else {
                 // Optionally revert userCompletion if external call fails
                 $userCompletion->completed = false;
