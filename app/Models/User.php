@@ -32,60 +32,20 @@ class User extends Authenticatable implements MustVerifyEmail
     use Followable;
     use Referrable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
-        'name',
-        'email',
-        'profile',
-        'profile->preferredRole',
-        'profile->profile_address',
-        'profile->bio',
-        'wallet_address',
-        'afns',
-        'email_verified_at',
-        'password',
-        'affiliated_entity',
-        'discord_username',
-        'social_media_handles',
-        'builder',
-        'spo',
-        'developer',
-        'community',
-        'running_project',
-        'testnet_ticker',
+        'name', 'email', 'profile', 'profile->preferredRole', 'profile->profile_address', 'profile->bio',
+        'wallet_address', 'afns', 'email_verified_at', 'password', 'affiliated_entity', 'discord_username',
+        'social_media_handles', 'builder', 'spo', 'developer', 'community', 'running_project', 'testnet_ticker',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
-        'password',
-        'remember_token',
-        'two_factor_recovery_codes',
-        'two_factor_secret',
+        'password', 'remember_token', 'two_factor_recovery_codes', 'two_factor_secret',
     ];
 
-    /**
-     * The accessors to append to the model's array form.
-     *
-     * @var array<int, string>
-     */
     protected $appends = [
-        'profile_photo_url',
-        'formatted_address'
+        'profile_photo_url', 'formatted_address'
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -130,57 +90,87 @@ class User extends Authenticatable implements MustVerifyEmail
         return substr($this->wallet_address, 0, 6) . '...' . substr($this->wallet_address, -4);
     }
 
-    public function getReputationScores($refresh = false)
+    /**
+     * Fetch and cache reputation scores for all users.
+     */
+    public static function getAllReputationScores($refresh = false)
     {
+        $cacheKey = 'reputation_scores_all_users';
+
         if ($refresh) {
-            $scores = $this->fetchScoresFromExternalAPI();
-            Cache::put("user_{$this->id}_reputation_scores", $scores, 60 * 60);
-            return $scores;
+            Cache::forget($cacheKey);
         }
 
-        return Cache::remember("user_{$this->id}_reputation_scores", 60 * 60, function () {
-            return $this->fetchScoresFromExternalAPI();
+        return Cache::remember($cacheKey, 60 * 60, function () {
+            $users = User::whereNotNull('afns')->get();
+            $scoresByUser = [];
+            foreach ($users as $user) {
+                $scoresByUser[$user->id] = self::fetchScoresForSingleUser($user->wallet_address);
+            }
+            return $scoresByUser;
         });
     }
 
-    private function fetchScoresFromExternalAPI()
+    /**
+     * Fetch scores for a single user from the external API.
+     */
+    private static function fetchScoresForSingleUser($walletAddress)
     {
         $response = Http::withHeaders([
             'X-API-KEY' => config('services.mvp.api_key'),
             'Content-Type' => 'application/json',
-        ])->get(config('services.mvp.base_url') . '/score/' . $this->wallet_address);
+        ])->get(config('services.mvp.base_url') . '/score/' . $walletAddress);
 
         if ($response->failed()) {
-            Log::error('Failed to fetch reputation scores from external API', ['response' => $response->body()]);
+            Log::error('Failed to fetch reputation scores', ['address' => $walletAddress, 'response' => $response->body()]);
             return null;
         }
 
-        $apiScores = $response->json()['scores'];
-
-        $scores = [
-            1 => 4.3,
-            2 => 2.22,
-            3 => 1.80,
-            // Other scores here as needed
-        ];
+        $apiScores = $response->json()['scores'] ?? [];
+        $scores = [1 => 1, 2 => 1, 3 => 1]; // Default scores
 
         foreach (array_slice($apiScores, 0, 3) as $apiScore) {
             $categoryIdentifier = $apiScore['category']['id'];
             $category = ReputationScoreCategory::where('identifier', $categoryIdentifier)->first();
-
             if ($category) {
                 $scores[$category->id] = $apiScore['score'];
-            } else {
-                Log::error("Category not found for identifier: $categoryIdentifier");
             }
         }
 
         return $scores;
     }
 
+    /**
+     * Get reputation scores for a single user, with refresh option.
+     */
+    public function getReputationScores($refresh = false)
+    {
+        $allScores = self::getAllReputationScores($refresh && $this->scoreChangedRecently());
+
+        if (!isset($allScores[$this->id]) || $refresh) {
+            $scores = self::fetchScoresForSingleUser($this->wallet_address);
+            if ($scores) {
+                $allScores[$this->id] = $scores;
+                Cache::put('reputation_scores_all_users', $allScores, 60 * 60);
+            }
+            return $scores;
+        }
+
+        return $allScores[$this->id] ?? null;
+    }
+
+    /**
+     * Check if the user’s score changed recently.
+     */
+    private function scoreChangedRecently()
+    {
+        return QuestUserCompletion::where('user_id', $this->id)
+            ->where('completed_at', '>=', Carbon::now()->subMinutes(5))
+            ->exists();
+    }
+
     public function preferredRole()
     {
-
         return $this->belongsTo(ReputationScoreCategory::class, 'profile->preferredRole', 'id');
     }
 
@@ -190,20 +180,15 @@ class User extends Authenticatable implements MustVerifyEmail
 
         if ($this->last_login_date) {
             $lastLogin = Carbon::parse($this->last_login_date);
-
             if ($lastLogin->isYesterday()) {
-                // Increment the streak if last login was yesterday
                 $this->login_streak += 1;
             } elseif (!$lastLogin->isToday()) {
-                // Reset streak if last login wasn't today or yesterday
                 $this->login_streak = 1;
             }
         } else {
-            // First login
             $this->login_streak = 1;
         }
 
-        // Update the last login date
         $this->last_login_date = $today->toDateString();
         $this->save();
     }
@@ -211,7 +196,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasCompletedQuest($questId)
     {
         return $this->completedQuests()
-            ->where('quests.id', $questId) // Dodato ime tabele
+            ->where('quests.id', $questId)
             ->exists();
     }
 
