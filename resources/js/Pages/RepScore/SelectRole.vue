@@ -77,7 +77,7 @@ onMounted(()=>{
                 </swiper-slide>
             </swiper-container>
 
-            <div class="flex justify-end">
+            <div class="flex justify-end px-6 lg:px-8">
                 <button
                     @click="submit"
                     v-if="form.selectedCard"
