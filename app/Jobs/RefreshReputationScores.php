@@ -33,7 +33,7 @@ class RefreshReputationScores implements ShouldQueue
 
         Log::info('Refreshing reputation scores for ' . $users->count() . ' users');
         foreach ($chunks as $chunk) {
-            FetchUserScoresBatch::dispatch($chunk->pluck('id')->toArray())->delay($delay);
+            FetchUserScoresBatch::dispatch($chunk->pluck('id')->toArray())->delay($delay)->onQueue('scores');
             $delay += $delayIncrement;
         }
     }

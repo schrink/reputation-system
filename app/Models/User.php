@@ -106,14 +106,14 @@ class User extends Authenticatable implements MustVerifyEmail
 
             // If data is older than 1 hour, dispatch a refresh job
             if (Carbon::now()->subHours(1)->gt($lastUpdated)) {
-                RefreshReputationScores::dispatch();
+                RefreshReputationScores::dispatch()->onQueue('scores');
             }
 
             return $scores;
         }
 
         // Cache is missing, dispatch a job and return default scores
-        RefreshReputationScores::dispatch();
+        RefreshReputationScores::dispatch()->onQueue('scores');
         $users = User::whereNotNull('afns')->get();
         $defaultScores = [1 => 1, 2 => 1, 3 => 1];
         return $users->mapWithKeys(function ($user) use ($defaultScores) {
