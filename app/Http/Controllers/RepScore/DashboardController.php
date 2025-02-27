@@ -22,7 +22,7 @@ class DashboardController extends Controller
     public function index()
     {
         $startTime = microtime(true); // Start measuring time
-        
+
         $user = Auth::user();
         $userCount = User::whereNotNull('afns')->count();
 
@@ -42,22 +42,19 @@ class DashboardController extends Controller
 
         $totalVisitors = array_sum(array_column($visitorData, 'nb_visits'));
         $formattedCountriesData = [];
-
         foreach ($visitorData as $country) {
             $countryCode = strtoupper($country['code']);
             $visitorCount = $country['nb_visits'];
             $visitorPercentage = $totalVisitors > 0 ? ($visitorCount / $totalVisitors) : 0;
             $estimatedUsers = round($visitorPercentage * $userCount);
-
             $formattedCountriesData[$countryCode] = ['score' => $estimatedUsers];
         }
 
-        $relevantUsers = User::whereNotNull('profile->profile_address')
-            ->whereNotNull('afns')
-            ->get();
+        $relevantUsers = User::whereNotNull('profile->profile_address')->whereNotNull('afns')->get();
 
+        // Fetch scores from cache only
         $allScores = User::getAllReputationScores();
-        $scores = $user->getReputationScores($user->scoreChangedRecently());
+        $scores = $user->getReputationScores();
 
         $allQuestsCompleted = QuestUserCompletion::with('quest')
             ->where('user_id', $user->id)

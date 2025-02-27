@@ -183,6 +183,7 @@ services:
             dockerfile: Dockerfile
         volumes:
             - ../verification-service:/usr/src/app
+            - /usr/src/app/node_modules
         depends_on:
             - hardhat-node
         environment:

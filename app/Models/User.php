@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\RefreshSingleUserScore;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -93,28 +94,36 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Fetch and cache reputation scores for all users.
      */
-    public static function getAllReputationScores($refresh = false)
+    public static function getAllReputationScores()
     {
         $cacheKey = 'reputation_scores_all_users';
+        $data = Cache::get($cacheKey);
 
-        if ($refresh) {
-            Cache::forget($cacheKey);
+        if ($data) {
+            $scores = $data['scores'];
+            $lastUpdated = $data['last_updated'];
+
+            // If data is older than 1 hour, dispatch a refresh job
+            if (Carbon::now()->subHours(1)->gt($lastUpdated)) {
+                \App\Jobs\RefreshReputationScores::dispatch();
+            }
+
+            return $scores;
         }
 
-        return Cache::remember($cacheKey, 60 * 60, function () {
-            $users = User::whereNotNull('afns')->get();
-            $scoresByUser = [];
-            foreach ($users as $user) {
-                $scoresByUser[$user->id] = self::fetchScoresForSingleUser($user->wallet_address);
-            }
-            return $scoresByUser;
-        });
+        // Cache is missing, dispatch a job and return default scores
+        \App\Jobs\RefreshReputationScores::dispatch();
+        $users = User::whereNotNull('afns')->get();
+        $defaultScores = [1 => 1, 2 => 1, 3 => 1];
+        return $users->mapWithKeys(function ($user) use ($defaultScores) {
+            return [$user->id => $defaultScores];
+        })->toArray();
     }
 
     /**
      * Fetch scores for a single user from the external API.
      */
-    private static function fetchScoresForSingleUser($walletAddress)
+    public static function fetchScoresForSingleUser($walletAddress)
     {
         $response = Http::withHeaders([
             'X-API-KEY' => config('services.mvp.api_key'),
@@ -141,22 +150,20 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get reputation scores for a single user, with refresh option.
+     * Get reputation scores for this user from cache.
+     * If a refresh is needed, dispatch a job but return cached/default scores now.
      */
     public function getReputationScores($refresh = false)
     {
-        $allScores = self::getAllReputationScores($refresh && $this->scoreChangedRecently());
+        $allScores = self::getAllReputationScores();
+        $scores = $allScores[$this->id] ?? [1 => 1, 2 => 1, 3 => 1];
 
-        if (!isset($allScores[$this->id]) || $refresh) {
-            $scores = self::fetchScoresForSingleUser($this->wallet_address);
-            if ($scores) {
-                $allScores[$this->id] = $scores;
-                Cache::put('reputation_scores_all_users', $allScores, 60 * 60);
-            }
-            return $scores;
+        // If refresh is requested or score changed recently, dispatch a job
+        if ($refresh || $this->scoreChangedRecently()) {
+            $this->fetchScoresForSingleUser($this->wallet_address);
         }
 
-        return $allScores[$this->id] ?? null;
+        return $scores;
     }
 
     /**
