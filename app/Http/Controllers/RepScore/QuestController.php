@@ -332,13 +332,13 @@ class QuestController extends Controller
         if ($scriptPath === 'TelegramGroupVerification') {
             $this->handleTelegramVerification($params);
         } elseif ($scriptPath === 'streak_verification') {
-            $result =  $this->handleStreakVerification($params);
-            if($result){
+            $result = $this->handleStreakVerification($params);
+            if ($result) {
                 return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
             }
         } elseif ($scriptPath === 'referral_verification') {
             $result = $this->handleReferralVerification($params, $stepId, $user);
-            if($result){
+            if ($result) {
                 return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
             }
         }
@@ -628,6 +628,8 @@ class QuestController extends Controller
                         ->whereNull('sent_to_api_at')
                         ->update(['sent_to_api_at' => now()]);
 
+                    $user = User::find($userId);
+                    $user->getReputationScores(true); // Refresh scores from cache
                     Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
                 } else {
                     $userCompletion->completed = false;
