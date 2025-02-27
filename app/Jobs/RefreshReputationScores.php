@@ -14,6 +14,7 @@ class RefreshReputationScores implements ShouldQueue
 
     public function handle()
     {
-        User::getAllReputationScores(true);
+        $user = User::find(1);
+        $user->getAllReputationScores(true);
     }
 }
