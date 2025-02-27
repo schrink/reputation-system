@@ -157,13 +157,23 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function getReputationScores($refresh = false)
     {
+        $cacheKey = 'reputation_scores_all_users';
         $allScores = self::getAllReputationScores();
         $scores = $allScores[$this->id] ?? [1 => 1, 2 => 1, 3 => 1];
 
-        // If refresh is requested or score changed recently, dispatch a job
+        // If refresh is requested or score changed recently, fetch and update cache
         if ($refresh || $this->scoreChangedRecently()) {
             Log::info('Refreshing directly reputation score for user ' . $this->id);
-            $this->fetchScoresForSingleUser($this->wallet_address);
+            $freshScores = self::fetchScoresForSingleUser($this->wallet_address);
+
+            if ($freshScores !== null) {
+                // Update the scores for this user in the cached data
+                $data = Cache::get($cacheKey, ['scores' => [], 'last_updated' => Carbon::now()]);
+                $data['scores'][$this->id] = $freshScores;
+                $data['last_updated'] = Carbon::now();
+                Cache::put($cacheKey, $data, 60 * 60); // Cache for 1 hour
+                $scores = $freshScores; // Return the fresh scores
+            }
         }
 
         return $scores;
