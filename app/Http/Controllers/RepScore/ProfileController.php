@@ -30,7 +30,7 @@ class ProfileController extends Controller
             ->where('id', $userId)
             ->first();
 
-        $scores = $user->getReputationScores(true);
+        $scores = $user->getReputationScores();
 
         $totalUsers = User::whereNotNull('profile->profile_address')->count();
         $userRank = $this->calculateUserRank($user->id);
