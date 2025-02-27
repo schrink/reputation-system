@@ -67,7 +67,7 @@ onMounted(()=>{
                 quests that are more relevant to your interests and skills.</p>
 
             <!-- role swiper -->
-            <swiper-container init="false" class="mt-16 pl-4" id="select-roles-slider-container">
+            <swiper-container init="false" class="mt-16 lg:px-3" id="select-roles-slider-container">
                 <swiper-slide
                     v-for="(card, index) in cards"
                     :key="index"
