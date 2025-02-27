@@ -162,7 +162,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Check if the user’s score changed recently.
      */
-    private function scoreChangedRecently()
+    public function scoreChangedRecently()
     {
         return QuestUserCompletion::where('user_id', $this->id)
             ->where('completed_at', '>=', Carbon::now()->subMinutes(5))
