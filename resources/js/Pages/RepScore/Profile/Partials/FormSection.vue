@@ -22,7 +22,7 @@ const hasActions = computed(() => !! useSlots().actions);
             <form @submit.prevent="$emit('submitted')">
                 <div
                     class="px-4 py-5 bg-[#262626] sm:p-6 shadow"
-                    :class="hasActions ? 'sm:rounded-tl-md sm:rounded-tr-md' : 'sm:rounded-md'"
+                    :class="hasActions ? 'sm:rounded-tl-sm sm:rounded-tr-sm' : 'sm:rounded-sm'"
                 >
                     <div class="grid grid-cols-6 gap-6">
                         <slot name="form" />

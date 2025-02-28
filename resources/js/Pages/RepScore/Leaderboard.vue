@@ -51,7 +51,7 @@ const { getCategoryColors } = useCategoryColors();
 
         <!-- Leaderboard Table -->
         <div
-            class="relative rounded-lg overflow-hidden pb-12"
+            class="relative rounded-sm overflow-hidden pb-12"
             :style="{
                 boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
                 borderColor: reputationScoreCategory.color,

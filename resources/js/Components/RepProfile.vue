@@ -385,7 +385,7 @@ function copyWalletAddress() {
         <!-- About and Rank Sections -->
         <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-5 mt-8">
             <!-- About Section -->
-            <div class="relative bg-[#262626] p-4 sm:p-6  rounded-md w-full md:w-2/3">
+            <div class="relative bg-[#262626] p-4 sm:p-6  rounded-sm w-full md:w-2/3">
                 <!-- Edit Icon -->
                 <svg
                     v-if="user.id === page.props.auth.user.id"
@@ -409,7 +409,7 @@ function copyWalletAddress() {
                 <div v-if="editingBio">
           <textarea
               v-model="bio"
-              class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded p-2 text-white"
+              class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded-sm p-2 text-white"
               :style="{ borderColor: getCategoryColors(profile['preferredRole']).color }"
               rows="4"
           ></textarea>
@@ -419,14 +419,14 @@ function copyWalletAddress() {
                     <div class="mt-2 flex space-x-2">
                         <button
                             @click="saveBio"
-                            class="px-4 py-2 text-white rounded-2xl hover:bg-opacity-80 transition"
+                            class="px-4 py-2 text-white rounded hover:bg-opacity-80 transition"
                             :style="{ background: getCategoryColors(profile['preferredRole']).color }"
                         >
                             Save
                         </button>
                         <button
                             @click="cancelEditingBio"
-                            class="px-4 py-2 bg-gray-500 text-white rounded-2xl hover:bg-gray-600 transition"
+                            class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition"
                         >
                             Cancel
                         </button>
@@ -438,7 +438,7 @@ function copyWalletAddress() {
 
             <!-- Rank Section -->
             <div
-                class="relative bg-[#262626] rounded-md w-full md:w-1/3 min-h-60"
+                class="relative bg-[#262626] rounded-sm w-full md:w-1/3 min-h-60"
                 style="background-color: rgba(38, 38, 38 , 0.4)"
             >
                 <div class="absolute bottom-0 z-0">
@@ -472,7 +472,7 @@ function copyWalletAddress() {
             class="flex flex-col lg:flex-row mt-8 h-auto lg:h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5"
         >
             <!-- Total Score Chart -->
-            <div class="bg-[#262626] p-4 sm:p-6  rounded-md w-full lg:w-1/3 mt-0 h-full z-0">
+            <div class="bg-[#262626] p-4 sm:p-6  rounded-sm w-full lg:w-1/3 mt-0 h-full z-0">
                 <div class="flex justify-start">
                     <h3 class="mr-1 font-secondary">Total Score</h3>
                     <!-- Info Icon -->
@@ -504,7 +504,7 @@ function copyWalletAddress() {
                 <div
                     v-for="(category, index) in reputationScoreCategories"
                     :key="category.id"
-                    class="relative bg-[#262626] p-4 sm:p-6  rounded-md col-span-6"
+                    class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6"
                     :style="{
             background:
               hoveredSectionIndex === index
@@ -528,7 +528,7 @@ function copyWalletAddress() {
             </div>
 
             <!-- Achievements -->
-            <div class="flex flex-col bg-[#262626] rounded-md w-full lg:w-1/3 min-h-60 p-4 sm:p-6 ">
+            <div class="flex flex-col bg-[#262626] rounded-sm w-full lg:w-1/3 min-h-60 p-4 sm:p-6 ">
                 <div class="flex justify-between mb-4">
                     <h2 class="text-sm">Achievements</h2>
                     <span
@@ -565,7 +565,7 @@ function copyWalletAddress() {
                     v-if="profileData.last3Completed.length > 0"
                     v-for="(quest, index) in profileData.last3Completed.slice(0, 3)"
                     :key="index"
-                    class="w-full md:w-1/2 lg:w-1/3 border border-[#353535] rounded-lg p-4 sm:p-6 "
+                    class="w-full md:w-1/2 lg:w-1/3 border border-[#353535] rounded-sm p-4 sm:p-6 "
                     :style="{
             background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
           }"
