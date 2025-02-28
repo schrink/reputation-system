@@ -168,11 +168,11 @@ onMounted(() => {
         </div>
 
 
-        <div class="flex font-secondary mt-10 border-[#353535] border relative">
+        <div class="flex font-secondary mt-10 relative">
             <RecentActivities :recentActions="page.props.recentActions"/>
         </div>
 
-        <div class="lg:flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
+        <div class="lg:flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
             <Leaderboard :topUsers="page.props.topUsers"/>
             <TopCharacters :topCharacters="page.props.topCharacters"/>
         </div>

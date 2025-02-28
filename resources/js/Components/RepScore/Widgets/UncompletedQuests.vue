@@ -22,7 +22,7 @@ const {getCategoryColors} = useCategoryColors();
             <div
                 v-for="(quest, index) in props.quests.slice(0, 3)"
                 :key="index"
-                class="w-full border border-[#353535] rounded-lg p-6"
+                class="w-full border border-[#353535] rounded-sm p-6"
                 :style="{
             background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
           }"

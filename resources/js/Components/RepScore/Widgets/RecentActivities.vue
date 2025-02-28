@@ -11,8 +11,8 @@ const {getCategoryColors} = useCategoryColors();
 </script>
 
 <template>
-    <div class="w-full bg-[#1B1B1B] border-[#353535] border p-4 sm:p-6 ">
-        <div class="w-full mx-auto text-sm rounded-lg">
+    <div class="w-full bg-[#1B1B1B] border-[#353535] rounded-sm border p-4 sm:p-6">
+        <div class="w-full mx-auto text-sm">
             <h2 class="text-white text-lg mb-4">Live Quest Activity</h2>
             <!-- Table Header -->
             <!-- tablea header only shown on screens above md: size -->
