@@ -158,24 +158,42 @@ class User extends Authenticatable implements MustVerifyEmail
      * Get reputation scores for this user from cache.
      * If a refresh is needed, dispatch a job but return cached/default scores now.
      */
+    /**
+     * Get reputation scores for this user from cache.
+     * Updates scores only if missing from cache or outdated compared to QuestUserCompletion.
+     */
     public function getReputationScores($refresh = false)
     {
         $cacheKey = 'reputation_scores_all_users';
         $allScores = self::getAllReputationScores();
         $scores = $allScores[$this->id] ?? [1 => 1, 2 => 1, 3 => 1];
 
-        // If refresh is requested or score changed recently, fetch and update cache
         if ($refresh) {
-            Log::info('Refreshing directly reputation score for user ' . $this->id);
-            $freshScores = self::fetchScoresForSingleUser($this->wallet_address);
+            // Check if scores exist in cache and when they were last updated
+            $data = Cache::get($cacheKey, ['scores' => [], 'last_updated' => Carbon::now()]);
+            $lastUpdated = $data['last_updated'];
+            $hasScoresInCache = isset($data['scores'][$this->id]);
 
-            if ($freshScores !== null) {
-                // Update the scores for this user in the cached data
-                $data = Cache::get($cacheKey, ['scores' => [], 'last_updated' => Carbon::now()]);
-                $data['scores'][$this->id] = $freshScores;
-                $data['last_updated'] = Carbon::now();
-                Cache::put($cacheKey, $data, 60 * 60); // Cache for 1 hour
-                $scores = $freshScores; // Return the fresh scores
+            // Get the most recent QuestUserCompletion timestamp for this user
+            $latestCompletion = QuestUserCompletion::where('user_id', $this->id)
+                ->latest('completed_at')
+                ->value('completed_at');
+
+            // Update scores if: no scores in cache OR cache is older than latest completion
+            $shouldUpdate = !$hasScoresInCache || ($latestCompletion && $lastUpdated->lt($latestCompletion));
+
+            if ($shouldUpdate) {
+                Log::info('Refreshing reputation score for user ' . $this->id . ' due to missing cache or outdated data');
+                $freshScores = self::fetchScoresForSingleUser($this->wallet_address);
+
+                if ($freshScores !== null) {
+                    $data['scores'][$this->id] = $freshScores;
+                    $data['last_updated'] = Carbon::now();
+                    Cache::put($cacheKey, $data, 60 * 60); // Cache for 1 hour
+                    $scores = $freshScores; // Return the fresh scores
+                }
+            } else {
+                Log::info('No refresh needed for user ' . $this->id . ' - cache is up-to-date');
             }
         }
 
@@ -188,7 +206,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function scoreChangedRecently()
     {
         return QuestUserCompletion::where('user_id', $this->id)
-            ->where('completed_at', '>=', Carbon::now()->subMinutes(5))
+            ->where('completed_at', '>=', Carbon::now()->subMinutes(60))
             ->exists();
     }
 
