@@ -37,8 +37,9 @@ use Laravel\Socialite\Facades\Socialite;
 
 
 Route::domain(env('REP_DOMAIN'))->group(function () {
-    Route::get('/', [HomeController::class, 'landing'])
-        ->name('rep.index');
+    Route::get('/', [HomeController::class, 'landing'])->name('rep.index')
+        ->middleware(RepRedirectIfAuthenticated::class);
+
     // Root route accessible to unauthenticated users
     Route::get('/app', [HomeController::class, 'index'])
         ->middleware(RepRedirectIfAuthenticated::class);
