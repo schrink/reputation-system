@@ -66,6 +66,9 @@ watch(
         },
       });
     } else {
+      // todo - might need to enable this as well for reInitializing to work
+      /* document.querySelector('#worldMap').innerHTML = ''
+      mapInstance.value = null */
       initMap();
     }
   },
