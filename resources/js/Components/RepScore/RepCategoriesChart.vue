@@ -2,6 +2,7 @@
     <div class="relative z-0 chart-container">
         <v-chart
             ref="chartRef"
+            autoresize="true"
             :option="chartOptions"
         />
     </div>
