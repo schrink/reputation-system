@@ -44,7 +44,7 @@ onMounted(()=>{
             <h2 class="text-white text-lg font-bold">Quests</h2>
         </div>
         <!-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full justify-between gap-4"> -->
-        <swiper-container init="false" class="mt-16" id="quests-swiper-container">
+        <swiper-container init="false" class="mt-6" id="quests-swiper-container">
             <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="px-2">
                 <div
                     class="w-full border border-[#353535] rounded-sm p-6"
