@@ -1,11 +1,65 @@
 <script setup>
+import { onMounted, watch, ref, onBeforeUnmount } from 'vue';
+import useDimension from '@/Composables/useDimension';
+
+const { width } = useDimension()
+
+
 const props = defineProps({
     latestNews: Array
 });
+
+const swiperRef = ref(null)
+
+watch(width, (newWidth) => {
+    if(newWidth < 1024 && swiperRef.value && !swiperRef.value.isInitialized){
+        initializeNewsSwiper()
+    }
+});
+
+const initializeNewsSwiper = () =>{
+    swiperRef.value.initialize();
+    swiperRef.value.isInitialized = true // prevent from reinititialization
+}
+
+onMounted(()=>{
+    swiperRef.value = document.querySelector('#news-swiper-container');
+    
+    // swiper parameters
+    const swiperParams = {
+        slidesPerView: 1.1,
+        breakpoints: {
+            580: {
+                slidesPerView: 1.2
+            },
+            750: {
+                slidesPerView: 2.2,
+            },
+            1024: {
+                slidesPerView: 3,
+            },
+        },
+        // This could be used to have slider scroll as user scrolls down, and release when all slides end
+        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
+    };
+    Object.assign(swiperRef.value, swiperParams);
+    
+    if(width.value < 1024){
+        initializeNewsSwiper()
+    }
+})
+
+onBeforeUnmount(()=>{
+    if(swiperRef.value && swiperRef.value.isInitialized){
+        swiperRef.value.swiper.destroy()
+        swiperRef.value.isInitialized = false
+        swiperRef.value = null
+    }
+})
 </script>
 
 <template>
-    <div class="lg:w-1/3 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
+    <div class="hidden lg:block lg:w-1/3 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg">News</h2>
             <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
@@ -27,4 +81,19 @@ const props = defineProps({
             </div>
         </div>
     </div>
+
+    <div class="lg:hidden block">
+        <h2 class="text-white text-lg font-bold">News</h2>
+        <swiper-container init="false" class="mt-6" id="news-swiper-container">
+            <swiper-slide v-for="(news, index) in latestNews" :key="index" class="px-2 swiper-slide" style="height: auto;">
+                <div class="w-full h-full border border-[#353535] rounded-sm">
+                    <div>
+                        <img class="w-full h-full object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">
+                    </div>
+                    <h4 class="p-6">{{ news.title }}</h4>
+                </div>
+            </swiper-slide>
+        </swiper-container>
+    </div>
+
 </template>
