@@ -6,11 +6,12 @@
 import { onMounted, ref, watch, nextTick } from 'vue';
 import svgMap from 'svgmap';
 import 'svgmap/dist/svgMap.min.css';
+import useDimension from '@/Composables/useDimension';
+
+const {width} = useDimension(0)
 
 // Function to determine the initial zoom level based on window width
-function determineMapZoom() {
-  return window.innerWidth >= 640 ? 1.3 : 1;
-}
+const getMinZoom = width >= 640 ? 1.3 : 1;
 
 const mapInstance = ref(null);
 
@@ -36,8 +37,8 @@ async function initMap() {
       colorMin: '#604141', // Background map color
       colorMax: '#df3535',
       colorNoData: '#262626',
-      mouseWheelZoomEnabled: false,
-      initialZoom: determineMapZoom(),
+      minZoom: getMinZoom,
+      initialZoom: getMinZoom,
       data: {
         data: {
           score: {
@@ -71,12 +72,16 @@ watch(
   { immediate: true }
 );
 
+// if screen width changes, remove currently initialized map, and re-initialize it
+watch(width, (_)=>{
+  document.querySelector('#worldMap').innerHTML = ''
+  mapInstance.value = null
+  initMap()
+})
+
 // Initialize the map when the component is mounted
 onMounted(initMap);
 </script>
 
 <style scoped>
-.map-container {
-  margin-top: 60px;
-}
 </style>

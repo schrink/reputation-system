@@ -45,7 +45,7 @@ function copyToClipboard() {
         <div>
             <div class="text-[#A1B3A0] mt-4 text-sm">Referral Link</div>
             <div class=" mt-3 bg-[#1B1B1B] flex items-center justify-between px-4 py-2 rounded-lg w-full border border-[#333333]">
-                <span class="text-sm truncate">{{ referralLinkText }}</span>
+                <span class="text-sm truncate pr-5">{{ referralLinkText }}</span>
                 <button
                     class="text-red-500 font-bold text-lg hover:text-red-400 focus:outline-none"
                     @click="copyToClipboard"
