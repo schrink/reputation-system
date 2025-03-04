@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Http;
@@ -21,6 +22,9 @@ class HomeController extends Controller
 {
     public function index()
     {
+        if(Auth::check()){
+            return redirect()->route('rep.dashboard');
+        }
         return redirect()->route('rep.index');
 //        return Inertia::render('RepScore/HomePage', [
 //            'title' => 'Reputation System',
