@@ -145,18 +145,18 @@ onMounted(() => {
             <title>Reputation Score</title>
         </Head>
 
-        <div class="px-4 sm:px-6 lg:px-8">
-            <UserGreeting
-            :user="user"
-            :preferredCategory="preferredCategory"
-            :preferredCategoryScore="page.props.preferredCategoryScore"
-            :level="level"
-            :quests="page.props.allQuestsCompleted.data"
-            :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
-            :averageScore="page.props.averageScore"
-            :questsByDay="page.props.questsByDay"
-            />
-        </div>
+        
+        <UserGreeting
+        :user="user"
+        :preferredCategory="preferredCategory"
+        :preferredCategoryScore="page.props.preferredCategoryScore"
+        :level="level"
+        :quests="page.props.allQuestsCompleted.data"
+        :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
+        :averageScore="page.props.averageScore"
+        :questsByDay="page.props.questsByDay"
+        />
+        
 
 
         <div class="lg:flex font-secondary mt-10 lg:px-8">
