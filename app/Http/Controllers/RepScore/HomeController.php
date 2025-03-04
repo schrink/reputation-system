@@ -22,9 +22,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        if(Auth::check()){
-            return redirect()->route('rep.dashboard');
-        }
+
         return redirect()->route('rep.index');
 //        return Inertia::render('RepScore/HomePage', [
 //            'title' => 'Reputation System',
@@ -33,6 +31,9 @@ class HomeController extends Controller
 
     public function landing(Request $request){
 
+        if(Auth::check()){
+            return redirect()->route('rep.dashboard');
+        }
 
         if($request->has('re')) {
             Cookie::queue('re', $request->get('re'), 60 * 24 * 30, null, null, false, false);
