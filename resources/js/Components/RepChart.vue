@@ -52,7 +52,6 @@ export default defineComponent({
                 itemHeight: 14,
                 itemGap: 6,
                 formatter: (name) => {
-                    console.log(props.data)
                     const dataItem = props.data.find(item => item.name === name)
                     const value = dataItem.value
                     const formattedValue = (value && value > 0) ? value.toFixed(1) : 0;

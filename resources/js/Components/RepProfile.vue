@@ -385,7 +385,7 @@ function copyWalletAddress() {
         <!-- About and Rank Sections -->
         <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-5 mt-8">
             <!-- About Section -->
-            <div class="relative bg-[#262626] p-4 sm:p-6  rounded-sm w-full md:w-2/3">
+            <div class="relative bg-[#262626] p-4 sm:p-6  rounded-sm w-full md:w-2/3 min-h-[260px]">
                 <!-- Edit Icon -->
                 <svg
                     v-if="user.id === page.props.auth.user.id"
