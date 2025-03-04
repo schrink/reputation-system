@@ -10,14 +10,22 @@ import useDimension from '@/Composables/useDimension';
 
 const {width} = useDimension(0)
 
-// Function to determine the initial zoom level based on window width
-const getMinZoom = width >= 640 ? 1.3 : 1;
-
 const mapInstance = ref(null);
+const getMinZoom = width >= 640 ? 1.3 : 1; // determine initial and minZoom based on screen width
+
 
 const props = defineProps({
   countriesData: Object,
 });
+
+// remove html from svg map, and reset mapInstance to null
+const removeMap = function(){
+  const worldMap = document.querySelector('#worldMap')
+  if(!worldMap) return
+  
+  worldMap.innerHTML = ''
+  mapInstance.value = null
+}
 
 async function initMap() {
   // Ensure the DOM is fully rendered before initializing the map
@@ -66,9 +74,7 @@ watch(
         },
       });
     } else {
-      // todo - might need to enable this as well for reInitializing to work
-      /* document.querySelector('#worldMap').innerHTML = ''
-      mapInstance.value = null */
+      removeMap();
       initMap();
     }
   },
@@ -77,14 +83,10 @@ watch(
 
 // if screen width changes, remove currently initialized map, and re-initialize it
 watch(width, (_)=>{
-  document.querySelector('#worldMap').innerHTML = ''
-  mapInstance.value = null
-  initMap()
+  removeMap();
+  initMap();
 })
 
 // Initialize the map when the component is mounted
 onMounted(initMap);
 </script>
-
-<style scoped>
-</style>
