@@ -28,15 +28,19 @@ onMounted(()=>{
     // swiper parameters
     const swiperParams = {
         slidesPerView: 1.1,
+        spaceBetween:20,
         breakpoints: {
             580: {
-                slidesPerView: 1.2
+                slidesPerView: 1.2,
+                spaceBetween:20
             },
             750: {
                 slidesPerView: 2.2,
+                spaceBetween:20
             },
             1024: {
                 slidesPerView: 3,
+                spaceBetween:20
             },
         },
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
@@ -83,9 +87,9 @@ onBeforeUnmount(()=>{
     </div>
 
     <div class="lg:hidden block">
-        <h2 class="text-white text-lg font-bold">News</h2>
+        <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-8">News</h2>
         <swiper-container init="false" class="mt-6" id="news-swiper-container">
-            <swiper-slide v-for="(news, index) in latestNews" :key="index" class="px-2 swiper-slide" style="height: auto;">
+            <swiper-slide v-for="(news, index) in latestNews" :key="index" class="swiper-slide first:pl-4 sm:first:pl-6 lg:first:pl-8 last:pr-4 sm:last:pr-6 lg:last:pr-8" style="height: auto;">
                 <div class="w-full h-full border border-[#353535] rounded-sm">
                     <div>
                         <img class="w-full h-full object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">

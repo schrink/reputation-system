@@ -16,18 +16,21 @@ const {getCategoryColors} = useCategoryColors();
 onMounted(()=>{
     const questsSliderEl = document.querySelector('#quests-swiper-container');
 
-      // swiper parameters
-      const swiperParams = {
+    const swiperParams = {
         slidesPerView: 1.1,
+        spaceBetween:20,
         breakpoints: {
             580: {
-                slidesPerView: 1.2
+                slidesPerView: 1.2,
+                spaceBetween:20
             },
             750: {
                 slidesPerView: 2.2,
+                spaceBetween:20
             },
             1024: {
                 slidesPerView: 3,
+                spaceBetween:20
             },
         },
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
@@ -41,11 +44,11 @@ onMounted(()=>{
 <template>
     <div class="mt-8 w-full">
         <div class="flex justify-between items-center mb-4">
-            <h2 class="text-white text-lg font-bold">Quests</h2>
+            <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-8">Quests</h2>
         </div>
         <!-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full justify-between gap-4"> -->
         <swiper-container init="false" class="mt-6" id="quests-swiper-container">
-            <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="px-2">
+            <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="first:pl-4 sm:first:pl-6 lg:first:pl-8 last:pr-4 sm:last:pr-6 lg:last:pr-8">
                 <div
                     class="w-full border border-[#353535] rounded-sm p-6"
                     :style="{
