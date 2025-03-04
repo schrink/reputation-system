@@ -68,40 +68,42 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
-        <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
-        <h3 class="mb-4 text-sm text-[#A1B3A0]">
-            Discover how to build and leverage your reputation across multiple platforms.
-        </h3>
-        <div class="sm:grid grid-cols-12 gap-x-5">
-            <!-- Main Video Player -->
-            <div class="col-span-9">
-                <video
-                    ref="videoElement"
-                    class="video-js vjs-default-skin mb-3"
-                    controls
-                    preload="auto"
-                    fluid="true"
-                    poster=""
-                ></video>
-                <!-- todo nik - check if this is the correct date to display -->
-                <p class="text-[#A1B3A0] text-[12px]">{{formatDate(props.items[selectedIndex].tv_item.updated_at)}}</p>
-                <h3 class="text-xl hidden sm:block">{{props.items[selectedIndex].tv_item.title}}</h3>
-            </div>
+    <div class="mx-6 lg:mx-0 lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
+        <div>
+            <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
+            <h3 class="mb-4 text-sm text-[#A1B3A0]">
+                Discover how to build and leverage your reputation across multiple platforms.
+            </h3>
+            <div class="sm:grid grid-cols-12 gap-x-5">
+                <!-- Main Video Player -->
+                <div class="col-span-9">
+                    <video
+                        ref="videoElement"
+                        class="video-js vjs-default-skin mb-3"
+                        controls
+                        preload="auto"
+                        fluid="true"
+                        poster=""
+                    ></video>
+                    <!-- todo nik - check if this is the correct date to display -->
+                    <p class="text-[#A1B3A0] text-[12px]">{{formatDate(props.items[selectedIndex].tv_item.updated_at)}}</p>
+                    <h3 class="text-xl hidden sm:block">{{props.items[selectedIndex].tv_item.title}}</h3>
+                </div>
 
-            <!-- Playlist -->
-            <div class="col-span-3">
-                <ul>
-                    <li
-                        v-for="(item, index) in props.items"
-                        :key="item.id"
-                        :class="{ 'text-primary': selectedIndex === index }"
-                        class="cursor-pointer mb-2 sm:mb-4 md:mb-6"
-                        @click="playVideo(item.tv_item.source, index)"
-                    >
-                        <h3>{{ item.tv_item.title }}</h3>
-                    </li>
-                </ul>
+                <!-- Playlist -->
+                <div class="col-span-3">
+                    <ul>
+                        <li
+                            v-for="(item, index) in props.items"
+                            :key="item.id"
+                            :class="{ 'text-primary': selectedIndex === index }"
+                            class="cursor-pointer mb-2 sm:mb-4 md:mb-6"
+                            @click="playVideo(item.tv_item.source, index)"
+                        >
+                            <h3>{{ item.tv_item.title }}</h3>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
