@@ -35,10 +35,6 @@ export default defineComponent({
     setup(props, {emit}) {
         const chartRef = ref(null);
 
-        onMounted(()=>{
-            console.log(props.data)
-        })
-
 
         const chartOptions = computed(() => ({
             tooltip: {
