@@ -469,14 +469,14 @@ function copyWalletAddress() {
 
         <!-- Score and Achievements Sections -->
         <div
-            class="flex flex-col lg:flex-row mt-8 h-auto lg:h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5"
+            class="flex flex-col lg:flex-row mt-8 h-auto lg:min-h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5"
         >
             <!-- Total Score Chart -->
             <div class="bg-[#262626] p-4 sm:p-6  rounded-sm w-full lg:w-1/3 mt-0 h-full z-0">
                 <div class="flex justify-start">
                     <h3 class="mr-1 font-secondary">Total Score</h3>
                     <!-- Info Icon -->
-                    <svg
+                    <!-- <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -489,7 +489,7 @@ function copyWalletAddress() {
                             stroke-linejoin="round"
                             d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
                         />
-                    </svg>
+                    </svg> -->
                 </div>
                 <RepChart
                     :data="chartData"
@@ -500,17 +500,16 @@ function copyWalletAddress() {
             </div>
 
             <!-- Category Scores -->
-            <div class="grid grid-cols-12 w-full lg:w-1/3 gap-2 h-full pr-0 lg:pr-[8px]">
+            <div class="hidden lg:grid grid-cols-12 w-full lg:w-1/3 gap-2 h-full pr-0 lg:pr-[8px]" style="height: auto;">
                 <div
                     v-for="(category, index) in reputationScoreCategories"
                     :key="category.id"
-                    class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6"
+                    class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6 row-span-1"
                     :style="{
-            background:
-              hoveredSectionIndex === index
-                ? darkenAndDesaturateColor(category.color, 10, 40)
-                : '#262626',
-          }"
+                        background: hoveredSectionIndex === index? 
+                            darkenAndDesaturateColor(category.color, 10, 40)
+                            : '#262626',
+                    }"
                 >
                     <div class="flex items-center text-white">
                         <span class="w-2 h-2 rounded-full block mr-2"
