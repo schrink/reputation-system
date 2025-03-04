@@ -52,7 +52,7 @@ class PendingQuestStepCompletion extends Resource
                 ->valueLabel('Value') // Label for the value column
                 ->sortable()
                 ->resolveUsing(function ($value) {
-                    return json_decode($value, true); // Decode JSON for display
+                    return !is_array($value) ? json_decode($value, true) : $value;  // Decode JSON for display
                 })->readonly(),
 
 
