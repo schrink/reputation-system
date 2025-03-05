@@ -430,7 +430,12 @@ function copyWalletAddress() {
                             </button>
                         </div>
                     </div>
-                    <p v-else class="text-md font-secondary mt-4" style="overflow-wrap: break-word; word-break: break-word;">{{ bio || 'No bio' }}</p>
+                    <p v-else class="text-md font-secondary mt-4" style="overflow-wrap: break-word; word-break: break-word;">
+                        <span v-if="bio">{{ bio }}</span>
+                        <span v-else class="text-[#5F6368]">
+                            {{ page.props.auth.user.id == user.id ?  "No bio? Let's hear your story!" : "This user hasn't added a bio."}}
+                        </span>
+                    </p>
                 </div>
 
                 <!-- Rank Section -->
