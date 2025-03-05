@@ -24,6 +24,7 @@ const props = defineProps({
     profileData: Object
 });
 
+
 const totalScore = computed(() => {
     const scoreValues = Object.values(props.scores);
 
@@ -535,21 +536,18 @@ function copyWalletAddress() {
                         :style="{ color: getCategoryColors(profile['preferredRole']).color }"
                         class="text-sm"
                     >
-<!--            View All-->
-          </span>
+                        View All
+                    </span>
                 </div>
                 <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
-                    <div
+                    <div v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index"
                         class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-8px] flex justify-center items-center"
-                        :style="{
-              boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`,
-            }"
-                        v-for="(quest, index) in profileData.quests.data.slice(0, 15)"
-                        :key="index"
+                        :style="{boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`}"
                     >
                         <img :src="quest.badge?.image_urls['small']" alt=""/>
                     </div>
                 </div>
+                <div v-else>No achievements found. <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link></div>
             </div>
         </div>
 
@@ -557,17 +555,16 @@ function copyWalletAddress() {
         <div class="mt-8">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-white text-lg font-bold">Completed Quests</h2>
-                <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">See All</Link>
+                <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
             </div>
             <div class="flex flex-col md:flex-row w-full space-y-5 md:space-y-0 md:space-x-4">
                 <div
                     v-if="profileData.last3Completed.length > 0"
-                    v-for="(quest, index) in profileData.last3Completed.slice(0, 3)"
-                    :key="index"
+                    v-for="(quest, index) in profileData.last3Completed.slice(0, 3)" :key="index"
                     class="w-full md:w-1/2 lg:w-1/3 border border-[#353535] rounded-sm p-4 sm:p-6 "
                     :style="{
-            background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
-          }"
+                        background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
+                    }"
                 >
                     <div class="flex flex-col justify-center mb-8">
                         <div class="flex justify-between">
@@ -613,6 +610,10 @@ function copyWalletAddress() {
                             {{ quest.steps }} step<span v-if="quest.steps > 1"></span>
                         </p>
                     </div>
+                </div>
+                <div v-else>
+                    No completed quests.
+                    <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
                 </div>
             </div>
         </div>
