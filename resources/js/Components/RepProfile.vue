@@ -6,6 +6,9 @@ import useCategoryColors from '@/Composables/useCategoryColors';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import ProgressBar from '@/Components/ProgressBar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
+import useDimension from '@/Composables/useDimension';
+
+const {width} = useDimension()
 
 const page = usePage();
 const reputationScoreCategories = ref(page.props.repScoreCategories);
@@ -216,9 +219,9 @@ function copyWalletAddress() {
 
 <template>
     <div class="px-0 md:px-8 bg-[#161616]">
-        <div class="relative border-t border-1 mt-[130px] rounded-sm p-4 sm:p-6 pb-24"
-            :style="{
-                boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
+        <div class="relative md:border-t border-1 mt-[130px] rounded-sm p-4 sm:p-6 pb-24"
+            :style="width >= 768 && {
+                boxShadow:  `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
                 borderColor: getCategoryColors(profile['preferredRole']).color,
             }"
         >
@@ -272,9 +275,9 @@ function copyWalletAddress() {
                             <div class="flex flex-col md:flex-row md:items-center mb-4 pt-2 text-center md:text-left">
                                 <div v-if="user.profile.show_on_profile_name">
                                     <h2 class="text-3xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.name }}</h2>
-                                    <h3 class="text-xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
+                                    <h3 class="text-xl font-mono font-bold mr-2 mt-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
                                 </div>
-                                <h2 v-else class="text-3xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.afns }}.apex</h2>
+                                <h2 v-else class="text-3xl font-mono font-bold mr-2 mt-2 break-words md:break-normal">{{ user.afns }}.apex</h2>
                             </div>
                             <div class="flex items-center justify-center md:justify-start space-x-2">
                                 <p class="text-white font-mono text-sm">{{ walletAddress }}</p>
@@ -535,7 +538,7 @@ function copyWalletAddress() {
                             <img :src="quest.badge?.image_urls['small']" alt=""/>
                         </div>
                     </div>
-                    <div v-else class="text-center">
+                    <div v-else class="text-center flex flex-col justify-center h-full">
                         <div class="flex flex-col items-center">
                             <svg width="58" height="67" viewBox="0 0 58 67" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1.01543 16.3934C1.03878 15.3929 1.05212 14.9693 1.22221 14.5691C1.3792 14.2045 1.62449 13.8847 1.93594 13.6386C2.26945 13.3718 2.74305 13.2317 3.85699 12.9115C12.0381 10.5402 19.8657 6.6648 26.9729 2.01892C27.4399 1.71542 27.7767 1.4953 28.0535 1.35189C28.261 1.22481 28.4856 1.12821 28.7206 1.06506C29.0722 0.978313 29.4396 0.978313 29.7912 1.06506C30.0261 1.12821 30.2508 1.22481 30.4582 1.35189C30.735 1.50864 31.0719 1.72876 31.5388 2.01892C38.656 6.6648 46.4736 10.5402 54.6547 12.9115C55.7687 13.2451 56.2356 13.3718 56.5758 13.6386C56.8872 13.8847 57.1325 14.2045 57.2895 14.5691C57.4596 14.9693 57.473 15.3862 57.4963 16.3934C57.613 21.7097 57.1828 33.1259 52.2468 43.1614C46.1568 55.5382 35.2608 62.9189 30.9418 65.4803C30.5829 65.7327 30.1836 65.9222 29.7611 66.0406C29.4301 66.0985 29.0916 66.0985 28.7606 66.0406C28.3392 65.922 27.9411 65.7325 27.5833 65.4803C23.2476 62.9189 12.365 55.5382 6.27498 43.1614C1.33228 33.1259 0.898702 21.7097 1.01543 16.3934Z" fill="#353535" stroke="black" stroke-width="0.667032" stroke-linecap="round"/>
