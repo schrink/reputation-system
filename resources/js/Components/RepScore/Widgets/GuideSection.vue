@@ -3,6 +3,7 @@ import {ref, onMounted, watch, onBeforeUnmount} from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
+import { current } from 'tailwindcss/colors';
 
 // Define props
 const props = defineProps({
@@ -30,6 +31,7 @@ const playVideo = (source, index) => {
 
 // Initialize Video.js player on component mount
 onMounted(() => {
+    // console.log(props.items)
     if (videoElement.value) {
         player.value = videojs(videoElement.value, {}, function () {
             this.src({type: 'video/youtube', src: currentVideo.value});
@@ -48,6 +50,14 @@ watch(currentVideo, (newSource) => {
     }
 });
 
+const formatDate = (dateString) => {
+    if(!dateString) return null;
+
+    const options = { year: 'numeric', month: 'long', day: '2-digit' };
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', options);
+}
+
 // Dispose of the player when the component is unmounted
 onBeforeUnmount(() => {
     if (player.value) {
@@ -58,37 +68,42 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6  relative">
-        <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
-        <h3 class="mb-4 text-sm text-[#A1B3A0]">
-            Discover how to build and leverage your reputation across multiple platforms.
-        </h3>
-        <div class="sm:grid grid-cols-8">
-            <!-- Main Video Player -->
-            <div class="col-span-6">
-                <video
-                    ref="videoElement"
-                    class="video-js vjs-default-skin"
-                    controls
-                    preload="auto"
-                    fluid="true"
-                    poster=""
-                ></video>
-            </div>
+    <div class="mx-6 lg:mx-0 lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
+        <div>
+            <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
+            <h3 class="mb-4 text-sm text-[#A1B3A0]">
+                Discover how to build and leverage your reputation across multiple platforms.
+            </h3>
+            <div class="sm:grid grid-cols-12 gap-x-5">
+                <!-- Main Video Player -->
+                <div class="col-span-9">
+                    <video
+                        ref="videoElement"
+                        class="video-js vjs-default-skin mb-3"
+                        controls
+                        preload="auto"
+                        fluid="true"
+                        poster=""
+                    ></video>
+                    <!-- todo nik - check if this is the correct date to display -->
+                    <p class="text-[#A1B3A0] text-[12px]">{{formatDate(props.items[selectedIndex].tv_item.updated_at)}}</p>
+                    <h3 class="text-xl hidden sm:block">{{props.items[selectedIndex].tv_item.title}}</h3>
+                </div>
 
-            <!-- Playlist -->
-            <div class="col-span-2">
-                <ul class="ml-4">
-                    <li
-                        v-for="(item, index) in props.items"
-                        :key="item.id"
-                        :class="{ 'text-primary': selectedIndex.value === index }"
-                        class="cursor-pointer mb-6"
-                        @click="playVideo(item.tv_item.source, index)"
-                    >
-                        <h3>{{ item.tv_item.title }}</h3>
-                    </li>
-                </ul>
+                <!-- Playlist -->
+                <div class="col-span-3">
+                    <ul>
+                        <li
+                            v-for="(item, index) in props.items"
+                            :key="item.id"
+                            :class="{ 'text-primary': selectedIndex === index }"
+                            class="cursor-pointer mb-2 sm:mb-4 md:mb-6"
+                            @click="playVideo(item.tv_item.source, index)"
+                        >
+                            <h3>{{ item.tv_item.title }}</h3>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>

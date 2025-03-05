@@ -10,7 +10,7 @@ const page = usePage();
 
 /* if passed to repScoreLayout.vue and set to true
 the padding set around the container will be removed.
-From there the developer should add padding manually to all child elements inside RepScoreLayout.vue */
+From there the developer should add padding manually to all child elements found in <slot/> of this component, as necessary. */
 const {removeContainerPadding} = defineProps({
     removeContainerPadding: {
         type: Boolean,

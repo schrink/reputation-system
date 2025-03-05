@@ -8,7 +8,7 @@ const props = defineProps({
 </script>
 
 <template>
-    <div class="bg-[#1B1B1B] border-[#353535] border rounded">
+    <div class="bg-[#1B1B1B] border-[#353535] border rounded-sm">
         <div class="p-4 sm:p-6 ">
             <h2 class="text-white text-lg mb-4">Users by Categories</h2>
             <RepCategoriesChart :data="chartData" :userCount="userCount"/>

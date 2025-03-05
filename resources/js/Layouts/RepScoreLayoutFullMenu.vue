@@ -12,6 +12,17 @@ import NotificationItem from "@/Components/Notifications/NotificationItem.vue";
 import axios from 'axios';
 
 const page = usePage();
+
+/* if passed to repScoreLayoutFullMenu.vue and set to true
+the padding set around the container will be removed.
+From there the developer should add padding manually to all child elements found in <slot/> of this component, as necessary. */
+const {removeContainerPadding} = defineProps({
+    removeContainerPadding: {
+        type: Boolean,
+        required: false
+    },
+})
+
 const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
@@ -288,7 +299,7 @@ const backgroundImage = inject('backgroundImage', '')
         </RepModal>
 
         <main class="">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+            <div :class="!removeContainerPadding && 'px-4 sm:px-6 lg:px-8'" class="max-w-7xl mx-auto pb-24">
                 <slot/>
             </div>
         </main>
