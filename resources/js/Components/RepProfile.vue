@@ -215,8 +215,8 @@ function copyWalletAddress() {
 
 
 <template>
-    <div class="px-0 md:px-8">
-        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm p-4 sm:p-6 pb-24"
+    <div class="px-0 md:px-8 bg-[#161616]">
+        <div class="relative border-t border-1 mt-[130px] rounded-sm p-4 sm:p-6 pb-24"
             :style="{
                 boxShadow: `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
                 borderColor: getCategoryColors(profile['preferredRole']).color,
@@ -246,7 +246,7 @@ function copyWalletAddress() {
             <div
                 class="absolute md:right-0 left-0 md:left-[unset] md:top-[70px] top-[230px] w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] md:w-[450px] md:h-[450px] rounded-full z-0 "
                 :style="{
-                    background: `radial-gradient(circle at 60% 45%, rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.45) 0%, #1B1B1B 50%)`,
+                    background: `radial-gradient(circle at 60% 45%, rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.45) 0%, #161616 50%)`,
                 }"
             ></div>
 
@@ -381,7 +381,7 @@ function copyWalletAddress() {
             <!-- About and Rank Sections -->
             <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-5 mt-8">
                 <!-- About Section -->
-                <div class="relative bg-[#262626] p-4 sm:p-6  rounded-sm w-full md:w-2/3 min-h-[260px]">
+                <div class="relative bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full md:w-2/3 min-h-[260px]">
                     <!-- Edit Icon -->
                     <svg
                         v-if="user.id === page.props.auth.user.id"
@@ -403,12 +403,12 @@ function copyWalletAddress() {
                     <h2 class="text-xl font-secondary font-medium">About</h2>
 
                     <div v-if="editingBio">
-            <textarea
-                v-model="bio"
-                class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded-sm p-2 text-white"
-                :style="{ borderColor: getCategoryColors(profile['preferredRole']).color }"
-                rows="4"
-            ></textarea>
+                        <textarea
+                            v-model="bio"
+                            class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded-sm p-2 text-white"
+                            :style="{ borderColor: getCategoryColors(profile['preferredRole']).color }"
+                            rows="4"
+                        ></textarea>
                         <div v-if="errors.bio" class="text-red-500 mt-1">
                             {{ errors.bio }}
                         </div>
@@ -428,15 +428,11 @@ function copyWalletAddress() {
                             </button>
                         </div>
                     </div>
-                    <p v-else class="text-md font-secondary mt-4"
-                    style="overflow-wrap: break-word; word-break: break-word;">{{ bio || 'No bio' }}</p>
+                    <p v-else class="text-md font-secondary mt-4" style="overflow-wrap: break-word; word-break: break-word;">{{ bio || 'No bio' }}</p>
                 </div>
 
                 <!-- Rank Section -->
-                <div
-                    class="relative bg-[#262626] rounded-sm w-full md:w-1/3 min-h-60"
-                    style="background-color: rgba(38, 38, 38 , 0.4)"
-                >
+                <div class="relative bg-[#1b1b1b] border border-[#353535] rounded-sm w-full md:w-1/3 min-h-60">
                     <div class="absolute bottom-0 z-0">
                         <Avatar :size="180" :category-id="profile['preferredRole']" :score="props.profileData.preferredCategoryScore" :background="false"/>
                     </div>
@@ -464,11 +460,9 @@ function copyWalletAddress() {
             </div>
 
             <!-- Score and Achievements Sections -->
-            <div
-                class="flex flex-col lg:flex-row mt-8 h-auto lg:min-h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5"
-            >
+            <div class="flex flex-col lg:flex-row mt-8 h-auto lg:min-h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5">
                 <!-- Total Score Chart -->
-                <div class="bg-[#262626] p-4 sm:p-6  rounded-sm w-full lg:w-1/3 mt-0 h-full z-0">
+                <div class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full lg:w-1/3 mt-0 h-full z-0">
                     <div class="flex justify-start">
                         <h3 class="mr-1 font-secondary">Total Score</h3>
                         <!-- Info Icon -->
@@ -500,11 +494,11 @@ function copyWalletAddress() {
                     <div
                         v-for="(category, index) in reputationScoreCategories"
                         :key="category.id"
-                        class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6 row-span-1"
+                        class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6 row-span-1 bg-[#1b1b1b] border border-[#353535]"
                         :style="{
                             background: hoveredSectionIndex === index? 
                                 darkenAndDesaturateColor(category.color, 10, 40)
-                                : '#262626',
+                                : '#1b1b1b',
                         }"
                     >
                         <div class="flex items-center text-white">
@@ -523,7 +517,7 @@ function copyWalletAddress() {
                 </div>
 
                 <!-- Achievements -->
-                <div class="flex flex-col bg-[#262626] rounded-sm w-full lg:w-1/3 min-h-60 p-4 sm:p-6 ">
+                <div class="flex flex-col bg-[#262626] rounded-sm w-full lg:w-1/3 min-h-60 p-4 sm:p-6 bg-[#1b1b1b] border border-[#353535]">
                     <div class="flex justify-between mb-4">
                         <h2 class="text-sm">Achievements</h2>
                         <span
