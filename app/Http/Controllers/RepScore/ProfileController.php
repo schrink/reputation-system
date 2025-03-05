@@ -32,7 +32,7 @@ class ProfileController extends Controller
 
         $scores = $user->getReputationScores();
 
-        $totalUsers = User::whereNotNull('profile->profile_address')->count();
+        $totalUsers = User::whereNotNull('afns')->count();
         $userRank = $this->calculateUserRank($user->id);
 
         // Preferred category score
@@ -235,7 +235,7 @@ class ProfileController extends Controller
     public function calculateUserRank($userId)
     {
         // Retrieve all users with their average scores
-        $users = User::whereNotNull('profile->profile_address')->get()
+        $users = User::whereNotNull('afns')->count()
             ->map(function ($user) {
                 $scores = $user->getReputationScores();
                 $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
