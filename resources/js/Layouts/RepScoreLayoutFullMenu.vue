@@ -191,7 +191,7 @@ const backgroundImage = inject('backgroundImage', '')
                             <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>
-                            <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">
+                            <RepNavLink href="/profile" :active="page.url.match(/^\/profile(?:\?.*)?$/)">
                                 Profile
                             </RepNavLink>
                             <RepNavLink href="/quests" :active="page.url.startsWith('/quests')">
