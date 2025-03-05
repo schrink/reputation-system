@@ -251,7 +251,7 @@ function copyWalletAddress() {
             ></div>
 
             <!-- Avatar -->
-            <div class="absolute flex justify-center left-4 md:left-[30px] top-[-90px] rounded-full w-[180px] h-[180px]  border border-1 border-[#524D4D]">
+            <div class="absolute flex justify-center left-[50%] translate-x-[-50%] md:left-[30px] md:translate-x-0 top-[-90px] rounded-full w-[180px] h-[180px] border border-1 border-[#524D4D]">
                 <Avatar :categoryId="profile['preferredRole']" :size="180" :score="props.profileData.preferredCategoryScore" :gradient="true"/>
                 <div
                     class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
@@ -269,7 +269,7 @@ function copyWalletAddress() {
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
                     <div class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8">
                         <div class="w-full">
-                            <div class="flex flex-col md:flex-row md:items-center mb-2 md:mb-4 pt-2 text-center md:text-left">
+                            <div class="flex flex-col md:flex-row md:items-center mb-4 pt-2 text-center md:text-left">
                                 <div v-if="user.profile.show_on_profile_name">
                                     <h2 class="text-3xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.name }}</h2>
                                     <h3 class="text-xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
@@ -319,7 +319,7 @@ function copyWalletAddress() {
                                 </svg>
                             </div>
 
-                            <div class="flex space-x-1 mt-4 items-center">
+                            <div class="flex space-x-1 mt-0 md:mt-4 items-center">
                                 <!-- Social Accounts -->
                                 <div v-if="user.social_accounts.length > 0">
                                     <div v-for="(account, key) in user.social_accounts" :key="key" class="mr-2">
@@ -360,18 +360,18 @@ function copyWalletAddress() {
                             </div>
                         </div>
 
-                        <div class="flex space-x-4 items-start md:items-end h-full mt-4 md:mt-0">
-                            <div class="flex flex-col justify-end">
+                        <div class="flex w-full space-x-4 justify-center md:justify-start items-start md:items-end h-full mt-4 md:mt-0">
+                            <div class="flex flex-row md:flex-col md:justify-end space-x-2 md:space-x-0">
                                 <div class="text-[#5F6368]">Followers</div>
                                 <div class="text-white">{{ profileData.follow.followers }}</div>
                             </div>
-                            <div>
+                            <div class="flex flex-row md:flex-col md:justify-end space-x-2 md:space-x-0">
                                 <div class="text-[#5F6368]">Following</div>
                                 <div class="text-white">{{ profileData.follow.following }}</div>
                             </div>
                         </div>
                     </div>
-                    <div class="text-[87px] font-medium font-secondary m-0 p-0 leading-none mt-4 md:mt-0">
+                    <div class="w-full md:w-auto text-center md:text-right text-[87px] font-medium font-secondary m-0 p-0 leading-none mt-4 md:mt-0">
                         {{ totalScore.toFixed(1) }}
                     </div>
                 </div>
