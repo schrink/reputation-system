@@ -147,19 +147,19 @@ onMounted(() => {
 
         
         <UserGreeting
-        :user="user"
-        :preferredCategory="preferredCategory"
-        :preferredCategoryScore="page.props.preferredCategoryScore"
-        :level="level"
-        :quests="page.props.allQuestsCompleted.data"
-        :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
-        :averageScore="page.props.averageScore"
-        :questsByDay="page.props.questsByDay"
+            :user="user"
+            :preferredCategory="preferredCategory"
+            :preferredCategoryScore="page.props.preferredCategoryScore"
+            :level="level"
+            :quests="page.props.allQuestsCompleted.data"
+            :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
+            :averageScore="page.props.averageScore"
+            :questsByDay="page.props.questsByDay"
         />
         
 
 
-        <div class="lg:flex font-secondary mt-10 lg:px-8">
+        <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
                 <GuideSection :items="page.props.guideTVItems"/>
                 <NewsSection :latestNews="page.props.latestNews"/>            
         </div>

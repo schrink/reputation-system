@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="mx-6 lg:mx-0 lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
+    <div class="mx-4 lg:mx-0 col-span-12 lg:col-span-8 border-[#353535] border mb-10 lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
         <div>
             <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
             <h3 class="mb-4 text-sm text-[#A1B3A0]">
