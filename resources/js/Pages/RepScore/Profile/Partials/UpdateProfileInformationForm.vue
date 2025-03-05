@@ -307,15 +307,15 @@ const updateProfileInformation = () => {
             <!-- Name -->
             <div class="col-span-6">
                 <InputLabel for="name" value="Name"/>
-                <div class="flex items-center">
+                <div class="flex flex-col lg:flex-row lg:items-center">
                     <RepTextInput
                         id="name"
                         v-model="form.name"
                         type="text"
-                        class="mt-1 block w-2/3"
+                        class="mt-1 block lg:w-2/3"
                         autocomplete="name"
                     />
-                    <div class="w-1/3 justify-center flex items-center">
+                    <div class="lg:w-1/3 mt-3 lg:mt-0 lg:justify-center flex items-center">
                         <Toggle v-model="form.show_on_profile_name"
                                 :style="{
                                   backgroundColor: form.show_on_profile_name ? props.reputationScoreCategory?.color : '#5F6368',
@@ -346,15 +346,15 @@ const updateProfileInformation = () => {
             <!-- Email -->
             <div class="col-span-6">
                 <InputLabel for="email" value="Email"/>
-                <div class="flex items-center">
+                <div class="flex flex-col lg:flex-row lg:items-center">
                     <RepTextInput
                         id="email"
                         v-model="form.email"
                         type="email"
-                        class="mt-1 block w-2/3"
+                        class="mt-1 block lg:w-2/3"
                         autocomplete="username"
                     />
-                    <div class="w-1/3 justify-center flex items-center">
+                    <div class="lg:w-1/3 mt-3 lg:mt-0 lg:justify-center flex items-center">
                         <Toggle v-model="form.show_on_profile_email"
                                 :style="{
                                   backgroundColor: form.show_on_profile_email ? props.reputationScoreCategory?.color : '#5F6368',
@@ -383,17 +383,18 @@ const updateProfileInformation = () => {
             <!-- Country -->
             <div class="col-span-6">
                 <InputLabel for="country" value="Country"/>
-                <div class="flex items-center">
-                    <Multiselect
+                <div class="flex flex-col lg:flex-row lg:items-center">
+                    <div class="lg:w-2/3">
+                        <Multiselect
                         v-model="form.country"
                         :options="options"
-                        :style="{width: '66.66%'}"
-                        class="w-1/3 text-black"
+                        class="w-full lg:w-1/3 text-black"
                         placeholder="Select a country"
                         :searchable="true"
                         :classes="{optionSelected: 'text-white bg-gray-500', optionSelectedPointed: 'text-white bg-gray-500 opacity-90'}"
-                    />
-                    <div class="w-1/3 justify-center flex items-center">
+                        />
+                    </div>
+                    <div class="lg:w-1/3 mt-3 lg:mt-0 lg:justify-center flex items-center">
                         <Toggle v-model="form.show_on_profile_country"
                                 :style="{
                                   backgroundColor: form.show_on_profile_country ? props.reputationScoreCategory?.color : '#5F6368',
