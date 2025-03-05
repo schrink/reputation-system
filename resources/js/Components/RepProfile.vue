@@ -169,7 +169,7 @@ const chartData = computed(() => {
     return Object.entries(props.scores).map(([categoryId, score]) => {
         const categoryColor = getCategoryColors(categoryId);
         return {
-            value: score,
+            value: Number(score.toFixed(1)),
             name: categoryColor.name,
             itemStyle: {
                 color: categoryColor.color,
