@@ -77,6 +77,47 @@ class CardanoService
         }
     }
 
+    /**
+     * Retrieve pool details from Blockfrost.
+     *
+     * @param string $poolId
+     * @return array|null
+     */
+    public function getPoolData(string $poolId): ?array
+    {
+        try {
+            $response = Http::get("{$this->blockfrost}/pools/{$poolId}");
+            return $response->json();
+        } catch (\Exception $e) {
+            Log::error('Error fetching pool data: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Check if the pool is registered.
+     *
+     * @param string $poolId
+     * @return bool
+     */
+    public function isPoolRegistered(string $poolId): bool
+    {
+        $data = $this->getPoolData($poolId);
+        return $data && isset($data['registration']) && !empty($data['registration']);
+    }
+
+    /**
+     * Check if the pool has already received delegations.
+     *
+     * @param string $poolId
+     * @return bool
+     */
+    public function hasPoolReceivedDelegations(string $poolId): bool
+    {
+        $data = $this->getPoolData($poolId);
+        return $data && isset($data['live_delegators']) && $data['live_delegators'] > 0;
+    }
+
 
     private function getBlockHash($blockNumber)
     {
