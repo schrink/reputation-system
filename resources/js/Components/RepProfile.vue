@@ -467,6 +467,10 @@ function copyWalletAddress() {
                 </div>
             </div>
 
+            <div v-if="page.props.auth.user.id == user.id" class="block md:hidden my-10">
+                <Link href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full text-center text-[15px] p-3">Profile Settings</Link>
+            </div>
+
             <!-- Score and Achievements Sections -->
             <div class="grid grid-cols-12 gap-5 mt-5 h-auto lg:min-h-[310px]">
                 <!-- Total Score Chart -->
