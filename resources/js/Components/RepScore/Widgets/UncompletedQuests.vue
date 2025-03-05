@@ -44,7 +44,7 @@ onMounted(()=>{
 <template>
     <div class="mt-8 w-full">
         <div class="flex justify-between items-center mb-4">
-            <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-8">Quests</h2>
+            <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-0">Quests</h2>
         </div>
         <!-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full justify-between gap-4"> -->
         <swiper-container init="false" class="mt-6" id="quests-swiper-container">
