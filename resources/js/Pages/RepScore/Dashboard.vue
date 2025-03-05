@@ -137,53 +137,63 @@ onMounted(() => {
 });
 
 
-
 </script>
 
 <template>
-    <rep-score-layout-full-menu>
+    <rep-score-layout-full-menu :removeContainerPadding="true">
         <Head>
             <title>Reputation Score</title>
         </Head>
 
+        
         <UserGreeting
-            :user="user"
-            :preferredCategory="preferredCategory"
-            :preferredCategoryScore="page.props.preferredCategoryScore"
-            :level="level"
-            :quests="page.props.allQuestsCompleted.data"
-            :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
-            :averageScore="page.props.averageScore"
-            :questsByDay="page.props.questsByDay"
+        :user="user"
+        :preferredCategory="preferredCategory"
+        :preferredCategoryScore="page.props.preferredCategoryScore"
+        :level="level"
+        :quests="page.props.allQuestsCompleted.data"
+        :weeklyQuestsCompleted="page.props.weeklyQuestsCompleted"
+        :averageScore="page.props.averageScore"
+        :questsByDay="page.props.questsByDay"
         />
+        
 
 
-        <div class="lg:flex font-secondary mt-10">
-            <GuideSection :items="page.props.guideTVItems"/>
-            <NewsSection :latestNews="page.props.latestNews"/>
+        <div class="lg:flex font-secondary mt-10 lg:px-8">
+                <GuideSection :items="page.props.guideTVItems"/>
+                <NewsSection :latestNews="page.props.latestNews"/>            
         </div>
+        
 
-        <div class="flex font-secondary mt-10 space-x-4">
-            <UncompletedQuests :quests="page.props.uncompletedQuests"/>
-        </div>
-
-
-        <div class="flex font-secondary mt-10 border-[#353535] border relative">
-            <RecentActivities :recentActions="page.props.recentActions"/>
-        </div>
-
-        <div class="lg:flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border relative welcome3">
-            <Leaderboard :topUsers="page.props.topUsers"/>
-            <TopCharacters :topCharacters="page.props.topCharacters"/>
+        <div class="px-0 lg:px-8">
+            <div class="flex font-secondary mt-10 space-x-4">
+                <UncompletedQuests :quests="page.props.uncompletedQuests"/>
+            </div>
         </div>
 
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-10 border-[#353535] relative">
-            <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
-            <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
-            <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex font-secondary mt-10 relative">
+                <RecentActivities :recentActions="page.props.recentActions"/>
+            </div>
+        </div>
 
-            <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="lg:flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
+                <Leaderboard :topUsers="page.props.topUsers"/>
+                <TopCharacters :topCharacters="page.props.topCharacters"/>
+            </div>
+        </div>
+
+
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-10 border-[#353535] relative">
+                <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
+                <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
+                <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
+                
+                <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
+            </div>
         </div>
 
     </rep-score-layout-full-menu>

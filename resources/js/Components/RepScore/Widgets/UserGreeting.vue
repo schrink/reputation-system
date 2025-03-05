@@ -5,6 +5,9 @@ import ProgressBar from '@/Components/ProgressBar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
 import RepQuestProgressChart from "@/Components/RepQuestProgressChart.vue";
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
+import useDimension from '@/Composables/useDimension';
+
+const {width} = useDimension();
 
 const props = defineProps({
     user: Object,
@@ -23,9 +26,8 @@ const props = defineProps({
 <template>
     <!-- User Greeting Section -->
     <div class="lg:flex font-secondary mt-[160px]">
-        <div class="lg:w-2/3 bg-[#1B1B1B] border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6  relative max-h-[400px] welcome1" :style="{
-             boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`,
-         }">
+        <div class="lg:w-2/3 md:bg-[#1B1B1B] border-[#353535] md:border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6  relative max-h-[400px] welcome1 rounded-sm mx-0 md:mx-6 lg:mx-0 lg:ml-8" 
+        :style="width >= 768 && {boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`}">
             <h1 class="text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} {{ user.name }}!</h1>
 
             <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">
@@ -59,7 +61,7 @@ const props = defineProps({
             </div>
         </div>
 
-        <div class="lg:w-1/3 bg-[#1B1B1B] border-[#353535] border welcome2"
+        <div class="lg:w-1/3 bg-[#1B1B1B] border-[#353535] border welcome2 rounded-sm mx-4 sm:mx-6 lg:mx-8 lg:ml-0"
              :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
             <div class="flex items-start justify-between p-4 sm:p-6  text-white w-full">
                 <div>

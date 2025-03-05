@@ -14,7 +14,7 @@ const referralLinkText = ref(props.referralLink);
 
 function copyToClipboard() {
     navigator.clipboard.writeText(props.referralLink).then(() => {
-        referralLinkText.value = 'Link copied to clipboard';
+        referralLinkText.value = 'Link copied to clipboard!';
         setTimeout(() => {
 
             referralLinkText.value = props.referralLink;
@@ -25,7 +25,7 @@ function copyToClipboard() {
 
 
 <template>
-    <div class="bg-[#262626] p-4 sm:p-6  rounded flex flex-col justify-between"
+    <div class="bg-[#262626] p-4 sm:p-6  rounded-sm flex flex-col justify-between"
          :style="{
                 background: `radial-gradient(circle at 0% 25%, rgba(${preferredCategory.color_rgb}, 0.45) 0%, #1B1B1B 50%)`,
     }">
@@ -44,8 +44,8 @@ function copyToClipboard() {
         </div>
         <div>
             <div class="text-[#A1B3A0] mt-4 text-sm">Referral Link</div>
-            <div class=" mt-3 bg-[#1B1B1B] flex items-center justify-between px-4 py-2 rounded-lg">
-                <span class="text-sm truncate w-[325px]">{{ referralLinkText }}</span>
+            <div class=" mt-3 bg-[#1B1B1B] flex items-center justify-between px-4 py-2 rounded-lg w-full border border-[#333333]">
+                <span class="text-sm truncate pr-5">{{ referralLinkText }}</span>
                 <button
                     class="text-red-500 font-bold text-lg hover:text-red-400 focus:outline-none"
                     @click="copyToClipboard"

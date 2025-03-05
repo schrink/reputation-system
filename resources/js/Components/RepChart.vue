@@ -2,6 +2,7 @@
     <div class="relative z-0 chart-container">
         <v-chart
             ref="chartRef"
+            :autoresize="true"
             :option="chartOptions"
         />
     </div>
@@ -11,11 +12,11 @@
 import {defineComponent, ref, computed, onMounted} from 'vue';
 import {use} from 'echarts/core';
 import {PieChart} from 'echarts/charts';
-import {TooltipComponent, GraphicComponent} from 'echarts/components';
+import {TooltipComponent, GraphicComponent, LegendComponent} from 'echarts/components';
 import {CanvasRenderer} from 'echarts/renderers';
 import VChart from 'vue-echarts';
 
-use([PieChart, TooltipComponent, CanvasRenderer, GraphicComponent]);
+use([PieChart, TooltipComponent, LegendComponent, CanvasRenderer, GraphicComponent]);
 
 export default defineComponent({
     components: {
@@ -34,9 +35,41 @@ export default defineComponent({
     setup(props, {emit}) {
         const chartRef = ref(null);
 
+
         const chartOptions = computed(() => ({
             tooltip: {
-                show: false,
+                show: true,
+            },
+            legend: {
+                orient: 'horizontal',
+                bottom: '0%',
+                left: 'center',
+                itemWidth: 14,
+                itemHeight: 14,
+                itemGap: 6,
+                formatter: (name) => {
+                    const dataItem = props.data.find(item => item.name === name)
+                    const value = dataItem.value
+                    const formattedValue = (value && value > 0) ? value.toFixed(1) : 0;
+                    
+                    return `{name|${name}} {value|${formattedValue}}`;
+                },
+                textStyle: {
+                    rich: {
+                        name: {
+                            color: '#fff',
+                            fontSize: 12,
+                            lineHeight: 20,
+                        },
+                        // TODO - update this for to display the points
+                        value: {
+                            color: '#ffffff',
+                            fontSize: 12,
+                            lineHeight: 20,
+                            fontWeight: 'bold',
+                        },
+                    },
+                },
             },
             series: [
                 {
@@ -151,5 +184,6 @@ export default defineComponent({
 
 .v-chart {
     padding: 0;
+    height: auto;
 }
 </style>
