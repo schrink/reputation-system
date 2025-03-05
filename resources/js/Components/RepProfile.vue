@@ -268,16 +268,15 @@ function copyWalletAddress() {
             <div class="mt-20 relative">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
                     <div class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8">
-                        <div>
-                            <div class="flex flex-col md:flex-row md:items-center mb-6 pt-2">
+                        <div class="w-full">
+                            <div class="flex flex-col md:flex-row md:items-center mb-2 md:mb-4 pt-2 text-center md:text-left">
                                 <div v-if="user.profile.show_on_profile_name">
-                                    <h2 class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.name }}</h2>
-                                    <h3 class="text-xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h3>
+                                    <h2 class="text-3xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.name }}</h2>
+                                    <h3 class="text-xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
                                 </div>
-                                <h2 v-else class="text-3xl font-mono font-bold mr-2 break-all md:break-normal">{{ user.afns }}.apex</h2>
-
+                                <h2 v-else class="text-3xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.afns }}.apex</h2>
                             </div>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center justify-center md:justify-start space-x-2">
                                 <p class="text-white font-mono text-sm">{{ walletAddress }}</p>
                                 <!-- Copy Wallet Address Icon -->
                                 <svg
@@ -298,7 +297,7 @@ function copyWalletAddress() {
                             </div>
 
                             <div
-                                class="flex items-center space-x-2 mt-2"
+                                class="flex items-center justify-center md:justify-start space-x-2 mt-2"
                                 v-if="user.id === page.props.auth.user.id"
                             >
                                 <p class="text-white font-secondary text-sm">{{ referralLinkText }}</p>
