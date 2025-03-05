@@ -235,7 +235,7 @@ class ProfileController extends Controller
     public function calculateUserRank($userId)
     {
         // Retrieve all users with their average scores
-        $users = User::whereNotNull('afns')->count()
+        $users = User::whereNotNull('afns')->get()
             ->map(function ($user) {
                 $scores = $user->getReputationScores();
                 $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
