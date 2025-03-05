@@ -64,7 +64,7 @@ onBeforeUnmount(()=>{
 
 <template>
     <!-- box for news -->
-    <div class="hidden lg:block lg:w-1/3 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
+    <div class="hidden lg:block col-span-4 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg">News</h2>
             <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
@@ -88,7 +88,7 @@ onBeforeUnmount(()=>{
     </div>
 
     <!-- swiper for news -->
-    <div class="lg:hidden block">
+    <div class="lg:hidden block col-span-12">
         <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-8">News</h2>
         <swiper-container init="false" class="mt-6" id="news-swiper-container">
             <swiper-slide v-for="(news, index) in latestNews" :key="index" class="swiper-slide first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0" style="height: auto;">

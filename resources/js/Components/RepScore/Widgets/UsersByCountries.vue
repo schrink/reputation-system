@@ -7,7 +7,7 @@ const props = defineProps({
 </script>
 
 <template>
-    <div class="border-[#353535] border relative rounded-sm">
+    <div class="border-[#353535] border relative rounded-sm bg-[#161616]">
         <h2 class="text-white text-xl px-4 py-4 sm:px-6 sm:py-6">Users by Countries</h2>
         <div class="map-wrapper">
             <RepCountriesMap :countriesData="countriesData"/>
