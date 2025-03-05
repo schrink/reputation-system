@@ -115,7 +115,7 @@ class CardanoService
     public function hasPoolReceivedDelegations(string $poolId): bool
     {
         $data = $this->getPoolData($poolId);
-        return $data && isset($data['live_delegators']) && $data['live_delegators'] > 0;
+        return $data && isset($data['live_stake']) && $data['live_stake'] > 199999900000;
     }
 
 

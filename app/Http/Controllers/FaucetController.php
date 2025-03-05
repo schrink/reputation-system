@@ -177,8 +177,11 @@ class FaucetController extends Controller
             return back()->with('error', 'The pool is not registered. Please make sure you are providing a valid pool ID.');
         }
 
-        if ($this->cardanoService->hasPoolReceivedDelegations($poolId)) {
-            return back()->with('error', 'This pool has already received delegation.');
+        if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin()) {
+            if (DelegationRequest::where('pool_id', $request->input('pool_id'))->exists() && $this->cardanoService->hasPoolReceivedDelegations($poolId)) {
+                // If it has, abort the operation and return a flash message
+                return back()->with('error', 'This pool has already received a delegation!');
+            }
         }
 
 
