@@ -269,16 +269,16 @@ function copyWalletAddress() {
 
             <!-- Main Content -->
             <div class="mt-20 relative">
+                <div class="text-center md:text-left mt-2">
+                    <div v-if="user.profile.show_on_profile_name">
+                        <h2 class="text-3xl font-mono font-bold break-words md:break-normal">{{ user.name }}</h2>
+                        <h3 class="text-xl font-mono font-bold mt-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
+                    </div>
+                    <h2 v-else class="text-3xl font-mono font-bold mt-2 break-words md:break-normal">{{ user.afns }}.apex</h2>
+                </div>
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
                     <div class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8">
                         <div class="w-full">
-                            <div class="flex flex-col md:flex-row md:items-center mb-4 pt-2 text-center md:text-left">
-                                <div v-if="user.profile.show_on_profile_name">
-                                    <h2 class="text-3xl font-mono font-bold mr-2 break-words md:break-normal">{{ user.name }}</h2>
-                                    <h3 class="text-xl font-mono font-bold mr-2 mt-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
-                                </div>
-                                <h2 v-else class="text-3xl font-mono font-bold mr-2 mt-2 break-words md:break-normal">{{ user.afns }}.apex</h2>
-                            </div>
                             <div class="flex items-center justify-center md:justify-start space-x-2">
                                 <p class="text-white font-mono text-sm">{{ walletAddress }}</p>
                                 <!-- Copy Wallet Address Icon -->
@@ -381,9 +381,10 @@ function copyWalletAddress() {
             </div>
 
             <!-- About and Rank Sections -->
-            <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-5 mt-8">
+            <!-- <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-5 mt-8"> -->
+            <div class="grid grid-cols-12 mt-8 gap-5">
                 <!-- About Section -->
-                <div class="relative bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full md:w-2/3 md:min-h-[260px]">
+                <div class="relative bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full col-span-12 md:col-span-8 md:min-h-[260px]">
                     <!-- Edit Icon -->
                     <svg
                         v-if="user.id === page.props.auth.user.id"
@@ -439,7 +440,7 @@ function copyWalletAddress() {
                 </div>
 
                 <!-- Rank Section -->
-                <div class="relative bg-[#1b1b1b] border border-[#353535] rounded-sm w-full md:w-1/3 min-h-60">
+                <div class="relative bg-[#1b1b1b] border border-[#353535] rounded-sm w-full col-span-12 md:col-span-4 min-h-60">
                     <div class="absolute bottom-0 z-0">
                         <Avatar :size="180" :category-id="profile['preferredRole']" :score="props.profileData.preferredCategoryScore" :background="false"/>
                     </div>
@@ -467,9 +468,9 @@ function copyWalletAddress() {
             </div>
 
             <!-- Score and Achievements Sections -->
-            <div class="flex flex-col lg:flex-row mt-8 h-auto lg:min-h-[310px] items-stretch space-y-5 lg:space-y-0 lg:space-x-5">
+            <div class="grid grid-cols-12 gap-5 mt-5 h-auto lg:min-h-[310px]">
                 <!-- Total Score Chart -->
-                <div class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full lg:w-1/3 mt-0 h-full z-0">
+                <div class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full col-span-12 lg:col-span-4 mt-0 h-full z-0">
                     <div class="flex justify-start">
                         <h3 class="mr-1 font-secondary">Total Score</h3>
                         <!-- Info Icon -->
@@ -497,7 +498,7 @@ function copyWalletAddress() {
                 </div>
 
                 <!-- Category Scores -->
-                <div class="hidden lg:grid grid-cols-12 w-full lg:w-1/3 gap-2 h-full pr-0 lg:pr-[8px]" style="height: auto;">
+                <div class="hidden lg:grid grid-cols-12 w-full col-span-12 lg:col-span-4 gap-3 h-full" style="height: auto;">
                     <div
                         v-for="(category, index) in reputationScoreCategories"
                         :key="category.id"
@@ -524,16 +525,17 @@ function copyWalletAddress() {
                 </div>
 
                 <!-- Achievements -->
-                <div class="flex flex-col bg-[#262626] rounded-sm w-full lg:w-1/3 min-h-60 p-4 sm:p-6 bg-[#1b1b1b] border border-[#353535]">
+                <div class="flex flex-col bg-[#262626] rounded-sm w-full col-span-12 lg:col-span-4 min-h-60 p-4 sm:p-6 bg-[#1b1b1b] border border-[#353535]">
                     <div class="flex justify-between mb-4">
                         <h2 class="text-sm">Achievements</h2>
-                        <span
+                        <!-- <Link
                             v-if="profileData.quests.data.length > 10"
+                            href="/profile/achievements/developer"
                             :style="{ color: getCategoryColors(profile['preferredRole']).color }"
                             class="text-sm"
                         >
                             View All
-                        </span>
+                        </Link> -->
                     </div>
                     <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
                         <div v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index"
@@ -554,7 +556,7 @@ function copyWalletAddress() {
                         
                         <h3 class="text-[20px]">No Achievements Yet</h3>
                         <p class="mt-3 mx-auto max-w-[313px]" v-if="page.props.auth.user.id == user.id">Start completing quests to earn your first badge and unlock exciting rewards!</p>
-                        <Link href="/quests" class="mt-6 inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full max-w-[330px] text-[15px] p-3" v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
+                        <Link href="/quests" class="mx-auto mt-6 inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full max-w-[330px] text-[15px] p-3" v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
                     </div>
                 </div>
             </div>
