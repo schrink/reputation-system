@@ -27,7 +27,7 @@ const props = defineProps({
     <!-- User Greeting Section -->
     <div class="grid grid-cols-12 gap-4 font-secondary mt-[160px] lg:px-8">
         <div 
-            class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] border-[#353535] md:border lg:mb-0 p-4 sm:p-6  relative max-h-[400px] welcome1 rounded-sm mx-0 md:mx-4 lg:mx-0" 
+            class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] border-[#353535] md:border lg:mb-0 p-4 sm:p-6 relative welcome1 rounded-sm mx-0 md:mx-4 lg:mx-0" 
             :style="width >= 768 && {boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`}"
         >
             <h1 class="text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} {{ user.name }}!</h1>
