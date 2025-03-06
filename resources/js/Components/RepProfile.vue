@@ -532,15 +532,16 @@ function copyWalletAddress() {
                 <div class="flex flex-col bg-[#262626] rounded-sm w-full col-span-12 lg:col-span-4 min-h-60 p-4 sm:p-6 bg-[#1b1b1b] border border-[#353535]">
                     <div class="flex justify-between mb-4">
                         <h2 class="text-sm">Achievements</h2>
-                        <!-- <Link
-                            v-if="profileData.quests.data.length > 10"
-                            href="/profile/achievements/developer"
+                        <Link
+                            v-if="profileData.quests.data.length > 0"
+                            :href="`/profile/${user.afns}/achievements`"
                             :style="{ color: getCategoryColors(profile['preferredRole']).color }"
                             class="text-sm"
                         >
                             View All
-                        </Link> -->
+                        </Link>
                     </div>
+                    <!-- if there are some achievements -->
                     <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
                         <div v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index"
                             class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-8px] flex justify-center items-center"
@@ -549,6 +550,7 @@ function copyWalletAddress() {
                             <img :src="quest.badge?.image_urls['small']" alt=""/>
                         </div>
                     </div>
+                    <!-- if there are no achievements have been made -->
                     <div v-else class="text-center flex flex-col justify-center h-full">
                         <div class="flex flex-col items-center">
                             <svg width="58" height="67" viewBox="0 0 58 67" fill="none" xmlns="http://www.w3.org/2000/svg">

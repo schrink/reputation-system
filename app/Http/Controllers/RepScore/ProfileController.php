@@ -146,6 +146,8 @@ class ProfileController extends Controller
     public function otherProfile(Request $request)
     {
         $user = User::where('afns', $request->id)->first();
+        if(!$user) return abort('404');
+
         $profileData = $this->getUserProfileData($user->id);
 
         return Inertia::render('RepScore/Profile', [
@@ -163,6 +165,23 @@ class ProfileController extends Controller
                     'following' => $profileData['user']->followings()->count(),
                 ],
                 'referralLink' => $profileData['user']->getReferralLink(),
+            ]
+        ]);
+    }
+    
+    // get profile achievements for any account and display them
+    public function profileAchievements(Request $request)
+    {
+        $user = User::where('afns', $request->id)->first();
+        if(!$user) return abort('404');
+        
+        $profileData = $this->getUserProfileData($user->id);
+
+        return Inertia::render('RepScore/Achievements', [
+            'title' => 'Reputation Score Profile',
+            'user' => $profileData['user'],
+            'profileData' => [
+                'quests' => $profileData['quests'],
             ]
         ]);
     }
