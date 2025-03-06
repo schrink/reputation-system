@@ -154,6 +154,7 @@ class ProfileController extends Controller
             'title' => 'Reputation Score Profile',
             'user' => $profileData['user'],
             'scores' => $profileData['scores'],
+            'isFollowing'=>Auth::user()->isFollowing($user),
             'profileData' => [
                 'totalUsers' => $profileData['totalUsers'],
                 'userRank' => $profileData['userRank'],

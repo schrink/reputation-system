@@ -7,6 +7,7 @@ import Avatar from "@/Components/RepScore/Avatar.vue";
 import ProgressBar from '@/Components/ProgressBar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
 import useDimension from '@/Composables/useDimension';
+import FollowButton from './RepScore/FollowButton.vue';
 
 const {width} = useDimension()
 
@@ -467,8 +468,11 @@ function copyWalletAddress() {
                 </div>
             </div>
 
-            <div v-if="page.props.auth.user.id == user.id" class="block md:hidden my-10">
-                <Link href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full text-center text-[15px] p-3">Profile Settings</Link>
+            <div class="block md:hidden my-10">
+                <Link v-if="page.props.auth.user.id == user.id" href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3">
+                    Profile Settings
+                </Link>
+                <FollowButton v-else :initialIsFollowed="page.props.isFollowing" :userId="page.props.user.id" />
             </div>
 
             <!-- Score and Achievements Sections -->
