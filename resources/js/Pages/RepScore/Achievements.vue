@@ -1,10 +1,9 @@
 <script setup>
-import {onMounted, provide, ref} from 'vue';
-import {Head, usePage} from '@inertiajs/vue3';
+import {provide} from 'vue';
+import {Head, usePage, Link} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
-import RepProfile from "@/Components/RepProfile.vue";
 provide('backgroundImage', backgroundImage);
 
 defineProps({
