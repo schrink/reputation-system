@@ -226,6 +226,10 @@ function copyWalletAddress() {
                 borderColor: getCategoryColors(profile['preferredRole']).color,
             }"
         >
+            <!-- buttons shown on desktop only for follow/ profile settings -->
+            <div v-if="page.props.auth.user.id != user.id" class="absolute right-0 top-0 translate-y-[-115%] w-[119px] hidden md:block">
+                <FollowButton :initialIsFollowed="page.props.isFollowing" :userId="page.props.user.id" classes="px-5 py-2"/>
+            </div>
             <!-- Edit Icon -->
             <div v-if="page.props.auth.user.id == user.id"
                 class="text-[#5F6368] hover:text-white cursor-pointer absolute right-[20px] top-[20px] z-10"
@@ -468,6 +472,7 @@ function copyWalletAddress() {
                 </div>
             </div>
 
+            <!-- buttons shown on mobile for follow/ profile settings -->
             <div class="block md:hidden my-10">
                 <Link v-if="page.props.auth.user.id == user.id" href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3">
                     Profile Settings

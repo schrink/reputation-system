@@ -11,6 +11,10 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    classes: {
+        type: String,
+        required: false
+    }
 });
 
 const isFollowed = ref(props.initialIsFollowed);
@@ -28,10 +32,11 @@ const toggleFollow = async () => {
 <template>
     <button
         @click="toggleFollow"
-        :class="{
-            'bg-[#F25041]': !isFollowed
-        }"
-        class="block border-2 border-[#F25041] md:hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3"
+        :class="[
+            'block border-2 border-[#F25041] md:hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3',
+            {'bg-[#F25041]': !isFollowed},
+            {[props.classes]:classes}
+        ]"
     >
         <span v-if="isFollowed">Following</span>
         <span v-else class="flex items-center justify-center">
