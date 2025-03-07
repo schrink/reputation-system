@@ -5,13 +5,13 @@ import {onMounted, ref} from "vue"
 
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
-import macbookDemo from '../../../assets/landingpage/macbook.webp'
+import macbookDemo from '../../../assets/landingpage/macbook.png'
 
 // role images
-import citizenImgUrl from '../../../assets/landingpage/roles/citizen.webp'
-import masonImgUrl from '../../../assets/landingpage/roles/mason.webp'
-import senatorImgUrl from '../../../assets/landingpage/roles/senator.webp'
-import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.webp'
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
 
 // steps images
 import step1 from '../../../assets/landingpage/steps/1.png'
