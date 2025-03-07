@@ -5,13 +5,13 @@ import {onMounted, ref} from "vue"
 
 import heroImageUrl from '../../../assets/landingpage/hero-image.png'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
-import macbookDemo from '../../../assets/landingpage/macbook.webp'
+import macbookDemo from '../../../assets/landingpage/macbook.png'
 
 // role images
-import citizenImgUrl from '../../../assets/landingpage/roles/citizen.webp'
-import masonImgUrl from '../../../assets/landingpage/roles/mason.webp'
-import senatorImgUrl from '../../../assets/landingpage/roles/senator.webp'
-import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.webp'
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
 
 // steps images
 import step1 from '../../../assets/landingpage/steps/1.png'
@@ -96,10 +96,7 @@ function toggleAnswer(index) {
     const questions = document.querySelectorAll('.answerBox')
     questions.forEach((questionBox, boxIndex) => {
         const svgIcon = questionBox.parentElement.querySelector('svg')
-        if (boxIndex !== index) {
-            questionBox.style.height = '0px'
-            svgIcon.classList.remove('rotate-180')
-        } else {
+        if (boxIndex === index) {
             if (questionBox.style.height === '0px') {
                 svgIcon.classList.add('rotate-180')
                 questionBox.style.height = questionBox.scrollHeight + 13 + 'px'
