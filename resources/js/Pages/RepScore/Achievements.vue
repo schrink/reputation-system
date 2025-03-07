@@ -23,7 +23,7 @@ const page = usePage();
         <!-- if there are some achievements -->
         <h1 class="text-xl">Achievements</h1>
         <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
-            <div v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index"
+            <div v-for="(quest, index) in profileData.quests.data" :key="index"
                 class="w-[100px] h-[100px] border border-[#1B1B1B] rounded-full bg-black flex justify-center items-center"
             >
                 <img :src="quest.badge?.image_urls['small']" alt=""/>
