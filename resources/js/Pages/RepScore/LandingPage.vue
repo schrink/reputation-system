@@ -96,10 +96,7 @@ function toggleAnswer(index) {
     const questions = document.querySelectorAll('.answerBox')
     questions.forEach((questionBox, boxIndex) => {
         const svgIcon = questionBox.parentElement.querySelector('svg')
-        if (boxIndex !== index) {
-            questionBox.style.height = '0px'
-            svgIcon.classList.remove('rotate-180')
-        } else {
+        if (boxIndex === index) {
             if (questionBox.style.height === '0px') {
                 svgIcon.classList.add('rotate-180')
                 questionBox.style.height = questionBox.scrollHeight + 13 + 'px'
