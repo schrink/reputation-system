@@ -19,6 +19,7 @@ const props = defineProps({
     },
 });
 
+console.log(props.user)
 // Computed property to get the user's role name based on the category
 const roleName = computed(() => {
     const category = props.repScoreCategories[props.user.preferredRole - 1];
@@ -44,10 +45,10 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         }"
     >
         <!-- Rank -->
-        <div class="col-span-1 text-center">{{ props.user.rank }}</div>
+        <div class="col-span-2 lg:col-span-1 text-center">{{ props.user.rank }}</div>
 
         <!-- Username with Avatar -->
-        <div class="col-span-5 md:col-span-7 py-2 flex items-center space-x-4">
+        <div class="col-span-8 py-2 flex items-center space-x-4 pr-3">
             <Avatar :size="40" :categoryId="user.preferredRole" />
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
@@ -61,11 +62,11 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         <!-- <div class="py-2 text-center">{{ roleName }}</div> -->
 
         <!-- Score -->
-        <div class="col-span-2 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
+        <div class="col-span-2 lg:col-span-3 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
 
         <!-- Follow Button -->
-        <div class="col-span-4 md:col-span-2 py-0 text-center">
+        <!-- <div class="col-span-4 md:col-span-2 py-0 text-center">
             <FollowButton v-if="loggedInUserId !== user.id" :userId="user.id" :initialIsFollowed="user.isFollowed" />
-        </div>
+        </div> -->
     </div>
 </template>
