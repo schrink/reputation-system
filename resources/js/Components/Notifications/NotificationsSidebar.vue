@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="mt-4 flex items-center justify-between relative">
-                <div class="flex space-x-1">
+                <!-- <div class="flex space-x-1">
                     <button @click="setReadNotificationsVisible(true)"
                             :class="{'p-[4px] px-[10px] text-[14px] font-medium rounded-lg': true, 'bg-[#F2504166]': readNotificationsVisible }">
                         All
@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
                             :class="{'p-[4px] px-[10px] text-[14px] font-medium rounded-lg': true, 'bg-[#F2504166]': !readNotificationsVisible }">
                         Unread
                     </button>
-                </div>
+                </div> -->
 
                 
                 <!-- TODO AF - re-add this when mark all button is returned -->
@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
 
             <!-- Read Notifications -->
             <div v-if="readNotificationsVisible" class="mt-3">
-                <div class="flex items-center font-normal text-[12px] uppercase leading-[19px]">
+                <div v-if="notifications.find(n => n.read_at === null)" class="flex items-center font-normal text-[12px] uppercase leading-[19px]">
                     <span>Earlier</span>
                     <div class="w-full h-[1px] bg-[#292929] ml-[10px]"></div>
                 </div>
