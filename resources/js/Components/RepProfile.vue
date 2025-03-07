@@ -538,7 +538,7 @@ function copyWalletAddress() {
                 </div>
 
                 <!-- Achievements -->
-                <div class="flex flex-col bg-[#262626] rounded-sm w-full col-span-12 lg:col-span-4 min-h-60 p-4 sm:p-6 bg-[#1b1b1b] border border-[#353535]">
+                <div class="flex flex-col bg-[#1b1b1b] rounded-sm w-full col-span-12 lg:col-span-4 min-h-60 p-4 sm:p-6 bg-[#1b1b1b] border border-[#353535]">
                     <div class="flex justify-between mb-4">
                         <h2 class="text-sm">Achievements</h2>
                         <Link
