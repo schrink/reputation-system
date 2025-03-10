@@ -49,8 +49,6 @@ const openNotificationBar = () => {
 const closeNotificationBar = () => {
     isNotificationBarOpen.value = false;
     markAllNotificationsAsRead()
-    // TODO AF - mark that notifications had been seen after this on this line.
-    // TODO AF - call this method when clicking outside of the notifications sidebar
 }
 const notificationArray = ref(page.props.notifications);
 
@@ -99,8 +97,19 @@ const fetchMoreNofitications = () => {
 // Call when marking all as read
 const markAllNotificationsAsRead = async () => {
     try {
-        await axios.post('/api/notifications/mark-all-as-read');
-        refreshNotifications();
+        await axios.post('/api/notifications/mark-all-as-read'); // marking all notifications as read on server
+
+        // ---
+        // marking all loically stored notifications as read
+        notificationArray.value = notificationArray.value.map(notification=> {
+            if(notification.read_at) return notification
+            
+            return {...notification, read_at: Date.now()}
+        })
+        // marking all loically stored notifications as read
+        // --- 
+        
+        refreshNotifications(); // retrieving new notifications
     } catch (error) {
         console.error('Failed to mark notifications as read', error);
     }
@@ -243,7 +252,6 @@ const backgroundImage = inject('backgroundImage', '')
                 :notifications="notificationArray"
                 @closeNotificationBar="closeNotificationBar"
                 @fetchMoreNofitications="fetchMoreNofitications"
-                @markAllNotificationsAsRead="markAllNotificationsAsRead"
                 :allLoaded="allLoaded"
             />
 
