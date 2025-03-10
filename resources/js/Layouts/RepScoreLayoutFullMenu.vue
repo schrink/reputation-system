@@ -102,7 +102,6 @@ const markAllNotificationsAsRead = async () => {
         // ---
         // marking all loically stored notifications as read
         notificationArray.value = notificationArray.value.map(notification=> {
-            console.log(notification)
             if(notification.read_at) return notification
             
             return {...notification, read_at: Date.now()}
