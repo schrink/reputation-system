@@ -174,9 +174,11 @@ const siweConfig = createSIWEConfig({
     
     // when navigating to another screen ends
     router.on('finish',async ()=> {
-        if(timePassed >= ms_before_showing_loader){
-            if(timePassed < (ms_minimum_time_to_show_loader + ms_before_showing_loader)){
-                await sleep(ms_minimum_time_to_show_loader + ms_before_showing_loader - timePassed)
+        if(timePassed >= ms_before_showing_loader){ // if the loader was shown
+            const ms_time_loader_was_shown = timePassed - ms_before_showing_loader;
+
+            if(ms_time_loader_was_shown  <  ms_minimum_time_to_show_loader){ // if the loader was shown for less than the minimum duration...
+                await sleep(ms_minimum_time_to_show_loader - ms_time_loader_was_shown)
             }
         }
         if(el) el.remove()
