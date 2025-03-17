@@ -19,7 +19,7 @@ const timerRef = ref(undefined);
 const timePassed = ref(0);
 const loaderShown = ref(false)
 
-const ms_before_showing_loader = 400 // "grace period" where we will not show the user a loading screen as there is no need
+const ms_before_showing_loader = 700 // "grace period" where we will not show the user a loading screen as there is no need
 const ms_minimum_time_to_show_loader  = 300 // if loader is shown, this is minimum time in ms it will be shown for
 
 
@@ -92,7 +92,7 @@ router.on('finish',async ()=> {
     /* we will explain what these classes do next! */
     .loader-enter-active,
     .loader-leave-active {
-    transition: opacity 0.4s ease;
+    transition: opacity 0.3s ease;
     }
 
     .loader-enter-from,
