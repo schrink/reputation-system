@@ -19,7 +19,6 @@ const props = defineProps({
     },
 });
 
-console.log(props.user)
 // Computed property to get the user's role name based on the category
 const roleName = computed(() => {
     const category = props.repScoreCategories[props.user.preferredRole - 1];
