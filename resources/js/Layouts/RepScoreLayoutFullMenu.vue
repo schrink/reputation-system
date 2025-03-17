@@ -6,9 +6,9 @@ import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
 import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
-import NotificationsSidebar from '@/Components/Notifications/NotificationsSidebar.vue';
+import NotificationsBox from '@/Components/RepScore/Notifications/NotificationsBox.vue';
 import {toast} from 'vue3-toastify';
-import NotificationItem from "@/Components/Notifications/NotificationItem.vue";
+import NotificationItem from "@/Components/RepScore/Notifications/components/NotificationItem.vue";
 import axios from 'axios';
 
 const page = usePage();
@@ -45,7 +45,7 @@ const openNotificationBar = () => {
     isNotificationBarOpen.value = true;
 }
 
-// emit from NotificationsSidebar.vue
+// emit from NotificationsBox.vue
 const closeNotificationBar = () => {
     isNotificationBarOpen.value = false;
     markAllNotificationsAsRead()
@@ -247,7 +247,7 @@ const backgroundImage = inject('backgroundImage', '')
             </div>
 
             <!-- notifications SideBar -->
-            <NotificationsSidebar
+            <NotificationsBox
                 v-if="isNotificationBarOpen"
                 :notifications="notificationArray"
                 @closeNotificationBar="closeNotificationBar"

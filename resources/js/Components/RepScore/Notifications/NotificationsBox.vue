@@ -1,6 +1,6 @@
 <script setup>
 import {ref, onMounted, onBeforeUnmount} from 'vue';
-import NotificationItem from './NotificationItem.vue';
+import NotificationItem from './components/NotificationItem.vue';
 import {formatDistanceToNow} from 'date-fns'
 
 const formatTimePassed = (date) => {
