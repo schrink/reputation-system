@@ -215,13 +215,19 @@ createInertiaApp({
 
         app.mount(el);
 
-        /** Create a new instance of the Loader component */
-        const loaderInstance = createApp({
-            render: () => h(Loader),
-        }).mount(document.createElement('div'));
 
-        // Append the loader instance to the body
-        document.body.appendChild(loaderInstance.$el);
+        /** 
+         * Add Loader component to body if viewing the reputation system.
+         * window.REP_DOMAIN is set in app.blade.php.
+         * */
+        if(window.REP_DOMAIN && window.REP_DOMAIN === new URL(window.location.href).hostname){
+            const loaderInstance = createApp({
+                render: () => h(Loader),
+            }).mount(document.createElement('div'));
+            
+            // Append the loader instance to the body
+            document.body.appendChild(loaderInstance.$el);
+        }
     },
     progress: {
         color: '#4B5563',
