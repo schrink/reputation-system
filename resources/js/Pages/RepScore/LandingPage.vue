@@ -3,9 +3,9 @@
 import {onMounted, ref} from "vue"
 // import {Head} from '@inertiajs/vue3';
 
-import heroImageUrl from '../../../assets/landingpage/hero-image.png'
+import heroImageUrl from '../../../assets/landingpage/hero-image.webp'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
-import macbookDemo from '../../../assets/landingpage/macbook.png'
+import macbookDemo from '../../../assets/landingpage/macbook.webp'
 
 // role images
 import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
@@ -309,9 +309,9 @@ const howItWorksSteps = [
           </div>
           <div class="lg:w-1/2 lg:order-2 order-1 z-10">
             <div class="lg:max-w-[454px] lg:ml-[30px]">
-              <h3 class="text-4xl text-left px-4 md:px-0">
+              <h2 class="text-4xl text-left px-4 md:px-0">
                 Maximize Your Potential with the Reputation System
-              </h3>
+              </h2>
               <p class="mt-8 text-white font-secondary mt-[32px] px-4 md:px-0">
                 The Reputation System measures your contributions and influence within
                 the Apex Fusion community. By participating in quests and engaging
@@ -342,7 +342,7 @@ const howItWorksSteps = [
       <div
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
       >
-        <h3 class="text-4xl text-center">How it works?</h3>
+        <h2 class="text-4xl text-center">How it works?</h2>
         <!-- Using Swiper -->
         <swiper-container init="false" class="mt-16">
           <swiper-slide
@@ -350,16 +350,13 @@ const howItWorksSteps = [
             :key="index"
             class="px-4 pt-20"
           >
-            <h4 class="relative">
-              <span class="text-2xl font-bold">{{ step.title }}</span>
-              <span
-                class="step-number absolute bottom-0 font-secondary leading-none left-0
-                       text-[120px] text-semibold leading-[100px]"
-              >
+            <div class="relative">
+              <span class="step-number absolute bottom-[50px] font-secondary leading-none left-0 text-[120px] text-semibold leading-[100px]">
                 0{{ index + 1 }}
               </span>
-            </h4>
-            <p class="min-h-[50px]">{{ step.description }}</p>
+              <h3 class="text-2xl font-bold">{{ step.title }}</h3>
+              <p class="min-h-[50px]">{{ step.description }}</p>
+            </div>
             <div class="mt-[30px] flex justify-end">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -409,7 +406,7 @@ const howItWorksSteps = [
     <section class="bg-landing bg-cover bg-center gradient-red" id="features">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
         <div class="min-h-screen pt-[100px] pb-[180px] relative z-10">
-          <h3 class="text-4xl text-center pb-[80px]">Key Features</h3>
+          <h2 class="text-4xl text-center pb-[80px]">Key Features</h2>
 
           <div class="grid grid-cols-12 gap-[24px] text-center">
             <div
@@ -431,9 +428,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Cross-Platform Integration via API
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Universal Reputation System. Seamless integration and consistent
                 trust metrics.
@@ -459,9 +456,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Dynamic Reputation and Conditional Perks
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Reputation decay and real-time benefits.
               </p>
@@ -486,9 +483,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Privacy-Focused Solutions
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Zero-knowledge proofs for secure interactions.
               </p>
@@ -513,9 +510,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 NFT and SBT-Backed Reputation
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Earn digital badges and showcase achievements.
               </p>
@@ -540,9 +537,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Seasonal Challenges and AI Insights
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Participate in competitions and leverage analytics for growth.
               </p>
@@ -557,7 +554,7 @@ const howItWorksSteps = [
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
         <div class="min-h-screen">
           <div class="text-center pt-[100px] pb-[80px]">
-            <h3 class="text-4xl">Categories & Roles</h3>
+            <h2 class="text-4xl">Categories & Roles</h2>
             <p class="mt-[40px] max-w-[686px] mx-auto">
               Choosing your role helps customize your experience, ensuring you receive
               quests that are more relevant to your interests and skills.
@@ -576,13 +573,13 @@ const howItWorksSteps = [
                 <!-- If index is odd, we hide the top title on desktop, etc.
                      (Your original code logic remains the same)
                 -->
-                <h4
+                <h3
                   class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
                   :class="index % 2 === 1 && 'block md:hidden'"
                   :style="`background-color:${role.backgroundColor}`"
                 >
                   {{ role.title }}
-                </h4>
+                </h3>
                 <div
                   class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]"
                 >
@@ -622,13 +619,13 @@ const howItWorksSteps = [
                 </div>
 
                 <!-- Bottom heading for index%2===1 only from md up -->
-                <h4
+                <h3
                   v-if="index % 2 === 1"
                   class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] text-center hidden md:block"
                   :style="`background-color:${role.backgroundColor}`"
                 >
                   {{ role.title }}
-                </h4>
+                </h3>
               </div>
 
               <!-- Shown on below lg -->
@@ -657,12 +654,12 @@ const howItWorksSteps = [
                       :style="role.commingSoon && 'filter:grayscale(100%)'"
                     />
                     <div class="absolute bottom-0 w-full">
-                      <h4
+                      <h3
                         class="text-2xl font-medium rounded-md font-mono uppercase py-[8px] text-center mx-6 translate-y-2/4"
                         :style="`background-color:${role.backgroundColor}`"
                       >
                         {{ role.title }}
-                      </h4>
+                    </h3>
                     </div>
                   </div>
                   <div
@@ -695,7 +692,7 @@ const howItWorksSteps = [
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
         <div class="min-h-screen font-secondary">
           <div class="text-center pt-[100px] pb-[80px]">
-            <h3 class="text-4xl">Frequently Asked Questions</h3>
+            <h2 class="text-4xl">Frequently Asked Questions</h2>
           </div>
 
           <div class="max-w-[800px] mx-auto p-4">
@@ -708,7 +705,7 @@ const howItWorksSteps = [
                 @click="toggleAnswer(index)"
                 class="flex justify-between items-center w-full text-left font-extrabold text-[18px]"
               >
-                <span class="text-lg font-semibold">{{ faq.question }}</span>
+                <h3 class="text-lg font-semibold">{{ faq.question }}</h3>
                 <svg
                   class="w-5 h-5 transition-transform duration-200"
                   fill="none"
@@ -723,11 +720,11 @@ const howItWorksSteps = [
                   />
                 </svg>
               </button>
-              <div
+              <p
                 class="answerBox overflow-hidden mt-3 font-regular transition-height duration-200 px-3"
                 style="height:0px;"
                 v-html="faq.answer"
-              ></div>
+              ></p>
             </div>
           </div>
         </div>
@@ -749,9 +746,9 @@ const howItWorksSteps = [
               >
                 Coming soon!
               </div>
-              <h3 class="text-6xl text-left leading-[69px]">
+              <h2 class="text-6xl text-left leading-[69px]">
                 Activity brings credibility
-              </h3>
+              </h2>
               <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
                 Enhance your blockchain experience with a dynamic, privacy-focused
                 reputation system.
