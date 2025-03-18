@@ -197,16 +197,16 @@ const backgroundImage = inject('backgroundImage', '')
 
                         <!-- Navigation Links -->
                         <div class="hidden space-x-8 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
-                            <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">
+                            <RepNavLink :href="route('rep.dashboard')" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>
-                            <RepNavLink href="/profile" :active="(/^\/profile(?:\?.*)?$/).test(page.url)">
+                            <RepNavLink :href="route('rep.profile')" :active="(/^\/profile(?:\?.*)?$/).test(page.url)">
                                 Profile
                             </RepNavLink>
-                            <RepNavLink href="/quests" :active="page.url.startsWith('/quests')">
+                            <RepNavLink :href="route('rep.quests-all')" :active="page.url.startsWith('/quests')">
                                 Quests
                             </RepNavLink>
-                            <RepNavLink href="/hall-of-fame" :active="page.url.startsWith('/hall-of-fame')">
+                            <RepNavLink :href="route('rep.leaderboard')" :active="page.url.startsWith('/hall-of-fame')">
                                 Hall of Fame
                             </RepNavLink>
 
