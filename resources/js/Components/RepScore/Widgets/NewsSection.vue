@@ -69,7 +69,7 @@ onBeforeUnmount(()=>{
             <h2 class="text-white text-lg">News</h2>
             <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
         </div>
-        <div class="flex flex-col space-y-4 lg:space-y-8">
+        <div class="space-y-4 lg:space-y-5">
             <!-- News Items -->
             <div v-for="(news, index) in latestNews" :key="index" class="flex items-start bg-[#1B1B1B] rounded-sm relative">
                 <a :href="news.resource_href" target="_blank" class="w-[136px] h-[77px] bg-[#1087C9] hover:opacity-90 transition-all bg-center border border-[#353535] rounded-sm overflow-hidden">
