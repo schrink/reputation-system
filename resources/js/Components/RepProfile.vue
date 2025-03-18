@@ -284,7 +284,7 @@ function copyWalletAddress() {
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
                     <div class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8">
                         <div class="w-full">
-                            <div class="flex items-center justify-center md:justify-start space-x-2">
+                            <div class="flex items-center justify-center md:justify-start space-x-2 mt-2">
                                 <p class="text-white font-mono text-sm">{{ walletAddress }}</p>
                                 <!-- Copy Wallet Address Icon -->
                                 <svg
@@ -327,13 +327,12 @@ function copyWalletAddress() {
                                 </svg>
                             </div>
 
-                            <div class="flex space-x-1 mt-0 md:mt-4 items-center">
+                            <div class="flex justify-center md:justify-start space-x-1 mt-4 md:mt-4 items-center">
                                 <!-- Social Accounts -->
                                 <div v-if="user.social_accounts.length > 0">
                                     <div v-for="(account, key) in user.social_accounts" :key="key" class="mr-2">
                                         <img
                                             :src="`/social-networks/${account.provider}.svg`"
-                                            class="mr-1"
                                             alt=""
                                         />
                                     </div>
