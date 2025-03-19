@@ -94,7 +94,7 @@ onBeforeUnmount(()=>{
             <swiper-slide v-for="(news, index) in latestNews" :key="index" class="swiper-slide first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0" style="height: auto;">
                 <a href="#" target="_blank" class="inline-block w-full h-full border border-[#353535] rounded-sm hover:text-gray-300">
                     <div>
-                        <img class="w-full h-[250px] object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">
+                        <img loading="lazy" class="w-full h-[250px] object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">
                     </div>
                     <h4 class="p-6">{{ news.title }}</h4>
                 </a>

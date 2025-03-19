@@ -48,14 +48,6 @@
         <meta property="twitter:title" content="{{config('app.name', 'Laravel') }}">
     @endif
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Montserrat:wght@200..800&display=swap"
-        rel="stylesheet">
-
-
     <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
     {{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
 
@@ -73,7 +65,7 @@
     class="font-sans antialiased text-white {{ request()->routeIs('rep.badge') ? 'bg-transparent' : 'bg-[#1B1B1B]' }}">
 @inertia
 </body>
-@inertia
+{{-- @inertia --}}
 @if(env('APP_ENV') === 'production')
     <script>
         var _paq = window._paq = window._paq || [];

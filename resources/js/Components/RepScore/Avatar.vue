@@ -1,10 +1,11 @@
 <template>
     <div v-if="props.background">
         <div v-if="props.size !== 422" :style="avatarContainerStyle" class="avatar-container">
-            <img :src="avatarUrl" alt="Avatar" :class="imageClass"/>
+            <img :fetchpriority="props.fetchpriority" :src="avatarUrl" alt="Avatar" :class="imageClass"/>
         </div>
         <img
             v-else
+            :fetchpriority="props.fetchpriority"
             :src="avatarUrl"
             alt="Avatar"
             :class="imageClass"
@@ -13,6 +14,7 @@
     </div>
     <div v-else>
         <img
+            :fetchpriority="props.fetchpriority"
             :src="avatarUrl"
             alt="Avatar"
             :style="{width: `${props.size}px`}"
@@ -44,6 +46,13 @@ const props = defineProps({
     background: {
         type: Boolean,
         default: true
+    },
+    fetchpriority: {
+        type: String,
+        validate:{
+            validator: (value) => ['high', 'low', 'auto'].includes(value)
+        },
+        default:'auto'
     }
 });
 
