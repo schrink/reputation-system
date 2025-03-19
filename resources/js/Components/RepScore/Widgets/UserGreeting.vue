@@ -41,7 +41,7 @@ const props = defineProps({
 
 
             <div class="absolute right-0 bottom-0 z-0 w-[290px] md:w-[350px] lg:w-[422px]">
-                <Avatar :category-id="preferredCategory.id" :size="422" :score="preferredCategoryScore"/>
+                <Avatar fetchpriority="high" :category-id="preferredCategory.id" :size="422" :score="preferredCategoryScore"/>
             </div>
 
 
