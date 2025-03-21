@@ -1,4 +1,5 @@
 <script setup>
+import { ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import ActionMessage from '@/Components/ActionMessage.vue';
 import FormSection from '@/Pages/RepScore/Profile/Partials/FormSection.vue';
@@ -10,18 +11,48 @@ const props = defineProps({
     reputationScoreCategory: Object,
 });
 
-const form = useForm({
-    _method: 'PUT',
+const hasChanges = ref(false)
+
+// used once on pageload
+const initialLoadedData = {
     selectedCategory: props.reputationScoreCategory.id,
+}
+
+// keeping record of data which has been submitted to the database. Updated after successfull form submission.
+const valuesInDatabase = ref({...initialLoadedData})
+
+const form = useForm({
+    ...initialLoadedData,
+    _method: 'PUT'
 });
+
+// watching for changes in form value and valuesInDatabase value
+watch([form, valuesInDatabase],()=>{
+    console.log('udpated form')
+    for (const key in valuesInDatabase.value){
+        if(form[key] === valuesInDatabase.value[key]) continue;
+        if (form[key] !== valuesInDatabase.value[key]) {
+            hasChanges.value = true
+            return;
+        }
+    }
+    hasChanges.value = false
+})
+
 
 const updateProfileInformation = () => {
     form.put(route('rep.profile.updateRole'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
-        // onSuccess: () => {
-        //     form.reset('selectedCategory'); // Reset form to avoid stale state
-        // },
+        onSuccess:()=>{
+            hasChanges.value = false
+            const updatedDbValues = {}
+            for (const key in valuesInDatabase.value){
+                updatedDbValues[key] = form[key]
+            }
+            console.log(updatedDbValues)
+            valuesInDatabase.value = {...updatedDbValues}
+        }
     });
 };
 
@@ -63,7 +94,7 @@ const updateCategory = (newCategoryId) => {
 
                 <RepPrimaryButton
                     :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
+                    :disabled="form.processing || !hasChanges"
                     :color="props.reputationScoreCategory?.color"
                 >
                     Save Changes

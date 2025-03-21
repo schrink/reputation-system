@@ -23,7 +23,7 @@ const props = defineProps({
 const hasChanges = ref(false)
 
 // used once on pageload
-const initialLoadedC = {
+const initialLoadedData = {
     name: props.user.name,
     email: props.user.email,
     country: props.user.profile?.country || '',
@@ -33,10 +33,10 @@ const initialLoadedC = {
 }
 
 // keeping record of data which has been submitted to the database. Updated after successfull form submission.
-const valuesInDatabase = ref({...initialLoadedC})
+const valuesInDatabase = ref({...initialLoadedData})
 
 const form = useForm({
-    ...initialLoadedC,
+    ...initialLoadedData,
     _method: 'PUT'
 });
 
