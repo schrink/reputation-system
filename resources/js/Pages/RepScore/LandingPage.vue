@@ -24,7 +24,8 @@ import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 import RepNavLink from "@/Components/RepNavLink.vue";
 import RepButton from "@/Components/RepButton.vue";
-const accountData = useAppKitAccount()
+import Loader from '@/Components/RepScore/Widgets/Loader.vue';
+const {isConnected} = useAppKitAccount()
 
 const props = defineProps({
     repSysFAQ: {
@@ -153,6 +154,8 @@ const howItWorksSteps = [
 </script>
 
 <template>
+  <Loader/>
+  
   <div class="bg-[#161616]">
 
     <!-- Hero section -->
@@ -203,7 +206,7 @@ const howItWorksSteps = [
                  If mobile => hidden.
             -->
             <li v-if="userSignupReady && !isMobile" >
-                <RepButton href="/dashboard" v-if="accountData.isConnected" >
+                <RepButton href="/dashboard" v-if="isConnected" >
                     Dashboard
                 </RepButton>
 

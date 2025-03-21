@@ -43,7 +43,6 @@ import {createSIWEConfig, formatMessage, getAddressFromMessage} from '@reown/app
 
 import Vue3Toastify from 'vue3-toastify';
 import 'vue3-toastify/dist/index.css';
-import Loader from './Components/RepScore/Widgets/Loader.vue';
 
 
 const metadata = {
@@ -214,20 +213,6 @@ createInertiaApp({
         }
 
         app.mount(el);
-
-
-        /** 
-         * Add Loader component to body if viewing the reputation system.
-         * window.REP_DOMAIN is set in app.blade.php.
-         * */
-        if(window.REP_DOMAIN && window.REP_DOMAIN === new URL(window.location.href).hostname){
-            const loaderInstance = createApp({
-                render: () => h(Loader),
-            }).mount(document.createElement('div'));
-            
-            // Append the loader instance to the body
-            document.body.appendChild(loaderInstance.$el);
-        }
     },
     progress: {
         color: '#4B5563',
