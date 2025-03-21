@@ -53,9 +53,6 @@
 
     <!-- Scripts -->
     @routes
-    <script>
-        window.REP_DOMAIN = "{{ env('REP_DOMAIN') }}"; // used in app.js
-    </script>
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
     @inertiaHead
     {{--      <script src="{{ asset('js/video.min.js') }}"></script>--}}
