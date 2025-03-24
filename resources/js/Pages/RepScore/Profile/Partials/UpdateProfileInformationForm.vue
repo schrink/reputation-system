@@ -456,7 +456,7 @@ const updateProfileInformation = async () => {
                     Saved.
                 </ActionMessage>
 
-                <RepPrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing || !hasChanges"
+                <RepPrimaryButton :class="{ 'opacity-25': form.processing || !hasChanges }" :disabled="form.processing"
                                   :color="props.reputationScoreCategory?.color">
                     Save Changes
                 </RepPrimaryButton>
