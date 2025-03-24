@@ -28,7 +28,6 @@ const form = useForm({
 
 // watching for changes in form value and valuesInDatabase value
 watch([form, valuesInDatabase],()=>{
-    console.log('udpated form')
     for (const key in valuesInDatabase.value){
         if(form[key] === valuesInDatabase.value[key]) continue;
         if (form[key] !== valuesInDatabase.value[key]) {
@@ -50,7 +49,6 @@ const updateProfileInformation = () => {
             for (const key in valuesInDatabase.value){
                 updatedDbValues[key] = form[key]
             }
-            console.log(updatedDbValues)
             valuesInDatabase.value = {...updatedDbValues}
         }
     });

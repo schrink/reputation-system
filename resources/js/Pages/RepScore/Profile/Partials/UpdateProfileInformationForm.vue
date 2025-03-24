@@ -5,15 +5,10 @@ import ActionMessage from '@/Components/ActionMessage.vue';
 import FormSection from '@/Pages/RepScore/Profile/Partials/FormSection.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-// import SecondaryButton from '@/Components/SecondaryButton.vue';
 import RepTextInput from '@/Components/RepTextInput.vue';
-import CheckboxInput from '@/Components/CheckboxInput.vue';
 import Toggle from '@vueform/toggle'
 import Multiselect from '@vueform/multiselect'
-import RepButton from "@/Components/RepButton.vue";
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
-import response from 'http-browserify/lib/response';
 
 const props = defineProps({
     user: Object,
@@ -43,7 +38,6 @@ const form = useForm({
 
 // watching for changes in form value and valuesInDatabase value
 watch([form, valuesInDatabase],()=>{
-    console.log('udpated form')
     for (const key in valuesInDatabase.value){
         if(form[key] === valuesInDatabase.value[key]) continue;
         if (form[key] !== valuesInDatabase.value[key]) {
@@ -316,7 +310,6 @@ const updateProfileInformation = async () => {
             for (const key in valuesInDatabase.value){
                 updatedDbValues[key] = form[key]
             }
-            console.log(updatedDbValues)
             valuesInDatabase.value = {...updatedDbValues}
         }
     },)
