@@ -1,17 +1,13 @@
 <script setup>
-// import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import {useForm} from '@inertiajs/vue3';
 import ActionMessage from '@/Components/ActionMessage.vue';
 import FormSection from '@/Pages/RepScore/Profile/Partials/FormSection.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-// import SecondaryButton from '@/Components/SecondaryButton.vue';
 import RepTextInput from '@/Components/RepTextInput.vue';
-import CheckboxInput from '@/Components/CheckboxInput.vue';
 import Toggle from '@vueform/toggle'
 import Multiselect from '@vueform/multiselect'
-import RepButton from "@/Components/RepButton.vue";
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 
 const props = defineProps({
@@ -19,15 +15,38 @@ const props = defineProps({
     reputationScoreCategory: Object,
 });
 
-const form = useForm({
-    _method: 'PUT',
+const hasChanges = ref(false)
+
+// used once on pageload
+const initialLoadedData = {
     name: props.user.name,
     email: props.user.email,
     country: props.user.profile?.country || '',
     show_on_profile_name: Boolean(props.user.profile?.show_on_profile_name),
     show_on_profile_email: Boolean(props.user.profile?.show_on_profile_email),
     show_on_profile_country: Boolean(props.user.profile?.show_on_profile_country),
+}
+
+// keeping record of data which has been submitted to the database. Updated after successfull form submission.
+const valuesInDatabase = ref({...initialLoadedData})
+
+const form = useForm({
+    ...initialLoadedData,
+    _method: 'PUT'
 });
+
+
+// watching for changes in form value and valuesInDatabase value
+watch([form, valuesInDatabase],()=>{
+    for (const key in valuesInDatabase.value){
+        if(form[key] === valuesInDatabase.value[key]) continue;
+        if (form[key] !== valuesInDatabase.value[key]) {
+            hasChanges.value = true
+            return;
+        }
+    }
+    hasChanges.value = false
+})
 
 const options = [
     {value: 'AW', label: 'Aruba'},
@@ -281,11 +300,19 @@ const options = [
     {value: 'ZW', label: 'Zimbabwe'}
 ];
 
-const updateProfileInformation = () => {
+const updateProfileInformation = async () => {
     form.put(route('user-rep-score-profile.update'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
-    });
+        onSuccess:()=>{
+            hasChanges.value = false
+            const updatedDbValues = {}
+            for (const key in valuesInDatabase.value){
+                updatedDbValues[key] = form[key]
+            }
+            valuesInDatabase.value = {...updatedDbValues}
+        }
+    },)
 };
 </script>
 
@@ -429,7 +456,7 @@ const updateProfileInformation = () => {
                     Saved.
                 </ActionMessage>
 
-                <RepPrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing"
+                <RepPrimaryButton :class="{ 'opacity-25': form.processing || !hasChanges }" :disabled="form.processing"
                                   :color="props.reputationScoreCategory?.color">
                     Save Changes
                 </RepPrimaryButton>
