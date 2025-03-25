@@ -58,6 +58,14 @@ const initIsotope = () => {
         layoutMode: 'fitRows',
         transitionDuration: '0.4s',
         stagger: 30,
+        hiddenStyle: {
+            opacity: 0,
+            transform: 'scale(0.9) translateY(20px)'
+        },
+        visibleStyle: {
+            opacity: 1,
+            transform: 'scale(1) translateY(0)'
+        },
         fitRows: {
             gutter: 24
         }
@@ -158,27 +166,46 @@ function applyFilters() {
         sort: selectedSort.value,
     };
     
-    router.get(route('quests2.index'), params, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-        onSuccess: () => {
-            // Need to wait for Vue to render the new items before initializing Isotope
-            setTimeout(() => {
-                if (isotopeInstance.value) {
-                    isotopeInstance.value.destroy();
+    // First hide all items with animation before sending the request
+    if (isotopeInstance.value) {
+        // Add a fadeOut class to all items that will be removed
+        const currentItems = questGridElement.value.querySelectorAll('.quest-card-wrapper');
+        currentItems.forEach(item => {
+            item.classList.add('isotope-hidden');
+        });
+        
+        // Wait for the animation to complete before making the request
+        setTimeout(() => {
+            router.get(route('quests2.index'), params, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                onSuccess: () => {
+                    // Need to wait for Vue to render the new items before initializing Isotope
+                    setTimeout(() => {
+                        if (isotopeInstance.value) {
+                            isotopeInstance.value.destroy();
+                        }
+                        initIsotope();
+                        
+                        // Force another layout after a brief delay to catch any late updates
+                        setTimeout(() => {
+                            if (isotopeInstance.value) {
+                                isotopeInstance.value.layout();
+                            }
+                        }, 300);
+                    }, 100);
                 }
-                initIsotope();
-                
-                // Force another layout after a brief delay to catch any late updates
-                setTimeout(() => {
-                    if (isotopeInstance.value) {
-                        isotopeInstance.value.layout();
-                    }
-                }, 300);
-            }, 100);
-        }
-    });
+            });
+        }, 400); // Match this to your desired exit animation duration
+    } else {
+        // If no Isotope instance, just make the request
+        router.get(route('quests2.index'), params, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true
+        });
+    }
 }
 </script>
 
@@ -467,6 +494,22 @@ input[type="text"]:focus, select:focus {
     transform: scale(0.9) translateY(20px);
     animation: fadeInUp 0.6s forwards;
     animation-delay: calc(var(--item-index, 0) * 0.05s);
+}
+
+/* Exit animation class */
+.isotope-hidden {
+    animation: fadeOutDown 0.4s forwards !important;
+}
+
+@keyframes fadeOutDown {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
 }
 
 @keyframes fadeInUp {
