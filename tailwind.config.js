@@ -80,6 +80,15 @@ export default {
                 }),
 
             },
+            animation:{
+                'repsys-loader':'repsys-loader 1.5s linear infinite'
+            },
+            keyframes:{
+                'repsys-loader':{
+                    '0%': { transform: 'rotate(0deg)' },
+                    '100%': { transform: 'rotate(-360deg)' },
+                }
+            }
         },
 
     },

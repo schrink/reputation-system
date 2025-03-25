@@ -2,6 +2,7 @@ import './bootstrap';
 import '../css/fonts.css';
 import '../css/app.css';
 
+
 window.LIT_DEV_MODE = false;
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
@@ -131,7 +132,7 @@ const siweConfig = createSIWEConfig({
         // window.location.href = '/';
     },
 });
-
+        
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],
@@ -214,7 +215,8 @@ createInertiaApp({
         app.mount(el);
     },
     progress: {
-        color: '#4B5563',
+        // color: '#4B5563',
+        color: '#657285',
     },
 });
 

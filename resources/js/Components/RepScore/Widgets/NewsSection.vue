@@ -64,12 +64,12 @@ onBeforeUnmount(()=>{
 
 <template>
     <!-- box for news -->
-    <div class="hidden lg:block lg:w-1/3 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
+    <div class="hidden lg:block col-span-4 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg">News</h2>
             <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
         </div>
-        <div class="flex flex-col space-y-4 lg:space-y-8">
+        <div class="space-y-4 lg:space-y-5">
             <!-- News Items -->
             <div v-for="(news, index) in latestNews" :key="index" class="flex items-start bg-[#1B1B1B] rounded-sm relative">
                 <a :href="news.resource_href" target="_blank" class="w-[136px] h-[77px] bg-[#1087C9] hover:opacity-90 transition-all bg-center border border-[#353535] rounded-sm overflow-hidden">
@@ -88,13 +88,13 @@ onBeforeUnmount(()=>{
     </div>
 
     <!-- swiper for news -->
-    <div class="lg:hidden block">
+    <div class="lg:hidden block col-span-12">
         <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-8">News</h2>
         <swiper-container init="false" class="mt-6" id="news-swiper-container">
             <swiper-slide v-for="(news, index) in latestNews" :key="index" class="swiper-slide first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0" style="height: auto;">
                 <a href="#" target="_blank" class="inline-block w-full h-full border border-[#353535] rounded-sm hover:text-gray-300">
                     <div>
-                        <img class="w-full h-[250px] object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">
+                        <img loading="lazy" class="w-full h-[250px] object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">
                     </div>
                     <h4 class="p-6">{{ news.title }}</h4>
                 </a>

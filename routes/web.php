@@ -74,11 +74,12 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/profile', [ProfileController::class, 'index'])->name('rep.profile');
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
+        Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements'); // for for own account and other accounts
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
-        Route::get('/quests/{id}', [QuestViewController::class, 'listQuests'])->name('rep.quests');
-        Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests');
+        Route::get('/quests/{id}', [QuestViewController::class, 'listQuests'])->name('rep.quests-one');
+        Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests-all');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
         Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');

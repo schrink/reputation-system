@@ -3,7 +3,7 @@ import {onMounted, provide, ref} from 'vue';
 import {Head} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 
-import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
+import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import RepProfile from "@/Components/RepProfile.vue";
 provide('backgroundImage', backgroundImage);
 
@@ -17,7 +17,7 @@ defineProps({
 </script>
 
 <template>
-    <rep-score-layout-full-menu>
+    <rep-score-layout-full-menu :removeContainerPadding="true">
         <Head>
             <title>Reputation Score</title>
         </Head>

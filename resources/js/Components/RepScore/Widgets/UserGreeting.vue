@@ -25,9 +25,11 @@ const props = defineProps({
 
 <template>
     <!-- User Greeting Section -->
-    <div class="lg:flex font-secondary mt-[160px]">
-        <div class="lg:w-2/3 md:bg-[#1B1B1B] border-[#353535] md:border lg:mr-10 mb-10 lg:mb-0 p-4 sm:p-6  relative max-h-[400px] welcome1 rounded-sm mx-0 md:mx-6 lg:mx-0 lg:ml-8" 
-        :style="width >= 768 && {boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`}">
+    <div class="grid grid-cols-12 gap-4 font-secondary mt-[160px] lg:px-8">
+        <div 
+            class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] border-[#353535] md:border lg:mb-0 p-4 sm:p-6 relative welcome1 rounded-sm mx-0 md:mx-4 lg:mx-0" 
+            :style="width >= 768 && {boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)`}"
+        >
             <h1 class="text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} {{ user.name }}!</h1>
 
             <p class="mt-6 text-xl max-w-[360px] z-10 relative mb-[48px]">
@@ -39,7 +41,7 @@ const props = defineProps({
 
 
             <div class="absolute right-0 bottom-0 z-0 w-[290px] md:w-[350px] lg:w-[422px]">
-                <Avatar :category-id="preferredCategory.id" :size="422" :score="preferredCategoryScore"/>
+                <Avatar fetchpriority="high" :category-id="preferredCategory.id" :size="422" :score="preferredCategoryScore"/>
             </div>
 
 
@@ -61,7 +63,7 @@ const props = defineProps({
             </div>
         </div>
 
-        <div class="lg:w-1/3 bg-[#1B1B1B] border-[#353535] border welcome2 rounded-sm mx-4 sm:mx-6 lg:mx-8 lg:ml-0"
+        <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border-[#353535] border welcome2 rounded-sm mx-4 md:mx-4 lg:mx-0"
              :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
             <div class="flex items-start justify-between p-4 sm:p-6  text-white w-full">
                 <div>

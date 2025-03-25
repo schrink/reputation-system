@@ -6,9 +6,9 @@ import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
 import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
-import NotificationsSidebar from '@/Components/Notifications/NotificationsSidebar.vue';
+import NotificationsBox from '@/Components/RepScore/Notifications/NotificationsBox.vue';
 import {toast} from 'vue3-toastify';
-import NotificationItem from "@/Components/Notifications/NotificationItem.vue";
+import NotificationItem from "@/Components/RepScore/Notifications/components/NotificationItem.vue";
 import axios from 'axios';
 
 const page = usePage();
@@ -45,12 +45,10 @@ const openNotificationBar = () => {
     isNotificationBarOpen.value = true;
 }
 
-// emit from NotificationsSidebar.vue
+// emit from NotificationsBox.vue
 const closeNotificationBar = () => {
     isNotificationBarOpen.value = false;
     markAllNotificationsAsRead()
-    // TODO AF - mark that notifications had been seen after this on this line.
-    // TODO AF - call this method when clicking outside of the notifications sidebar
 }
 const notificationArray = ref(page.props.notifications);
 
@@ -99,8 +97,19 @@ const fetchMoreNofitications = () => {
 // Call when marking all as read
 const markAllNotificationsAsRead = async () => {
     try {
-        await axios.post('/api/notifications/mark-all-as-read');
-        refreshNotifications();
+        await axios.post('/api/notifications/mark-all-as-read'); // marking all notifications as read on server
+
+        // ---
+        // marking all loically stored notifications as read
+        notificationArray.value = notificationArray.value.map(notification=> {
+            if(notification.read_at) return notification
+            
+            return {...notification, read_at: Date.now()}
+        })
+        // marking all loically stored notifications as read
+        // --- 
+        
+        refreshNotifications(); // retrieving new notifications
     } catch (error) {
         console.error('Failed to mark notifications as read', error);
     }
@@ -188,16 +197,16 @@ const backgroundImage = inject('backgroundImage', '')
 
                         <!-- Navigation Links -->
                         <div class="hidden space-x-8 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
-                            <RepNavLink href="/dashboard" :active="page.url.startsWith('/dashboard')">
+                            <RepNavLink :href="route('rep.dashboard')" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>
-                            <RepNavLink href="/profile" :active="page.url.startsWith('/profile')">
+                            <RepNavLink :href="route('rep.profile')" :active="(/^\/profile(?:\?.*)?$/).test(page.url)">
                                 Profile
                             </RepNavLink>
-                            <RepNavLink href="/quests" :active="page.url.startsWith('/quests')">
+                            <RepNavLink :href="route('rep.quests-all')" :active="page.url.startsWith('/quests')">
                                 Quests
                             </RepNavLink>
-                            <RepNavLink href="/hall-of-fame" :active="page.url.startsWith('/hall-of-fame')">
+                            <RepNavLink :href="route('rep.leaderboard')" :active="page.url.startsWith('/hall-of-fame')">
                                 Hall of Fame
                             </RepNavLink>
 
@@ -238,12 +247,11 @@ const backgroundImage = inject('backgroundImage', '')
             </div>
 
             <!-- notifications SideBar -->
-            <NotificationsSidebar
+            <NotificationsBox
                 v-if="isNotificationBarOpen"
                 :notifications="notificationArray"
                 @closeNotificationBar="closeNotificationBar"
                 @fetchMoreNofitications="fetchMoreNofitications"
-                @markAllNotificationsAsRead="markAllNotificationsAsRead"
                 :allLoaded="allLoaded"
             />
 

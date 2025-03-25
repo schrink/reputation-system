@@ -33,11 +33,11 @@
 
 <script setup>
 import Avatar from '@/Components/RepScore/Avatar.vue';
-import success from '../../../assets/rep-score/notifications/success.svg';
-import error from '../../../assets/rep-score/notifications/error.svg';
-import warning from '../../../assets/rep-score/notifications/warning.svg';
-import info from '../../../assets/rep-score/notifications/info.svg';
-import reward from '../../../assets/rep-score/notifications/reward.svg';
+import success from '../../../../../assets/rep-score/notifications/success.svg';
+import error from '../../../../../assets/rep-score/notifications/error.svg';
+import warning from '../../../../../assets/rep-score/notifications/warning.svg';
+import info from '../../../../../assets/rep-score/notifications/info.svg';
+import reward from '../../../../../assets/rep-score/notifications/reward.svg';
 import {computed} from 'vue';
 import {Link} from '@inertiajs/vue3';
 

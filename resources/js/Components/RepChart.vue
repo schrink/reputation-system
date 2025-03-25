@@ -15,6 +15,7 @@ import {PieChart} from 'echarts/charts';
 import {TooltipComponent, GraphicComponent, LegendComponent} from 'echarts/components';
 import {CanvasRenderer} from 'echarts/renderers';
 import VChart from 'vue-echarts';
+import { tooltip } from 'leaflet';
 
 use([PieChart, TooltipComponent, LegendComponent, CanvasRenderer, GraphicComponent]);
 
@@ -35,42 +36,46 @@ export default defineComponent({
     setup(props, {emit}) {
         const chartRef = ref(null);
 
+        // if window.innerWidth is less than tailwind lg screen, render legend in graph. Otherwise not needed
+        const renderLegendInGraph = window.innerWidth < 1024;
 
+        const legendData = {
+            orient: 'horizontal',
+            bottom: '0%',
+            left: 'center',
+            itemWidth: 14,
+            itemHeight: 14,
+            itemGap: 6,
+            formatter: (name) => {
+                const dataItem = props.data.find(item => item.name === name)
+                const value = dataItem.value
+                const formattedValue = (value && value > 0) ? value.toFixed(1) : 0;
+                
+                return `{name|${name}} {value|${formattedValue}}`;
+            },
+            textStyle: {
+                rich: {
+                    name: {
+                        color: '#fff',
+                        fontSize: 12,
+                        lineHeight: 20,
+                    },
+                    // TODO - update this for to display the points
+                    value: {
+                        color: '#ffffff',
+                        fontSize: 12,
+                        lineHeight: 20,
+                        fontWeight: 'bold',
+                    },
+                },
+            },
+        }
+    
         const chartOptions = computed(() => ({
             tooltip: {
                 show: true,
             },
-            legend: {
-                orient: 'horizontal',
-                bottom: '0%',
-                left: 'center',
-                itemWidth: 14,
-                itemHeight: 14,
-                itemGap: 6,
-                formatter: (name) => {
-                    const dataItem = props.data.find(item => item.name === name)
-                    const value = dataItem.value
-                    const formattedValue = (value && value > 0) ? value.toFixed(1) : 0;
-                    
-                    return `{name|${name}} {value|${formattedValue}}`;
-                },
-                textStyle: {
-                    rich: {
-                        name: {
-                            color: '#fff',
-                            fontSize: 12,
-                            lineHeight: 20,
-                        },
-                        // TODO - update this for to display the points
-                        value: {
-                            color: '#ffffff',
-                            fontSize: 12,
-                            lineHeight: 20,
-                            fontWeight: 'bold',
-                        },
-                    },
-                },
-            },
+            legend: renderLegendInGraph && legendData,
             series: [
                 {
                     type: 'pie',
