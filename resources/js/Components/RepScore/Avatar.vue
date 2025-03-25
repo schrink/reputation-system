@@ -57,6 +57,7 @@ const categoryData = computed(() => {
 
 // Conversion mapping based on avatar sizes
 const conversionSizes = {
+    24: '24px',
     30: '30px',
     40: '40px',
     146: '146px',

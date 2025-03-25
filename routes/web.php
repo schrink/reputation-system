@@ -1,12 +1,9 @@
 <?php
 
-use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\RepScore\QuestViewController;
 use App\Http\Controllers\RepScore\WalletAddController;
-use App\Http\Controllers\RepScoreController;
-use App\Http\Controllers\RepScoreControllers\UserController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\SpoController;
 use App\Http\Controllers\WalletLoginController;
@@ -85,6 +82,9 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
         Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
+
+        Route::get('/quests2', [QuestViewController::class, 'questsIndex'])
+            ->name('quests2.index');
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');

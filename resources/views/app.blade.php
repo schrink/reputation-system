@@ -57,7 +57,8 @@
 
 
     <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
-    {{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
+    <link href="{{ asset('storage/css/category-colors.css') }}" rel="stylesheet">
+    {{--    <link href="{{ asset('storage/css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
 
     <!-- Scripts -->
     @routes
@@ -92,11 +93,11 @@
             s.parentNode.insertBefore(g, s);
         })();
     </script>
-    @endif
+@endif
 
-        <script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
-    @if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']) && !Str::endsWith(request()->getPathInfo(), '/fetch-svg') && !Str::contains(request()->getPathInfo(), '/badge/render'))
-        @include('kustomer::kustomer')
-    @endif
-    </body>
+<script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
+@if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']) && !Str::endsWith(request()->getPathInfo(), '/fetch-svg') && !Str::contains(request()->getPathInfo(), '/badge/render'))
+    @include('kustomer::kustomer')
+@endif
+</body>
 </html>
