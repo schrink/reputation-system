@@ -33,8 +33,8 @@ onMounted(()=>{
                 spaceBetween:20
             },
         },
-        // This could be used to have slider scroll as user scrolls down, and release when all slides end
-        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
     };
     Object.assign(questsSliderEl, swiperParams);
     questsSliderEl.initialize();
@@ -48,7 +48,7 @@ onMounted(()=>{
         </div>
         <!-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full justify-between gap-4"> -->
         <swiper-container init="false" class="mt-6" id="quests-swiper-container">
-            <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0">
+            <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0 pb-10" >
                 <div
                     class="w-full border border-[#353535] rounded-sm p-6"
                     :style="{
