@@ -48,9 +48,9 @@ onMounted(()=>{
         </div>
         <!-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full justify-between gap-4"> -->
         <swiper-container init="false" class="mt-6" id="quests-swiper-container">
-            <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0 pb-10" >
+            <swiper-slide v-for="(quest, index) in props.quests.slice(0, 3)" :key="index" class="first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0 mb-10" style="height: auto;">
                 <div
-                    class="w-full border border-[#353535] rounded-sm p-6"
+                    class="w-full h-full border border-[#353535] rounded-sm p-6 flex flex-col justify-between"
                     :style="{
                 background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
             }"
@@ -66,34 +66,36 @@ onMounted(()=>{
                                 #{{ index + 1 }}
                             </div>
                         </div>
-                        <h3 class="text-white text-2xl font-semibold min-h-16">{{ quest.questName }} </h3>
+                        <h3 class="text-white text-2xl font-semibold min-h-14">{{ quest.questName }} </h3>
                     </div>
-
-                    <div
-                        class="flex items-center justify-between mb-8 p-3 rounded text-sm"
-                        style="background: rgba(0, 0, 0, 0.4)"
-                    >
-                        <div class="flex space-x-2">
-                            <div
-                                class="flex items-center"
-                                v-for="(point, ind) in quest.points"
-                                :key="ind"
-                            >
-                                <Avatar
-                                    :category-id="point.reputation_score_category_id"
-                                    :size="30"
-                                    class="mr-2"
-                                />
-                                <p class="text-white">{{ point.points }}pt</p>
+                    
+                    <div>
+                        <div
+                            class="flex items-center justify-between mb-8 p-3 rounded text-sm"
+                            style="background: rgba(0, 0, 0, 0.4)"
+                        >
+                            <div class="flex space-x-2">
+                                <div
+                                    class="flex items-center"
+                                    v-for="(point, ind) in quest.points"
+                                    :key="ind"
+                                >
+                                    <Avatar
+                                        :category-id="point.reputation_score_category_id"
+                                        :size="30"
+                                        class="mr-2"
+                                    />
+                                    <p class="text-white">{{ point.points }}pt</p>
+                                </div>
                             </div>
+                            <p class="text-white text-sm">
+                                {{ quest.steps }} step<span v-if="quest.steps > 1"></span>
+                            </p>
                         </div>
-                        <p class="text-white text-sm">
-                            {{ quest.steps }} step<span v-if="quest.steps > 1"></span>
-                        </p>
-                    </div>
 
-                    <div class="">
-                        <RepButton :link="`/quests/${quest.questId}`" text="Start Quest" borderRadius="0.2rem" class="w-full" :color="getCategoryColors(quest.points[0].reputation_score_category_id).color"/>
+                        <div class="">
+                            <RepButton :link="`/quests/${quest.questId}`" text="Start Quest" borderRadius="0.2rem" class="w-full" :color="getCategoryColors(quest.points[0].reputation_score_category_id).color"/>
+                        </div>
                     </div>
 
                 </div>
