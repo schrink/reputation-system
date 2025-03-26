@@ -22,7 +22,7 @@ defineProps({
     <RepScoreLayoutFullMenu title="Header">
 
 
-        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm pb-24 font-secondary"
+        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[40px] rounded-sm pb-24 font-secondary"
              :style="{
           boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
           borderColor: reputationScoreCategory.color,
