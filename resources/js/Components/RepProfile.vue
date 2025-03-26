@@ -232,7 +232,7 @@ function copyWalletAddress() {
             </div>
             <!-- Edit Icon -->
             <div v-if="page.props.auth.user.id == user.id"
-                class="text-[#5F6368] hover:text-white cursor-pointer absolute right-[20px] top-[20px] z-10"
+                class="hidden md:block text-[#5F6368] hover:text-white cursor-pointer absolute right-[20px] top-[20px] z-10"
             >
                 <Link href="/profile/edit">
                     <svg
