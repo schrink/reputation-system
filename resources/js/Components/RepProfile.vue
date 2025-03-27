@@ -1,5 +1,5 @@
 <script setup>
-import {ref, computed, watch} from 'vue';
+import {ref, computed, watch, onMounted} from 'vue';
 import {usePage, router, Link} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
@@ -216,6 +216,33 @@ function copyWalletAddress() {
         }, 2000);
     });
 }
+
+onMounted(()=>{
+    const completedQuestsSliderEl = document.querySelector('#completed-quests-swiper-container');
+
+    const swiperParams = {
+        slidesPerView: 1.1,
+        spaceBetween:20,
+        breakpoints: {
+            580: {
+                slidesPerView: 1.2,
+                spaceBetween:20
+            },
+            750: {
+                slidesPerView: 2.2,
+                spaceBetween:20
+            },
+            1024: {
+                slidesPerView: 3,
+                spaceBetween:20
+            },
+        },
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
+    };
+    Object.assign(completedQuestsSliderEl, swiperParams);
+    completedQuestsSliderEl.initialize();
+})
 </script>
 
 
@@ -549,12 +576,13 @@ function copyWalletAddress() {
                     <h2 class="text-white text-lg font-bold">Completed Quests</h2>
                     <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
                 </div>
-                <div class="flex flex-col md:flex-row w-full space-y-5 md:space-y-0 md:space-x-4">
-                    <div
+                <swiper-container id="completed-quests-swiper-container" init='false'>
+                    <swiper-slide
                         v-for="(quest, index) in profileData.last3Completed.slice(0, 3)" :key="index"
-                        class="w-full md:w-1/2 lg:w-1/3 border border-[#353535] rounded-sm p-4 sm:p-6 "
+                        class="w-full border border-[#353535] rounded-sm p-4 sm:p-6 mb-10 flex flex-col justify-between"
                         :style="{
                             background: `linear-gradient(to bottom, #1B1B1B, rgba(${getCategoryColors(quest.points[0].reputation_score_category_id).color_rgb}, 0.5))`,
+                            height:'auto'
                         }"
                     >
                         <div class="flex flex-col justify-center mb-8">
@@ -601,8 +629,8 @@ function copyWalletAddress() {
                                 {{ quest.steps }} step<span v-if="quest.steps > 1"></span>
                             </p>
                         </div>
-                    </div>
-                </div>
+                    </swiper-slide>
+                </swiper-container>
             </div>
         </div>
     </div>
