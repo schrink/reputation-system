@@ -92,7 +92,7 @@ const closeModal = () => {
 
             <div class="flex items-center mt-5 justify-end">
                 <RepPrimaryButton @click="confirmLogout" :color="reputationScoreCategory?.color">
-                    Log Out Other Browser Sessions
+                    Log out Other Browser Sessions
                 </RepPrimaryButton>
 
                 <ActionMessage :on="form.recentlySuccessful" class="ms-3">
