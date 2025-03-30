@@ -40,6 +40,8 @@ watch([form, valuesInDatabase],()=>{
 
 
 const updateProfileInformation = () => {
+    if(!hasChanges.value) return; // prevent submission if no updates or form processing
+
     form.put(route('rep.profile.updateRole'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
@@ -91,8 +93,7 @@ const updateCategory = (newCategoryId) => {
                 </ActionMessage>
 
                 <RepPrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing || !hasChanges"
+                    :class="{ 'opacity-25': form.processing || !hasChanges }"
                     :color="props.reputationScoreCategory?.color"
                 >
                     Save Changes

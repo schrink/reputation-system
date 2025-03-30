@@ -32,7 +32,7 @@ const { getCategoryColors } = useCategoryColors();
 
         <!-- Leaderboard Header -->
         <div class="flex justify-start items-end ml-1 mb-6">
-            <h2 class="mt-[130px] text-xl font-semibold mr-2">Leaderboard</h2>
+            <h2 class="mt-[40px] text-xl font-semibold mr-2">Leaderboard</h2>
             <!-- <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"

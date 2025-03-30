@@ -301,6 +301,8 @@ const options = [
 ];
 
 const updateProfileInformation = async () => {
+    if(!hasChanges.value) return; // prevent submission if no updates or form processing
+
     form.put(route('user-rep-score-profile.update'), {
         errorBag: 'updateProfileInformation',
         preserveScroll: true,
@@ -456,8 +458,10 @@ const updateProfileInformation = async () => {
                     Saved.
                 </ActionMessage>
 
-                <RepPrimaryButton :class="{ 'opacity-25': form.processing || !hasChanges }" :disabled="form.processing"
-                                  :color="props.reputationScoreCategory?.color">
+                <RepPrimaryButton 
+                    :class="{ 'opacity-25': form.processing || !hasChanges }"
+                    :color="props.reputationScoreCategory?.color"
+                >
                     Save Changes
                 </RepPrimaryButton>
             </div>

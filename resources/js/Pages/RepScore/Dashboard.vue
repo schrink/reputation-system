@@ -3,7 +3,7 @@ import {computed, provide, ref, onMounted} from 'vue';
 import {Head, usePage} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
-import useCategoryColors from '@/Composables/useCategoryColors';
+// import useCategoryColors from '@/Composables/useCategoryColors';
 import 'shepherd.js/dist/css/shepherd.css';
 import Shepherd from 'shepherd.js';
 
@@ -107,7 +107,7 @@ provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 const user = ref(page.props.user);
-const {getCategoryColors} = useCategoryColors();
+// const {getCategoryColors} = useCategoryColors();
 
 const repScoreCategories = ref(page.props.repScoreCategories);
 

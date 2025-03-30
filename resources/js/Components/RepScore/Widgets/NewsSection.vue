@@ -43,8 +43,8 @@ onMounted(()=>{
                 spaceBetween:20
             },
         },
-        // This could be used to have slider scroll as user scrolls down, and release when all slides end
-        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
     };
     Object.assign(swiperRef.value, swiperParams);
     
@@ -91,8 +91,8 @@ onBeforeUnmount(()=>{
     <div class="lg:hidden block col-span-12">
         <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-8">News</h2>
         <swiper-container init="false" class="mt-6" id="news-swiper-container">
-            <swiper-slide v-for="(news, index) in latestNews" :key="index" class="swiper-slide first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0" style="height: auto;">
-                <a href="#" target="_blank" class="inline-block w-full h-full border border-[#353535] rounded-sm hover:text-gray-300">
+            <swiper-slide v-for="(news, index) in latestNews" :key="index" class="swiper-slide first:pl-4 sm:first:pl-6 lg:first:pl-0 last:pr-4 sm:last:pr-6 lg:last:pr-0 pb-10" style="height: auto;">
+                <a href="#" target="_blank" class="inline-block w-full h-full bg-[#1B1B1B] border border-[#353535] rounded-sm hover:text-gray-300">
                     <div>
                         <img loading="lazy" class="w-full h-[250px] object-cover" :src="`${news.thumbnail_image}&width=470`" :alt="news.title">
                     </div>
