@@ -21,17 +21,6 @@ import FloatingVue from 'floating-vue';
 import 'floating-vue/dist/style.css';
 import {register} from 'swiper/element/bundle';
 
-
-const ws = new WebSocket("wss://ws.reputation.apexfusion.org/app/bsts290awgm5sleshjvg?protocol=7&client=js&version=8.4.0-rc2&flash=false");
-
-ws.onerror = function (event) {
-    console.error("WebSocket error:", event);
-};
-
-ws.onopen = function () {
-    console.log("WebSocket connection established!");
-};
-
 register();
 
 // Import Reown AppKit dependencies

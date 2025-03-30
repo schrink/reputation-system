@@ -227,7 +227,7 @@ const backgroundImage = inject('backgroundImage', '')
                         </div>
 
                         <!-- Mobile Nav Button toggler -->
-                        <div class="block lg:hidden flex items-center ml-3">
+                        <div class="lg:hidden flex items-center ml-3">
                             <button @click="toggleMobileNavigation()">
                                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none"
                                      xmlns="http://www.w3.org/2000/svg">

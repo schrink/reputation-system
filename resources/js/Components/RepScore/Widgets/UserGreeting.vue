@@ -5,6 +5,7 @@ import ProgressBar from '@/Components/ProgressBar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
 import RepQuestProgressChart from "@/Components/RepQuestProgressChart.vue";
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
+import RadarWidget from "@/Components/RepScore/Widgets/RadarWidget.vue";
 import useDimension from '@/Composables/useDimension';
 
 const {width} = useDimension();
@@ -75,12 +76,18 @@ const props = defineProps({
                 </ProfileButton>
             </div>
 
-            <div class="p-4 sm:p-6 ">
-                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :chartData="questsByDay":color="preferredCategory.color"/>
+            <!-- Quest Progress Chart -->
+            <!-- <div class="p-4 sm:p-6">
+                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :chartData="questsByDay" :color="preferredCategory.color"/>
                 
                 <div v-else class="h-[200px] border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
                     <ProfileButton :color="preferredCategory.color" link="/quests">Start some quests</ProfileButton>
                 </div>
+            </div> -->
+
+            <!-- Radar Widget -->
+            <div class="p-4 sm:p-6">
+                <RadarWidget />
             </div>
         </div>
     </div>
