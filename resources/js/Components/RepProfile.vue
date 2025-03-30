@@ -220,28 +220,30 @@ function copyWalletAddress() {
 onMounted(()=>{
     const completedQuestsSliderEl = document.querySelector('#completed-quests-swiper-container');
 
-    const swiperParams = {
-        slidesPerView: 1.1,
-        spaceBetween:20,
-        breakpoints: {
-            580: {
-                slidesPerView: 1.2,
-                spaceBetween:20
+    if (completedQuestsSliderEl) {
+        const swiperParams = {
+            slidesPerView: 1.1,
+            spaceBetween:20,
+            breakpoints: {
+                580: {
+                    slidesPerView: 1.2,
+                    spaceBetween:20
+                },
+                750: {
+                    slidesPerView: 2.2,
+                    spaceBetween:20
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween:20
+                },
             },
-            750: {
-                slidesPerView: 2.2,
-                spaceBetween:20
-            },
-            1024: {
-                slidesPerView: 3,
-                spaceBetween:20
-            },
-        },
-        pagination:true,
-        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
-    };
-    Object.assign(completedQuestsSliderEl, swiperParams);
-    completedQuestsSliderEl.initialize();
+            pagination:true,
+            injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
+        };
+        Object.assign(completedQuestsSliderEl, swiperParams);
+        completedQuestsSliderEl.initialize();
+    }
 })
 </script>
 

@@ -1,7 +1,7 @@
 <template>
   <div class="radar-container" ref="radarContainer">
     <div id="info-panel">
-      <h3 id="blip-name">Blip Info</h3>
+      <h3 id="blip-name">User Info</h3>
       <div id="blip-details">Click on a blip for more information</div>
     </div>
   </div>
@@ -10,9 +10,12 @@
 <script setup>
 import { onMounted, ref, onBeforeUnmount } from 'vue';
 import * as THREE from 'three';
+import { usePage } from '@inertiajs/vue3';
 
 const radarContainer = ref(null);
 let radar = null;
+const activeUsers = ref([]);
+const page = usePage();
 
 // Add audio context and sound setup
 const createBipSound = () => {
@@ -21,7 +24,7 @@ const createBipSound = () => {
   const gainNode = audioContext.createGain();
   
   oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(880, audioContext.currentTime); // Higher pitch
+  oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
   
   gainNode.gain.setValueAtTime(0, audioContext.currentTime);
   gainNode.gain.linearRampToValueAtTime(0.6, audioContext.currentTime + 0.01);
@@ -74,6 +77,12 @@ class ClickableRadar {
         iTime: { value: 0 },
         iResolution: { value: new THREE.Vector2(this.containerWidth, this.containerHeight) },
         selectedBlipId: { value: -1 },
+        blipPos1: { value: new THREE.Vector2() },
+        blipPos2: { value: new THREE.Vector2() },
+        blipPos3: { value: new THREE.Vector2() },
+        blipPos4: { value: new THREE.Vector2() },
+        blipPos5: { value: new THREE.Vector2() },
+        numBlips: { value: 0 }
       },
       vertexShader: this.getVertexShader(),
       fragmentShader: this.getFragmentShader(),
@@ -83,8 +92,6 @@ class ClickableRadar {
     this.radarPlane = new THREE.Mesh(geometry, radarMaterial);
     this.scene.add(this.radarPlane);
     
-    this.setupBlips();
-    
     this.container.addEventListener('resize', this.onWindowResize.bind(this));
     this.container.addEventListener('click', this.onClick.bind(this));
     this.container.addEventListener('mousemove', this.onMouseMove.bind(this));
@@ -92,127 +99,110 @@ class ClickableRadar {
     
     this.animate();
   }
-  
-  setupBlips() {
-    const blip1 = {
-      id: 'blip1',
-      numId: 1,
-      color: 0xffffff,
-      size: 15,
-      data: { 
-        name: "Allied Scout", 
-        type: "Friendly", 
-        distance: "127 km",
-        speed: "680 km/h",
-        heading: "Northeast",
-        threat: "None"
-      }
-    };
+
+  updateBlips(users) {
+    console.log('Updating blips with users:', users);
     
-    const blip2 = {
-      id: 'blip2',
-      numId: 2,
-      color: 0xffffff,
-      size: 15,
-      data: { 
-        name: "Unknown Contact", 
-        type: "Unidentified", 
-        distance: "185 km",
-        speed: "320 km/h",
-        heading: "Southwest",
-        threat: "Unknown"
-      }
-    };
-    
-    const blip3 = {
-      id: 'blip3',
-      numId: 3,
-      color: 0xffffff,
-      size: 20,
-      data: { 
-        name: "Hostile Fighter", 
-        type: "Enemy", 
-        distance: "62 km",
-        speed: "1240 km/h",
-        heading: "Northwest",
-        threat: "High"
-      }
-    };
-    
-    [blip1, blip2, blip3].forEach(blipData => {
-      const blipGeometry = new THREE.CircleGeometry(blipData.size, 32);
+    // Remove existing blips
+    this.blips.forEach(blip => {
+      this.scene.remove(blip.group);
+    });
+    this.blips = [];
+
+    // Add new blips for each active user, excluding the current user
+    let blipCount = 0;
+    users.forEach((user, index) => {
+      // Skip if this is the current user's blip
+      if (user.id === page.props.auth.user.id) return;
+
+      const blipGeometry = new THREE.CircleGeometry(5, 32);
       const blipMaterial = new THREE.MeshBasicMaterial({ 
-        color: blipData.color,
+        color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : 0xffffff,
         transparent: true,
-        opacity: this.debugMode ? 0.3 : 0.0
+        opacity: this.debugMode ? 0.8 : 0.8
       });
       
-      blipMaterial.userData = { isHitArea: true };
+      const glowGeometry = new THREE.CircleGeometry(8, 32);
+      const glowMaterial = new THREE.MeshBasicMaterial({
+        color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : 0xffffff,
+        transparent: true,
+        opacity: this.debugMode ? 0.5 : 0.3
+      });
+      
+      const hitAreaGeometry = new THREE.CircleGeometry(15, 32);
+      const hitAreaMaterial = new THREE.MeshBasicMaterial({
+        color: 0xff0000,
+        transparent: true,
+        opacity: this.debugMode ? 0.3 : 0.0,
+        wireframe: this.debugMode
+      });
       
       const blipMesh = new THREE.Mesh(blipGeometry, blipMaterial);
-      blipMesh.userData = blipData.data;
-      blipMesh.name = blipData.id;
-      blipMesh.userData.numId = blipData.numId;
-      if (this.debugMode) blipMesh.material.userData.isHitArea = true;
+      const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+      const hitAreaMesh = new THREE.Mesh(hitAreaGeometry, hitAreaMaterial);
       
-      this.scene.add(blipMesh);
+      blipMesh.userData = {
+        name: user.name,
+        type: "Other User",
+        lastActive: user.last_active,
+        category: user.profile?.preferredRole || "Unknown",
+        numId: blipCount + 1
+      };
+      blipMesh.name = `blip${blipCount + 1}`;
+      blipMesh.userData.numId = blipCount + 1;
+      
+      // Group blip, glow and hit area together
+      const group = new THREE.Group();
+      group.add(hitAreaMesh);
+      group.add(glowMesh);
+      group.add(blipMesh);
+      
+      this.scene.add(group);
       
       this.blips.push({
-        mesh: blipMesh,
-        ...blipData
+        mesh: hitAreaMesh,
+        group: group,
+        id: `blip${blipCount + 1}`,
+        numId: blipCount + 1,
+        userId: user.id,
+        blipMesh: blipMesh,
+        glowMesh: glowMesh
       });
+      
+      blipCount++;
     });
+    
+    // Update the number of blips in the shader
+    this.radarPlane.material.uniforms.numBlips.value = blipCount;
   }
   
-  MOV(a, b, c, d, t) {
-    return new THREE.Vector2(
-      a * Math.cos(t) + b * Math.cos(0.1 * t),
-      c * Math.sin(t) + d * Math.cos(0.1 * t)
-    );
-  }
-  
-  getBlipShaderPosition(blipId, time) {
+  updateBlipPositions(time) {
     const center = { 
       x: this.containerWidth / 2, 
       y: this.containerHeight / 2 
     };
     
-    let t = 0;
-    let x = 0;
-    let y = 0;
-    let scale = 1.0;
+    const radius = 120; // Radius within which blips will move
     
-    if (blipId === 'blip1') {
-      t = 3.0 + 0.1 * time;
-      scale = 65.0;
-      x = 1.3 * Math.cos(t) + 1.0 * Math.cos(0.1 * t);
-      y = 1.0 * Math.sin(t) + 1.4 * Math.cos(0.1 * t);
-    } else if (blipId === 'blip2') {
-      t = -2.0 + Math.sin(0.1 * time) + 0.15 * time;
-      scale = 65.0;
-      x = 0.9 * Math.cos(t) - 1.1 * Math.cos(0.1 * t);
-      y = 1.7 * Math.sin(t) + 0.8 * Math.cos(0.1 * t);
-    } else if (blipId === 'blip3') {
-      t = Math.sin(0.1 * time + 7.0) + 0.2 * time;
-      scale = 25.0;
-      x = 1.54 * Math.cos(t) + 1.7 * Math.cos(0.1 * t);
-      y = 1.37 * Math.sin(t) + 1.8 * Math.cos(0.1 * t);
-    }
-    
-    return {
-      x: center.x + x * scale,
-      y: center.y + y * scale
-    };
-  }
-  
-  updateBlipPositions(time) {
-    this.blips.forEach(blip => {
-      const position = this.getBlipShaderPosition(blip.id, time);
+    this.blips.forEach((blip, index) => {
+      // Calculate position based on index and time, but slow down the movement by dividing time by 4
+      const angle = (index / this.blips.length) * Math.PI * 2 + time * 0.125; // Reduced from 0.5 to 0.125
+      const distance = radius * (0.5 + 0.5 * Math.sin(time * 0.075 + index)); // Reduced from 0.3 to 0.075
       
-      const x = position.x - this.containerWidth/2;
-      const y = position.y - this.containerHeight/2;
+      const x = center.x + Math.cos(angle) * distance - this.containerWidth/2;
+      const y = center.y + Math.sin(angle) * distance - this.containerHeight/2;
       
-      blip.mesh.position.set(x, y, 0);
+      blip.group.position.set(x, y, 0);
+      
+      // Update uniforms for blip positions
+      if (!this.radarPlane.material.uniforms[`blipPos${index + 1}`]) {
+        this.radarPlane.material.uniforms[`blipPos${index + 1}`] = { value: new THREE.Vector2() };
+      }
+      this.radarPlane.material.uniforms[`blipPos${index + 1}`].value.set(x + this.containerWidth/2, y + this.containerHeight/2);
+      
+      // Pulse effect (also slowed down)
+      const scale = 1 + 0.2 * Math.sin(time * 0.5 + index * Math.PI); // Reduced from 2 to 0.5
+      blip.group.scale.set(scale, scale, 1);
     });
   }
   
@@ -251,19 +241,45 @@ class ClickableRadar {
     
     if (intersects.length > 0) {
       const clickedBlip = intersects[0].object;
+      const blipData = this.blips.find(b => b.mesh === clickedBlip);
       
       if (this.selectedBlip === clickedBlip) {
         this.selectedBlip = null;
         this.radarPlane.material.uniforms.selectedBlipId.value = -1;
         this.hideBlipInfo();
+        
+        // Reset color of previously selected blip
+        blipData.blipMesh.material.color.setHex(0xffffff);
+        blipData.glowMesh.material.color.setHex(0xffffff);
       } else {
+        // Reset color of previously selected blip if exists
+        if (this.selectedBlip) {
+          const prevBlipData = this.blips.find(b => b.mesh === this.selectedBlip);
+          if (prevBlipData) {
+            prevBlipData.blipMesh.material.color.setHex(0xffffff);
+            prevBlipData.glowMesh.material.color.setHex(0xffffff);
+          }
+        }
+        
         this.selectedBlip = clickedBlip;
-        this.radarPlane.material.uniforms.selectedBlipId.value = clickedBlip.userData.numId;
-        this.showBlipInfo(clickedBlip.userData);
+        this.radarPlane.material.uniforms.selectedBlipId.value = blipData.numId;
+        this.showBlipInfo(blipData.blipMesh.userData);
+        
+        // Set color of newly selected blip to red
+        blipData.blipMesh.material.color.setHex(0xff0000);
+        blipData.glowMesh.material.color.setHex(0xff0000);
+        
         // Play bip sound when selecting a blip
         createBipSound();
       }
     } else {
+      if (this.selectedBlip) {
+        const prevBlipData = this.blips.find(b => b.mesh === this.selectedBlip);
+        if (prevBlipData) {
+          prevBlipData.blipMesh.material.color.setHex(0xffffff);
+          prevBlipData.glowMesh.material.color.setHex(0xffffff);
+        }
+      }
       this.selectedBlip = null;
       this.radarPlane.material.uniforms.selectedBlipId.value = -1;
       this.hideBlipInfo();
@@ -273,6 +289,7 @@ class ClickableRadar {
   onKeyDown(event) {
     if (event.key === 'd' || event.key === 'D') {
       this.debugMode = !this.debugMode;
+      console.log('Debug mode:', this.debugMode); // Debug log
       
       if (this.debugMode) {
         document.body.classList.add('debug-mode');
@@ -280,34 +297,29 @@ class ClickableRadar {
         document.body.classList.remove('debug-mode');
       }
       
-      this.blips.forEach(blip => {
-        blip.mesh.material.opacity = this.debugMode ? 0.3 : 0.0;
-      });
+      // Update all blips with new debug state
+      this.updateBlips(activeUsers.value);
     }
   }
   
   showBlipInfo(blipData) {
     this.blipName.textContent = blipData.name;
     
-    let detailsHTML = '';
-    for (const [key, value] of Object.entries(blipData)) {
-      if (key !== 'name') {
-        detailsHTML += `<strong>${key}:</strong> ${value}<br>`;
-      }
-    }
+    let detailsHTML = `
+      <strong>Type:</strong> ${blipData.type}<br>
+      <strong>Category:</strong> ${blipData.category}<br>
+      <strong>Last Active:</strong> ${new Date(blipData.lastActive).toLocaleTimeString()}
+    `;
     
     this.blipDetails.innerHTML = detailsHTML;
     this.infoPanel.style.display = 'block';
     
-    if (blipData.type === 'Enemy') {
-      this.infoPanel.style.borderColor = '#ff3b3b';
-      this.infoPanel.style.boxShadow = '0 0 10px rgba(255, 59, 59, 0.5)';
-    } else if (blipData.type === 'Friendly') {
+    if (blipData.type === 'You') {
       this.infoPanel.style.borderColor = '#35c2d3';
       this.infoPanel.style.boxShadow = '0 0 10px rgba(53, 194, 211, 0.5)';
     } else {
-      this.infoPanel.style.borderColor = '#ffcc00';
-      this.infoPanel.style.boxShadow = '0 0 10px rgba(255, 204, 0, 0.5)';
+      this.infoPanel.style.borderColor = '#ffffff';
+      this.infoPanel.style.boxShadow = '0 0 10px rgba(255, 255, 255, 0.5)';
     }
   }
   
@@ -348,6 +360,12 @@ class ClickableRadar {
       uniform float iTime;
       uniform vec2 iResolution;
       uniform int selectedBlipId;
+      uniform vec2 blipPos1;
+      uniform vec2 blipPos2;
+      uniform vec2 blipPos3;
+      uniform vec2 blipPos4;
+      uniform vec2 blipPos5;
+      uniform int numBlips;
       varying vec2 vUv;
       
       #define SMOOTH(r,R) (1.0-smoothstep(R-1.0,R+1.0, r))
@@ -360,9 +378,25 @@ class ClickableRadar {
       #define blue3 vec3(0.35,0.76,0.83)
       #define blue4 vec3(0.953,0.969,0.89)
       #define red   vec3(1.00,0.38,0.227)
-      #define bg    vec3(0.080, 0.080, 0.080) // #0a0a0a in normalized RGB
-      
-      #define MOV(a,b,c,d,t) (vec2(a*cos(t)+b*cos(0.1*(t)), c*sin(t)+d*cos(0.1*(t))))
+      #define bg    vec3(0.080, 0.080, 0.080)
+
+      float bip1(vec2 uv, vec2 center, int blipId) {
+        // If this blip is selected, return 0 as it will be drawn by bip2
+        if (selectedBlipId == blipId) return 0.0;
+        return SMOOTH(length(uv - center), 3.0);
+      }
+
+      float bip2(vec2 uv, vec2 center, int blipId) {
+        // Only for selected blips
+        if (selectedBlipId == blipId) {
+          float r = length(uv - center);
+          float R = 8.0 + mod(60.0 * iTime, 30.0);
+          return (0.5-0.5*cos(10.0*iTime)) * SMOOTH(r,5.0)
+              + SMOOTH(6.0,r)-SMOOTH(8.0,r)
+              + smoothstep(max(8.0,R-15.0),R,r)-SMOOTH(R,r);
+        }
+        return 0.0;
+      }
       
       float movingLine(vec2 uv, vec2 center, float radius)
       {
@@ -430,38 +464,6 @@ class ClickableRadar {
           else return 0.0;
       }
       
-      float dots(vec2 uv, vec2 center, float radius)
-      {
-          vec2 d = uv - center;
-          float r = sqrt( dot( d, d ) );
-          if( r <= 2.5 )
-              return 1.0;
-          if( ( r<= radius) && ( (abs(d.y+0.5)<=1.0) && ( mod(d.x+1.0, 50.0) < 2.0 ) ) )
-              return 1.0;
-          else if ( (abs(d.y+0.5)<=1.0) && ( r >= 50.0 ) && ( r < 115.0 ) )
-              return 0.5;
-          else
-              return 0.0;
-      }
-      
-      float bip1(vec2 uv, vec2 center, int blipId)
-      {
-          if (selectedBlipId == blipId) return 0.0;
-          return SMOOTH(length(uv - center), 3.0);
-      }
-      
-      float bip2(vec2 uv, vec2 center, int blipId)
-      {
-          if (selectedBlipId == blipId) {
-              float r = length(uv - center);
-              float R = 8.0+mod(60.0*iTime, 30.0);
-              return (0.5-0.5*cos(10.0*iTime)) * SMOOTH(r,5.0)
-                  + SMOOTH(6.0,r)-SMOOTH(8.0,r)
-                  + smoothstep(max(8.0,R-15.0),R,r)-SMOOTH(R,r);
-          }
-          return 0.0;
-      }
-      
       void main() {
           vec2 uv = vUv * iResolution;
           vec3 finalColor = bg;
@@ -479,22 +481,32 @@ class ClickableRadar {
           finalColor += movingLine(uv, c, radarSize) * blue3;
           finalColor += circle(uv, c, 8.0, 1.0) * blue3;
           finalColor += 0.7 * circle2(uv, c, 135.0, 1.0, 0.5+0.2*cos(iTime)) * blue3;
-          
-          if (length(uv-c) < radarSize) {
-              vec2 p1 = 65.0*MOV(1.3,1.0,1.0,1.4,3.0+0.1*iTime);
-              vec3 blip1Color = (selectedBlipId == 1) ? red : vec3(1,1,1);
-              finalColor += bip1(uv, c+p1, 1) * blip1Color;
-              finalColor += bip2(uv, c+p1, 1) * red;
-              
-              vec2 p2 = 65.0*MOV(0.9,-1.1,1.7,0.8,-2.0+sin(0.1*iTime)+0.15*iTime);
-              vec3 blip2Color = (selectedBlipId == 2) ? red : vec3(1,1,1);
-              finalColor += bip1(uv, c+p2, 2) * blip2Color;
-              finalColor += bip2(uv, c+p2, 2) * red;
-              
-              vec2 p3 = 25.0*MOV(1.54,1.7,1.37,1.8,sin(0.1*iTime+7.0)+0.2*iTime);
-              vec3 blip3Color = (selectedBlipId == 3) ? red : vec3(1,1,1);
-              finalColor += bip1(uv, c+p3, 3) * blip3Color;
-              finalColor += bip2(uv, c+p3, 3) * red;
+
+          // Add blips with selection effects
+          if (numBlips >= 1) {
+            vec3 blipColor = (selectedBlipId == 1) ? red : vec3(1.0);
+            finalColor += bip1(uv, blipPos1, 1) * blipColor;
+            finalColor += bip2(uv, blipPos1, 1) * red;
+          }
+          if (numBlips >= 2) {
+            vec3 blipColor = (selectedBlipId == 2) ? red : vec3(1.0);
+            finalColor += bip1(uv, blipPos2, 2) * blipColor;
+            finalColor += bip2(uv, blipPos2, 2) * red;
+          }
+          if (numBlips >= 3) {
+            vec3 blipColor = (selectedBlipId == 3) ? red : vec3(1.0);
+            finalColor += bip1(uv, blipPos3, 3) * blipColor;
+            finalColor += bip2(uv, blipPos3, 3) * red;
+          }
+          if (numBlips >= 4) {
+            vec3 blipColor = (selectedBlipId == 4) ? red : vec3(1.0);
+            finalColor += bip1(uv, blipPos4, 4) * blipColor;
+            finalColor += bip2(uv, blipPos4, 4) * red;
+          }
+          if (numBlips >= 5) {
+            vec3 blipColor = (selectedBlipId == 5) ? red : vec3(1.0);
+            finalColor += bip1(uv, blipPos5, 5) * blipColor;
+            finalColor += bip2(uv, blipPos5, 5) * red;
           }
           
           gl_FragColor = vec4(finalColor, 1.0);
@@ -527,12 +539,37 @@ class ClickableRadar {
 onMounted(() => {
   if (radarContainer.value) {
     radar = new ClickableRadar(radarContainer.value);
+    
+   // console.log('Connecting to Echo presence channel...');
+    
+    // Subscribe to presence channel
+    Echo.join(`radar`)
+      .here((users) => {
+     //   console.log('Initial users in channel:', users);
+        activeUsers.value = users;
+        radar.updateBlips(users);
+      })
+      .joining((user) => {
+    //    console.log('User joining:', user);
+        activeUsers.value.push(user);
+        radar.updateBlips(activeUsers.value);
+      })
+      .leaving((user) => {
+     //   console.log('User leaving:', user);
+        activeUsers.value = activeUsers.value.filter(u => u.id !== user.id);
+        radar.updateBlips(activeUsers.value);
+      })
+      .error((error) => {
+        console.error('Echo connection error:', error);
+      });
   }
 });
 
 onBeforeUnmount(() => {
   if (radar) {
+    console.log('Cleaning up radar and leaving Echo channel');
     radar.destroy();
+    Echo.leave('presence-online-users');
   }
 });
 </script>

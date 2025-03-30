@@ -25,7 +25,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-
+        // Add CSRF token to meta tags for broadcasting
+        if (request()->hasSession()) {
+            $token = request()->session()->token();
+            view()->share('csrf_token', $token);
+        }
 
         if (app()->environment('local')) {
             URL::forceScheme('https');

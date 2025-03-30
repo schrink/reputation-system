@@ -18,6 +18,7 @@ use App\Models\SocialAccount;
 use CodeZero\StageFront\Middleware\RedirectIfStageFrontIsEnabled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -34,7 +35,6 @@ use App\Http\Controllers\RepScore\LeaderboardController;
 use App\Http\Controllers\RepScore\ProfileController;
 use App\Http\Controllers\RepScore\RoleController;
 use Laravel\Socialite\Facades\Socialite;
-
 
 Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/', [HomeController::class, 'landing'])->name('rep.index')
@@ -91,11 +91,8 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');
 
     Route::middleware('auth')->get('/wallet-sign', [WalletAddController::class, 'sign'])->name('wallet.sign');
-
-    // Public route, accessible to all users
-
-
 });
+
 Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabled::class])->group(function () {
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg'])->withoutMiddleware([RedirectIfStageFrontIsEnabled::class]);
 
@@ -134,7 +131,6 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
 Route::get('/terms-of-service', [HomeController::class, 'developersTerms']);
 Route::get('/privacy-policy', [HomeController::class, 'developersPrivacyPolicy']);
 
-
 Route::post('/faucet', [FaucetController::class, 'requestTokens'])->name('faucet.submit')->middleware('throttle:10,1');
 Route::post('/delegate', [FaucetController::class, 'delegate'])->name('delegate.submit')->middleware('throttle:3,1');
 
@@ -161,13 +157,11 @@ Route::get('/spo/{spo}/extended', [SpoController::class, 'extended'])->name('spo
 Route::get('/documentation/{slug?}', [DocumentationController::class, 'show'])->name('docs.show');
 Route::get('/tools', [ToolsController::class, 'show'])->name('tools.show');
 
-
 // download
 
 // Files:
 // - prime-public-testnet-tools-v4-beta-0.tar.gz
 Route::get('/download/{filename}', [DownloadController::class, 'download'])->name('download.image');
-
 
 Route::domain(env('APPS_DOMAIN'))->middleware(['auth', 'web'])->group(function () {
     Route::get('/', [AppStoreController::class, 'apps'])->name('appstore.apps');
@@ -177,18 +171,12 @@ Route::domain(env('APPS_DOMAIN'))->middleware(['auth', 'web'])->group(function (
     Route::get('/coming-soon', [AppStoreController::class, 'comingSoon'])->name('appstore.comingSoon');
 });
 
-
 Route::post('/login/wallet', [WalletLoginController::class, 'login']);
 
 Route::get('/', function () {
     // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
     return Inertia::render('Welcome');
 })->name('home');
-
-
-//Route::get('auth/telegram', function () {
-//    return Socialite::driver('telegram')->redirect();
-//});
 
 Route::get('auth/telegram', function () {
     return Socialite::driver('telegram')->stateless()->redirect();
