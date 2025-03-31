@@ -48,6 +48,7 @@ class ClickableRadar {
     this.containerWidth = container.clientWidth - 10;
     this.containerHeight = container.clientHeight - 10;
     this.selectedBlip = null;
+    this.MAX_BLIPS = 15; // New constant for maximum blips
     
     this.infoPanel = document.getElementById('info-panel');
     this.blipName = document.getElementById('blip-name');
@@ -109,12 +110,30 @@ class ClickableRadar {
     });
     this.blips = [];
 
-    // Add new blips for each active user, excluding the current user
-    let blipCount = 0;
-    users.forEach((user, index) => {
-      // Skip if this is the current user's blip
-      if (user.id === page.props.auth.user.id) return;
+    // Filter and sort users
+    const currentUserId = page.props.auth.user.id;
+    let filteredUsers = users.filter(user => user.id !== currentUserId);
+    
+    // Separate allies and non-allies
+    const allies = filteredUsers.filter(user => {
+      const followingsIds = user.followingsIds || [];
+      return followingsIds.includes(currentUserId);
+    });
+    
+    const nonAllies = filteredUsers.filter(user => {
+      const followingsIds = user.followingsIds || [];
+      return !followingsIds.includes(currentUserId);
+    });
+    
+    // Sort non-allies by total score
+    nonAllies.sort((a, b) => b.totalScore - a.totalScore);
+    
+    // Combine arrays: allies first, then top scoring non-allies
+    filteredUsers = [...allies, ...nonAllies].slice(0, this.MAX_BLIPS);
 
+    // Add new blips for filtered users
+    let blipCount = 0;
+    filteredUsers.forEach((user) => {
       // Convert hex color to RGB
       const color = user.categoryColor;
       const r = parseInt(color.slice(1, 3), 16) / 255;
@@ -334,7 +353,7 @@ class ClickableRadar {
     this.blipName.style.color = blipData.categoryColor;
     
     let detailsHTML = `
-      <strong>Verification:</strong> ${blipData.isAlly ? 'Friendly Vessel' : 'Unknown'}<br>
+      <strong>Verification:</strong> ${blipData.isAlly ? 'Ally Vessel' : 'Unknown'}<br>
       <strong>Category:</strong> ${blipData.category}<br>
       <strong>Total Score:</strong> ${Math.round(blipData.totalScore * 10) / 10}
     `;
@@ -380,15 +399,26 @@ class ClickableRadar {
   }
   
   getFragmentShader() {
+    // Generate uniform declarations for all possible blip positions
+    let uniformDeclarations = '';
+    let blipLogic = '';
+    
+    for (let i = 1; i <= this.MAX_BLIPS; i++) {
+      uniformDeclarations += `uniform vec2 blipPos${i};\n`;
+      blipLogic += `
+          if (numBlips >= ${i}) {
+            vec3 blipColor = (selectedBlipId == ${i}) ? red : vec3(1.0);
+            finalColor += bip1(uv, blipPos${i}, ${i}) * blipColor;
+            finalColor += bip2(uv, blipPos${i}, ${i}) * red;
+          }
+      `;
+    }
+
     return `
       uniform float iTime;
       uniform vec2 iResolution;
       uniform int selectedBlipId;
-      uniform vec2 blipPos1;
-      uniform vec2 blipPos2;
-      uniform vec2 blipPos3;
-      uniform vec2 blipPos4;
-      uniform vec2 blipPos5;
+      ${uniformDeclarations}
       uniform int numBlips;
       varying vec2 vUv;
       
@@ -405,13 +435,11 @@ class ClickableRadar {
       #define bg    vec3(0.080, 0.080, 0.080)
 
       float bip1(vec2 uv, vec2 center, int blipId) {
-        // If this blip is selected, return 0 as it will be drawn by bip2
         if (selectedBlipId == blipId) return 0.0;
         return SMOOTH(length(uv - center), 3.0);
       }
 
       float bip2(vec2 uv, vec2 center, int blipId) {
-        // Only for selected blips
         if (selectedBlipId == blipId) {
           float r = length(uv - center);
           float R = 8.0 + mod(60.0 * iTime, 30.0);
@@ -506,32 +534,7 @@ class ClickableRadar {
           finalColor += circle(uv, c, 8.0, 1.0) * blue3;
           finalColor += 0.7 * circle2(uv, c, 135.0, 1.0, 0.5+0.2*cos(iTime)) * blue3;
 
-          // Add blips with selection effects
-          if (numBlips >= 1) {
-            vec3 blipColor = (selectedBlipId == 1) ? red : vec3(1.0);
-            finalColor += bip1(uv, blipPos1, 1) * blipColor;
-            finalColor += bip2(uv, blipPos1, 1) * red;
-          }
-          if (numBlips >= 2) {
-            vec3 blipColor = (selectedBlipId == 2) ? red : vec3(1.0);
-            finalColor += bip1(uv, blipPos2, 2) * blipColor;
-            finalColor += bip2(uv, blipPos2, 2) * red;
-          }
-          if (numBlips >= 3) {
-            vec3 blipColor = (selectedBlipId == 3) ? red : vec3(1.0);
-            finalColor += bip1(uv, blipPos3, 3) * blipColor;
-            finalColor += bip2(uv, blipPos3, 3) * red;
-          }
-          if (numBlips >= 4) {
-            vec3 blipColor = (selectedBlipId == 4) ? red : vec3(1.0);
-            finalColor += bip1(uv, blipPos4, 4) * blipColor;
-            finalColor += bip2(uv, blipPos4, 4) * red;
-          }
-          if (numBlips >= 5) {
-            vec3 blipColor = (selectedBlipId == 5) ? red : vec3(1.0);
-            finalColor += bip1(uv, blipPos5, 5) * blipColor;
-            finalColor += bip2(uv, blipPos5, 5) * red;
-          }
+          ${blipLogic}
           
           gl_FragColor = vec4(finalColor, 1.0);
       }
