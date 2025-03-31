@@ -8,7 +8,15 @@ const isPowered = ref(true);
 const isRecording = ref(false);
 
 // Stardate
-const stardate = ref(4729.6);
+const calculateStardate = () => {
+  const now = new Date();
+  const epochHours = Math.floor(now.getTime() / (1000 * 60 * 60)); // Total hours since epoch
+  const epochNumber = Math.floor(epochHours / (24 * 5)); // New epoch every 5 days
+  const hoursInEpoch = epochHours % (24 * 5); // Hours within current epoch (0-119)
+  return `8.${epochNumber}.${Math.floor(hoursInEpoch)}`;
+};
+
+const stardate = ref(calculateStardate());
 let stardateInterval;
 
 // Alert status
@@ -64,7 +72,7 @@ const addLogEntry = () => {
     
     setTimeout(() => {
       logEntries.value.push({
-        timestamp: `STARDATE ${stardate.value.toFixed(1)}`,
+        timestamp: `STARDATE ${stardate.value}`,
         location: logLocation.value || 'CURRENT POSITION',
         content: newLogEntry.value.trim(),
         priority: logPriority.value
@@ -84,8 +92,8 @@ const addLogEntry = () => {
 // Smooth update functions
 const updateStardate = () => {
   stardateInterval = setInterval(() => {
-    stardate.value += 0.1;
-  }, 30000);
+    stardate.value = calculateStardate();
+  }, 3600000); // Update every hour (3600000 ms)
 };
 
 const updateStatus = () => {
@@ -166,7 +174,7 @@ onUnmounted(() => {
         <div class="widget-header">
           <div class="title-section">
             <h2 class="widget-title">MISSION COMMAND</h2>
-            <div class="stardate">STARDATE <span class="glow-text">{{ stardate.toFixed(1) }}</span></div>
+            <div class="stardate">STARDATE <span class="glow-text">{{ stardate }}</span></div>
           </div>
           <div class="status-indicator" :class="alertStatus.toLowerCase()">
             {{ alertStatus }}
@@ -508,7 +516,7 @@ onUnmounted(() => {
 
 /* Log entries */
 .log-entries {
-  height: 200px;
+  height: 288px;
   overflow-y: auto;
   padding-right: 5px;
   scrollbar-width: thin;
@@ -812,7 +820,7 @@ onUnmounted(() => {
 
 /* CRT flicker effect */
 @keyframes flicker {
-  0% { opacity: 0.97; }
+  0% { opacity: 0.60; }
   5% { opacity: 0.95; }
   10% { opacity: 0.97; }
   15% { opacity: 0.95; }

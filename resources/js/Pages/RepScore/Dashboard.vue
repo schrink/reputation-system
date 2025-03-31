@@ -104,6 +104,7 @@ import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.v
 import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
 import CaptainsLog from '@/Components/RepScore/Widgets/CaptainsLog.vue';
 import RadarWidget from '@/Components/RepScore/Widgets/RadarWidget.vue';
+import IntergalacticFeed from '@/Components/RepScore/Widgets/IntergalacticFeed.vue';
 
 provide('backgroundImage', backgroundImage);
 
@@ -165,11 +166,10 @@ onMounted(() => {
                 :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
                 <CaptainsLog />
             </div>
-            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border-[#353535] border rounded-sm mx-4 md:mx-4 lg:mx-0"
+            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-sm mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4"
                 :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
-                <div class="p-4 sm:p-6">
-                    <RadarWidget />
-                </div>
+                <RadarWidget />
+                <IntergalacticFeed />
             </div>
         </div>
 

@@ -1,8 +1,31 @@
 <template>
-  <div class="radar-container" ref="radarContainer">
-    <div id="info-panel">
-      <h3 id="blip-name">User Info</h3>
-      <div id="blip-details">Click on a blip for more information</div>
+  <div class="radar-widget">
+    <!-- Hardware frame with bolts and metallic texture -->
+    <div class="hardware-frame">
+      <div class="bolt top-left"></div>
+      <div class="bolt top-right"></div>
+      <div class="bolt bottom-left"></div>
+      <div class="bolt bottom-right"></div>
+      
+      <!-- Status lights -->
+      <div class="status-lights">
+        <div class="status-light blink-slow"></div>
+        <div class="status-light blink-medium"></div>
+        <div class="status-light blink-fast"></div>
+      </div>
+      
+      <!-- Screen bezel with power indicator -->
+      <div class="screen-bezel">
+        <div class="power-indicator active"></div>
+        <div class="model-number">RADAR-1701-D</div>
+      </div>
+      
+      <div class="radar-container" ref="radarContainer">
+        <div id="info-panel">
+          <h3 id="blip-name">User Info</h3>
+          <div id="blip-details">Click on a blip for more information</div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -602,9 +625,143 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.radar-container {
-  width: 350px;
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap');
+
+.radar-widget {
+  width: 100%;
   height: 350px;
+  margin: 0 auto;
+  font-family: 'Arial', sans-serif;
+}
+
+.hardware-frame {
+  background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(230, 57, 70, 0.2);
+  position: relative;
+  border: 1px solid #333;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bolts in corners */
+.bolt {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at center, #666, #444);
+  border-radius: 50%;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.8);
+  z-index: 10;
+}
+
+.bolt::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 1px;
+  background-color: #222;
+  box-shadow: 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.top-left {
+  top: 6px;
+  left: 6px;
+}
+
+.top-right {
+  top: 6px;
+  right: 6px;
+}
+
+.bottom-left {
+  bottom: 6px;
+  left: 6px;
+}
+
+.bottom-right {
+  bottom: 6px;
+  right: 6px;
+}
+
+/* Status lights */
+.status-lights {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.status-light {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #333;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.status-light.blink-slow {
+  background-color: #2a9d8f;
+  box-shadow: 0 0 8px #2a9d8f;
+  animation: blink 3s infinite;
+}
+
+.status-light.blink-medium {
+  background-color: #f4a261;
+  box-shadow: 0 0 8px #f4a261;
+  animation: blink 1.5s infinite;
+}
+
+.status-light.blink-fast {
+  background-color: #e63946;
+  box-shadow: 0 0 8px #e63946;
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.screen-bezel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px 5px;
+  border-bottom: 2px solid #333;
+  margin-bottom: 8px;
+}
+
+.power-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #333;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s;
+}
+
+.power-indicator.active {
+  background-color: #e63946;
+  box-shadow: 0 0 8px #e63946;
+}
+
+.model-number {
+  font-size: 10px;
+  color: #666;
+  font-family: 'Orbitron', monospace;
+}
+
+.radar-container {
+  width: 100%;
+  flex: 1;
   position: relative;
   background-color: #0a0a0a;
   overflow: hidden;

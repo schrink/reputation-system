@@ -75,6 +75,7 @@
         "http-browserify": "^1.7.0",
         "https-browserify": "^1.0.0",
         "leaflet": "^1.9.4",
+        "lucide-vue-next": "^0.485.0",
         "momentum-modal": "^0.2.2",
         "notyf": "^3.10.0",
         "poseidon-lite": "^0.3.0",
