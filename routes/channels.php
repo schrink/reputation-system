@@ -11,6 +11,8 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 
 Broadcast::channel('radar', function (User $user) {
     $category = ReputationScoreCategory::where('id', $user->profile['preferredRole'])->first();
+    $followers = $user->followers;
+   
     return [
         'id' => $user->id, 
         'name' => $user->name, 
@@ -18,6 +20,6 @@ Broadcast::channel('radar', function (User $user) {
         'categoryColor' => $category->color,
         'scores' => $user->getReputationScores(),
         'totalScore' => array_sum($user->getReputationScores()) / count($user->getReputationScores()),
-        'followingsIds' => $user->followings()->pluck('id')->toArray()
+        'followingsIds' => $followers->pluck('id')->toArray()
     ];
 });

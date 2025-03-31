@@ -115,16 +115,39 @@ class ClickableRadar {
       // Skip if this is the current user's blip
       if (user.id === page.props.auth.user.id) return;
 
+      // Convert hex color to RGB
+      const color = user.categoryColor;
+      const r = parseInt(color.slice(1, 3), 16) / 255;
+      const g = parseInt(color.slice(3, 5), 16) / 255;
+      const b = parseInt(color.slice(5, 7), 16) / 255;
+      
+      // Check if current user follows this user
+      const followingsIds = user.followingsIds || [];
+      const isAlly = followingsIds.includes(page.props.auth.user.id);
+      
+      // Set color based on ally status
+      let finalColor;
+      if (isAlly) {
+        const lightness = 1;
+        finalColor = new THREE.Color(
+          Math.min(r * lightness, 1),
+          Math.min(g * lightness, 1),
+          Math.min(b * lightness, 1)
+        );
+      } else {
+        finalColor = new THREE.Color(1, 1, 1); // White color for non-allies
+      }
+
       const blipGeometry = new THREE.CircleGeometry(5, 32);
       const blipMaterial = new THREE.MeshBasicMaterial({ 
-        color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : 0xffffff,
+        color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : finalColor,
         transparent: true,
         opacity: this.debugMode ? 0.8 : 0.8
       });
       
       const glowGeometry = new THREE.CircleGeometry(8, 32);
       const glowMaterial = new THREE.MeshBasicMaterial({
-        color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : 0xffffff,
+        color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : finalColor,
         transparent: true,
         opacity: this.debugMode ? 0.5 : 0.3
       });
@@ -145,8 +168,11 @@ class ClickableRadar {
         name: user.name,
         type: "Other User",
         lastActive: user.last_active,
-        category: user.profile?.preferredRole || "Unknown",
-        numId: blipCount + 1
+        category: user.category,
+        categoryColor: user.categoryColor,
+        totalScore: user.totalScore,
+        numId: blipCount + 1,
+        isAlly: isAlly
       };
       blipMesh.name = `blip${blipCount + 1}`;
       blipMesh.userData.numId = blipCount + 1;
@@ -166,7 +192,8 @@ class ClickableRadar {
         numId: blipCount + 1,
         userId: user.id,
         blipMesh: blipMesh,
-        glowMesh: glowMesh
+        glowMesh: glowMesh,
+        color: finalColor.clone() // Important: clone the color
       });
       
       blipCount++;
@@ -248,16 +275,16 @@ class ClickableRadar {
         this.radarPlane.material.uniforms.selectedBlipId.value = -1;
         this.hideBlipInfo();
         
-        // Reset color of previously selected blip
-        blipData.blipMesh.material.color.setHex(0xffffff);
-        blipData.glowMesh.material.color.setHex(0xffffff);
+        // Reset color of previously selected blip to its original color
+        blipData.blipMesh.material.color.copy(blipData.color);
+        blipData.glowMesh.material.color.copy(blipData.color);
       } else {
         // Reset color of previously selected blip if exists
         if (this.selectedBlip) {
           const prevBlipData = this.blips.find(b => b.mesh === this.selectedBlip);
           if (prevBlipData) {
-            prevBlipData.blipMesh.material.color.setHex(0xffffff);
-            prevBlipData.glowMesh.material.color.setHex(0xffffff);
+            prevBlipData.blipMesh.material.color.copy(prevBlipData.color);
+            prevBlipData.glowMesh.material.color.copy(prevBlipData.color);
           }
         }
         
@@ -276,8 +303,8 @@ class ClickableRadar {
       if (this.selectedBlip) {
         const prevBlipData = this.blips.find(b => b.mesh === this.selectedBlip);
         if (prevBlipData) {
-          prevBlipData.blipMesh.material.color.setHex(0xffffff);
-          prevBlipData.glowMesh.material.color.setHex(0xffffff);
+          prevBlipData.blipMesh.material.color.copy(prevBlipData.color);
+          prevBlipData.glowMesh.material.color.copy(prevBlipData.color);
         }
       }
       this.selectedBlip = null;
@@ -304,23 +331,20 @@ class ClickableRadar {
   
   showBlipInfo(blipData) {
     this.blipName.textContent = blipData.name;
+    this.blipName.style.color = blipData.categoryColor;
     
     let detailsHTML = `
-      <strong>Type:</strong> ${blipData.type}<br>
+      <strong>Verification:</strong> ${blipData.isAlly ? 'Friendly Vessel' : 'Unknown'}<br>
       <strong>Category:</strong> ${blipData.category}<br>
-      <strong>Last Active:</strong> ${new Date(blipData.lastActive).toLocaleTimeString()}
+      <strong>Total Score:</strong> ${Math.round(blipData.totalScore * 10) / 10}
     `;
     
     this.blipDetails.innerHTML = detailsHTML;
     this.infoPanel.style.display = 'block';
     
-    if (blipData.type === 'You') {
-      this.infoPanel.style.borderColor = '#35c2d3';
-      this.infoPanel.style.boxShadow = '0 0 10px rgba(53, 194, 211, 0.5)';
-    } else {
-      this.infoPanel.style.borderColor = '#ffffff';
-      this.infoPanel.style.boxShadow = '0 0 10px rgba(255, 255, 255, 0.5)';
-    }
+    // Set border color based on category color
+    this.infoPanel.style.borderColor = blipData.categoryColor;
+    this.infoPanel.style.boxShadow = `0 0 10px ${blipData.categoryColor}80`; // 80 adds 50% transparency
   }
   
   hideBlipInfo() {
