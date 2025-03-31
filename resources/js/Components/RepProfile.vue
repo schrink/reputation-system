@@ -548,7 +548,7 @@ onMounted(()=>{
                     <div v-if="profileData.quests.data.length > 0" class="grid grid-cols-12 gap-y-4 ">
                         <img 
                             v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index" 
-                            :src="quest.badge?.image_urls['small']" alt=""
+                            :src="quest.badge?.image_urls['medium']" alt=""
                             class="inline-block col-span-6 min-[400px]:col-span-4 sm:col-span-3 md:col-span-2 lg:col-span-4 xl:col-span-3 mx-auto w-[100px] h-[100px] lg:w-[66px] lg:h-[66px] border border-[#1B1B1B] rounded-full bg-black flex justify-center items-center"
                             :style="{boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`}"
                         />
