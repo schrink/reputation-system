@@ -45,7 +45,7 @@ export default defineComponent({
             left: 'center',
             itemWidth: 14,
             itemHeight: 14,
-            itemGap: 6,
+            itemGap: 30,
             formatter: (name) => {
                 const dataItem = props.data.find(item => item.name === name)
                 const value = dataItem.value
@@ -60,7 +60,6 @@ export default defineComponent({
                         fontSize: 12,
                         lineHeight: 20,
                     },
-                    // TODO - update this for to display the points
                     value: {
                         color: '#ffffff',
                         fontSize: 12,
@@ -80,7 +79,7 @@ export default defineComponent({
                 {
                     type: 'pie',
                     radius: ['45%', '60%'],
-                    // center: ['50%', '45%'],
+                    // center: ['50%', '45%'],  
                     avoidLabelOverlap: true,
 
                     itemStyle: {
@@ -110,12 +109,13 @@ export default defineComponent({
                 {
                     type: 'text',
                     left: 'center',
-                    top: '55%',
+                    top: '57%',
                     style: {
-                        text: 'REPUTATION SCORE',
+                        text: 'REPUTATION\nSCORE',
                         textAlign: 'center',
                         fill: '#fff',
-                        fontSize: 8,
+                        fontSize: 10,
+                        lineHeight:12,
                         fontWeight: 'normal',
                     },
                     z: 100,
