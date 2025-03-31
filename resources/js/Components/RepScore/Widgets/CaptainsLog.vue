@@ -165,7 +165,7 @@ onUnmounted(() => {
         <!-- Widget header -->
         <div class="widget-header">
           <div class="title-section">
-            <h2 class="widget-title">CAPTAIN'S LOG</h2>
+            <h2 class="widget-title">MISSION COMMAND</h2>
             <div class="stardate">STARDATE <span class="glow-text">{{ stardate.toFixed(1) }}</span></div>
           </div>
           <div class="status-indicator" :class="alertStatus.toLowerCase()">
@@ -623,11 +623,35 @@ onUnmounted(() => {
 .status-bar-fill.shields {
   background-color: #e63946;
   box-shadow: 0 0 8px #e63946;
+  animation: shieldGlow 2s infinite;
 }
 
 .status-bar-fill.power {
-  background-color: #f4a261;
-  box-shadow: 0 0 8px #f4a261;
+  background-color: rgb(245, 132, 31);
+  box-shadow: 0 0 8px rgb(245, 132, 31);
+  animation: powerGlow 2s infinite;
+}
+
+@keyframes shieldGlow {
+  0%, 100% { 
+    box-shadow: 0 0 8px #e63946;
+    filter: brightness(1);
+  }
+  50% { 
+    box-shadow: 0 0 15px #e63946;
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes powerGlow {
+  0%, 100% { 
+    box-shadow: 0 0 8px rgb(245, 132, 31);
+    filter: brightness(1);
+  }
+  50% { 
+    box-shadow: 0 0 15px rgb(245, 132, 31);
+    filter: brightness(1.2);
+  }
 }
 
 .status-value {
