@@ -9,6 +9,7 @@ use App\RepScore\Verification\Handlers\ReferralVerificationHandler;
 use App\RepScore\Verification\Handlers\StreakVerificationHandler;
 use App\RepScore\Verification\Handlers\TelegramGroupVerificationHandler;
 use App\RepScore\Verification\Handlers\TxNumNexusVerificationHandler;
+use App\RepScore\Verification\Handlers\PrimeDelegationCheckHandler;
 use InvalidArgumentException;
 
 class ActionVerificationHandlerFactory
@@ -28,6 +29,7 @@ class ActionVerificationHandlerFactory
             'TxNumNexusVerification'     => TxNumNexusVerificationHandler::class,
             'PoolPerformanceVerification' => PoolPerformanceVerificationHandler::class,
             'PoolTotalBlocksVerification' => PoolPerformanceVerificationHandler::class,
+            'PrimeDelegationCheck'        => PrimeDelegationCheckHandler::class,
             // Add additional mappings as needed.
         ];
 
