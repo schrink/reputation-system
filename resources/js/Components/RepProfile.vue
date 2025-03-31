@@ -545,13 +545,13 @@ onMounted(()=>{
                         </Link>
                     </div>
                     <!-- if there are some achievements -->
-                    <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 items-center">
-                        <div v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index"
-                            class="w-[66px] h-[66px] border border-[#1B1B1B] rounded-full bg-black ml-[-8px] flex justify-center items-center"
+                    <div v-if="profileData.quests.data.length > 0" class="grid grid-cols-12 gap-y-4 ">
+                        <img 
+                            v-for="(quest, index) in profileData.quests.data.slice(0, 15)" :key="index" 
+                            :src="quest.badge?.image_urls['small']" alt=""
+                            class="inline-block col-span-6 min-[400px]:col-span-4 sm:col-span-3 md:col-span-2 lg:col-span-4 xl:col-span-3 mx-auto w-[100px] h-[100px] lg:w-[66px] lg:h-[66px] border border-[#1B1B1B] rounded-full bg-black flex justify-center items-center"
                             :style="{boxShadow: `0 -5px 30px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.7)`}"
-                        >
-                            <img :src="quest.badge?.image_urls['small']" alt=""/>
-                        </div>
+                        />
                     </div>
                     <!-- if there are no achievements have been made -->
                     <div v-else class="text-center flex flex-col justify-center h-full">
