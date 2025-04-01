@@ -9,7 +9,7 @@ const props = defineProps({
         <div class="flex justify-between sm:justify-center md:justify-start space-x-1 items-center">
             <!-- Social Accounts -->
             <div>
-                <div v-if="user.social_accounts.length > 0">
+                <div v-if="user.social_accounts.length > 0" class="flex items-center">
                     <div v-for="(account, key) in user.social_accounts" :key="key" class="mr-2">
                         <img
                         :src="`/social-networks/${account.provider}.svg`"
