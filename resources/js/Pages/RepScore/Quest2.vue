@@ -1,546 +1,575 @@
-<script setup>
-import {Head, Link, usePage, router} from '@inertiajs/vue3';
-import RepScoreLayoutFullMenu from '@/Layouts/RepScoreLayoutFullMenu.vue';
-import {ref, computed, watch, onMounted, onBeforeUnmount, nextTick} from 'vue';
-import Avatar from "@/Components/RepScore/Avatar.vue";
-import CollapsibleFilterSection from "@/Components/RepScore/CollapsibleFilterSection.vue";
-import Slider from '@vueform/slider'
-import '@vueform/slider/themes/default.css'
-import QuestCard from "@/Components/RepScore/QuestCard.vue";
-import Isotope from 'isotope-layout';
+    <script setup>
+    import {Head, Link, usePage, router} from '@inertiajs/vue3';
+    import RepScoreLayoutFullMenu from '@/Layouts/RepScoreLayoutFullMenu.vue';
+    import {ref, computed, watch, onMounted, onBeforeUnmount, nextTick} from 'vue';
+    import Avatar from "@/Components/RepScore/Avatar.vue";
+    import CollapsibleFilterSection from "@/Components/RepScore/CollapsibleFilterSection.vue";
+    import Slider from '@vueform/slider'
+    import '@vueform/slider/themes/default.css'
+    import QuestCard from "@/Components/RepScore/QuestCard.vue";
+    import { TransitionGroup } from 'vue';
 
-const props = defineProps({
-    quests: Object,
-    filters: Object,
-    filterOptions: Object,
-});
-
-// Isotope grid reference
-const gridRef = ref(null);
-const isotopeInstance = ref(null);
-const questGridElement = ref(null);
-const isotopeInitialized = ref(false);
-
-// Initialize Isotope after DOM is loaded
-onMounted(() => {
-    // Use a short delay to ensure DOM is fully rendered
-    setTimeout(() => {
-        initIsotope();
-        
-        // Set animation delay for each card
-        setCardAnimationDelays();
-    }, 100);
-});
-
-// Set custom animation delays for each card
-const setCardAnimationDelays = () => {
-    if (!questGridElement.value) return;
-    
-    const cards = questGridElement.value.querySelectorAll('.quest-card-wrapper');
-    cards.forEach((card, index) => {
-        card.style.setProperty('--item-index', index);
+    const props = defineProps({
+        quests: Object,
+        filters: Object,
+        filterOptions: Object,
     });
-};
 
-// Initialize Isotope function
-const initIsotope = () => {
-    if (!questGridElement.value) return;
-    
-    // Destroy existing instance if it exists
-    if (isotopeInstance.value) {
-        isotopeInstance.value.destroy();
-    }
-    
-    // Create new Isotope instance
-    isotopeInstance.value = new Isotope(questGridElement.value, {
-        itemSelector: '.quest-card-wrapper',
-        percentPosition: true,
-        layoutMode: 'fitRows',
-        transitionDuration: '0.4s',
-        stagger: 30,
-        hiddenStyle: {
-            opacity: 0,
-            transform: 'scale(0.9) translateY(20px)'
-        },
-        visibleStyle: {
-            opacity: 1,
-            transform: 'scale(1) translateY(0)'
-        },
-        fitRows: {
-            gutter: 24
-        }
-    });
-    
-    isotopeInitialized.value = true;
-    
-    // Force a layout to ensure all items are positioned correctly
-    setTimeout(() => {
-        if (isotopeInstance.value) {
-            isotopeInstance.value.layout();
-        }
-    }, 100);
-};
+    // Reactive array for displayed quests
+    const displayedQuests = ref([...props.quests.data]);
+    const hoveredQuestWithDependents = ref(null);
 
-// Clean up Isotope instance when component is unmounted
-onBeforeUnmount(() => {
-    if (isotopeInstance.value) {
-        isotopeInstance.value.destroy();
-    }
-});
+    // Grid configuration
+    const layout = ref([]);
+    const colNum = ref(3);
+    const rowHeight = ref(290);
+    const margin = ref([24, 24]);
+    const isDraggable = ref(false);
+    const isResizable = ref(false);
+    const responsive = ref(true);
+    const breakpoints = { lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 };
+    const cols = { lg: 3, md: 2, sm: 2, xs: 1, xxs: 1 };
 
-// Watch for changes to quests data
-watch(() => props.quests.data, (newQuests, oldQuests) => {
-    if (!isotopeInitialized.value) return;
-    
-    // Short delay to ensure DOM has updated with new cards
-    setTimeout(() => {
-        if (isotopeInstance.value) {
-            isotopeInstance.value.reloadItems();
-            isotopeInstance.value.arrange({
-                transitionDuration: '0.6s'
-            });
+    // Calculate initial layout
+    const calculateLayout = (quests) => {
+        return quests.map((quest, index) => ({
+            x: index % colNum.value,
+            y: Math.floor(index / colNum.value),
+            w: 1,
+            h: 1,
+            i: quest.id.toString(),
+            quest: quest
+        }));
+    };
+
+    // Watch for quests changes
+    watch(() => props.quests.data, (newQuests) => {
+        displayedQuests.value = [...newQuests];
+    }, { deep: true });
+
+    // Handle quest expansion
+    const handleQuestExpand = (quest, isExpanding) => {
+        if (isExpanding && quest.dependent_quests) {
+            // Add necessary properties to dependent quests
+            const dependentQuestsWithProps = quest.dependent_quests.map(dq => ({
+                ...dq,
+                activities: dq.activities || quest.activities,
+                isDependentQuest: true,
+                parentQuest: quest,
+                parentId: quest.id // Add parent ID for tracking
+            }));
             
-            // Reset animation delays
-            setCardAnimationDelays();
+            // Find the index of the current quest
+            const currentIndex = displayedQuests.value.findIndex(q => q.id === quest.id);
+            if (currentIndex !== -1) {
+                // Insert dependent quests after the current quest
+                const newQuests = [...displayedQuests.value];
+                newQuests.splice(currentIndex + 1, 0, ...dependentQuestsWithProps);
+                displayedQuests.value = newQuests;
+            }
         } else {
-            initIsotope();
+            // Remove only dependent quests that belong to this parent
+            displayedQuests.value = displayedQuests.value.filter(q => 
+                !q.isDependentQuest || (q.isDependentQuest && q.parentId !== quest.id)
+            );
         }
-    }, 100);
-}, { deep: true });
-
-// Filter state
-const search = ref(props.filters.search || '');
-const selectedCategories = ref(props.filters.categories || []);
-const selectedActivities = ref(props.filters.activities || []);
-const selectedStatuses = ref(props.filters.statuses || []);
-const selectedLabels = ref(props.filters.labels || []);
-const selectedStepCount = ref(props.filters.step_count || []);
-const selectedPoints = ref([props.filters.min_points || 0, props.filters.max_points || 1000]);
-
-// Debounce function
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
     };
-}
 
-// Debounced filter application
-const debouncedApplyFilters = debounce(() => {
-    applyFilters();
-}, 300); // 300ms delay
-
-// Watch for changes in all filters
-watch(search, () => debouncedApplyFilters());
-watch(selectedCategories, () => applyFilters(), { deep: true });
-watch(selectedActivities, () => applyFilters(), { deep: true });
-watch(selectedStatuses, () => applyFilters(), { deep: true });
-watch(selectedLabels, () => applyFilters(), { deep: true });
-watch(selectedStepCount, () => applyFilters(), { deep: true });
-watch(selectedPoints, () => applyFilters(), { deep: true });
-
-// Sorting
-const sortOptions = [
-{value: 'newest', label: 'Newest First'},
-{value: 'points_asc', label: 'Points (Low to High)'},
-{value: 'points_desc', label: 'Points (High to Low)'},
-];
-const selectedSort = ref('newest'); // Always default to newest
-
-// Filter submission
-function applyFilters() {
-    const params = {
-        search: search.value,
-        categories: selectedCategories.value,
-        activities: selectedActivities.value,
-        statuses: selectedStatuses.value,
-        labels: selectedLabels.value,
-        min_points: selectedPoints.value[0],
-        max_points: selectedPoints.value[1],
-        step_count: selectedStepCount.value,
-        sort: selectedSort.value,
+    // Add method to handle quest hover
+    const handleQuestHover = (quest, isHovering) => {
+        if (quest.dependent_quests?.length > 0) {
+            hoveredQuestWithDependents.value = isHovering ? quest : null;
+        }
     };
-    
-    // First hide all items with animation before sending the request
-    if (isotopeInstance.value) {
-        // Add a fadeOut class to all items that will be removed
-        const currentItems = questGridElement.value.querySelectorAll('.quest-card-wrapper');
-        currentItems.forEach(item => {
-            item.classList.add('isotope-hidden');
-        });
+
+    // Computed to check if a quest should be dimmed
+    const shouldDimQuest = (quest) => {
+        if (!hoveredQuestWithDependents.value) return false;
         
-        // Wait for the animation to complete before making the request
-        setTimeout(() => {
-            router.get(route('quests2.index'), params, {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-                onSuccess: () => {
-                    // Need to wait for Vue to render the new items before initializing Isotope
-                    setTimeout(() => {
-                        if (isotopeInstance.value) {
-                            isotopeInstance.value.destroy();
-                        }
-                        initIsotope();
-                        
-                        // Force another layout after a brief delay to catch any late updates
-                        setTimeout(() => {
-                            if (isotopeInstance.value) {
-                                isotopeInstance.value.layout();
-                            }
-                        }, 300);
-                    }, 100);
-                }
-            });
-        }, 400); // Match this to your desired exit animation duration
-    } else {
-        // If no Isotope instance, just make the request
+        // Don't dim the hovered quest
+        if (quest.id === hoveredQuestWithDependents.value.id) return false;
+        
+        // Don't dim its dependent quests
+        if (quest.parentId === hoveredQuestWithDependents.value.id) return false;
+        
+        // Dim all other quests
+        return true;
+    };
+
+    // Filter submission
+    function applyFilters() {
+        const params = {
+            search: search.value,
+            categories: selectedCategories.value,
+            activities: selectedActivities.value,
+            statuses: selectedStatuses.value,
+            labels: selectedLabels.value,
+            min_points: selectedPoints.value[0],
+            max_points: selectedPoints.value[1],
+            step_count: selectedStepCount.value,
+            sort: selectedSort.value,
+        };
+
         router.get(route('quests2.index'), params, {
             preserveState: true,
             preserveScroll: true,
-            replace: true
+            replace: true,
+            onSuccess: (page) => {
+                displayedQuests.value = [...page.props.quests.data];
+            }
         });
     }
-}
-</script>
 
-<template>
-    <RepScoreLayoutFullMenu>
-        <Head title="Quests"/>
-        
-        <div class=" min-h-screen  max-w-7xl mx-auto  p-6">
-            
-            <h1 class="text-4xl">Your Quests</h1>
-            
-            <div class="flex items-center gap-4 mt-12">
-                <!-- Search bar -->
-                <div class="flex-1 relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-2">
-                        <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke-width="1.5"
-                        stroke="currentColor"
-                        class="w-4 h-4"
-                        >
-                        <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-                        />
-                    </svg>
-                </span>
-                <input
-                type="text"
-                v-model="search"
-                placeholder="Search by title, activity, category, or status..."
-                class="w-full bg-background_rep text-white rounded border p-2 pl-8"
-                />
-            </div>
-            
-            <!-- Sort by -->
-            <div class="flex items-center space-x-2">
-                <span class="text-sm text-gray-300">Sort by</span>
-                <select
-                v-model="selectedSort"
-                @change="applyFilters"
-                class="bg-background_rep text-white rounded p-2">
-                <option
-                v-for="option in sortOptions"
-                :value="option.value"
-                :key="option.value"
-                >
-                {{ option.label }}
-            </option>
-        </select>
-    </div>
-    
-    <!-- View buttons -->
-    <div class="flex items-center space-x-2">
-        <span class="text-sm text-gray-300">View</span>
-        <button class="bg-[#353535] text-white rounded p-2">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                d="M0 7.11111V0H7.11111V7.11111H0ZM0 16V8.88889H7.11111V16H0ZM8.88889 7.11111V0H16V7.11111H8.88889ZM8.88889 16V8.88889H16V16H8.88889Z"
-                fill="white"/>
-            </svg>
-            
-        </button>
-        <button class="bg-gray-800  rounded p-2">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                d="M0.999512 17.2001V13.6H4.59958V17.2001H0.999512ZM6.39961 17.2001V13.6H18.9998V17.2001H6.39961ZM0.999512 11.8V8.1999H4.59958V11.8H0.999512ZM6.39961 11.8V8.1999H18.9998V11.8H6.39961ZM0.999512 6.39987V2.7998H4.59958V6.39987H0.999512ZM6.39961 6.39987V2.7998H18.9998V6.39987H6.39961Z"
-                fill="#5F6368"/>
-            </svg>
-            
-        </button>
-    </div>
-</div>
+    // Filter state
+    const search = ref(props.filters.search || '');
+    const selectedCategories = ref(props.filters.categories || []);
+    const selectedActivities = ref(props.filters.activities || []);
+    const selectedStatuses = ref(props.filters.statuses || []);
+    const selectedLabels = ref(props.filters.labels || []);
+    const selectedStepCount = ref(props.filters.step_count || []);
+    const selectedPoints = ref([props.filters.min_points || 0, props.filters.max_points || 1000]);
 
-<h2 class="text-xl font-semibold mt-8 text-white ">Filter by:</h2>
-<div class="flex gap-8 mt-4">
-    
-    <!-- Filters Sidebar -->
-    <div class="w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
+    // Debounce function
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    // Debounced filter application
+    const debouncedApplyFilters = debounce(() => {
+        applyFilters();
+    }, 300); // 300ms delay
+
+    // Watch for changes in all filters
+    watch(search, () => debouncedApplyFilters());
+    watch(selectedCategories, () => applyFilters(), { deep: true });
+    watch(selectedActivities, () => applyFilters(), { deep: true });
+    watch(selectedStatuses, () => applyFilters(), { deep: true });
+    watch(selectedLabels, () => applyFilters(), { deep: true });
+    watch(selectedStepCount, () => applyFilters(), { deep: true });
+    watch(selectedPoints, () => applyFilters(), { deep: true });
+
+    // Sorting
+    const sortOptions = [
+    {value: 'newest', label: 'Newest First'},
+    {value: 'points_asc', label: 'Points (Low to High)'},
+    {value: 'points_desc', label: 'Points (High to Low)'},
+    ];
+    const selectedSort = ref('newest'); // Always default to newest
+
+    // Animation handlers
+    const onBeforeLeave = (el) => {
+        const rect = el.getBoundingClientRect();
+        el.style.position = 'absolute';
+        el.style.top = rect.top + 'px';
+        el.style.left = rect.left + 'px';
+        el.style.width = rect.width + 'px';
+        el.style.height = rect.height + 'px';
+        el.style.transform = 'none';
+        el.style.transition = 'none';
+        el.style.zIndex = '1';
+    };
+
+    const onLeave = (el, done) => {
+        const parentId = el.dataset.parentId;
         
-        
-        <!-- Categories -->
-        <div class="mb-6">
-            <CollapsibleFilterSection title="Categories">
+        if (parentId) {
+            // Find parent element
+            const parentEl = document.querySelector(`[data-quest-id="${parentId}"]`);
+            if (parentEl) {
+                const parentRect = parentEl.getBoundingClientRect();
+                const currentRect = el.getBoundingClientRect();
                 
+                // Calculate the difference in position
+                const dx = parentRect.left - currentRect.left;
+                const dy = parentRect.top - currentRect.top;
+                
+                requestAnimationFrame(() => {
+                    el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                    el.style.transform = `translate(${dx}px, ${dy}px) scale(0.8)`;
+                    el.style.opacity = '0';
+                });
+            }
+        } else {
+            requestAnimationFrame(() => {
+                el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                el.style.transform = 'scale(0.8)';
+                el.style.opacity = '0';
+            });
+        }
+        
+        el.addEventListener('transitionend', done, { once: true });
+    };
+
+    const onEnter = (el, done) => {
+        const parentId = el.dataset.parentId;
+        
+        if (parentId) {
+            // Find parent element
+            const parentEl = document.querySelector(`[data-quest-id="${parentId}"]`);
+            if (parentEl) {
+                const parentRect = parentEl.getBoundingClientRect();
+                const finalRect = el.getBoundingClientRect();
+                
+                // Calculate the starting position relative to the parent
+                const dx = parentRect.left - finalRect.left;
+                const dy = parentRect.top - finalRect.top;
+                
+                // Set initial position
+                el.style.opacity = '0';
+                el.style.transform = `translate(${dx}px, ${dy}px) scale(0.8)`;
+                el.style.transition = 'none';
+                
+                requestAnimationFrame(() => {
+                    el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                    el.style.transform = 'none';
+                    el.style.opacity = '1';
+                });
+            }
+        } else {
+            el.style.opacity = '0';
+            el.style.transform = 'scale(0.8)';
+            el.style.transition = 'none';
+            
+            requestAnimationFrame(() => {
+                el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                el.style.transform = 'none';
+                el.style.opacity = '1';
+            });
+        }
+        
+        el.addEventListener('transitionend', done, { once: true });
+    };
+    </script>
+
+    <template>
+        <RepScoreLayoutFullMenu>
+            <Head title="Quests"/>
+            
+            <div class=" min-h-screen  max-w-7xl mx-auto  p-6">
+                
+                <h1 class="text-4xl">Your Quests</h1>
+                
+                <div class="flex items-center gap-4 mt-12">
+                    <!-- Search bar -->
+                    <div class="flex-1 relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-2">
+                            <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-4 h-4"
+                            >
+                            <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                            />
+                        </svg>
+                    </span>
+                    <input
+                    type="text"
+                    v-model="search"
+                    placeholder="Search by title, activity, category, or status..."
+                    class="w-full bg-background_rep text-white rounded border p-2 pl-8"
+                    />
+                </div>
+                
+                <!-- Sort by -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-300">Sort by</span>
+                    <select
+                    v-model="selectedSort"
+                    @change="applyFilters"
+                    class="bg-background_rep text-white rounded p-2">
+                    <option
+                    v-for="option in sortOptions"
+                    :value="option.value"
+                    :key="option.value"
+                    >
+                    {{ option.label }}
+                </option>
+            </select>
+        </div>
+        
+        <!-- View buttons -->
+        <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-300">View</span>
+            <button class="bg-[#353535] text-white rounded p-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                    d="M0 7.11111V0H7.11111V7.11111H0ZM0 16V8.88889H7.11111V16H0ZM8.88889 7.11111V0H16V7.11111H8.88889ZM8.88889 16V8.88889H16V16H8.88889Z"
+                    fill="white"/>
+                </svg>
+                
+            </button>
+            <button class="bg-gray-800  rounded p-2">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                    d="M0.999512 17.2001V13.6H4.59958V17.2001H0.999512ZM6.39961 17.2001V13.6H18.9998V17.2001H6.39961ZM0.999512 11.8V8.1999H4.59958V11.8H0.999512ZM6.39961 11.8V8.1999H18.9998V11.8H6.39961ZM0.999512 6.39987V2.7998H4.59958V6.39987H0.999512ZM6.39961 6.39987V2.7998H18.9998V6.39987H6.39961Z"
+                    fill="#5F6368"/>
+                </svg>
+                
+            </button>
+        </div>
+    </div>
+
+    <h2 class="text-xl font-semibold mt-8 text-white ">Filter by:</h2>
+    <div class="flex gap-8 mt-4">
+        
+        <!-- Filters Sidebar -->
+        <div class="w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
+            
+            
+            <!-- Categories -->
+            <div class="mb-6">
+                <CollapsibleFilterSection title="Categories">
+                    
+                    <div
+                    v-for="(category, index) in filterOptions.categories"
+                    :key="category"
+                    class="text-gray-300 mb-1"
+                    >
+                    <label class="inline-flex items-center gap-2">
+                        <input
+                        type="checkbox"
+                        v-model="selectedCategories"
+                        :value="category"
+                        class=""
+                        >
+                        <Avatar :size="24" :category-id="index"/>
+                        <span>{{ category }}</span>
+                    </label>
+                </div>
+            </CollapsibleFilterSection>
+        </div>
+        
+        <!-- Activities (Quest Type) -->
+        <div class="mb-6">
+            <CollapsibleFilterSection title="Activities">
                 <div
-                v-for="(category, index) in filterOptions.categories"
-                :key="category"
+                v-for="activity in filterOptions.activities"
+                :key="activity"
                 class="text-gray-300 mb-1"
                 >
                 <label class="inline-flex items-center gap-2">
                     <input
                     type="checkbox"
-                    v-model="selectedCategories"
-                    :value="category"
+                    v-model="selectedActivities"
+                    :value="activity"
                     class=""
                     >
-                    <Avatar :size="24" :category-id="index"/>
-                    <span>{{ category }}</span>
+                    <span>{{ activity }}</span>
                 </label>
             </div>
         </CollapsibleFilterSection>
     </div>
-    
-    <!-- Activities (Quest Type) -->
+
+    <!-- Statuses -->
     <div class="mb-6">
-        <CollapsibleFilterSection title="Activities">
+        <CollapsibleFilterSection title="Status">
             <div
-            v-for="activity in filterOptions.activities"
-            :key="activity"
+            v-for="status in filterOptions.statuses"
+            :key="status"
             class="text-gray-300 mb-1"
             >
             <label class="inline-flex items-center gap-2">
                 <input
                 type="checkbox"
-                v-model="selectedActivities"
-                :value="activity"
+                v-model="selectedStatuses"
+                :value="status"
                 class=""
                 >
-                <span>{{ activity }}</span>
+                <span>{{ status }}</span>
             </label>
         </div>
     </CollapsibleFilterSection>
-</div>
-
-<!-- Statuses -->
-<div class="mb-6">
-    <CollapsibleFilterSection title="Status">
-        <div
-        v-for="status in filterOptions.statuses"
-        :key="status"
-        class="text-gray-300 mb-1"
-        >
-        <label class="inline-flex items-center gap-2">
-            <input
-            type="checkbox"
-            v-model="selectedStatuses"
-            :value="status"
-            class=""
-            >
-            <span>{{ status }}</span>
-        </label>
     </div>
-</CollapsibleFilterSection>
-</div>
 
-<!-- Points Range -->
-<div class="mb-6">
-    <CollapsibleFilterSection title="Points Range">
-        <div class="text-gray-300">
-            <Slider v-model="selectedPoints" :min="0" :max="filterOptions.max_points" :step="10"
+    <!-- Points Range -->
+    <div class="mb-6">
+        <CollapsibleFilterSection title="Points Range">
+            <div class="text-gray-300">
+                <Slider v-model="selectedPoints" :min="0" :max="filterOptions.max_points" :step="10"
+                
+                class="slider-red"/>
+            </div>
             
-            class="slider-red"/>
+        </CollapsibleFilterSection>
+    </div>
+
+    <!-- Labels (Types) -->
+    <div class="mb-6">
+        <CollapsibleFilterSection title="Types">
+            <div
+            v-for="label in filterOptions.labels"
+            :key="label"
+            class="text-gray-300 mb-1"
+            >
+            <label class="inline-flex items-center gap-2">
+                <input
+                type="checkbox"
+                v-model="selectedLabels"
+                :value="label"
+                class=""
+                >
+                <span>{{ label }}</span>
+            </label>
         </div>
-        
     </CollapsibleFilterSection>
-</div>
+    </div>
 
-<!-- Labels (Types) -->
-<div class="mb-6">
-    <CollapsibleFilterSection title="Types">
-        <div
-        v-for="label in filterOptions.labels"
-        :key="label"
-        class="text-gray-300 mb-1"
-        >
-        <label class="inline-flex items-center gap-2">
-            <input
-            type="checkbox"
-            v-model="selectedLabels"
-            :value="label"
-            class=""
+    <!-- Step Count -->
+    <div class="mb-6">
+        <CollapsibleFilterSection title="Step Count">
+            <div
+            v-for="step_count in filterOptions.step_counts"
+            :key="step_count"
+            class="text-gray-300 mb-1 text-[var(--current-category-color)]"
             >
-            <span>{{ label }}</span>
-        </label>
+            <label class="inline-flex items-center gap-2">
+                <input
+                type="checkbox"
+                v-model="selectedStepCount"
+                :value="step_count"
+                class=""
+                >
+                <span>{{ step_count }}</span>
+            </label>
+        </div>
+    </CollapsibleFilterSection>
     </div>
-</CollapsibleFilterSection>
-</div>
 
-<!-- Step Count -->
-<div class="mb-6">
-    <CollapsibleFilterSection title="Step Count">
-        <div
-        v-for="step_count in filterOptions.step_counts"
-        :key="step_count"
-        class="text-gray-300 mb-1 text-[var(--current-category-color)]"
-        >
-        <label class="inline-flex items-center gap-2">
-            <input
-            type="checkbox"
-            v-model="selectedStepCount"
-            :value="step_count"
-            class=""
+    <!--                    <button-->
+    <!--                        @click="applyFilters"-->
+    <!--                        class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2 rounded transition-colors"-->
+    <!--                    >-->
+    <!--                        Apply Filters-->
+    <!--                    </button>-->
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1">
+        <!-- Quest Grid -->
+        <div class="quest-grid-container">
+            <TransitionGroup 
+                tag="div" 
+                class="quest-grid"
+                :css="false"
+                @before-leave="onBeforeLeave"
+                @leave="onLeave"
+                @enter="onEnter"
             >
-            <span>{{ step_count }}</span>
-        </label>
+                <div
+                    v-for="quest in displayedQuests"
+                    :key="quest.id"
+                    :data-parent-id="quest.parentId"
+                    :data-quest-id="quest.id"
+                    class="quest-item"
+                    :class="{ 'dimmed': shouldDimQuest(quest) }"
+                >
+                    <QuestCard
+                        :quest="quest"
+                        :gridRef="null"
+                        @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
+                        @hover="(isHovering) => handleQuestHover(quest, isHovering)"
+                    />
+                </div>
+            </TransitionGroup>
+        </div>
     </div>
-</CollapsibleFilterSection>
-</div>
-
-<!--                    <button-->
-<!--                        @click="applyFilters"-->
-<!--                        class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2 rounded transition-colors"-->
-<!--                    >-->
-<!--                        Apply Filters-->
-<!--                    </button>-->
-</div>
-
-<!-- Main Content -->
-<div class="flex-1">
-    <!-- Quest Grid -->
-    <div ref="questGridElement" class="quest-grid">
-        <QuestCard
-            v-for="quest in quests.data"
-            :key="quest.id"
-            :quest="quest"
-            :gridRef="isotopeInstance"
-        />
     </div>
-</div>
-</div>
-</div>
-</RepScoreLayoutFullMenu>
-</template>
-<style scoped>
+    </div>
+    </RepScoreLayoutFullMenu>
+    </template>
+    <style scoped>
 
-input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 0;
-    outline: none;
-    transition: background-color 0.2s;
-    cursor: pointer;
-    --tw-ring-color: none !important;
-    border: 1px solid #353535;
-    background-color: transparent;
-}
-
-input[type="checkbox"]:checked {
-    background-color: #22c55e;
-    border-color: #22c55e;
-}
-
-input[type="text"] {
-    --tw-ring-color: none !important;
-}
-
-input[type="text"]:focus, select:focus {
-    --tw-ring-color: none !important;
-    border-color: #f27b50;
-}
-
-/* Isotope grid styles */
-.quest-grid {
-    width: 100%;
-    margin: 0 auto;
-    min-height: 400px; /* Ensure grid has height even when empty */
-    position: relative;
-}
-
-.quest-grid:after {
-    content: '';
-    display: block;
-    clear: both;
-}
-
-/* Transition effects */
-.quest-card-wrapper {
-    float: left;
-    width: calc(33.333% - 16px);
-    margin-bottom: 24px;
-    transition: transform 0.5s, opacity 0.5s !important;
-    position: relative;
-    will-change: transform, opacity;
-}
-
-/* Enhanced animations for Isotope */
-.quest-grid .quest-card-wrapper {
-    opacity: 0;
-    transform: scale(0.9) translateY(20px);
-    animation: fadeInUp 0.6s forwards;
-    animation-delay: calc(var(--item-index, 0) * 0.05s);
-}
-
-/* Exit animation class */
-.isotope-hidden {
-    animation: fadeOutDown 0.4s forwards !important;
-}
-
-@keyframes fadeOutDown {
-    from {
-        opacity: 1;
-        transform: scale(1) translateY(0);
+    input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 0;
+        outline: none;
+        transition: background-color 0.2s;
+        cursor: pointer;
+        --tw-ring-color: none !important;
+        border: 1px solid #353535;
+        background-color: transparent;
     }
-    to {
-        opacity: 0;
-        transform: scale(0.9) translateY(20px);
-    }
-}
 
-@keyframes fadeInUp {
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
+    input[type="checkbox"]:checked {
+        background-color: #22c55e;
+        border-color: #22c55e;
     }
-}
 
-/* Responsive grid */
-@media (max-width: 1024px) {
-    .quest-card-wrapper {
-        width: calc(50% - 12px);
+    input[type="text"] {
+        --tw-ring-color: none !important;
     }
-}
 
-@media (max-width: 640px) {
-    .quest-card-wrapper {
+    input[type="text"]:focus, select:focus {
+        --tw-ring-color: none !important;
+        border-color: #f27b50;
+    }
+
+    /* Grid styles */
+    .quest-grid-container {
+        position: relative;
+        min-height: 400px;
+    }
+
+    .quest-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
         width: 100%;
+        margin: 0 auto;
+        align-items: start;
     }
-}
 
-.slider-red {
-    --slider-height: 3px;
-    margin-top: 38px;
-    margin-bottom: 10px;
-    overflow: visible !important;
-    
-    --slider-bg: rgba(242, 80, 65, 0.2);
-    --slider-connect-bg: #F25041;
-    --slider-tooltip-bg: #EF4444;
-    --slider-handle-ring-color: #EF444430;
-}
-</style>
+    .quest-item {
+        height: 290px;
+        position: relative;
+        transform-origin: center center;
+        transition: opacity 0.3s ease;
+    }
+
+    .quest-item.dimmed {
+        opacity: 0.4;
+    }
+
+    /* Responsive grid */
+    @media (max-width: 1024px) {
+        .quest-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .quest-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .slider-red {
+        --slider-height: 3px;
+        margin-top: 38px;
+        margin-bottom: 10px;
+        overflow: visible !important;
+        
+        --slider-bg: rgba(242, 80, 65, 0.2);
+        --slider-connect-bg: #F25041;
+        --slider-tooltip-bg: #EF4444;
+        --slider-handle-ring-color: #EF444430;
+    }
+    </style>

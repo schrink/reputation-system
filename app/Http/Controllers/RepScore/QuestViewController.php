@@ -118,9 +118,13 @@ class QuestViewController extends Controller
                         'userCompletions' => function ($query) use ($user) {
                             $query->where('user_id', $user->id);
                         },
-                    ]);
+                    ])->limit(2);
                 }
-            ]);
+            ])
+            ->withCount('dependentQuests as total_dependent_quests')
+            ->withCount(['dependentQuests as has_more_dependents' => function ($query) {
+                $query->havingRaw('COUNT(*) > 2');
+            }]);
             
             // Apply filters
             if ($request->has('search')) {

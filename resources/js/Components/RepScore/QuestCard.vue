@@ -10,12 +10,12 @@ import {
     Twitter, 
     Database, 
     Code,
-    UnlockIcon
+    UnlockIcon,
+    LockIcon
 } from 'lucide-vue-next';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import { Link } from '@inertiajs/vue3';
-import Isotope from 'isotope-layout';
 
 const props = defineProps({
     quest: {
@@ -25,16 +25,29 @@ const props = defineProps({
     gridRef: {
         type: Object,
         default: null
+    },
+    allQuests: {
+        type: Array,
+        default: () => []
     }
 });
 
+const emit = defineEmits(['expand', 'hover']);
 const {getCategoryColors} = useCategoryColors();
 
 // Get the dominant category from quest activities
 const dominantCategory = computed(() => {
-    if (!props.quest.activities || props.quest.activities.length === 0) return null;
+    if (!props.quest.activities || props.quest.activities.length === 0) {
+        // If this is a dependent quest, use parent's category
+        if (props.quest.isDependentQuest && props.quest.parentQuest?.activities) {
+            return props.quest.parentQuest.activities.reduce((max, current) => 
+                current.points > max.points ? current : max
+            , props.quest.parentQuest.activities[0]);
+        }
+        return null;
+    }
     return props.quest.activities.reduce((max, current) => 
-    current.points > max.points ? current : max
+        current.points > max.points ? current : max
     , props.quest.activities[0]);
 });
 
@@ -42,10 +55,19 @@ const dominantCategory = computed(() => {
 const cardStyles = computed(() => {
     const categoryColor = dominantCategory.value ? getCategoryColors(dominantCategory.value.reputation_score_category_id) : null;
     
+    // If it's a dependent quest, use gray gradient
+    if (props.quest.isDependentQuest) {
+        return {
+            background: 'linear-gradient(to bottom, #1B1B1B, rgb(43, 43, 43))',
+            iconBackground: 'rgb(43, 43, 43)',
+            arrowColor: 'rgb(43, 43, 43)'
+        };
+    }
+
     return {
         background: categoryColor ? 
-        `linear-gradient(to bottom, #1B1B1B, rgba(${categoryColor.color_rgb}, 0.5))` : 
-        'bg-gradient-to-br from-gray-900/80 to-gray-950',
+        `linear-gradient(to bottom, #1B1B1B, rgb(${categoryColor.color_rgb}))` : 
+        'bg-gradient-to-br from-gray-900 to-gray-950',
         iconBackground: categoryColor ? 
         `rgb(${categoryColor.color_rgb})` : 
         'bg-gray-500',
@@ -65,24 +87,50 @@ const hasUnlockables = computed(() => {
     return props.quest.dependent_quests && props.quest.dependent_quests.length > 0;
 });
 
+// Add computed property for visible dependent quests
+const visibleDependentQuests = computed(() => {
+    if (!props.quest.dependent_quests) return [];
+    return props.quest.dependent_quests.slice(0, 2);
+});
+
+// Add computed property for additional quests count
+const additionalQuestsCount = computed(() => {
+    if (!props.quest.dependent_quests) return 0;
+    return Math.max(0, props.quest.dependent_quests.length - 2);
+});
+
+// Add computed property for locked dependents
+const hasLockedDependents = computed(() => {
+    // Check if quest has dependent quests
+    if (!props.quest.dependent_quests?.length) {
+        return false;
+    }
+
+
+    // Consider a quest as having locked dependents if it has any dependents
+    // and is not a dependent quest itself
+    return !props.quest.isDependentQuest && props.quest.dependent_quests.length > 0;
+});
+
+// Only show stacked cards if this is not a dependent quest and we're not expanded
+const shouldShowStackedCards = computed(() => {
+    return hasUnlockables.value && !isExpanded.value && !props.quest.isDependentQuest;
+});
+
+// Check if the quest is interactive (not locked and not a dependent quest)
+const isInteractive = computed(() => {
+    return !props.quest.isDependentQuest && props.quest.status !== 'locked';
+});
+
 const isExpanded = ref(false);
 const cardElement = ref(null);
 
 const toggleExpand = () => {
-    isExpanded.value = !isExpanded.value;
+    // Only allow interaction if the card is interactive
+    if (!isInteractive.value) return;
     
-    // Use a more reliable method to trigger Isotope layout
-    setTimeout(() => {
-        if (props.gridRef) {
-            if (typeof props.gridRef.layout === 'function') {
-                props.gridRef.layout();
-            } else if (typeof props.gridRef.arrange === 'function') {
-                props.gridRef.arrange({
-                    transitionDuration: '0.4s'
-                });
-            }
-        }
-    }, 50); // Slightly longer delay to ensure DOM has updated
+    isExpanded.value = !isExpanded.value;
+    emit('expand', isExpanded.value);
 };
 
 // Get icon based on quest type
@@ -108,9 +156,10 @@ onMounted(() => {
     }, 50);
 });
 
-// Clean up when component is unmounted
+// Reset expanded state when component is unmounted
 onBeforeUnmount(() => {
     isExpanded.value = false;
+    emit('expand', false);
     
     // Trigger a layout update when a card is removed
     if (props.gridRef && typeof props.gridRef.layout === 'function') {
@@ -120,16 +169,37 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="cardElement" class="quest-card-wrapper" :class="{ 'expanded': isExpanded }">
-        <!-- Main Card -->
-        <div class="quest-main-card" @mouseenter="toggleExpand" @mouseleave="toggleExpand">
-            <!-- Stacked Cards Effect (visible in grid) -->
+    <div 
+        ref="cardElement" 
+        class="quest-card-wrapper" 
+        :class="{ 
+            'expanded': isExpanded,
+            'dependent-quest': props.quest.isDependentQuest,
+            'locked': props.quest.status === 'locked',
+            'interactive': isInteractive,
+            'has-locked-dependents': hasLockedDependents
+        }" 
+    >
+      
+        
+        <!-- Main Card with hover handlers -->
+        <div 
+            class="quest-main-card"
+            @mouseenter="() => { toggleExpand(); emit('hover', true); }" 
+            @mouseleave="() => { toggleExpand(); emit('hover', false); }"
+        >
+            <!-- Stacked Cards Effect -->
             <div class="stacked-cards">
                 <!-- Main Card -->
                 <div 
                     class="card main-card"
                     :style="{ background: cardStyles.background }"
                 >
+                    <!-- Lock Overlay for Locked Status -->
+                    <div v-if="quest.status === 'locked'" class="lock-overlay">
+                        <Lock class="w-8 h-8 text-white/80" />
+                    </div>
+
                     <!-- Activity Tags -->
                     <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
                         <div v-for="activity in quest.activities" :key="activity.id" class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">
@@ -150,7 +220,7 @@ onBeforeUnmount(() => {
                     <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}</h3>
                     
                     <!-- Step indicator -->
-                    <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} Step</div>
+                    <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}</div>
                     
                     <hr class="w-full border-t border-[#161616]/50 mb-3">
                     
@@ -159,7 +229,14 @@ onBeforeUnmount(() => {
                         <!-- Status or Points -->
                         <div class="flex items-center gap-1">
                             <div 
-                                v-if="quest.status !== 'new'" 
+                                v-if="quest.isDependentQuest"
+                                class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400"
+                            >
+                                <Lock class="w-3 h-3" />
+                                Locked
+                            </div>
+                            <div 
+                                v-else-if="quest.status !== 'new'" 
                                 class="px-2 py-0.5 text-xs rounded flex items-center gap-1"
                                 :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
                             >
@@ -197,61 +274,142 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                 </div>
-                
-                <!-- Unlockable Cards (stacked behind if present) -->
-                <template v-if="hasUnlockables">
-                    <div 
-                        v-for="(dependentQuest, index) in quest.dependent_quests.slice(0, 3)" 
-                        :key="dependentQuest.id"
-                        class="card stacked-unlockable-card"
-                        :class="`stack-${index+1}`"
-                        :style="{
-                            background: 'linear-gradient(to bottom, #1B1B1B, rgba(34, 197, 94, 0.2))',
-                            zIndex: -1 - index
-                        }"
-                    >
-                        <div class="flex h-full items-center justify-center">
-                            <div class="flex flex-col items-center gap-3">
-                                <img 
-                                    :src="dependentQuest.badge?.image_urls?.small" 
-                                    class="w-12 h-12 rounded-full" 
-                                    alt="Unlockable badge"
-                                />
-                                <div class="text-green-400 text-xs flex items-center gap-1">
-                                    <UnlockIcon class="w-3 h-3" />
-                                    <span>{{ dependentQuest.title }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </template>
             </div>
             
             <!-- Link to quest details -->
             <Link 
-                :href="route('rep.quests', quest.id)"
+                v-if="isInteractive"
+                :href="route('rep.quests-one', quest.id)"
                 class="absolute inset-0 z-10"
             ></Link>
         </div>
-        
+
+        <!-- Stacked cards container (moved outside main card) -->
+        <div 
+            v-if="shouldShowStackedCards" 
+            class="unlockable-cards-container"
+            :class="{ 'is-expanded': isExpanded }"
+        >
+            <div 
+                v-for="(dependentQuest, index) in visibleDependentQuests" 
+                :key="dependentQuest.id"
+                class="unlockable-card"
+                :class="`stack-${index+1}`"
+                :style="{
+                    background: cardStyles.background,
+                    zIndex: visibleDependentQuests.length - index
+                }"
+            >
+                <!-- Darkening Overlay -->
+                <div :class="`darkening-overlay stack-${index+1}`"></div>
+
+                <!-- Large Lock Icon for Locked Dependent Quests -->
+                <div v-if="dependentQuest.status === 'locked'" class="absolute inset-0 flex items-center justify-center z-10">
+                    <div class="relative">
+                        <div class="absolute inset-0 -m-8 bg-black/40 blur-xl rounded-full"></div>
+                        <LockIcon class="w-16 h-16 text-white/90 relative z-10" />
+                    </div>
+                </div>
+
+                <div class="flex h-full items-center justify-center relative z-[1]" :class="{ 'opacity-50': dependentQuest.status === 'locked' }">
+                    <div class="flex flex-col items-center gap-3">
+                        <img 
+                            :src="dependentQuest.badge?.image_urls?.small" 
+                            class="w-12 h-12 rounded-full" 
+                            alt="Unlockable badge"
+                        />
+                        <div class="text-white text-xs flex items-center gap-1">
+                            <UnlockIcon class="w-3 h-3" />
+                            <span>{{ dependentQuest.title }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional quests indicator -->
+            <div 
+                v-if="additionalQuestsCount > 0"
+                class="unlockable-card stack-more"
+                :style="{ background: cardStyles.background }"
+            >
+                <div class="darkening-overlay stack-more"></div>
+                <div class="flex h-full items-center justify-center relative z-[1]">
+                    <div class="text-white text-lg font-semibold flex items-center gap-2">
+                        <UnlockIcon class="w-5 h-5" />
+                        <span>+{{ additionalQuestsCount }} more</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <style scoped>
 .quest-card-wrapper {
     width: 100%;
-    transition: all 0.4s ease-in-out;
-    height: auto;
-    margin-bottom: 30px;
+    height: 100%;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+/* Add transition for opacity */
+:deep(.quest-card-wrapper) {
+    transition: opacity 0.3s ease;
+}
+
+/* Global styles for quest grid */
+:deep(.quest-grid) {
+    position: relative;
+}
+
+:deep(.quest-grid .quest-item) {
+    transition: opacity 0.3s ease;
+}
+
+/* When a card with locked dependents is hovered, dim other cards */
+.quest-card-wrapper.has-locked-dependents:hover {
+    opacity: 1;
+    z-index: 2;
+}
+
+/* Target all other quest items when a card with locked dependents is hovered */
+.quest-card-wrapper.has-locked-dependents:hover ~ :deep(.quest-item),
+:deep(.quest-grid:has(.quest-card-wrapper.has-locked-dependents:hover) .quest-item:not(:has(.quest-card-wrapper.has-locked-dependents:hover)):not(:has(.quest-card-wrapper.dependent-quest))) {
+    opacity: 0.7;
+}
+
+/* Keep dependent quests at full opacity */
+:deep(.quest-grid:has(.quest-card-wrapper.has-locked-dependents:hover) .quest-item:has(.quest-card-wrapper.dependent-quest)) {
+    opacity: 1;
+}
+
+.quest-card-wrapper.locked {
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.quest-card-wrapper.locked .unlockable-card {
+    opacity: 0.5;
+}
+
+.quest-card-wrapper.expanded .unlockable-card {
+    opacity: 0;
+    pointer-events: none;
+    transform: none !important;
+}
+
+.quest-card-wrapper:not(.interactive) {
+    pointer-events: none;
 }
 
 .quest-main-card {
     position: relative;
-    height: 290px;
+    height: 100%;
     width: 100%;
     cursor: pointer;
     border-radius: 0.5rem;
-    overflow: hidden;
+    overflow: visible;
+    z-index: 20; /* Ensure main card is above stacked cards */
 }
 
 .stacked-cards {
@@ -261,6 +419,37 @@ onBeforeUnmount(() => {
 }
 
 .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-card {
+    z-index: 10;
+    position: relative;
+}
+
+.unlockable-cards-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.unlockable-cards-container.is-expanded {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.unlockable-card {
     position: absolute;
     top: 0;
     left: 0;
@@ -268,86 +457,113 @@ onBeforeUnmount(() => {
     height: 100%;
     border-radius: 0.5rem;
     padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    transition: all 0.3s ease-in-out;
+    transform-origin: center center;
+    transition: all 0.3s ease;
+    pointer-events: none;
 }
 
-.stacked-unlockable-card {
-    border: 1px solid rgba(34, 197, 94, 0.3);
+/* Stacking positions */
+.unlockable-card.stack-1 {
+    transform: translate(8px, 8px);
+    z-index: 5;
 }
 
-.main-card {
-    z-index: 10;
+.unlockable-card.stack-2 {
+    transform: translate(16px, 16px);
+    z-index: 4;
 }
 
-.stack-1 {
-    transform:  translateX(-5px) translateY(5px);
-    transition: transform 0.3s ease-in-out;
+.unlockable-card.stack-3 {
+    transform: translate(24px, 24px);
+    z-index: 3;
 }
 
-.stack-2 {
-    transform:  translateX(-10px) translateY(10px);
-    transition: transform 0.3s ease-in-out;
+.unlockable-card.stack-4 {
+    transform: translate(32px, 32px);
+    z-index: 2;
 }
 
-.stack-3 {
-    transform: translateX(-15px) translateY(15px);
-    transition: transform 0.3s ease-in-out;
+.unlockable-card.stack-5 {
+    transform: translate(40px, 40px);
+    z-index: 1;
 }
 
-/* Isotope animation for dependent quests */
-.dependent-quests {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 10px;
-    height: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.dependent-quests.visible {
-    opacity: 1;
-    height: 160px;
-    margin-bottom: 20px;
-}
-
-.dependent-quest-card {
-    flex: 1;
-    min-width: 150px;
-    height: 160px;
+/* Darkening overlays */
+.darkening-overlay {
+    position: absolute;
+    inset: 0;
     border-radius: 0.5rem;
-    background-color: #1B1B1B;
-    border: 1px solid rgba(34, 197, 94, 0.3);
-    transition: all 0.3s ease-in-out;
-    transform: translateY(20px);
-    opacity: 0;
+    pointer-events: none;
 }
 
-.dependent-quests.visible .dependent-quest-card {
-    transform: translateY(0);
+.darkening-overlay.stack-1 {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.darkening-overlay.stack-2 {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.darkening-overlay.stack-3 {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.darkening-overlay.stack-4 {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.darkening-overlay.stack-5 {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* Lock overlay styles */
+.lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    z-index: 5;
+}
+
+/* Ensure the lock overlay doesn't interfere with hover effects */
+.quest-card-wrapper:hover .unlockable-card .lock-overlay {
+    transform: none;
+}
+
+.quest-card-wrapper.dependent-quest {
     opacity: 1;
-    transition-delay: 0.1s;
+    transform: none;
 }
 
-/* Hover effects */
-.quest-card-wrapper:hover .stacked-unlockable-card.stack-1 {
-    transform: rotate(3deg) translateX(10px);
+/* Ensure the card fills the grid item */
+.card {
+    height: 100%;
 }
 
-.quest-card-wrapper:hover .stacked-unlockable-card.stack-2 {
-    transform: rotate(6deg) translateX(15px);
+/* Debug indicator */
+.debug-indicator {
+    position: absolute;
+    top: -20px;
+    left: 0;
+    background: red;
+    color: white;
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 4px;
+    z-index: 100;
 }
 
-.quest-card-wrapper:hover .stacked-unlockable-card.stack-3 {
-    transform: rotate(9deg) translateX(20px);
+.unlockable-card.stack-more {
+    transform: translate(24px, 24px);
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.8) !important;
 }
 
-/* Ensure Isotope transitions are smooth */
-.quest-card-wrapper {
-    transition-property: transform, opacity;
-    transition-duration: 0.4s;
+.darkening-overlay.stack-more {
+    background: rgba(0, 0, 0, 0.4);
 }
 </style> 
