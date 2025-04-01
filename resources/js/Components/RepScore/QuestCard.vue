@@ -29,6 +29,14 @@ const props = defineProps({
     allQuests: {
         type: Array,
         default: () => []
+    },
+    viewType: {
+        type: String,
+        default: 'grid'
+    },
+    index: {
+        type: Number,
+        default: 0
     }
 });
 
@@ -177,11 +185,10 @@ onBeforeUnmount(() => {
             'dependent-quest': props.quest.isDependentQuest,
             'locked': props.quest.status === 'locked',
             'interactive': isInteractive,
-            'has-locked-dependents': hasLockedDependents
+            'has-locked-dependents': hasLockedDependents,
+            'list-view': props.viewType === 'list'
         }" 
     >
-      
-        
         <!-- Main Card with hover handlers -->
         <div 
             class="quest-main-card"
@@ -193,86 +200,150 @@ onBeforeUnmount(() => {
                 <!-- Main Card -->
                 <div 
                     class="card main-card"
-                    :style="{ background: cardStyles.background }"
+                    :class="{'list-card': props.viewType === 'list'}"
+                    :style="props.viewType === 'grid' ? { background: cardStyles.background } : {}"
                 >
                     <!-- Lock Overlay for Locked Status -->
                     <div v-if="quest.status === 'locked'" class="lock-overlay">
                         <Lock class="w-8 h-8 text-white/80" />
                     </div>
 
-                    <!-- Activity Tags -->
-                    <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-                        <div v-for="activity in quest.activities" :key="activity.id" class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">
-                            {{ activity.name }}
+                    <template v-if="props.viewType === 'grid'">
+                        <!-- Grid View Content -->
+                        <!-- Activity Tags -->
+                        <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
+                            <div v-for="activity in quest.activities" :key="activity.id" class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">
+                                {{ activity.name }}
+                            </div>
                         </div>
-                    </div>
-                    
-                    <!-- Badge -->
-                    <div class="flex items-center gap-2 mb-3 mt-8">
-                        <img
-                            :src="quest.badge?.image_urls?.medium"
-                            alt="Badge Icon"
-                            class="w-16 h-16 rounded-full bg-background"
-                        />
-                    </div>
-                    
-                    <!-- Title -->
-                    <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}</h3>
-                    
-                    <!-- Step indicator -->
-                    <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}</div>
-                    
-                    <hr class="w-full border-t border-[#161616]/50 mb-3">
-                    
-                    <!-- Footer -->
-                    <div class="flex items-center justify-between">
-                        <!-- Status or Points -->
-                        <div class="flex items-center gap-1">
-                            <div 
-                                v-if="quest.isDependentQuest"
-                                class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400"
-                            >
-                                <Lock class="w-3 h-3" />
-                                Locked
+                        
+                        <!-- Badge -->
+                        <div class="flex items-center gap-2 mb-3 mt-8">
+                            <img
+                                :src="quest.badge?.image_urls?.medium"
+                                alt="Badge Icon"
+                                class="w-16 h-16 rounded-full bg-background"
+                            />
+                        </div>
+                        
+                        <!-- Title -->
+                        <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}</h3>
+                        
+                        <!-- Step indicator -->
+                        <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}</div>
+                        
+                        <hr class="w-full border-t border-[#161616]/50 mb-3">
+                        
+                        <!-- Footer -->
+                        <div class="flex items-center justify-between">
+                            <!-- Status or Points -->
+                            <div class="flex items-center gap-1">
+                                <div 
+                                    v-if="quest.isDependentQuest"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400"
+                                >
+                                    <Lock class="w-3 h-3" />
+                                    Locked
+                                </div>
+                                <div 
+                                    v-else-if="quest.status !== 'new'" 
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1"
+                                    :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
+                                >
+                                    <Lock v-if="quest.status === 'locked'" class="w-3 h-3" />
+                                    <AlertTriangle v-else-if="quest.status === 'pending'" class="w-3 h-3" />
+                                    {{ quest.status }}
+                                </div>
+                                <div v-else class="flex items-center gap-3">
+                                    <div
+                                        class="flex items-center gap-1"
+                                        v-for="(activity, ind) in quest.activities"
+                                        :key="ind"
+                                    >
+                                        <Avatar 
+                                            :category-id="activity.reputation_score_category_id"
+                                            :size="20"
+                                        />
+                                        <span class="text-white text-xs">{{ activity?.points }}pt</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div 
-                                v-else-if="quest.status !== 'new'" 
-                                class="px-2 py-0.5 text-xs rounded flex items-center gap-1"
-                                :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
-                            >
-                                <Lock v-if="quest.status === 'locked'" class="w-3 h-3" />
-                                <AlertTriangle v-else-if="quest.status === 'pending'" class="w-3 h-3" />
-                                {{ quest.status }}
+
+                            <!-- Unlockable indicator -->
+                            <div v-if="hasUnlockables" class="flex items-center gap-1 text-green-400">
+                                <UnlockIcon class="w-4 h-4" />
+                                <span class="text-xs">{{ quest.dependent_quests.length }}</span>
                             </div>
-                            <div v-else class="flex items-center gap-3">
+
+                            <!-- Arrow -->
+                            <div v-else class="text-white/70">
+                                <ArrowRight 
+                                    class="w-4 h-4 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
+                                    :style="{ color: cardStyles.arrowColor }"
+                                />
+                            </div>
+                        </div>
+                    </template>
+
+                    <template v-else>
+                        <!-- List View Content -->
+                        <div 
+                            class="flex items-center w-full h-full gap-4 relative list-view-content"
+                            style="background: #1B1B1B; border: 1px solid; border-color: #353535; border-radius: 4px;"
+                            :style="{
+                                'border-left-color': `rgb(${getCategoryColors(dominantCategory?.reputation_score_category_id).color_rgb})`
+                            }"
+                        >
+                    
+                            <!-- Order Number -->
+                            <div class="absolute left-6 top-6 text-white/60 text-sm">
+                                {{ String(props.index + 1).padStart(2, '0') }}
+                            </div>
+
+                            <!-- Content Container -->
+                            <div class="flex flex-col pl-12 py-6 flex-grow">
+                                <!-- Title -->
+                                <h3 class="text-white font-medium text-xl mb-4">{{ quest.title }}</h3>
+
+                                <!-- Activity Tags and Step Count -->
+                                <div class="flex items-center gap-4">
+                                    <div class="flex gap-2">
+                                        <div v-for="activity in quest.activities" :key="activity.id" 
+                                            class="bg-black/20 text-xs text-white px-3 py-1.5 rounded-sm whitespace-nowrap">
+                                            {{ activity.name }}
+                                        </div>
+                                    </div>
+                                    <div class="text-white/60 text-xs">
+                                        {{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Points -->
+                            <div class="flex items-center gap-6 pr-6">
                                 <div
                                     class="flex items-center gap-1"
                                     v-for="(activity, ind) in quest.activities"
                                     :key="ind"
                                 >
-                                    <Avatar 
-                                        :category-id="activity.reputation_score_category_id"
-                                        :size="20"
+                                    <div class="flex items-center gap-2">
+                                        <Avatar 
+                                            :category-id="activity.reputation_score_category_id"
+                                            :size="32"
+                                        />
+                                        <span class="text-white">{{ activity?.points }}pt</span>
+                                    </div>
+                                </div>
+
+                                <!-- Arrow -->
+                                <div class="text-white/70">
+                                    <ArrowRight 
+                                        class="w-6 h-6 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
                                     />
-                                    <span class="text-white text-xs">{{ activity?.points }}pt</span>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Unlockable indicator -->
-                        <div v-if="hasUnlockables" class="flex items-center gap-1 text-green-400">
-                            <UnlockIcon class="w-4 h-4" />
-                            <span class="text-xs">{{ quest.dependent_quests.length }}</span>
-                        </div>
-
-                        <!-- Arrow -->
-                        <div v-else class="text-white/70">
-                            <ArrowRight 
-                                class="w-4 h-4 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
-                                :style="{ color: cardStyles.arrowColor }"
-                            />
-                        </div>
-                    </div>
+                    </template>
                 </div>
             </div>
             
@@ -286,7 +357,7 @@ onBeforeUnmount(() => {
 
         <!-- Stacked cards container (moved outside main card) -->
         <div 
-            v-if="shouldShowStackedCards" 
+            v-if="shouldShowStackedCards && props.viewType === 'grid'" 
             class="unlockable-cards-container"
             :class="{ 'is-expanded': isExpanded }"
         >
@@ -565,5 +636,32 @@ onBeforeUnmount(() => {
 
 .darkening-overlay.stack-more {
     background: rgba(0, 0, 0, 0.4);
+}
+
+/* List view styles */
+.quest-card-wrapper.list-view {
+    height: 140px;
+}
+
+.quest-card-wrapper.list-view .quest-main-card {
+    height: 140px;
+}
+
+.quest-card-wrapper.list-view .card {
+    height: 140px;
+    padding: 0;
+}
+
+.quest-card-wrapper.list-view .main-card {
+    border-radius: 0;
+    background: #111111 !important;
+}
+
+.quest-card-wrapper.list-view .list-view-content {
+    height: 140px;
+}
+
+.quest-card-wrapper.list-view:hover .list-view-content {
+    background: #232323 !important;
 }
 </style> 

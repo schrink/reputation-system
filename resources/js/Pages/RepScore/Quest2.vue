@@ -19,6 +19,9 @@
     const displayedQuests = ref([...props.quests.data]);
     const hoveredQuestWithDependents = ref(null);
 
+    // View type state
+    const viewType = ref('grid'); // 'grid' or 'list'
+
     // Grid configuration
     const layout = ref([]);
     const colNum = ref(3);
@@ -253,8 +256,7 @@
         <RepScoreLayoutFullMenu>
             <Head title="Quests"/>
             
-            <div class=" min-h-screen  max-w-7xl mx-auto  p-6">
-                
+            <div class="min-h-screen max-w-7xl mx-auto p-6">
                 <h1 class="text-4xl">Your Quests</h1>
                 
                 <div class="flex items-center gap-4 mt-12">
@@ -304,21 +306,29 @@
         <!-- View buttons -->
         <div class="flex items-center space-x-2">
             <span class="text-sm text-gray-300">View</span>
-            <button class="bg-[#353535] text-white rounded p-2">
+            <button 
+                @click="viewType = 'grid'"
+                :class="{'bg-[#353535]': viewType === 'grid', 'bg-gray-800': viewType === 'list'}" 
+                class="text-white rounded p-2"
+            >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
-                    d="M0 7.11111V0H7.11111V7.11111H0ZM0 16V8.88889H7.11111V16H0ZM8.88889 7.11111V0H16V7.11111H8.88889ZM8.88889 16V8.88889H16V16H8.88889Z"
-                    fill="white"/>
+                        d="M0 7.11111V0H7.11111V7.11111H0ZM0 16V8.88889H7.11111V16H0ZM8.88889 7.11111V0H16V7.11111H8.88889ZM8.88889 16V8.88889H16V16H8.88889Z"
+                        :fill="viewType === 'grid' ? 'white' : '#5F6368'"
+                    />
                 </svg>
-                
             </button>
-            <button class="bg-gray-800  rounded p-2">
+            <button 
+                @click="viewType = 'list'"
+                :class="{'bg-[#353535]': viewType === 'list', 'bg-gray-800': viewType === 'grid'}"
+                class="rounded p-2"
+            >
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
-                    d="M0.999512 17.2001V13.6H4.59958V17.2001H0.999512ZM6.39961 17.2001V13.6H18.9998V17.2001H6.39961ZM0.999512 11.8V8.1999H4.59958V11.8H0.999512ZM6.39961 11.8V8.1999H18.9998V11.8H6.39961ZM0.999512 6.39987V2.7998H4.59958V6.39987H0.999512ZM6.39961 6.39987V2.7998H18.9998V6.39987H6.39961Z"
-                    fill="#5F6368"/>
+                        d="M0.999512 17.2001V13.6H4.59958V17.2001H0.999512ZM6.39961 17.2001V13.6H18.9998V17.2001H6.39961ZM0.999512 11.8V8.1999H4.59958V11.8H0.999512ZM6.39961 11.8V8.1999H18.9998V11.8H6.39961ZM0.999512 6.39987V2.7998H4.59958V6.39987H0.999512ZM6.39961 6.39987V2.7998H18.9998V6.39987H6.39961Z"
+                        :fill="viewType === 'list' ? 'white' : '#5F6368'"
+                    />
                 </svg>
-                
             </button>
         </div>
     </div>
@@ -459,28 +469,32 @@
 
     <!-- Main Content -->
     <div class="flex-1">
-        <!-- Quest Grid -->
-        <div class="quest-grid-container">
+        <!-- Quest Grid/List -->
+        <div :class="{'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list'}">
             <TransitionGroup 
                 tag="div" 
-                class="quest-grid"
+                :class="{'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list'}"
                 :css="false"
                 @before-leave="onBeforeLeave"
                 @leave="onLeave"
                 @enter="onEnter"
-                :key="`quests-${quests.data.length}-${JSON.stringify(filters)}`"
+                :key="`quests-${quests.data.length}-${JSON.stringify(filters)}-${viewType}`"
             >
                 <div
-                    v-for="quest in displayedQuests"
+                    v-for="(quest, index) in displayedQuests"
                     :key="quest.id"
                     :data-parent-id="quest.parentId"
                     :data-quest-id="quest.id"
-                    class="quest-item"
-                    :class="{ 'dimmed': shouldDimQuest(quest) }"
+                    :class="[
+                        viewType === 'grid' ? 'quest-item' : 'quest-list-item',
+                        { 'dimmed': shouldDimQuest(quest) }
+                    ]"
                 >
                     <QuestCard
                         :quest="quest"
                         :gridRef="null"
+                        :view-type="viewType"
+                        :index="index"
                         @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
                         @hover="(isHovering) => handleQuestHover(quest, isHovering)"
                     />
@@ -572,5 +586,30 @@
         --slider-connect-bg: #F25041;
         --slider-tooltip-bg: #EF4444;
         --slider-handle-ring-color: #EF444430;
+    }
+
+    /* List view styles */
+    .quest-list-container {
+        position: relative;
+        min-height: 400px;
+    }
+
+    .quest-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .quest-list-item {
+        position: relative;
+        transform-origin: center center;
+        transition: opacity 0.3s ease;
+        height: auto;
+    }
+
+    .quest-list-item.dimmed {
+        opacity: 0.4;
     }
     </style>
