@@ -10,236 +10,95 @@ use App\Models\TVPlaylist;
 use App\Models\User;
 use App\Models\ReputationScoreCategory;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index()
+    private const CACHE_KEYS = [
+        'user_count' => 'user_count_with_afns',
+        'visitor_data' => 'matomo_visitor_data_yearly',
+        'relevant_users' => 'relevant_users',
+        'categories' => 'reputation_score_categories',
+        'recent_actions' => 'recent_actions',
+        'user_count_per_role' => 'user_count_per_role',
+        'guide_tv_items' => 'guide_tv_items',
+        'latest_news' => 'latest_news',
+    ];
+
+    private const CACHE_TTL = [
+        'user_count' => 3600, // 1 hour
+        'visitor_data' => 86400, // 24 hours
+        'relevant_users' => 300, // 5 minutes
+        'categories' => 3600, // 1 hour
+        'recent_actions' => 300, // 5 minutes
+        'user_count_per_role' => 1800, // 30 minutes
+        'guide_tv_items' => 1800, // 30 minutes
+        'latest_news' => 120, // 2 minutes
+        'uncompleted_quests' => 300, // 5 minutes
+    ];
+
+    public function index(): Response
     {
-        $startTime = microtime(true); // Start measuring time
-
+        $startTime = microtime(true);
         $user = Auth::user();
-        $userCount = User::whereNotNull('afns')->count();
 
-        $visitorData = Cache::remember('matomo_visitor_data_yearly', 60 * 60 * 24, function () {
-            $matomoResponse = Http::get('https://apexfusion.matomo.cloud/index.php', [
-                'module' => 'API',
-                'method' => 'UserCountry.getCountry',
-                'idSite' => '1',
-                'period' => 'year',
-                'date' => 'yesterday',
-                'format' => 'JSON',
-                'token_auth' => env('MATOMO_API_TOKEN') ?? null,
+        try {
+            $data = $this->gatherDashboardData($user);
+            
+            $executionTime = round(microtime(true) - $startTime, 2);
+            $this->logSlowExecution($executionTime);
+
+            return Inertia::render('RepScore/Dashboard', $data);
+        } catch (\Exception $e) {
+            Log::error('Dashboard data gathering failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
-
-            return $matomoResponse->successful() ? $matomoResponse->json() : [];
-        });
-
-        $totalVisitors = array_sum(array_column($visitorData, 'nb_visits'));
-        $formattedCountriesData = [];
-        foreach ($visitorData as $country) {
-            $countryCode = strtoupper($country['code']);
-            $visitorCount = $country['nb_visits'];
-            $visitorPercentage = $totalVisitors > 0 ? ($visitorCount / $totalVisitors) : 0;
-            $estimatedUsers = round($visitorPercentage * $userCount);
-            $formattedCountriesData[$countryCode] = ['score' => $estimatedUsers];
+            
+            throw $e;
         }
+    }
 
-        $relevantUsers = User::whereNotNull('profile->profile_address')->whereNotNull('afns')->get();
-
-        // Fetch scores from cache only
+    private function gatherDashboardData(User $user): array
+    {
+        // Get cached data
+        $userCount = $this->getCachedUserCount();
+        $visitorData = $this->getVisitorData();
+        $formattedCountriesData = $this->formatCountriesData($visitorData, $userCount);
+        $relevantUsers = $this->getCachedRelevantUsers();
+        
+        // Get user specific data
         $allScores = User::getAllReputationScores();
         $scores = $user->getReputationScores(true);
-
-        $allQuestsCompleted = QuestUserCompletion::with('quest')
-            ->where('user_id', $user->id)
-            ->whereNotNull('completed_at')
-            ->get();
-
-        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
-        $quests = Quest::whereIn('id', $questIds)->get();
-        $quests = QuestResource::collection($quests);
-
-        $startOfWeek = Carbon::now()->startOfWeek();
-        $weeklyQuestsCompleted = $allQuestsCompleted->where('completed_at', '>=', $startOfWeek)->count();
-
         $preferredCategory = $user->profile['preferredRole'];
+        
+        // Get quests data
+        [$allQuestsCompleted, $quests, $weeklyQuestsCompleted] = $this->getQuestsData($user);
+        
+        // Calculate scores
         $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
-
-        $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
-
-        $questsByDay = QuestUserCompletion::where('user_id', $user->id)
-            ->whereBetween('created_at', [$startOfWeek, $startOfWeek->copy()->addWeek()])
-            ->get()
-            ->groupBy(fn($quest) => $quest->created_at->startOfDay()->format('Y-m-d'));
-
-        $questsByDayData = [];
-        for ($i = 0; $i < 7; $i++) {
-            $date = $startOfWeek->copy()->addDays($i)->format('Y-m-d');
-            $questsForDay = $questsByDay->get($date, collect());
-            $questsByDayData[$i] = [
-                'value' => $questsForDay->whereNotNull('completed_at')->count(),
-                'completed' => $questsForDay->whereNull('completed_at')->count(),
-            ];
-        }
-
-        $topUsers = $relevantUsers->map(function ($user) use ($allScores) {
-            $scores = $allScores[$user->id] ?? [];
-            $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
-
-            return [
-                'id' => $user->id,
-                'afns' => $user->afns,
-                'totalScore' => $averageScore,
-                'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
-            ];
-        })->sortByDesc('totalScore')
-            ->take(5)
-            ->values();
-
-        $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
-        $topCharacters = $categories->map(function ($category) use ($relevantUsers, $allScores) {
-            return $relevantUsers->filter(function ($user) use ($category) {
-                // Safely check if 'preferredRole' exists and matches the category ID
-                return isset($user->profile['preferredRole']) && $user->profile['preferredRole'] == $category->id;
-            })->map(function ($user) use ($category, $allScores) {
-                $scores = $allScores[$user->id] ?? [];
-                $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
-
-                return [
-                    'id' => $user->id,
-                    'afns' => $user->afns,
-                    'scoreInCategory' => $scores[$category->id] ?? 0,
-                    'categoryName' => $category->name,
-                    'categoryId' => $category->id,
-                    'totalScore' => $totalScore,
-                ];
-            })->sortByDesc('totalScore')
-                ->values()
-                ->first();
-        })->filter()->values();
-
-        $recentActions = QuestUserCompletion::select(
-            'quests.name as quest_name',
-            'users.afns',
-            'users.id as userId',
-            'users.profile->preferredRole as preferred_role',
-            'quest_activity_quest.weight as points',
-            'quest_activity_quest.quest_activity_id',
-            'quest_activities.reputation_score_category_id',
-            'quest_user_completions.created_at'
-        )
-            ->join('quests', 'quest_user_completions.quest_id', '=', 'quests.id')
-            ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
-            ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
-            ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
-            ->latest('quest_user_completions.created_at')
-            ->take(10)
-            ->get()
-            ->groupBy(fn($completion) => $completion->quest_name . '|' . $completion->afns)
-            ->map(function ($groupedItems) {
-                $firstItem = $groupedItems->first();
-                $pointsArray = $groupedItems->map(fn($item) => [
-                    'points' => $item->points,
-                    'reputation_score_category_id' => $item->reputation_score_category_id,
-                ])->all();
-
-                return [
-                    'userId' => $firstItem->userId,
-                    'questName' => $firstItem->quest_name,
-                    'userAfns' => $firstItem->afns,
-                    'preferredRole' => $firstItem->preferred_role,
-                    'points' => $pointsArray,
-                    'createdAt' => $firstItem->created_at?->toDateTimeString(),
-                ];
-            })->values();
-
-        $userCountPerRole = DB::table('users')
-            ->whereNotNull('afns')
-            ->select(DB::raw("profile->>'$.preferredRole' as preferred_role"), DB::raw("COUNT(*) as user_count"))
-            ->groupBy('preferred_role')
-            ->get()
-            ->pluck('user_count', 'preferred_role');
-
-        $categories = ReputationScoreCategory::all();
-        $chartData = $categories->map(fn($category) => [
-            'value' => $userCountPerRole[$category->id] ?? 0,
-            'name' => $category->name,
-            'itemStyle' => ['color' => $category->color],
-        ])->toArray();
-
-        $preferredRoleId = $user->profile['preferredRole'];
-
-        $uncompletedQuests = Quest::select(
-            'quests.id as quest_id',
-            'quests.name as quest_name',
-            'quest_activity_quest.weight as points',
-            'quest_activity_quest.quest_activity_id',
-            'quest_activities.reputation_score_category_id'
-        )
-            ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
-            ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
-            ->whereHas('questActivities', fn($query) => $query->where('reputation_score_category_id', $preferredRoleId))
-            ->whereDoesntHave('userCompletions', fn($query) => $query->where('user_id', $user->id)->whereNotNull('completed_at'))
-            ->get()
-            ->filter(fn($quest) => Quest::find($quest->quest_id)?->canBeUnlockedBy($user))
-            ->take(10)
-            ->groupBy('quest_id')
-            ->map(function ($groupedItems) {
-                $firstItem = $groupedItems->first();
-                $quest = Quest::find($firstItem->quest_id);
-                $badgeMedia = $quest->getFirstMedia('badge');
-                $stepsCount = $quest->steps()->count();
-
-                $pointsArray = $groupedItems->map(fn($item) => [
-                    'points' => $item->points,
-                    'reputation_score_category_id' => $item->reputation_score_category_id,
-                ])->all();
-
-                return [
-                    'questId' => $firstItem->quest_id,
-                    'questName' => $firstItem->quest_name,
-                    'preferredRole' => $firstItem->reputation_score_category_id,
-                    'points' => $pointsArray,
-                    'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
-                    'steps' => $stepsCount,
-                ];
-            })->values();
-
-        $latestNews = Cache::remember('latest_news', 120, function () {
-            $response = Http::get('https://thefusenews.com/api/public-news', [
-                'query' => 'Apex Fusion',
-                'limit' => 3,
-            ]);
-
-            return $response->successful() ? $response->json('articles') : [];
-        });
-
-        $latestNews = collect($latestNews)->map(fn($article) => [
-            'title' => $article['title'],
-            'thumbnail_image' => $article['thumbnail_image'],
-            'resource_href' => $article['resource_href'],
-        ]);
-
-        $guideTVItems = $this->getGuideTVItems();
-
-        $endTime = microtime(true);
-        $executionTime = round($endTime - $startTime, 2);
-
-        if ($executionTime >= 2.5) { // logging error if execution time is longer than 2.5 seconds
-            Log::error('Long page load time', [
-                'route' => '/dashboard',
-                'method' => 'DashboardController@index',
-                'excecution_time_in_seconds' => $executionTime
-            ]);
-        }
-
-        return Inertia::render('RepScore/Dashboard', [
+        $averageScore = $this->calculateAverageScore($scores);
+        
+        // Get additional data
+        $questsByDayData = $this->getQuestsByDayData($user->id, Carbon::now()->startOfWeek());
+        $topUsers = $this->getTopUsers($relevantUsers, $allScores);
+        $categories = $this->getCachedCategories();
+        $topCharacters = $this->getTopCharacters($categories, $relevantUsers, $allScores);
+        $recentActions = $this->getRecentActions();
+        $userCountPerRole = $this->getCachedUserCountPerRole();
+        $chartData = $this->generateChartData($categories, $userCountPerRole);
+        $uncompletedQuests = $this->getUncompletedQuests($user, $preferredCategory);
+        
+        return [
             'title' => 'Reputation System Dashboard',
             'user' => $user,
             'badgesTotal' => $allQuestsCompleted->count(),
@@ -255,16 +114,325 @@ class DashboardController extends Controller
             'chartData' => $chartData,
             'userCount' => $userCount,
             'uncompletedQuests' => $uncompletedQuests,
-            'latestNews' => $latestNews,
-            'guideTVItems' => $guideTVItems,
+            'latestNews' => $this->getLatestNews(),
+            'guideTVItems' => $this->getGuideTVItems(),
             'referralLink' => $user->getReferralLink(),
             'formattedCountriesData' => $formattedCountriesData,
-        ]);
+        ];
     }
 
-    public function getGuideTVItems()
+    private function getCachedUserCount(): int
     {
-        $playlist = TVPlaylist::where('name', 'Guide')->first();
-        return $playlist ? $playlist->items()->with(['tvItem'])->take(4)->get() : collect();
+        return Cache::remember(self::CACHE_KEYS['user_count'], self::CACHE_TTL['user_count'], function () {
+            return User::whereNotNull('afns')->count();
+        });
+    }
+
+    private function getCachedRelevantUsers(): Collection
+    {
+        return Cache::remember(self::CACHE_KEYS['relevant_users'], self::CACHE_TTL['relevant_users'], function () {
+            return User::whereNotNull('profile->profile_address')
+                ->whereNotNull('afns')
+                ->select('id', 'afns', 'profile')
+                ->get();
+        });
+    }
+
+    private function getCachedCategories(): Collection
+    {
+        return Cache::remember(self::CACHE_KEYS['categories'], self::CACHE_TTL['categories'], function () {
+            return ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
+        });
+    }
+
+    private function getCachedUserCountPerRole(): Collection
+    {
+        return Cache::remember(self::CACHE_KEYS['user_count_per_role'], self::CACHE_TTL['user_count_per_role'], function () {
+            return DB::table('users')
+                ->whereNotNull('afns')
+                ->select(
+                    DB::raw("profile->>'$.preferredRole' as preferred_role"),
+                    DB::raw("COUNT(*) as user_count")
+                )
+                ->groupBy('preferred_role')
+                ->get()
+                ->pluck('user_count', 'preferred_role');
+        });
+    }
+
+    private function getQuestsData(User $user): array
+    {
+        $allQuestsCompleted = QuestUserCompletion::with(['quest' => function (BelongsTo $query) {
+            $query->with(['steps', 'media'])->select('id', 'name');
+        }])
+            ->where('user_id', $user->id)
+            ->whereNotNull('completed_at')
+            ->select('id', 'quest_id', 'completed_at', 'user_id')
+            ->get();
+
+        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+        
+        $quests = Quest::with(['steps', 'media'])
+            ->whereIn('id', $questIds)
+            ->select('id', 'name')
+            ->get();
+        
+        $startOfWeek = Carbon::now()->startOfWeek();
+        $weeklyQuestsCompleted = $allQuestsCompleted
+            ->where('completed_at', '>=', $startOfWeek)
+            ->count();
+
+        return [
+            $allQuestsCompleted,
+            QuestResource::collection($quests),
+            $weeklyQuestsCompleted
+        ];
+    }
+
+    private function calculateAverageScore(array $scores): float
+    {
+        return count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+    }
+
+    private function generateChartData(Collection $categories, Collection $userCountPerRole): array
+    {
+        return $categories->map(fn($category) => [
+            'value' => $userCountPerRole[$category->id] ?? 0,
+            'name' => $category->name,
+            'itemStyle' => ['color' => $category->color],
+        ])->toArray();
+    }
+
+    private function logSlowExecution(float $executionTime): void
+    {
+        if ($executionTime >= 2.5) {
+            Log::error('Long page load time', [
+                'route' => '/dashboard',
+                'method' => 'DashboardController@index',
+                'excecution_time_in_seconds' => $executionTime
+            ]);
+        }
+    }
+
+    private function getVisitorData(): array
+    {
+        return Cache::remember(self::CACHE_KEYS['visitor_data'], self::CACHE_TTL['visitor_data'], function () {
+            try {
+                $matomoResponse = Http::timeout(5)->get('https://apexfusion.matomo.cloud/index.php', [
+                    'module' => 'API',
+                    'method' => 'UserCountry.getCountry',
+                    'idSite' => '1',
+                    'period' => 'year',
+                    'date' => 'yesterday',
+                    'format' => 'JSON',
+                    'token_auth' => env('MATOMO_API_TOKEN') ?? null,
+                ]);
+
+                return $matomoResponse->successful() ? $matomoResponse->json() : [];
+            } catch (\Exception $e) {
+                Log::error('Matomo API call failed', [
+                    'error' => $e->getMessage()
+                ]);
+                return [];
+            }
+        });
+    }
+
+    private function formatCountriesData(array $visitorData, int $userCount): array
+    {
+        if (empty($visitorData)) {
+            return [];
+        }
+
+        $totalVisitors = array_sum(array_column($visitorData, 'nb_visits'));
+        if ($totalVisitors === 0) {
+            return [];
+        }
+
+        $formattedData = [];
+        foreach ($visitorData as $country) {
+            $countryCode = strtoupper($country['code']);
+            $visitorCount = $country['nb_visits'];
+            $visitorPercentage = $visitorCount / $totalVisitors;
+            $estimatedUsers = round($visitorPercentage * $userCount);
+            $formattedData[$countryCode] = ['score' => $estimatedUsers];
+        }
+
+        return $formattedData;
+    }
+
+    private function getQuestsByDayData(int $userId, Carbon $startOfWeek): array
+    {
+        $questsByDay = QuestUserCompletion::where('user_id', $userId)
+            ->whereBetween('created_at', [$startOfWeek, $startOfWeek->copy()->addWeek()])
+            ->select('id', 'created_at', 'completed_at')
+            ->get()
+            ->groupBy(fn($quest) => $quest->created_at->startOfDay()->format('Y-m-d'));
+
+        $questsByDayData = [];
+        for ($i = 0; $i < 7; $i++) {
+            $date = $startOfWeek->copy()->addDays($i)->format('Y-m-d');
+            $questsForDay = $questsByDay->get($date, collect());
+            $questsByDayData[$i] = [
+                'value' => $questsForDay->whereNotNull('completed_at')->count(),
+                'completed' => $questsForDay->whereNull('completed_at')->count(),
+            ];
+        }
+
+        return $questsByDayData;
+    }
+
+    private function getTopUsers(Collection $relevantUsers, array $allScores): Collection
+    {
+        return $relevantUsers->map(function ($user) use ($allScores) {
+            $scores = $allScores[$user->id] ?? [];
+            $averageScore = $this->calculateAverageScore($scores);
+
+            return [
+                'id' => $user->id,
+                'afns' => $user->afns,
+                'totalScore' => $averageScore,
+                'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
+            ];
+        })->sortByDesc('totalScore')
+            ->take(5)
+            ->values();
+    }
+
+    private function getTopCharacters(Collection $categories, Collection $relevantUsers, array $allScores): Collection
+    {
+        return $categories->map(function ($category) use ($relevantUsers, $allScores) {
+            return $relevantUsers->filter(function ($user) use ($category) {
+                return isset($user->profile['preferredRole']) && $user->profile['preferredRole'] == $category->id;
+            })->map(function ($user) use ($category, $allScores) {
+                $scores = $allScores[$user->id] ?? [];
+                $totalScore = $this->calculateAverageScore($scores);
+
+                return [
+                    'id' => $user->id,
+                    'afns' => $user->afns,
+                    'scoreInCategory' => $scores[$category->id] ?? 0,
+                    'categoryName' => $category->name,
+                    'categoryId' => $category->id,
+                    'totalScore' => $totalScore,
+                ];
+            })->sortByDesc('totalScore')
+                ->values()
+                ->first();
+        })->filter()->values();
+    }
+
+    private function getRecentActions(): Collection
+    {
+        return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () {
+            return QuestUserCompletion::select(
+                'quests.name as quest_name',
+                'users.afns',
+                'users.id as userId',
+                'users.profile->preferredRole as preferred_role',
+                'quest_activity_quest.weight as points',
+                'quest_activity_quest.quest_activity_id',
+                'quest_activities.reputation_score_category_id',
+                'quest_user_completions.created_at'
+            )
+                ->join('quests', 'quest_user_completions.quest_id', '=', 'quests.id')
+                ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
+                ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
+                ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
+                ->latest('quest_user_completions.created_at')
+                ->take(10)
+                ->get()
+                ->groupBy(fn($completion) => $completion->quest_name . '|' . $completion->afns)
+                ->map(function ($groupedItems) {
+                    $firstItem = $groupedItems->first();
+                    $pointsArray = $groupedItems->map(fn($item) => [
+                        'points' => $item->points,
+                        'reputation_score_category_id' => $item->reputation_score_category_id,
+                    ])->all();
+
+                    return [
+                        'userId' => $firstItem->userId,
+                        'questName' => $firstItem->quest_name,
+                        'userAfns' => $firstItem->afns,
+                        'preferredRole' => $firstItem->preferred_role,
+                        'points' => $pointsArray,
+                        'createdAt' => $firstItem->created_at?->toDateTimeString(),
+                    ];
+                })->values();
+        });
+    }
+
+    private function getUncompletedQuests(User $user, int $preferredRoleId): Collection
+    {
+        $cacheKey = "uncompleted_quests_{$user->id}";
+        return Cache::remember($cacheKey, self::CACHE_TTL['uncompleted_quests'], function () use ($user, $preferredRoleId) {
+            return Quest::select(
+                'quests.id as quest_id',
+                'quests.name as quest_name',
+                'quest_activity_quest.weight as points',
+                'quest_activity_quest.quest_activity_id',
+                'quest_activities.reputation_score_category_id'
+            )
+                ->with(['steps', 'media'])
+                ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
+                ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
+                ->whereHas('questActivities', fn($query) => $query->where('reputation_score_category_id', $preferredRoleId))
+                ->whereDoesntHave('userCompletions', fn($query) => $query->where('user_id', $user->id)->whereNotNull('completed_at'))
+                ->get()
+                ->filter(fn($quest) => Quest::find($quest->quest_id)?->canBeUnlockedBy($user))
+                ->take(10)
+                ->groupBy('quest_id')
+                ->map(function ($groupedItems) {
+                    $firstItem = $groupedItems->first();
+                    $quest = Quest::find($firstItem->quest_id);
+                    $badgeMedia = $quest->getFirstMedia('badge');
+                    $stepsCount = $quest->steps()->count();
+
+                    $pointsArray = $groupedItems->map(fn($item) => [
+                        'points' => $item->points,
+                        'reputation_score_category_id' => $item->reputation_score_category_id,
+                    ])->all();
+
+                    return [
+                        'questId' => $firstItem->quest_id,
+                        'questName' => $firstItem->quest_name,
+                        'preferredRole' => $firstItem->reputation_score_category_id,
+                        'points' => $pointsArray,
+                        'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
+                        'steps' => $stepsCount,
+                    ];
+                })->values();
+        });
+    }
+
+    private function getLatestNews(): Collection
+    {
+        return Cache::remember(self::CACHE_KEYS['latest_news'], self::CACHE_TTL['latest_news'], function () {
+            try {
+                $response = Http::timeout(3)->get('https://thefusenews.com/api/public-news', [
+                    'query' => 'Apex Fusion',
+                    'limit' => 3,
+                ]);
+
+                return collect($response->successful() ? $response->json('articles') : [])->map(fn($article) => [
+                    'title' => $article['title'],
+                    'thumbnail_image' => $article['thumbnail_image'],
+                    'resource_href' => $article['resource_href'],
+                ]);
+            } catch (\Exception $e) {
+                Log::error('News API call failed', [
+                    'error' => $e->getMessage()
+                ]);
+                return collect();
+            }
+        });
+    }
+
+    public function getGuideTVItems(): Collection
+    {
+        return Cache::remember(self::CACHE_KEYS['guide_tv_items'], self::CACHE_TTL['guide_tv_items'], function () {
+            $playlist = TVPlaylist::where('name', 'Guide')->first();
+            return $playlist ? $playlist->items()->with(['tvItem'])->take(4)->get() : collect();
+        });
     }
 }
