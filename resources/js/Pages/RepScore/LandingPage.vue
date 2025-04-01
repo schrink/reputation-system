@@ -791,14 +791,14 @@ const howItWorksSteps = [
       >
         <a
           href="https://apexfusion.org"
-          class="text-white hover:text-rep_primary transition-colors"
+          class="flex-1 text-white hover:text-rep_primary transition-colors"
           target="_blank"
         >
           <!-- Smaller logo -->
           <svg
-            width="129"
+            width="24"
             height="24"
-            viewBox="0 0 129 24"
+            viewBox="0 0 24 24"
             fill="currentColor"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -809,12 +809,12 @@ const howItWorksSteps = [
           </svg>
         </a>
 
-        <p class="font-secondary">
-          &copy; 2024 Apex Fusion Reputation System. All Rights Reserved.
+        <p class="flex-2 text-center font-secondary">
+          &copy;{{(new Date().getFullYear())}} Apex Fusion Reputation System. All Rights Reserved.
         </p>
 
         <!-- mobile links -->
-        <ul class="font-secondary text-[14px] lg:hidden flex">
+        <ul class="font-secondary text-[14px] lg:hidden flex flex-col items-center sm:flex-row">
           <li>
             <a
               class="px-4 py-2 inline-block text-white hover:text-[#F25041] transition-colors border border-transparent"
@@ -831,7 +831,7 @@ const howItWorksSteps = [
           </li>
         </ul>
 
-        <div class="flex justify-end items-center gap-x-2">
+        <div class="flex flex-1 justify-end items-center gap-x-2">
           <a href="x.com/apexfusion" target="_blank">
             <svg
               width="32"
