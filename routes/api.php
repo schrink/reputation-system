@@ -12,6 +12,7 @@ use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
 use App\Http\Controllers\RepScore\VerificationController;
 use App\Http\Controllers\RepScoreController;
+use App\Http\Controllers\SpaceMessageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +46,11 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::get('/notifications', [NotificationsController::class, 'fetchNotifications']);
     Route::post('/notifications/mark-as-read', [NotificationsController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationsController::class, 'markAllAsRead']);
+
+    // Space Messages Routes
+    Route::get('/space-messages', [SpaceMessageController::class, 'getMessages']);
+    Route::post('/space-messages', [SpaceMessageController::class, 'sendMessage']);
+
 });
 
 /* Route::domain(env('REP_DOMAIN'))->group(function () {
@@ -54,3 +60,4 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
 Route::get('documentation/search', [DocumentationController::class, 'search']);
 
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
+

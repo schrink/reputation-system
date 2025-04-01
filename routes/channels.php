@@ -23,3 +23,18 @@ Broadcast::channel('radar', function (User $user) {
         'followingsIds' => $followers->pluck('id')->toArray()
     ];
 });
+
+// Public space chat channel
+Broadcast::channel('space.chat.public', function ($user) {
+    return [
+        'id' => $user->id,
+        'name' => $user->name,
+        'avatar' => $user->profile->avatar ?? null,
+        'followingsIds' => $user->followings->pluck('id')->toArray()
+    ];
+});
+
+// Private space chat channel for direct messages
+Broadcast::channel('space.chat.{userId}', function ($user, $userId) {
+    return (int) $user->id === (int) $userId;
+});

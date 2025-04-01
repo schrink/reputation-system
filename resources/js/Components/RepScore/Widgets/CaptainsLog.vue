@@ -1,5 +1,10 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import axios from 'axios';
+
+const page = usePage();
+const user = computed(() => page.props.auth.user);
 
 // Power state
 const isPowered = ref(true);
@@ -7,12 +12,15 @@ const isPowered = ref(true);
 // Recording state
 const isRecording = ref(false);
 
+// Selected user for direct messaging
+const selectedUser = ref(null);
+
 // Stardate
 const calculateStardate = () => {
   const now = new Date();
-  const epochHours = Math.floor(now.getTime() / (1000 * 60 * 60)); // Total hours since epoch
-  const epochNumber = Math.floor(epochHours / (24 * 5)); // New epoch every 5 days
-  const hoursInEpoch = epochHours % (24 * 5); // Hours within current epoch (0-119)
+  const epochHours = Math.floor(now.getTime() / (1000 * 60 * 60));
+  const epochNumber = Math.floor(epochHours / (24 * 5));
+  const hoursInEpoch = epochHours % (24 * 5);
   return `8.${epochNumber}.${Math.floor(hoursInEpoch)}`;
 };
 
@@ -20,7 +28,7 @@ const stardate = ref(calculateStardate());
 let stardateInterval;
 
 // Alert status
-const alertStatus = ref('YELLOW');
+const alertStatus = ref('GREEN');
 const alertOptions = ['GREEN', 'YELLOW', 'RED'];
 
 // Ship status
@@ -28,66 +36,163 @@ const shields = ref(85);
 const power = ref(80);
 const warpSpeed = ref(5.2);
 
-// Captain's Log
+// Captain's Log (Messages)
 const logContainer = ref(null);
-const logEntries = ref([
-  {
-    timestamp: 'STARDATE 4729.4',
-    location: 'ALPHA-9 SECTOR',
-    content: 'We have entered the Alpha-9 sector on a routine survey mission. Long-range scanners have detected unusual energy signatures from a nearby nebula.',
-    priority: 'medium'
-  },
-  {
-    timestamp: 'STARDATE 4729.5',
-    location: 'NEBULA PERIMETER',
-    content: 'Science Officer T\'Lar reports the nebula contains high concentrations of metreon particles. This could explain the unusual readings.',
-    priority: 'low'
-  },
-  {
-    timestamp: 'STARDATE 4729.6',
-    location: 'NEBULA INTERIOR',
-    content: 'We\'ve detected what appears to be an artificial structure within the nebula. It\'s unlike anything in our database. Shields raised as a precaution.',
-    priority: 'high'
-  }
-]);
-
+const logEntries = ref([]);
 const newLogEntry = ref('');
 const logPriority = ref('medium');
 const logLocation = ref('CURRENT POSITION');
 
+// Pagination
+const currentPage = ref(1);
+const lastPage = ref(1);
+const isLoadingMore = ref(false);
+
 // Keep track of animation frames
 let animationFrameId = null;
 
-// Data stream lines with persistent state
+// Data stream lines
 const dataStreamLines = ref([
   { width: '80%', opacity: 0.7 },
   { width: '60%', opacity: 0.5 },
   { width: '40%', opacity: 0.3 }
 ]);
 
-const addLogEntry = () => {
-  if (newLogEntry.value.trim()) {
-    // Show recording animation
-    isRecording.value = true;
+// Load messages
+const loadMessages = async (page = 1) => {
+  try {
+    isLoadingMore.value = true;
+    const response = await axios.get('/api/space-messages', {
+      params: { page }
+    });
     
-    setTimeout(() => {
+    if (page === 1) {
+      logEntries.value = [];
+    }
+    
+    const messages = response.data.data;
+    lastPage.value = response.data.last_page;
+    
+    messages.forEach(message => {
       logEntries.value.push({
-        timestamp: `STARDATE ${stardate.value}`,
-        location: logLocation.value || 'CURRENT POSITION',
-        content: newLogEntry.value.trim(),
-        priority: logPriority.value
+        timestamp: `STARDATE ${calculateStardate()}`,
+        location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` : 'FLEET BROADCAST',
+        content: message.translated_content,
+        priority: getPriorityFromType(message.type),
+        type: message.type,
+        sender: message.sender,
+        receiver: message.receiver
       });
-      
-      newLogEntry.value = '';
-      isRecording.value = false;
-      
-      // Scroll to bottom
-      if (logContainer.value) {
-        logContainer.value.scrollTop = logContainer.value.scrollHeight;
-      }
-    }, 800);
+    });
+    
+    if (page === 1) {
+      scrollToBottom();
+    }
+  } catch (error) {
+    console.error('Error loading messages:', error);
+  } finally {
+    isLoadingMore.value = false;
   }
 };
+
+const getPriorityFromType = (type) => {
+  switch (type) {
+    case 'system':
+      return 'high';
+    case 'achievement':
+      return 'medium';
+    case 'direct':
+      return 'high';
+    default:
+      return 'low';
+  }
+};
+
+const sendMessage = async () => {
+  if (!newLogEntry.value.trim()) return;
+  
+  const messageContent = newLogEntry.value;
+  newLogEntry.value = ''; // Clear input immediately
+  isRecording.value = true;
+  
+  try {
+    await axios.post('/api/space-messages', {
+      content: messageContent,
+      receiver_id: selectedUser.value?.id,
+      type: selectedUser.value ? 'direct' : 'broadcast'
+    });
+  } catch (error) {
+    console.error('Error sending message:', error);
+    alertStatus.value = 'RED';
+    // Optionally show error to user
+  } finally {
+    isRecording.value = false;
+  }
+};
+
+const scrollToBottom = () => {
+  if (logContainer.value) {
+    setTimeout(() => {
+      logContainer.value.scrollTop = logContainer.value.scrollHeight;
+    }, 100);
+  }
+};
+
+// Handle scroll for infinite loading
+const handleScroll = async (e) => {
+  const element = e.target;
+  if (element.scrollTop === 0 && !isLoadingMore.value && currentPage.value < lastPage.value) {
+    currentPage.value++;
+    await loadMessages(currentPage.value);
+  }
+};
+
+// Listen for new messages
+const listenToMessages = () => {
+  // Listen to public channel
+  Echo.channel('space.chat.public')
+    .listen('.NewSpaceMessage', (e) => {
+      logEntries.value.push({
+        timestamp: `STARDATE ${calculateStardate()}`,
+        location: e.type === 'direct' ? `PRIVATE CHANNEL - ${e.sender.name}` : 'FLEET BROADCAST',
+        content: e.type === 'direct' ? e.content : e.translated_content,
+        priority: getPriorityFromType(e.type),
+        type: e.type,
+        sender: e.sender,
+        receiver: e.receiver
+      });
+      scrollToBottom();
+    });
+    
+  // Listen to private channel
+  Echo.private(`space.chat.${user.value.id}`)
+    .listen('.NewSpaceMessage', (e) => {
+      console.log('NewSpaceMessage - private channel - Full event:', e);
+      if (e.type === 'direct') {
+        logEntries.value.push({
+          timestamp: `STARDATE ${calculateStardate()}`,
+          location: `PRIVATE CHANNEL - ${e.sender.name}`,
+          content: e.translated_content, // Use original content for private messages
+          priority: 'high',
+          type: 'direct',
+          sender: e.sender,
+          receiver: e.receiver
+        });
+        scrollToBottom();
+      }
+    });
+};
+
+// Watch for selected user changes (from radar)
+watch(() => selectedUser.value, (newUser) => {
+  if (newUser) {
+    logLocation.value = `PRIVATE CHANNEL - ${newUser.name}`;
+    alertStatus.value = 'YELLOW';
+  } else {
+    logLocation.value = 'FLEET BROADCAST';
+    alertStatus.value = 'GREEN';
+  }
+});
 
 // Smooth update functions
 const updateStardate = () => {
@@ -134,6 +239,12 @@ const updateStatus = () => {
 onMounted(() => {
   updateStardate();
   updateStatus();
+  loadMessages();
+  listenToMessages();
+  
+  if (logContainer.value) {
+    logContainer.value.addEventListener('scroll', handleScroll);
+  }
 });
 
 onUnmounted(() => {
@@ -141,6 +252,18 @@ onUnmounted(() => {
   if (animationFrameId) {
     cancelAnimationFrame(animationFrameId);
   }
+  
+  if (logContainer.value) {
+    logContainer.value.removeEventListener('scroll', handleScroll);
+  }
+  
+  Echo.leave('space.chat.public');
+  Echo.leave(`space.chat.${user.value.id}`);
+});
+
+// Expose selectedUser to parent components
+defineExpose({
+  selectedUser
 });
 </script>
 
@@ -251,9 +374,9 @@ onUnmounted(() => {
               v-model="newLogEntry" 
               class="log-input"
               placeholder="Enter new log entry..."
-              @keydown.enter.prevent="addLogEntry"></textarea>
+              @keydown.enter.prevent="sendMessage"></textarea>
             <button 
-              @click="addLogEntry"
+              @click="sendMessage"
               class="record-button">
               <span class="record-icon" :class="{ 'recording': isRecording }"></span>
               RECORD

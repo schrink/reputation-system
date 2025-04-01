@@ -40,6 +40,8 @@ let radar = null;
 const activeUsers = ref([]);
 const page = usePage();
 
+const emit = defineEmits(['userSelected']);
+
 // Add audio context and sound setup
 const createBipSound = () => {
   const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -83,9 +85,9 @@ class ClickableRadar {
   init() {
     this.scene = new THREE.Scene();
     this.camera = new THREE.OrthographicCamera(
-      -this.containerWidth/2, this.containerWidth/2, 
-      this.containerHeight/2, -this.containerHeight/2, 
-      0.1, 1000
+    -this.containerWidth/2, this.containerWidth/2, 
+    this.containerHeight/2, -this.containerHeight/2, 
+    0.1, 1000
     );
     this.camera.position.z = 5;
     
@@ -123,16 +125,16 @@ class ClickableRadar {
     
     this.animate();
   }
-
+  
   updateBlips(users) {
-    console.log('Updating blips with users:', users);
+    // console.log('Updating blips with users:', users);
     
     // Remove existing blips
     this.blips.forEach(blip => {
       this.scene.remove(blip.group);
     });
     this.blips = [];
-
+    
     // Filter and sort users
     const currentUserId = page.props.auth.user.id;
     let filteredUsers = users.filter(user => user.id !== currentUserId);
@@ -153,7 +155,7 @@ class ClickableRadar {
     
     // Combine arrays: allies first, then top scoring non-allies
     filteredUsers = [...allies, ...nonAllies].slice(0, this.MAX_BLIPS);
-
+    
     // Add new blips for filtered users
     let blipCount = 0;
     filteredUsers.forEach((user) => {
@@ -172,14 +174,14 @@ class ClickableRadar {
       if (isAlly) {
         const lightness = 1;
         finalColor = new THREE.Color(
-          Math.min(r * lightness, 1),
-          Math.min(g * lightness, 1),
-          Math.min(b * lightness, 1)
+        Math.min(r * lightness, 1),
+        Math.min(g * lightness, 1),
+        Math.min(b * lightness, 1)
         );
       } else {
         finalColor = new THREE.Color(1, 1, 1); // White color for non-allies
       }
-
+      
       const blipGeometry = new THREE.CircleGeometry(5, 32);
       const blipMaterial = new THREE.MeshBasicMaterial({ 
         color: this.selectedBlip && this.selectedBlip.userData.numId === blipCount + 1 ? 0xff0000 : finalColor,
@@ -320,6 +322,9 @@ class ClickableRadar {
         // Reset color of previously selected blip to its original color
         blipData.blipMesh.material.color.copy(blipData.color);
         blipData.glowMesh.material.color.copy(blipData.color);
+        
+        // Emit null to indicate no user selected
+        emit('userSelected', null);
       } else {
         // Reset color of previously selected blip if exists
         if (this.selectedBlip) {
@@ -340,6 +345,14 @@ class ClickableRadar {
         
         // Play bip sound when selecting a blip
         createBipSound();
+        
+        // Emit the selected user data
+        const userData = blipData.blipMesh.userData;
+        emit('userSelected', {
+          id: userData.userId,
+          name: userData.name,
+          avatar: userData.avatar
+        });
       }
     } else {
       if (this.selectedBlip) {
@@ -352,11 +365,14 @@ class ClickableRadar {
       this.selectedBlip = null;
       this.radarPlane.material.uniforms.selectedBlipId.value = -1;
       this.hideBlipInfo();
+      
+      // Emit null to indicate no user selected
+      emit('userSelected', null);
     }
   }
   
   onKeyDown(event) {
-    if (event.key === 'd' || event.key === 'D') {
+    if ((event.key === 'd' || event.key === 'D') && event.ctrlKey) {
       this.debugMode = !this.debugMode;
       console.log('Debug mode:', this.debugMode); // Debug log
       
@@ -436,7 +452,7 @@ class ClickableRadar {
           }
       `;
     }
-
+    
     return `
       uniform float iTime;
       uniform vec2 iResolution;
@@ -590,28 +606,28 @@ onMounted(() => {
   if (radarContainer.value) {
     radar = new ClickableRadar(radarContainer.value);
     
-   // console.log('Connecting to Echo presence channel...');
+    // console.log('Connecting to Echo presence channel...');
     
     // Subscribe to presence channel
     Echo.join(`radar`)
-      .here((users) => {
-     //   console.log('Initial users in channel:', users);
-        activeUsers.value = users;
-        radar.updateBlips(users);
-      })
-      .joining((user) => {
-    //    console.log('User joining:', user);
-        activeUsers.value.push(user);
-        radar.updateBlips(activeUsers.value);
-      })
-      .leaving((user) => {
-     //   console.log('User leaving:', user);
-        activeUsers.value = activeUsers.value.filter(u => u.id !== user.id);
-        radar.updateBlips(activeUsers.value);
-      })
-      .error((error) => {
-        console.error('Echo connection error:', error);
-      });
+    .here((users) => {
+      //   console.log('Initial users in channel:', users);
+      activeUsers.value = users;
+      radar.updateBlips(users);
+    })
+    .joining((user) => {
+      //    console.log('User joining:', user);
+      activeUsers.value.push(user);
+      radar.updateBlips(activeUsers.value);
+    })
+    .leaving((user) => {
+      //   console.log('User leaving:', user);
+      activeUsers.value = activeUsers.value.filter(u => u.id !== user.id);
+      radar.updateBlips(activeUsers.value);
+    })
+    .error((error) => {
+      console.error('Echo connection error:', error);
+    });
   }
 });
 
@@ -768,10 +784,10 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 5px;
   box-shadow: 
-    inset 0 0 4px rgba(211, 200, 53, 0.2),
-    inset 0 0 8px rgba(0, 0, 0, 0.5),
-    inset 0 0 12px rgba(0, 0, 0, 0.8),
-    0 0 5px rgba(211, 200, 53, 0.1);
+  inset 0 0 4px rgba(211, 200, 53, 0.2),
+  inset 0 0 8px rgba(0, 0, 0, 0.5),
+  inset 0 0 12px rgba(0, 0, 0, 0.8),
+  0 0 5px rgba(211, 200, 53, 0.1);
   border: 1px solid rgba(211, 200, 53, 0.1);
 }
 
