@@ -83,14 +83,7 @@ const firstIncompleteStepIndex = computed(() => {
 
 // Open modal method
 const openModal = (quest) => {
-    selectedQuest.value = quest;
-    currentStepIndex.value = firstIncompleteStepIndex.value;
-    window.dispatchEvent(new CustomEvent('open-modal', {
-        detail: {
-            hasOverlay: true,
-            hasClose: true,
-        },
-    }));
+    router.visit(`/rep/quests/${quest.id}`);
 };
 
 // Function to go to the next step
@@ -139,8 +132,7 @@ const goToNextStep = () => {
       borderColor: reputationScoreCategory.color,
     }">
             <div v-for="(quest, index) in quests" :key="index">
-                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"
-                             :selected="selectedQuest?.id == quest.id"/>
+                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"/>
             </div>
         </div>
 
@@ -159,8 +151,7 @@ const goToNextStep = () => {
       borderColor: reputationScoreCategory.color,
     }">
             <div v-for="(quest, ind) in lockedQuests" :key="`locked-${ind}`">
-                <RepQuestRow :quest="quest" :index="ind" :locked="true"
-                />
+                <RepQuestRow :quest="quest" :index="ind" :locked="true"/>
             </div>
         </div>
 

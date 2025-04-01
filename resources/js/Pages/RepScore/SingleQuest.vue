@@ -1,0 +1,187 @@
+<script setup>
+import {Head} from '@inertiajs/vue3';
+import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
+import {router} from '@inertiajs/vue3';
+import RepBadgeDisplay from '@/Components/RepBadgeDisplay.vue';
+import Avatar from "@/Components/RepScore/Avatar.vue";
+import {computed} from 'vue';
+import useCategoryColors from '@/Composables/useCategoryColors';
+
+const props = defineProps({
+    quest: Object
+});
+
+const { getCategoryColors } = useCategoryColors();
+
+const boxShadowStyle = computed(() => {
+    const categoryId = props.quest?.data?.activities?.[0]?.category?.id;
+    if (categoryId) {
+        const { color_rgb } = getCategoryColors(categoryId);
+        return {
+            boxShadow: `0 -34px 54px -26px rgba(${color_rgb}, 0.49)`
+        };
+    }
+    return {};
+});
+
+const goBack = () => {
+    router.visit('/quests');
+};
+
+// Computed property to find the first incomplete step
+const firstIncompleteStepIndex = computed(() => {
+    if (!props.quest?.data?.steps) return -1;
+    return props.quest.data.steps.findIndex(step => step.status !== 'completed');
+});
+
+// Determine step title class
+const stepTitleClass = (step) => {
+    return step.status === 'completed' ? 'line-through' : '';
+};
+
+const stepsHeading = computed(() => {
+    const stepCount = props.quest?.data?.steps?.length || 0;
+    return `Step${stepCount !== 1 ? 's' : ''} `;
+});
+
+const claim = (stepIndex) => {
+    // Implementation for claiming a step will go here
+    console.log('Claiming step:', stepIndex);
+};
+</script>
+
+<template>
+    <rep-score-layout-full-menu>
+        <Head>
+            <title>{{ quest.data?.title }} - Quest</title>
+        </Head>
+
+        <div class="flex items-center mb-6 mt-[130px]">
+            <button @click="goBack" class="flex items-center text-white hover:text-primary transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to Quests
+            </button>
+        </div>
+
+        <!-- Quest Box -->
+        <div
+            class="bg-[#1B1B1B] p-[110px] pb-[70px] mb-6 rounded-lg border border-[#333] flex flex-col gap-8 font-secondary"
+            :style="boxShadowStyle"
+        >
+            <div class="flex flex-col gap-8">
+                <div class="flex">
+                    <!-- Left Side: Icon, Title, Description -->
+                    <div class="flex-1 ">
+                        <div class="mb-4">
+                            <RepBadgeDisplay
+                                :badge-data="quest.data?.badge"
+                                size="medium"
+                                :animations="{ mouseenter: 'highlightBadge' }"
+                                class="w-20 h-20"
+                            />
+                        </div>
+                        <h3 class="text-2xl text-white font-medium mb-2 mt-10">{{ quest.data?.title }}</h3>
+                        <p class="text-white text-sm">{{ quest.data?.description }}</p>
+                    </div>
+
+                    <!-- Right Side: Categories & Activities -->
+                    <div class="w-full md:w-1/3 space-y-6">
+                        <!-- Categories -->
+                        <div class="bg-[#262626] p-4 rounded-sm">
+                            <h4 class="text-rep_ash text-sm mb-3">Categories:</h4>
+                            <div v-for="activity in quest.data?.activities || []" :key="activity.id"
+                                 class="flex items-center justify-between mb-2 text-white">
+                                <div class="flex items-center">
+                                    <div
+                                        class="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center mr-2"
+                                        :style="{ backgroundColor: activity.category.color }">
+                                        <Avatar :category-id="activity.category.id" :size="24"/>
+                                    </div>
+                                    <span class="text-sm">{{ activity.category.name }}</span>
+                                </div>
+                                <span class="text-sm">{{ activity.points }} pt</span>
+                            </div>
+                        </div>
+
+                        <!-- Activities -->
+                        <div class="bg-[#262626] p-4 rounded-sm">
+                            <h4 class="text-rep_ash text-sm mb-3">Activities:</h4>
+                            <div class="inline-block space-y-2">
+                                <div v-for="activity in quest.data?.activities || []" :key="activity.id"
+                                     class="bg-[#3A3A3A] text-white text-xs px-3 py-1 rounded-md">
+                                    {{ activity.name }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h4 class=" text-white pt-4">{{ stepsHeading }}<span class="text-rep_ash">({{
+                        quest.data?.steps?.length || 0
+                    }})</span></h4>
+
+                <div class="bg-[#222222] rounded-lg px-8 py-2">
+                    <div v-for="(step, stepIndex) in quest.data?.steps || []"
+                         :key="stepIndex"
+                         class="relative flex items-start py-6">
+                        <!-- Connector Lines -->
+                        <div v-if="stepIndex !== 0"
+                             class="absolute left-[14px] w-[2px] h-1/2 top-0 border-l border-dashed border-white/40"></div>
+                        <div v-if="stepIndex !== (quest.data?.steps?.length || 0) - 1"
+                             class="absolute left-[14px] w-[2px] h-1/2 bottom-0 border-l border-dashed border-white/40"></div>
+
+                        <!-- Step Number -->
+                        <div
+                            class="flex-shrink-0 flex items-center justify-center w-7 h-7 bg-[#F5841F] text-white font-bold rounded-full relative z-10">
+                            {{ stepIndex + 1 }}
+                        </div>
+
+                        <!-- Step Content -->
+                        <div class="ml-4 flex flex-col sm:flex-row justify-between items-start sm:items-center w-full">
+                            <div class="flex-1 mb-2 sm:mb-0">
+                                <span :class="['text-lg font-medium text-gray-200', stepTitleClass(step)]">{{
+                                        step.title
+                                    }}</span>
+                                <p class="text-sm text-rep_ash">{{ step.description }}</p>
+                            </div>
+                            <button v-if="stepIndex === firstIncompleteStepIndex && !stepIndex === 0"
+                                    @click="claim(stepIndex)"
+                                    class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-6 py-1.5 rounded-sm w-full sm:w-auto mt-2 sm:mt-0">
+                                Start Quest
+                            </button>
+                            <div v-else-if="step.status === 'completed'" class="text-green-500 text-sm font-semibold">
+                                Completed
+                            </div>
+                            <div v-else-if="!stepIndex === 0" class="text-rep_ash mr-16 text-xl">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                     stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Border -->
+                        <div v-if="stepIndex !== (quest.data?.steps?.length || 0) - 1"
+                             class="absolute bottom-0 h-px bg-[#353535]" style="left: 50px; right: 24px;"></div>
+                    </div>
+
+                    <!-- Start Quest Button (appears after steps) -->
+                    <div class="mt-8 mb-4 text-center">
+                        <button v-if="firstIncompleteStepIndex !== -1"
+                                @click="claim(firstIncompleteStepIndex)"
+                                class="bg-[#D95900] hover:bg-[#F5841F] text-white font-bold py-3 px-10 rounded-sm transition-colors">
+                            Start Quest
+                        </button>
+                        <p v-else class="text-green-500 font-semibold">Quest Completed!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </rep-score-layout-full-menu>
+</template>
