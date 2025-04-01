@@ -49,13 +49,13 @@ const dominantCategory = computed(() => {
         // If this is a dependent quest, use parent's category
         if (props.quest.isDependentQuest && props.quest.parentQuest?.activities) {
             return props.quest.parentQuest.activities.reduce((max, current) => 
-                current.points > max.points ? current : max
+            current.points > max.points ? current : max
             , props.quest.parentQuest.activities[0]);
         }
         return null;
     }
     return props.quest.activities.reduce((max, current) => 
-        current.points > max.points ? current : max
+    current.points > max.points ? current : max
     , props.quest.activities[0]);
 });
 
@@ -71,7 +71,7 @@ const cardStyles = computed(() => {
             arrowColor: 'rgb(43, 43, 43)'
         };
     }
-
+    
     return {
         background: categoryColor ? 
         `linear-gradient(to bottom, #1B1B1B, rgb(${categoryColor.color_rgb}))` : 
@@ -113,8 +113,8 @@ const hasLockedDependents = computed(() => {
     if (!props.quest.dependent_quests?.length) {
         return false;
     }
-
-
+    
+    
     // Consider a quest as having locked dependents if it has any dependents
     // and is not a dependent quest itself
     return !props.quest.isDependentQuest && props.quest.dependent_quests.length > 0;
@@ -178,241 +178,245 @@ onBeforeUnmount(() => {
 
 <template>
     <div 
-        ref="cardElement" 
-        class="quest-card-wrapper" 
-        :class="{ 
-            'expanded': isExpanded,
-            'dependent-quest': props.quest.isDependentQuest,
-            'locked': props.quest.status === 'locked',
-            'interactive': isInteractive,
-            'has-locked-dependents': hasLockedDependents,
-            'list-view': props.viewType === 'list'
-        }" 
+    ref="cardElement" 
+    class="quest-card-wrapper" 
+    :class="{ 
+        'expanded': isExpanded,
+        'dependent-quest': props.quest.isDependentQuest,
+        'locked': props.quest.status === 'locked',
+        'interactive': isInteractive,
+        'has-locked-dependents': hasLockedDependents,
+        'list-view': props.viewType === 'list'
+    }" 
     >
-        <!-- Main Card with hover handlers -->
+    <!-- Main Card with hover handlers -->
+    <div 
+    class="quest-main-card"
+    @mouseenter="() => { toggleExpand(); emit('hover', true); }" 
+    @mouseleave="() => { toggleExpand(); emit('hover', false); }"
+    >
+    <!-- Stacked Cards Effect -->
+    <div class="stacked-cards">
+        <!-- Main Card -->
         <div 
-            class="quest-main-card"
-            @mouseenter="() => { toggleExpand(); emit('hover', true); }" 
-            @mouseleave="() => { toggleExpand(); emit('hover', false); }"
+        class="card main-card"
+        :class="{'list-card': props.viewType === 'list'}"
+        :style="props.viewType === 'grid' ? { background: cardStyles.background } : {}"
         >
-            <!-- Stacked Cards Effect -->
-            <div class="stacked-cards">
-                <!-- Main Card -->
-                <div 
-                    class="card main-card"
-                    :class="{'list-card': props.viewType === 'list'}"
-                    :style="props.viewType === 'grid' ? { background: cardStyles.background } : {}"
-                >
-                    <!-- Lock Overlay for Locked Status -->
-                    <div v-if="quest.status === 'locked'" class="lock-overlay">
-                        <Lock class="w-8 h-8 text-white/80" />
-                    </div>
-
-                    <template v-if="props.viewType === 'grid'">
-                        <!-- Grid View Content -->
-                        <!-- Activity Tags -->
-                        <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-                            <div v-for="activity in quest.activities" :key="activity.id" class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">
-                                {{ activity.name }}
-                            </div>
-                        </div>
-                        
-                        <!-- Badge -->
-                        <div class="flex items-center gap-2 mb-3 mt-8">
-                            <img
-                                :src="quest.badge?.image_urls?.medium"
-                                alt="Badge Icon"
-                                class="w-16 h-16 rounded-full bg-background"
-                            />
-                        </div>
-                        
-                        <!-- Title -->
-                        <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}</h3>
-                        
-                        <!-- Step indicator -->
-                        <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}</div>
-                        
-                        <hr class="w-full border-t border-[#161616]/50 mb-3">
-                        
-                        <!-- Footer -->
-                        <div class="flex items-center justify-between">
-                            <!-- Status or Points -->
-                            <div class="flex items-center gap-1">
-                                <div 
-                                    v-if="quest.isDependentQuest"
-                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400"
-                                >
-                                    <Lock class="w-3 h-3" />
-                                    Locked
-                                </div>
-                                <div 
-                                    v-else-if="quest.status !== 'new'" 
-                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1"
-                                    :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
-                                >
-                                    <Lock v-if="quest.status === 'locked'" class="w-3 h-3" />
-                                    <AlertTriangle v-else-if="quest.status === 'pending'" class="w-3 h-3" />
-                                    {{ quest.status }}
-                                </div>
-                                <div v-else class="flex items-center gap-3">
-                                    <div
-                                        class="flex items-center gap-1"
-                                        v-for="(activity, ind) in quest.activities"
-                                        :key="ind"
-                                    >
-                                        <Avatar 
-                                            :category-id="activity.reputation_score_category_id"
-                                            :size="20"
-                                        />
-                                        <span class="text-white text-xs">{{ activity?.points }}pt</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Unlockable indicator -->
-                            <div v-if="hasUnlockables" class="flex items-center gap-1 text-green-400">
-                                <UnlockIcon class="w-4 h-4" />
-                                <span class="text-xs">{{ quest.dependent_quests.length }}</span>
-                            </div>
-
-                            <!-- Arrow -->
-                            <div v-else class="text-white/70">
-                                <ArrowRight 
-                                    class="w-4 h-4 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
-                                    :style="{ color: cardStyles.arrowColor }"
-                                />
-                            </div>
-                        </div>
-                    </template>
-
-                    <template v-else>
-                        <!-- List View Content -->
-                        <div 
-                            class="flex items-center w-full h-full gap-4 relative list-view-content"
-                            style="background: #1B1B1B; border: 1px solid; border-color: #353535; border-radius: 4px;"
-                            :style="{
-                                'border-left-color': `rgb(${getCategoryColors(dominantCategory?.reputation_score_category_id).color_rgb})`
-                            }"
-                        >
-                    
-                            <!-- Order Number -->
-                            <div class="absolute left-6 top-6 text-white/60 text-sm">
-                                {{ String(props.index + 1).padStart(2, '0') }}
-                            </div>
-
-                            <!-- Content Container -->
-                            <div class="flex flex-col pl-12 py-6 flex-grow">
-                                <!-- Title -->
-                                <h3 class="text-white font-medium text-xl mb-4">{{ quest.title }}</h3>
-
-                                <!-- Activity Tags and Step Count -->
-                                <div class="flex items-center gap-4">
-                                    <div class="flex gap-2">
-                                        <div v-for="activity in quest.activities" :key="activity.id" 
-                                            class="bg-black/20 text-xs text-white px-3 py-1.5 rounded-sm whitespace-nowrap">
-                                            {{ activity.name }}
-                                        </div>
-                                    </div>
-                                    <div class="text-white/60 text-xs">
-                                        {{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Points -->
-                            <div class="flex items-center gap-6 pr-6">
-                                <div
-                                    class="flex items-center gap-1"
-                                    v-for="(activity, ind) in quest.activities"
-                                    :key="ind"
-                                >
-                                    <div class="flex items-center gap-2">
-                                        <Avatar 
-                                            :category-id="activity.reputation_score_category_id"
-                                            :size="32"
-                                        />
-                                        <span class="text-white">{{ activity?.points }}pt</span>
-                                    </div>
-                                </div>
-
-                                <!-- Arrow -->
-                                <div class="text-white/70">
-                                    <ArrowRight 
-                                        class="w-6 h-6 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </template>
+        <!-- Lock Overlay for Locked Status -->
+        <div v-if="quest.status === 'locked'" class="lock-overlay">
+            <Lock class="w-8 h-8 text-white/80" />
+        </div>
+        
+        <template v-if="props.viewType === 'grid'">
+            <!-- Grid View Content -->
+            <!-- Activity Tags -->
+            <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
+                <div v-for="activity in quest.activities" :key="activity.id" class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">
+                    {{ activity.name }}
                 </div>
             </div>
             
-            <!-- Link to quest details -->
-            <Link 
-                v-if="isInteractive"
-                :href="route('rep.quests-one', quest.id)"
-                class="absolute inset-0 z-10"
-            ></Link>
-        </div>
-
-        <!-- Stacked cards container (moved outside main card) -->
-        <div 
-            v-if="shouldShowStackedCards && props.viewType === 'grid'" 
-            class="unlockable-cards-container"
-            :class="{ 'is-expanded': isExpanded }"
-        >
-            <div 
-                v-for="(dependentQuest, index) in visibleDependentQuests" 
-                :key="dependentQuest.id"
-                class="unlockable-card"
-                :class="`stack-${index+1}`"
-                :style="{
-                    background: cardStyles.background,
-                    zIndex: visibleDependentQuests.length - index
-                }"
-            >
-                <!-- Darkening Overlay -->
-                <div :class="`darkening-overlay stack-${index+1}`"></div>
-
-                <!-- Large Lock Icon for Locked Dependent Quests -->
-                <div v-if="dependentQuest.status === 'locked'" class="absolute inset-0 flex items-center justify-center z-10">
-                    <div class="relative">
-                        <div class="absolute inset-0 -m-8 bg-black/40 blur-xl rounded-full"></div>
-                        <LockIcon class="w-16 h-16 text-white/90 relative z-10" />
-                    </div>
-                </div>
-
-                <div class="flex h-full items-center justify-center relative z-[1]" :class="{ 'opacity-50': dependentQuest.status === 'locked' }">
-                    <div class="flex flex-col items-center gap-3">
-                        <img 
-                            :src="dependentQuest.badge?.image_urls?.small" 
-                            class="w-12 h-12 rounded-full" 
-                            alt="Unlockable badge"
-                        />
-                        <div class="text-white text-xs flex items-center gap-1">
-                            <UnlockIcon class="w-3 h-3" />
-                            <span>{{ dependentQuest.title }}</span>
-                        </div>
-                    </div>
-                </div>
+            <!-- Badge -->
+            <div class="flex items-center gap-2 mb-3 mt-8">
+                <img
+                :src="quest.badge?.image_urls?.medium"
+                alt="Badge Icon"
+                class="w-16 h-16 rounded-full bg-background"
+                />
             </div>
-
-            <!-- Additional quests indicator -->
-            <div 
-                v-if="additionalQuestsCount > 0"
-                class="unlockable-card stack-more"
-                :style="{ background: cardStyles.background }"
-            >
-                <div class="darkening-overlay stack-more"></div>
-                <div class="flex h-full items-center justify-center relative z-[1]">
-                    <div class="text-white text-lg font-semibold flex items-center gap-2">
-                        <UnlockIcon class="w-5 h-5" />
-                        <span>+{{ additionalQuestsCount }} more</span>
-                    </div>
+            
+            <!-- Title -->
+            <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}</h3>
+            
+            <!-- Step indicator -->
+            <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}</div>
+            
+            <hr class="w-full border-t border-[#161616]/50 mb-3">
+            
+            <!-- Footer -->
+            <div class="flex items-center justify-between">
+                <!-- Status or Points -->
+                <div class="flex items-center gap-1">
+                    <div 
+                    v-if="quest.isDependentQuest"
+                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400"
+                    >
+                    <Lock class="w-3 h-3" />
+                    Locked
                 </div>
+                <div 
+                v-else-if="quest.status !== 'new'" 
+                class="px-2 py-0.5 text-xs rounded flex items-center gap-1"
+                :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
+                >
+                <Lock v-if="quest.status === 'locked'" class="w-3 h-3" />
+                <AlertTriangle v-else-if="quest.status === 'pending'" class="w-3 h-3" />
+                {{ quest.status }}
+            </div>
+            <div v-else class="flex items-center gap-3">
+                <div
+                class="flex items-center gap-1"
+                v-for="(activity, ind) in quest.activities"
+                :key="ind"
+                >
+                <Avatar 
+                :category-id="activity.reputation_score_category_id"
+                :size="20"
+                />
+                <span class="text-white text-xs">{{ activity?.points }}pt</span>
             </div>
         </div>
     </div>
+    
+    <!-- Unlockable indicator -->
+    <div v-if="hasUnlockables" class="flex items-center gap-1 text-green-400">
+        <UnlockIcon class="w-4 h-4" />
+        <span class="text-xs">{{ quest.dependent_quests.length }}</span>
+    </div>
+    
+    <!-- Arrow -->
+    <div v-else class="text-white/70">
+        <ArrowRight 
+        class="w-4 h-4 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
+        :style="{ color: cardStyles.arrowColor }"
+        />
+    </div>
+</div>
+</template>
+
+<template v-else>
+    <!-- List View Content -->
+    <div 
+    class="flex items-center w-full h-full gap-4 relative list-view-content"
+    style="background: #1B1B1B; border: 1px solid; border-color: #353535; border-radius: 4px;"
+    :style="{
+        'border-left-color': `rgb(${getCategoryColors(dominantCategory?.reputation_score_category_id).color_rgb})`
+    }"
+    >
+    
+    
+    
+    
+    <!-- Content Container -->
+    <div class="flex flex-col pl-12 py-6 flex-grow">
+        <div>
+            <!-- Order Number -->
+            <div class="absolute left-[18px] text-rep_ash">
+                {{ String(props.index + 1).padStart(2, '0') }}
+            </div>
+            <!-- Title -->
+            <h3 class="text-white font-secondary text-base mb-4">{{ quest.title }}</h3>
+        </div>
+        
+        <!-- Activity Tags and Step Count -->
+        <div class="flex items-center gap-4">
+            <div class="flex gap-2">
+                <div v-for="activity in quest.activities" :key="activity.id" 
+                class="bg-[#313131] text-xs text-white px-3 py-1.5 rounded-sm whitespace-nowrap">
+                {{ activity.name }}
+            </div>
+        </div>
+        <div class="text-rep_ash text-xs">
+            {{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}
+        </div>
+    </div>
+</div>
+
+<!-- Points -->
+<div class="flex items-center gap-6 pr-6">
+    <div
+    class="flex items-center gap-1"
+    v-for="(activity, ind) in quest.activities"
+    :key="ind"
+    >
+    <div class="flex items-center gap-2 text-xs">
+        <Avatar 
+        :category-id="activity.reputation_score_category_id"
+        :size="32"
+        />
+        <span class="text-white">{{ activity?.points }}pt</span>
+    </div>
+</div>
+
+<!-- Arrow -->
+<div class="text-white/70">
+    <ArrowRight 
+    class="w-6 h-6 transition-transform duration-200 ease-in-out group-hover:translate-x-1" 
+    />
+</div>
+</div>
+</div>
+</template>
+</div>
+</div>
+
+<!-- Link to quest details -->
+<Link 
+v-if="isInteractive"
+:href="route('rep.quests-one', quest.id)"
+class="absolute inset-0 z-10"
+></Link>
+</div>
+
+<!-- Stacked cards container (moved outside main card) -->
+<div 
+v-if="shouldShowStackedCards && props.viewType === 'grid'" 
+class="unlockable-cards-container"
+:class="{ 'is-expanded': isExpanded }"
+>
+<div 
+v-for="(dependentQuest, index) in visibleDependentQuests" 
+:key="dependentQuest.id"
+class="unlockable-card"
+:class="`stack-${index+1}`"
+:style="{
+    background: cardStyles.background,
+    zIndex: visibleDependentQuests.length - index
+}"
+>
+<!-- Darkening Overlay -->
+<div :class="`darkening-overlay stack-${index+1}`"></div>
+
+<!-- Large Lock Icon for Locked Dependent Quests -->
+<div v-if="dependentQuest.status === 'locked'" class="absolute inset-0 flex items-center justify-center z-10">
+    <div class="relative">
+        <div class="absolute inset-0 -m-8 bg-black/40 blur-xl rounded-full"></div>
+        <LockIcon class="w-16 h-16 text-white/90 relative z-10" />
+    </div>
+</div>
+
+<div class="flex h-full items-center justify-center relative z-[1]" :class="{ 'opacity-50': dependentQuest.status === 'locked' }">
+    <div class="flex flex-col items-center gap-3">
+        <img 
+        :src="dependentQuest.badge?.image_urls?.small" 
+        class="w-12 h-12 rounded-full" 
+        alt="Unlockable badge"
+        />
+        <div class="text-white text-xs flex items-center gap-1">
+            <UnlockIcon class="w-3 h-3" />
+            <span>{{ dependentQuest.title }}</span>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Additional quests indicator -->
+<div 
+v-if="additionalQuestsCount > 0"
+class="unlockable-card stack-more"
+:style="{ background: cardStyles.background }"
+>
+<div class="darkening-overlay stack-more"></div>
+<div class="flex h-full items-center justify-center relative z-[1]">
+    <div class="text-white text-lg font-semibold flex items-center gap-2">
+        <UnlockIcon class="w-5 h-5" />
+        <span>+{{ additionalQuestsCount }} more</span>
+    </div>
+</div>
+</div>
+</div>
+</div>
 </template>
 
 <style scoped>

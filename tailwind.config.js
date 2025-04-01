@@ -70,6 +70,7 @@ export default {
                 rep_primary_accent: '#F2C94C',
                 rep_secondary: '#F2F2F2',
                 rep_secondary_accent: '#F2F2F2',
+                rep_ash: '#A1B3A0',
                 category: ({opacityVariable, opacityValue}) => ({
                     DEFAULT: 'var(--category-color)',
                     rgb: 'rgba(var(--category-color-r), var(--category-color-g), var(--category-color-b))',

@@ -21,7 +21,7 @@
           </div>
         </div>
   
-        <p class="text-gray-400 text-sm mb-4">Log in daily to earn points and unlock bigger rewards!</p>
+        <p class="text-rep_ash text-sm mb-4">Log in daily to earn points and unlock bigger rewards!</p>
   
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-1 text-white text-sm font-medium">

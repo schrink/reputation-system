@@ -263,7 +263,7 @@
         <RepScoreLayoutFullMenu>
             <Head title="Quests"/>
             
-            <div class="min-h-screen max-w-7xl mx-auto p-6">
+            <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
                
                 <div class="flex items-center gap-4 mt-12">
@@ -289,7 +289,7 @@
                     type="text"
                     v-model="search"
                     placeholder="Search by title, activity, category, or status..."
-                    class="w-full bg-background_rep text-white rounded border p-2 pl-8"
+                    class="w-full bg-background_rep text-white rounded border p-2 pl-8 placeholder:text-rep_ash"
                     />
                 </div>
                 
@@ -315,7 +315,7 @@
             <span class="text-sm text-gray-300">View</span>
             <button 
                 @click="viewType = 'grid'"
-                :class="{'bg-[#353535]': viewType === 'grid', 'bg-gray-800': viewType === 'list'}" 
+                :class="{'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list'}" 
                 class="text-white rounded p-2"
             >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -327,8 +327,8 @@
             </button>
             <button 
                 @click="viewType = 'list'"
-                :class="{'bg-[#353535]': viewType === 'list', 'bg-gray-800': viewType === 'grid'}"
-                class="rounded p-2"
+                :class="{'bg-[#313131]': viewType === 'list', 'bg-[#1b1b1b]': viewType === 'grid'}"
+                class="text-white rounded p-2"
             >
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
