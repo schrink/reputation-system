@@ -468,6 +468,7 @@
                 @before-leave="onBeforeLeave"
                 @leave="onLeave"
                 @enter="onEnter"
+                :key="`quests-${quests.data.length}-${JSON.stringify(filters)}`"
             >
                 <div
                     v-for="quest in displayedQuests"
