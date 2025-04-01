@@ -13,12 +13,14 @@ const props = defineProps({
 
 const { getCategoryColors } = useCategoryColors();
 
-const boxShadowStyle = computed(() => {
+
+const boxStyles = computed(() => {
     const categoryId = props.quest?.data?.activities?.[0]?.category?.id;
     if (categoryId) {
         const { color_rgb } = getCategoryColors(categoryId);
         return {
-            boxShadow: `0 -34px 54px -26px rgba(${color_rgb}, 0.49)`
+            boxShadow: `0 -34px 54px -26px rgba(${color_rgb}, 0.49)`,
+            borderTop: `1px solid rgb(${color_rgb})`
         };
     }
     return {};
@@ -45,7 +47,7 @@ const stepsHeading = computed(() => {
 });
 
 const claim = (stepIndex) => {
-    // Implementation for claiming a step will go here
+  
     console.log('Claiming step:', stepIndex);
 };
 </script>
@@ -69,8 +71,8 @@ const claim = (stepIndex) => {
 
         <!-- Quest Box -->
         <div
-            class="bg-[#1B1B1B] p-[110px] pb-[70px] mb-6 rounded-lg border border-[#333] flex flex-col gap-8 font-secondary"
-            :style="boxShadowStyle"
+            class="bg-[#1B1B1B] p-[110px] pb-[70px] mb-6 rounded border-x border-b border-[#333] flex flex-col gap-8 font-secondary"
+            :style="boxStyles"
         >
             <div class="flex flex-col gap-8">
                 <div class="flex">
