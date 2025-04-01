@@ -80,7 +80,7 @@ const { getCategoryColors } = useCategoryColors();
 
                 
                 <!-- More Indicator Before Middle -->
-                <div v-if="hasMoreBeforeMiddle" class="col-span-12 text-center text-gray-400 my-3 dashed-indicator-container"><div class="dashed-indicator"></div></div>
+                <div v-if="hasMoreBeforeMiddle" class="col-span-12 text-center text-gray-400 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 
                 <!-- Middle Users -->
                 <LeaderboardRow
@@ -93,7 +93,7 @@ const { getCategoryColors } = useCategoryColors();
                 />
 
                 <!-- More Indicator After Middle -->
-                <div v-if="hasMoreAfterMiddle" class="col-span-12 text-center text-gray-400 my-3 dashed-indicator-container"><div class="dashed-indicator"></div></div>
+                <div v-if="hasMoreAfterMiddle" class="col-span-12 text-center text-gray-400 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 
                 <!-- Last Users -->
                 <LeaderboardRow
@@ -117,7 +117,7 @@ const { getCategoryColors } = useCategoryColors();
 }
 
 .dashed-indicator {
-    border-top: 2px dashed red; /* Creates the dashed effect */
+    border-top: 1px dashed #A1B3A0; /* Creates the dashed effect */
     width: 100%; /* Makes it span the full width of the container */
 }
 </style>
