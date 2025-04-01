@@ -8,6 +8,7 @@
     import '@vueform/slider/themes/default.css'
     import QuestCard from "@/Components/RepScore/QuestCard.vue";
     import { TransitionGroup } from 'vue';
+    import DailyStreakWidget from "@/Components/RepScore/DailyStreakWidget.vue";
 
     const props = defineProps({
         quests: Object,
@@ -167,6 +168,12 @@
     ];
     const selectedSort = ref('newest'); // Always default to newest
 
+    // Handle daily streak claim
+    const handleDailyStreakClaim = () => {
+        // TODO: Implement the claim functionality
+        console.log('Daily streak claimed');
+    };
+
     // Animation handlers
     const onBeforeLeave = (el) => {
         const rect = el.getBoundingClientRect();
@@ -258,7 +265,7 @@
             
             <div class="min-h-screen max-w-7xl mx-auto p-6">
                 <h1 class="text-4xl">Your Quests</h1>
-                
+               
                 <div class="flex items-center gap-4 mt-12">
                     <!-- Search bar -->
                     <div class="flex-1 relative">
@@ -471,6 +478,12 @@
     <div class="flex-1">
         <!-- Quest Grid/List -->
         <div :class="{'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list'}">
+            <!-- Daily Streak Widget -->
+            <DailyStreakWidget 
+                class="mb-8"
+                @claim="handleDailyStreakClaim"
+            />
+
             <TransitionGroup 
                 tag="div" 
                 :class="{'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list'}"

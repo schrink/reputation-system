@@ -1,0 +1,11 @@
+[
+    {
+      "name": "Laravel Sail MySQL",
+      "type": "mysql",
+      "host": "127.0.0.1",
+      "port": "3307",
+      "username": "sail",
+      "password": "password",
+      "database": "apex_faucet"
+    }
+  ]
