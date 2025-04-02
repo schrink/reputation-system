@@ -31,7 +31,7 @@
 
         <div class="flex justify-center mt-3">
             <RepPrimaryButton @click="goToProfile" :color="reputationScoreCategory.color" :inversed="true" class="">View Profile</RepPrimaryButton>
-            <RepPrimaryButton @click="closeModal" :color="reputationScoreCategory.color"  class="ml-4">Close</RepPrimaryButton>
+            <RepPrimaryButton @click="goToQuests" :color="reputationScoreCategory.color"  class="ml-4">Back To Quests</RepPrimaryButton>
         </div>
     </div>
 </template>
@@ -54,8 +54,8 @@ const props = defineProps({
     selectedQuest: Object
 });
 
-const closeModal = () => {
-    window.dispatchEvent(new CustomEvent('close-modal'));
+const goToQuests = () => {
+    router.visit('/quests');
 }
 
 const goToProfile = () => {

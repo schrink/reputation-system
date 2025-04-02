@@ -465,7 +465,7 @@ const handleSendInvite = () => {
                                 <button
                                     v-if="hasEmbeddedVideo && !activeStep"
                                     @click="toggleVideoAndScroll"
-                                    class="ml-2 p-1 rounded-full text-[#F5841F] hover:bg-[#F5841F]/20 transition-colors"
+                                    class="ml-2 rounded-full text-[#F5841F] hover:bg-[#F5841F]/20 transition-colors"
                                     :aria-label="showVideo ? 'Hide Video' : 'Show Video'"
                                 >
                                     <lucide-square v-if="showVideo" class="h-5 w-5" />
@@ -490,7 +490,7 @@ const handleSendInvite = () => {
 
                         <!-- Active Step Component -->
                         <div v-if="activeStep" class="p-6">
-                            <div class="min-h-48 mt-6">
+                            <div class="min-h-48">
                                 <component
                                     v-if="completedSteps === totalSteps"
                                     :is="currentStepComponent"

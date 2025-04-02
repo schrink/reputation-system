@@ -54,7 +54,7 @@ class QuestResource extends JsonResource
                 ]);
             }, []),
             'created_at' => $this->created_at,
-            'expires_at' => $this->expiry_date,
+            'expires_at' => $this->expiry_date
         ];
     }
 
@@ -137,13 +137,17 @@ class QuestResource extends JsonResource
 
                 $status = 'not_started';
                 $isLocked = false;
+                $lockedAt = null;
                 if ($completion) {
                     $status = $completion->status;
                     if ($completion->locked_at && $completion->locked_at->diffInHours(now()) < 24) {
                         $status = 'locked';
                         $isLocked = true;
                     }
+                    $lockedAt = $completion->locked_at;
                 }
+
+              
 //            }
 
             return [
@@ -155,6 +159,7 @@ class QuestResource extends JsonResource
                 'status' => $status,
                 'locked' => $isLocked,
                 'finished' => $status === 'completed',
+                'locked_at' => $lockedAt,
             ];
         });
     }

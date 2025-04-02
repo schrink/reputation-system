@@ -361,7 +361,7 @@ const getStepStatusColor = (status, isActive) => {
     case "autopending":
       return "bg-yellow-500 text-white";
     case "locked":
-      return "bg-blue-500 text-white";
+      return "bg-blue-900 text-white";
     case "rejected":
       return "bg-red-600 text-white";
     default:
