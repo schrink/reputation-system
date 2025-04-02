@@ -31,6 +31,7 @@ use Spatie\Image\Image;
 use Illuminate\Support\Facades\Storage;
 
 use Laravel\Nova\Panel;
+use Whitecube\NovaFlexibleContent\Flexible;
 use ZiffMedia\NovaSelectPlus\SelectPlus;
 
 
@@ -128,10 +129,13 @@ class Quest extends Resource
                     ->help('Description of the badge and its significance')
                     ->hideFromIndex(),
 
-                KeyValue::make('Badge Benefits')
-                    ->keyLabel('Benefit Title')
-                    ->valueLabel('Benefit Description')
-                    ->rules('nullable')
+
+                Flexible::make('Badge Benefits')
+                    ->addLayout('Benefit', 'benefit', [
+                        Text::make('Description')
+                            ->rules('required'),
+                    ])
+                    ->button('Add Benefit')
                     ->help('List of benefits associated with earning this badge')
                     ->hideFromIndex(),
 

@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
 
 // Computed values for team information
 const isTeamQuest = computed(() => {
-    return !!props.quest?.data?.team;
+    return !!props.quest?.data?.is_team_quest;
 });
 
 // Team members would come from the quest data
@@ -193,12 +193,17 @@ const completionPercentage = computed(() => {
 
 // Quest categories with points
 const categories = computed(() => {
-    return props.quest?.data?.activities?.map(activity => ({
-        name: activity.category.name,
-        points: activity.points,
-        icon: getCategoryIcon(activity.category.id),
-        color: activity.category.color
-    })) || [];
+    console.log('Quest data:', props.quest?.data);
+    console.log('Activities:', props.quest?.data?.activities);
+    return props.quest?.data?.activities?.map(activity => {
+        console.log('Processing activity:', activity);
+        return {
+            name: activity.category.name,
+            points: activity.points,
+            icon: getCategoryIcon(activity.category.id),
+            color: activity.category.color
+        };
+    }) || [];
 });
 
 // Helper function to map category ID to icon
@@ -398,24 +403,17 @@ const handleSendInvite = () => {
                 :total-steps="totalSteps"
                 :show-mobile-info="showMobileInfo"
                 @toggle-mobile-info="showMobileInfo = !showMobileInfo"
+                :labels="quest.data?.labels"
                 :categories="categories">
 
                 <!-- Slot for adding button next to title -->
                 <template v-slot:title-suffix>
-                    <button
-                        v-if="hasEmbeddedVideo"
-                        @click="toggleVideoAndScroll"
-                        class="ml-2 p-1 rounded-full text-[#F5841F] hover:bg-[#F5841F]/20 transition-colors"
-                        :aria-label="showVideo ? 'Hide Video' : 'Show Video'"
-                    >
-                        <lucide-square v-if="showVideo" class="h-5 w-5" />
-                        <lucide-play v-else class="h-5 w-5" />
-                    </button>
+                   
                 </template>
             </quest-header>
 
             <!-- Badge Award Preview -->
-            <quest-reward :badge="quest.data?.badge" />
+            <quest-reward :quest="quest.data" :categories="categories" />
 
             <!-- Main Quest Content Area -->
             <div class="flex flex-col lg:flex-row">
@@ -441,8 +439,21 @@ const handleSendInvite = () => {
                 <!-- Right Side - Content (Steps or Video) -->
                 <div class="flex-1" ref="stepContentRef">
                     <!-- YouTube Video Player Area -->
-                    <div v-if="showVideo" class="p-6 bg-[#111]">
-                        <button @click="toggleVideo" class="mb-4 text-sm text-blue-400 hover:underline">← Back to Quest Steps</button>
+                    <div v-if="showVideo" class="pb-4">
+                        <div class="p-4 border-b border-[#333]">
+                            <h2 class="text-base font-medium flex items-center">
+                                <span>Video Title</span>
+                                <button
+                                    v-if="showVideo"
+                                    @click="resetActiveStep"
+                                    class="ml-auto p-1 rounded-full hover:bg-[#333] transition-colors"
+                                    aria-label="Close step">
+                                    <svg class="w-4 h-4 text-[#A0A0A0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                            </h2>
+                        </div>
                         <div class="aspect-video relative">
                             <video ref="videoPlayerRef" class="video-js vjs-default-skin vjs-big-play-button-disabled vjs-fluid"></video>
                         </div>
@@ -455,6 +466,16 @@ const handleSendInvite = () => {
                             <h2 class="text-base font-medium flex items-center">
                                 <span v-if="!activeStep">About this Quest</span>
                                 <span v-else>{{ activeStep.title }}</span>
+
+                                <button
+                                    v-if="hasEmbeddedVideo && !activeStep"
+                                    @click="toggleVideoAndScroll"
+                                    class="ml-2 p-1 rounded-full text-[#F5841F] hover:bg-[#F5841F]/20 transition-colors"
+                                    :aria-label="showVideo ? 'Hide Video' : 'Show Video'"
+                                >
+                                    <lucide-square v-if="showVideo" class="h-5 w-5" />
+                                    <lucide-play v-else class="h-5 w-5" />
+                                </button>
 
                                 <span v-if="activeStep" class="ml-2 *:text-xs text-[#A0A0A0]">
                                     <span>Step {{ currentStepIndex + 1 }} of {{ totalSteps }}</span>
@@ -474,11 +495,11 @@ const handleSendInvite = () => {
 
                         <!-- Active Step Component -->
                         <div v-if="activeStep" class="p-6">
-                            <StepProgressIndicator
+                            <!-- <StepProgressIndicator
                                 v-if="quest.data.steps && quest.data.steps.length > 1"
                                 :steps="quest.data.steps"
                                 :currentStepIndex="currentStepIndex"
-                            />
+                            /> -->
                             <div class="min-h-48 mt-6">
                                 <component
                                     :is="currentStepComponent"

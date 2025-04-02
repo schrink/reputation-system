@@ -42,7 +42,30 @@ class QuestResource extends JsonResource
                     ];
                 });
             }, []),
+            'badge_type' => $this->badge_type,
+            'badge_name' => $this->badge_name,
+            'badge_description' => $this->badge_description,
+            'badge_benefits' => $this->formatBadgeBenefits(),
+            'is_team_quest' => $this->is_team_quest,
+            'labels' => $this->whenLoaded('questLabels', function() {
+                return $this->questLabels->map(fn($label) => [
+                    'name' => $label->name,
+                    'slug' => $label->slug
+                ]);
+            }, []),
+            'created_at' => $this->created_at,
+            'expires_at' => $this->expiry_date,
         ];
+    }
+
+    private function formatBadgeBenefits()
+    {
+        if (!$this->badge_benefits) {
+            return [];
+        }
+
+        $benefits = $this->badge_benefits;
+        return collect($benefits)->pluck('attributes.description')->values()->all();
     }
 
     private function formatBadgeData()

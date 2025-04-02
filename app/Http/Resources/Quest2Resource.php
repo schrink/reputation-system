@@ -29,6 +29,8 @@ class Quest2Resource extends JsonResource
             'background' => $this->background_color,
             'completion' => $this->completionPercentage(),
             'is_new' => $this->created_at->gt(now()->subDays(7)),
+            'is_soulbound' => $this->is_soulbound,
+            'is_team_quest' => $this->is_team_quest,
             'dependencies' => $this->whenLoaded('dependencies', function() {
                 return $this->dependencies->map(fn($dependency) => [
                     'id' => $dependency->id,

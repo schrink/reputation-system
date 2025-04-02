@@ -17,12 +17,12 @@
         :class="[
           'border-b border-[#333] transition-colors',
           active_step === step.id ? 'bg-[#262626]' : 'hover:bg-[#222222]',
-          (isExpired && step.status === 'not-started') || step.locked ? 'opacity-60' : '',
+          (isExpired && step.status === 'not_started') || step.locked ? 'opacity-60' : '',
         ]"
       >
         <button
           @click="handleStepClick(step, index)"
-          :disabled="(isExpired && step.status === 'not-started') || step.locked"
+          :disabled="(isExpired && step.status === 'not_started') || step.locked"
           class="w-full text-left p-4 focus:outline-none focus:ring-1 focus:ring-[#F5841F]/50 focus:ring-inset"
         >
           <div class="flex items-start">
@@ -83,9 +83,9 @@
                   {{ step.title }}
                 </h3>
 
-                <div v-if="step.status !== 'not-started'" class="ml-2 flex-shrink-0">
-                  <span 
-                    v-if="getStepStatusBadge(step.status)" 
+                <div v-if="step.status !== 'not_started'" class="ml-2 flex-shrink-0">
+                  <span
+                    v-if="getStepStatusBadge(step.status)"
                     :class="['inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', getStepStatusBadge(step.status).color]"
                   >
                     {{ getStepStatusBadge(step.status).text }}
@@ -326,9 +326,9 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
-  'set-active-step', 
-  'toggle-invite-form', 
-  'update-invite-username', 
+  'set-active-step',
+  'toggle-invite-form',
+  'update-invite-username',
   'send-invite'
 ]);
 
@@ -383,10 +383,10 @@ const getStepStatusBadge = (status) => {
 };
 
 const handleStepClick = (step, index) => {
-  if ((props.isExpired && step.status === "not-started") || step.locked) {
+  if ((props.isExpired && step.status === "not_started") || step.locked) {
     return;
   }
-  
+
   emit('set-active-step', step.id);
 };
 
@@ -397,4 +397,4 @@ const updateInviteUsername = (e) => {
 const sendInvite = () => {
   emit('send-invite');
 };
-</script> 
+</script>
