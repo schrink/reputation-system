@@ -166,12 +166,12 @@ class Quest extends Resource
             BelongsToMany::make('Quests That Depend', 'dependentQuests', Quest::class)
                 ->help('Quests that require this quest to be completed first'),
 
-            NestTool::make()
-                ->usingModel(\App\Models\Quest::class)
-                ->orderColumn('order')
-                ->parentColumn('parent_id')
-                ->displayName('display_name')
-                ->disable(false),
+//            NestTool::make()
+//                ->usingModel(\App\Models\Quest::class)
+//                ->orderColumn('order')
+//                ->parentColumn('parent_id')
+//                ->displayName('display_name')
+//                ->disable(false),
         ];
     }
 

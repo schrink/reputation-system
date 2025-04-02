@@ -13,23 +13,24 @@
     <div class="overflow-y-auto max-h-[calc(100vh-20rem)] lg:max-h-[calc(100vh-15rem)]">
       <div
         v-for="(step, index) in steps"
-        :key="step.id"
+        :key="step.step_id"
         :class="[
           'border-b border-[#333] transition-colors',
-          active_step === step.id ? 'bg-[#262626]' : 'hover:bg-[#222222]',
-          (isExpired && step.status === 'not_started') || step.locked ? 'opacity-60' : '',
+          activeStep && activeStep === step.step_id ? 'bg-[#262626]' : 'hover:bg-[#222222]',
+          (isExpired && step.status === 'not_started')  ? 'opacity-60' : '',
+          isStepAfterNextAvailable(index) ? 'opacity-60' : '',
         ]"
       >
         <button
           @click="handleStepClick(step, index)"
-          :disabled="(isExpired && step.status === 'not_started') || step.locked"
+          :disabled="(isExpired && step.status === 'not_started')  || isStepAfterNextAvailable(index)"
           class="w-full text-left p-4 focus:outline-none focus:ring-1 focus:ring-[#F5841F]/50 focus:ring-inset"
         >
           <div class="flex items-start">
             <div
               :class="[
                 'flex-shrink-0 flex h-6 w-6 items-center justify-center rounded-full mr-3',
-                getStepStatusColor(step.status, active_step === step.id),
+                getStepStatusColor(step.status, activeStep && activeStep === step.step_id),
               ]"
             >
               <template v-if="getStepStatusIcon(step.status) === 'check-circle'">
@@ -72,10 +73,10 @@
                       : step.status === 'pending' || step.status === 'autopending'
                         ? 'text-yellow-500'
                         : step.locked
-                          ? 'text-red-500'
+                          ? 'text-blue-500'
                           : step.status === 'rejected'
                             ? 'text-red-600'
-                            : active_step === step.id
+                            : activeStep && activeStep === step.step_id
                               ? 'text-white'
                               : 'text-[#E0E0E0]',
                   ]"
@@ -275,9 +276,10 @@ const props = defineProps({
     type: Array,
     required: true
   },
-  active_step: {
-    type: [Number, String],
-    required: true
+  activeStep: {
+    type: [Number, String, null],
+    required: false,
+    default: null
   },
   isExpired: {
     type: Boolean,
@@ -349,6 +351,7 @@ const getStepStatusIcon = (status) => {
 };
 
 const getStepStatusColor = (status, isActive) => {
+  if (isNextStepToComplete(status)) return "bg-[#F5841F] text-white";
   if (isActive) return "bg-[#F5841F] text-white";
 
   switch (status) {
@@ -366,6 +369,26 @@ const getStepStatusColor = (status, isActive) => {
   }
 };
 
+const lastCompletedStepIndex = computed(() => {
+  for (let i = props.steps.length - 1; i >= 0; i--) {
+    if (props.steps[i].status === 'completed') {
+      return i;
+    }
+  }
+  return -1;
+});
+
+const isNextStepToComplete = (status) => {
+  const nextStepIndex = lastCompletedStepIndex.value + 1;
+  const currentStepIndex = props.steps.findIndex(step => step.status === status);
+  return currentStepIndex === nextStepIndex && status !== 'completed';
+};
+
+const isStepAfterNextAvailable = (currentIndex) => {
+  const nextAvailableIndex = lastCompletedStepIndex.value + 1;
+  return currentIndex > nextAvailableIndex;
+};
+
 const getStepStatusBadge = (status) => {
   switch (status) {
     case "completed":
@@ -374,7 +397,7 @@ const getStepStatusBadge = (status) => {
     case "autopending":
       return { color: "border-yellow-500 text-yellow-500", text: "Pending" };
     case "locked":
-      return { color: "border-red-500 text-red-500", text: "Locked" };
+      return { color: "border-blue-500 text-blue-500", text: "Locked" };
     case "rejected":
       return { color: "border-red-600 text-red-600", text: "Rejected" };
     default:
@@ -386,8 +409,7 @@ const handleStepClick = (step, index) => {
   if ((props.isExpired && step.status === "not_started") || step.locked) {
     return;
   }
-
-  emit('set-active-step', step.id);
+  emit('set-active-step', step.step_id);
 };
 
 const updateInviteUsername = (e) => {

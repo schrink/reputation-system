@@ -193,10 +193,7 @@ const completionPercentage = computed(() => {
 
 // Quest categories with points
 const categories = computed(() => {
-    console.log('Quest data:', props.quest?.data);
-    console.log('Activities:', props.quest?.data?.activities);
     return props.quest?.data?.activities?.map(activity => {
-        console.log('Processing activity:', activity);
         return {
             name: activity.category.name,
             points: activity.points,
@@ -246,7 +243,7 @@ const firstIncompleteStepIndex = computed(() => {
 // Determine current active step id for the steps sidebar
 const activeStepId = computed(() => {
     if (!activeStep.value) return null;
-    return activeStep.value.id || currentStepIndex.value + 1;
+    return activeStep.value.step_id || null;
 });
 
 // Determine if the quest is expired
@@ -271,9 +268,7 @@ const currentStepComponent = computed(() => {
         return LockedStep;
     }
 
-    if (step.status === 'completed') {
-        return QuestCompleted;
-    } else if (step.status === 'pending' || step.status === 'autopending') {
+    if (step.status === 'pending' || step.status === 'autopending') {
         return StepVerificationPending;
     } else if (step.status === 'rejected') {
         return RejectedStep;
@@ -296,8 +291,10 @@ const currentStepComponent = computed(() => {
 
 // Set the active step
 const setActiveStep = (stepId) => {
+
     showVideo.value = false;
-    const stepIndex = props.quest.data.steps.findIndex(s => s.id === stepId);
+    const stepIndex = props.quest.data.steps.findIndex(s => s.step_id === stepId);
+
     if (stepIndex !== -1) {
         currentStepIndex.value = stepIndex;
         activeStep.value = props.quest.data.steps[stepIndex];
@@ -377,8 +374,6 @@ const handleSendInvite = () => {
 
 <template>
     <Head :title="`Quest: ${quest?.data?.title || 'Loading...'}`"/>
-
-
     <rep-score-layout-full-menu>
         <div class="flex items-center mb-6 mt-[30px]">
             <button @click="goBack" class="flex items-center text-white hover:text-primary transition-colors">
@@ -408,7 +403,7 @@ const handleSendInvite = () => {
 
                 <!-- Slot for adding button next to title -->
                 <template v-slot:title-suffix>
-                   
+
                 </template>
             </quest-header>
 
@@ -418,6 +413,7 @@ const handleSendInvite = () => {
             <!-- Main Quest Content Area -->
             <div class="flex flex-col lg:flex-row">
                 <!-- Left Side - Steps Navigation -->
+
                 <quest-steps
                     :steps="quest.data?.steps || []"
                     :active-step="activeStepId"
@@ -513,11 +509,10 @@ const handleSendInvite = () => {
                         <!-- Steps List when no step is active -->
                         <div v-else class="p-6">
 
-
                             <div class="bg-[#262626] p-6 rounded-lg">
                                 <h3 class="text-lg font-semibold mb-4">Quest Steps</h3>
                                 <div class="space-y-4">
-                                    <div v-for="(step, stepIndex) in quest.data?.steps || []" :key="step.id || stepIndex"
+                                    <div v-for="(step, stepIndex) in quest.data?.steps || []" :key="step.step_id || stepIndex"
                                          class="relative bg-[#222] p-4 rounded-md border border-[#353535]">
                                         <div class="flex items-start gap-4">
                                             <!-- Step Status Icon -->
@@ -530,7 +525,7 @@ const handleSendInvite = () => {
                                             <div class="flex-1">
                                                 <h4 :class="['font-semibold', step.status === 'completed' ? 'line-through text-gray-400' : 'text-white']">{{ step.title }}</h4>
                                                 <p class="text-sm text-gray-400 mt-1">{{ step.description }}</p>
-                                                <button v-if="step.status !== 'completed' && !step.locked"
+                                                <button v-if="step.status !== 'completed' && !step.locked && stepIndex === firstIncompleteStepIndex"
                                                         @click="claim(stepIndex)"
                                                         class="mt-3 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-[#F5841F] hover:bg-opacity-80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F5841F]">
                                                     Start Step
