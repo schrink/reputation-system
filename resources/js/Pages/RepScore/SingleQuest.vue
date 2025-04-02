@@ -7,17 +7,17 @@ import Avatar from "@/Components/RepScore/Avatar.vue";
 import {computed, ref} from 'vue';
 import useCategoryColors from '@/Composables/useCategoryColors';
 import StepProgressIndicator from '@/Components/StepProgressIndicator.vue';
-import InputStep from '@/Components/RepScore/Steps/InputStep.vue';
-import QuizStep from '@/Components/RepScore/Steps/QuizStep.vue';
-import SocialLoginStep from '@/Components/RepScore/Steps/SocialLoginStep.vue';
-import QuestCompleted from "@/Components/RepScore/Steps/QuestCompleted.vue";
-import StepVerificationPending from "@/Components/RepScore/Steps/StepVerificationPending.vue";
-import RejectedStep from "@/Components/RepScore/Steps/RejectedStep.vue";
-import LockedStep from "@/Components/RepScore/Steps/LockedStep.vue";
-import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue";
-import WatchVideoStep from "@/Components/RepScore/Steps/WatchVideoStep.vue";
-import DisplayTextStep from "@/Components/RepScore/Steps/DisplayTextStep.vue";
-import GenerateCodeStep from "@/Components/RepScore/Steps/GenerateCodeStep.vue";
+import InputStepModal from '@/Components/RepScore/Steps/InputStepModal.vue';
+import QuizStepModal from '@/Components/RepScore/Steps/QuizStepModal.vue';
+import SocialLoginStepModal from '@/Components/RepScore/Steps/SocialLoginStepModal.vue';
+import QuestCompletedModal from "@/Components/RepScore/Steps/QuestCompletedModal.vue";
+import StepVerificationPendingModal from "@/Components/RepScore/Steps/StepVerificationPendingModal.vue";
+import RejectedStepModal from "@/Components/RepScore/Steps/RejectedStepModal.vue";
+import LockedStepModal from "@/Components/RepScore/Steps/LockedStepModal.vue";
+import ExecuteActionStepModal from "@/Components/RepScore/Steps/ExecuteActionStepModal.vue";
+import WatchVideoStepModal from "@/Components/RepScore/Steps/WatchVideoStepModal.vue";
+import DisplayTextStepModal from "@/Components/RepScore/Steps/DisplayTextStepModal.vue";
+import GenerateCodeStepModal from "@/Components/RepScore/Steps/GenerateCodeStepModal.vue";
 
 const props = defineProps({
     quest: Object
@@ -61,39 +61,39 @@ const stepsHeading = computed(() => {
 
 const currentStepComponent = computed(() => {
     if (!props.quest?.data?.steps || currentStepIndex.value === -1) {
-        return QuestCompleted;
+        return QuestCompletedModal;
     }
 
     if (currentStepIndex.value >= props.quest.data.steps.length) {
-        return QuestCompleted;
+        return QuestCompletedModal;
     }
 
     const step = props.quest.data.steps[currentStepIndex.value];
 
     if (step.locked) {
-        return LockedStep;
+        return LockedStepModal;
     }
 
     if (step.status === 'completed') {
-        return QuestCompleted;
+        return QuestCompletedModal;
     } else if (step.status === 'pending' || step.status === 'autopending') {
-        return StepVerificationPending;
+        return StepVerificationPendingModal;
     } else if (step.status === 'rejected') {
-        return RejectedStep;
+        return RejectedStepModal;
     } else if (step.script_params[0]?.layout === 'quiz') {
-        return QuizStep;
+        return QuizStepModal;
     } else if (step.script_params[0]?.layout === 'social_login') {
-        return SocialLoginStep;
+        return SocialLoginStepModal;
     } else if (step.script_params[0]?.layout === 'execute_action') {
-        return ExecuteActionStep;
+        return ExecuteActionStepModal;
     } else if (step.script_params[0]?.layout === 'watch_video') {
-        return WatchVideoStep;
+        return WatchVideoStepModal;
     } else if (step.script_params[0]?.layout === 'display_text') {
-        return DisplayTextStep;
+        return DisplayTextStepModal;
     } else if (step.script_params[0]?.layout === 'generate_code') {
-        return GenerateCodeStep;
+        return GenerateCodeStepModal;
     } else {
-        return InputStep;
+        return InputStepModal;
     }
 });
 

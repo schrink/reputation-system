@@ -490,13 +490,15 @@ const handleSendInvite = () => {
 
                         <!-- Active Step Component -->
                         <div v-if="activeStep" class="p-6">
-                            <!-- <StepProgressIndicator
-                                v-if="quest.data.steps && quest.data.steps.length > 1"
-                                :steps="quest.data.steps"
-                                :currentStepIndex="currentStepIndex"
-                            /> -->
                             <div class="min-h-48 mt-6">
                                 <component
+                                    v-if="completedSteps === totalSteps"
+                                    :is="currentStepComponent"
+                                    :step="activeStep"
+                                    :selectedQuest="quest.data"
+                                />
+                                <component
+                                    v-else
                                     :is="currentStepComponent"
                                     :step="activeStep"
                                     :selectedQuest="quest.data"
@@ -507,8 +509,14 @@ const handleSendInvite = () => {
 
                         <!-- Steps List when no step is active -->
                         <div v-else class="p-6">
-
-                            <div class="bg-[#262626] p-6 rounded-lg">
+                            <div v-if="completedSteps === totalSteps">
+                                <component
+                                    :is="QuestCompleted"
+                                    :step="activeStep"
+                                    :selectedQuest="quest.data"
+                                />
+                            </div>
+                            <div v-else class="bg-[#262626] p-6 rounded-lg">
                                 <h3 class="text-lg font-semibold mb-4">Quest Steps</h3>
                                 <div class="space-y-4">
                                     <div v-for="(step, stepIndex) in quest.data?.steps || []" :key="step.step_id || stepIndex"
