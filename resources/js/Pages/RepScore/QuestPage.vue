@@ -413,7 +413,6 @@ const handleSendInvite = () => {
             <!-- Main Quest Content Area -->
             <div class="flex flex-col lg:flex-row">
                 <!-- Left Side - Steps Navigation -->
-
                 <quest-steps
                     :steps="quest.data?.steps || []"
                     :active-step="activeStepId"
@@ -525,7 +524,7 @@ const handleSendInvite = () => {
                                             <div class="flex-1">
                                                 <h4 :class="['font-semibold', step.status === 'completed' ? 'line-through text-gray-400' : 'text-white']">{{ step.title }}</h4>
                                                 <p class="text-sm text-gray-400 mt-1">{{ step.description }}</p>
-                                                <button v-if="step.status !== 'completed' && !step.locked && stepIndex === firstIncompleteStepIndex"
+                                                <button v-if="step.status !== 'completed' && !step.locked && step.status != 'pending' && step.status != 'rejected' && stepIndex === firstIncompleteStepIndex"
                                                         @click="claim(stepIndex)"
                                                         class="mt-3 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-[#F5841F] hover:bg-opacity-80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F5841F]">
                                                     Start Step

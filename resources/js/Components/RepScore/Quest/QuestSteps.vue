@@ -23,7 +23,7 @@
       >
         <button
           @click="handleStepClick(step, index)"
-          :disabled="(isExpired && step.status === 'not_started')  || isStepAfterNextAvailable(index)"
+          :disabled="(isExpired && step.status === 'not_started') || isStepAfterNextAvailable(index)"
           class="w-full text-left p-4 focus:outline-none focus:ring-1 focus:ring-[#F5841F]/50 focus:ring-inset"
         >
           <div class="flex items-start">
@@ -351,8 +351,8 @@ const getStepStatusIcon = (status) => {
 };
 
 const getStepStatusColor = (status, isActive) => {
-  if (isNextStepToComplete(status)) return "bg-[#F5841F] text-white";
-  if (isActive) return "bg-[#F5841F] text-white";
+  if (isNextStepToComplete(status) && status === 'not_started') return "bg-[#F5841F] text-white";
+  //if (isActive) return "bg-[#F5841F] text-white";
 
   switch (status) {
     case "completed":
@@ -361,7 +361,7 @@ const getStepStatusColor = (status, isActive) => {
     case "autopending":
       return "bg-yellow-500 text-white";
     case "locked":
-      return "bg-red-500 text-white";
+      return "bg-blue-500 text-white";
     case "rejected":
       return "bg-red-600 text-white";
     default:
@@ -406,7 +406,7 @@ const getStepStatusBadge = (status) => {
 };
 
 const handleStepClick = (step, index) => {
-  if ((props.isExpired && step.status === "not_started") || step.locked) {
+  if ((props.isExpired && step.status === "not_started")) {
     return;
   }
   emit('set-active-step', step.step_id);
