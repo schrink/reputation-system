@@ -62,7 +62,7 @@
                 parentQuest: quest,
                 parentId: quest.id // Add parent ID for tracking
             }));
-            
+
             // Find the index of the current quest
             const currentIndex = displayedQuests.value.findIndex(q => q.id === quest.id);
             if (currentIndex !== -1) {
@@ -73,7 +73,7 @@
             }
         } else {
             // Remove only dependent quests that belong to this parent
-            displayedQuests.value = displayedQuests.value.filter(q => 
+            displayedQuests.value = displayedQuests.value.filter(q =>
                 !q.isDependentQuest || (q.isDependentQuest && q.parentId !== quest.id)
             );
         }
@@ -89,13 +89,13 @@
     // Computed to check if a quest should be dimmed
     const shouldDimQuest = (quest) => {
         if (!hoveredQuestWithDependents.value) return false;
-        
+
         // Don't dim the hovered quest
         if (quest.id === hoveredQuestWithDependents.value.id) return false;
-        
+
         // Don't dim its dependent quests
         if (quest.parentId === hoveredQuestWithDependents.value.id) return false;
-        
+
         // Dim all other quests
         return true;
     };
@@ -114,7 +114,7 @@
             sort: selectedSort.value,
         };
 
-        router.get(route('quests2.index'), params, {
+        router.get(route('rep.quests-all'), params, {
             preserveState: true,
             preserveScroll: true,
             replace: true,
@@ -189,18 +189,18 @@
 
     const onLeave = (el, done) => {
         const parentId = el.dataset.parentId;
-        
+
         if (parentId) {
             // Find parent element
             const parentEl = document.querySelector(`[data-quest-id="${parentId}"]`);
             if (parentEl) {
                 const parentRect = parentEl.getBoundingClientRect();
                 const currentRect = el.getBoundingClientRect();
-                
+
                 // Calculate the difference in position
                 const dx = parentRect.left - currentRect.left;
                 const dy = parentRect.top - currentRect.top;
-                
+
                 requestAnimationFrame(() => {
                     el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
                     el.style.transform = `translate(${dx}px, ${dy}px) scale(0.8)`;
@@ -214,29 +214,29 @@
                 el.style.opacity = '0';
             });
         }
-        
+
         el.addEventListener('transitionend', done, { once: true });
     };
 
     const onEnter = (el, done) => {
         const parentId = el.dataset.parentId;
-        
+
         if (parentId) {
             // Find parent element
             const parentEl = document.querySelector(`[data-quest-id="${parentId}"]`);
             if (parentEl) {
                 const parentRect = parentEl.getBoundingClientRect();
                 const finalRect = el.getBoundingClientRect();
-                
+
                 // Calculate the starting position relative to the parent
                 const dx = parentRect.left - finalRect.left;
                 const dy = parentRect.top - finalRect.top;
-                
+
                 // Set initial position
                 el.style.opacity = '0';
                 el.style.transform = `translate(${dx}px, ${dy}px) scale(0.8)`;
                 el.style.transition = 'none';
-                
+
                 requestAnimationFrame(() => {
                     el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
                     el.style.transform = 'none';
@@ -247,14 +247,14 @@
             el.style.opacity = '0';
             el.style.transform = 'scale(0.8)';
             el.style.transition = 'none';
-            
+
             requestAnimationFrame(() => {
                 el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
                 el.style.transform = 'none';
                 el.style.opacity = '1';
             });
         }
-        
+
         el.addEventListener('transitionend', done, { once: true });
     };
     </script>
@@ -262,10 +262,10 @@
     <template>
         <RepScoreLayoutFullMenu>
             <Head title="Quests"/>
-            
+
             <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
-               
+
                 <div class="flex items-center gap-4 mt-12">
                     <!-- Search bar -->
                     <div class="flex-1 relative">
@@ -292,7 +292,7 @@
                     class="w-full bg-background_rep text-white rounded border p-2 pl-8 placeholder:text-rep_ash"
                     />
                 </div>
-                
+
                 <!-- Sort by -->
                 <div class="flex items-center space-x-2">
                     <span class="text-sm text-gray-300">Sort by</span>
@@ -309,13 +309,13 @@
                 </option>
             </select>
         </div>
-        
+
         <!-- View buttons -->
         <div class="flex items-center space-x-2">
             <span class="text-sm text-gray-300">View</span>
-            <button 
+            <button
                 @click="viewType = 'grid'"
-                :class="{'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list'}" 
+                :class="{'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list'}"
                 class="text-white rounded p-2"
             >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -325,7 +325,7 @@
                     />
                 </svg>
             </button>
-            <button 
+            <button
                 @click="viewType = 'list'"
                 :class="{'bg-[#313131]': viewType === 'list', 'bg-[#1b1b1b]': viewType === 'grid'}"
                 class="text-white rounded p-2"
@@ -342,15 +342,15 @@
 
     <h2 class="text-xl font-semibold mt-8 text-white ">Filter by:</h2>
     <div class="flex gap-8 mt-4">
-        
+
         <!-- Filters Sidebar -->
         <div class="w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
-            
-            
+
+
             <!-- Categories -->
             <div class="mb-6">
                 <CollapsibleFilterSection title="Categories">
-                    
+
                     <div
                     v-for="(category, index) in filterOptions.categories"
                     :key="category"
@@ -369,7 +369,7 @@
                 </div>
             </CollapsibleFilterSection>
         </div>
-        
+
         <!-- Activities (Quest Type) -->
         <div class="mb-6">
             <CollapsibleFilterSection title="Activities">
@@ -417,10 +417,10 @@
         <CollapsibleFilterSection title="Points Range">
             <div class="text-gray-300">
                 <Slider v-model="selectedPoints" :min="0" :max="filterOptions.max_points" :step="10"
-                
+
                 class="slider-red"/>
             </div>
-            
+
         </CollapsibleFilterSection>
     </div>
 
@@ -479,13 +479,13 @@
         <!-- Quest Grid/List -->
         <div :class="{'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list'}">
             <!-- Daily Streak Widget -->
-            <DailyStreakWidget 
+            <DailyStreakWidget
                 class="mb-8"
                 @claim="handleDailyStreakClaim"
             />
 
-            <TransitionGroup 
-                tag="div" 
+            <TransitionGroup
+                tag="div"
                 :class="{'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list'}"
                 :css="false"
                 @before-leave="onBeforeLeave"
@@ -594,7 +594,7 @@
         margin-top: 38px;
         margin-bottom: 10px;
         overflow: visible !important;
-        
+
         --slider-bg: rgba(242, 80, 65, 0.2);
         --slider-connect-bg: #F25041;
         --slider-tooltip-bg: #EF4444;

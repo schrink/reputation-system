@@ -19,11 +19,28 @@ class Quest extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['name', 'description', 'score', 'media_embed', 'expiry_date', 'badge', 'badge_type'];
+    protected $fillable = [
+        'name', 
+        'description', 
+        'score', 
+        'media_embed', 
+        'expiry_date', 
+        'badge', 
+        'badge_type',
+        'quest_type_id',
+        'badge_name',
+        'badge_description',
+        'badge_benefits',
+        'is_team_quest',
+        'legacy_quest'
+    ];
 
     protected $casts = [
         'expiry_date' => 'datetime',
-        'badge' => 'array'
+        'badge' => 'array',
+        'badge_benefits' => 'array',
+        'is_team_quest' => 'boolean',
+        'legacy_quest' => 'boolean'
     ];
 
     protected $appends = ['display_name'];
@@ -79,6 +96,10 @@ class Quest extends Model implements HasMedia
         return $this->hasMany(QuestUserCompletion::class);
     }
 
+    public function questType()
+    {
+        return $this->belongsTo(QuestType::class);
+    }
 
     public function generateBadge()
     {

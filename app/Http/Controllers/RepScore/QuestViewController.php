@@ -271,7 +271,8 @@ class QuestViewController extends Controller
                         $query->where('user_id', $user->id);
                     },
                 ])->limit(2);
-            }
+            },
+            'media'
         ])
             ->withCount('dependentQuests as total_dependent_quests')
             ->withCount(['dependentQuests as has_more_dependents' => function ($query) {
@@ -280,6 +281,51 @@ class QuestViewController extends Controller
             ->findOrFail($id);
 
         return Inertia::render('RepScore/SingleQuest', [
+            'quest' => new QuestResource($quest),
+        ]);
+    }
+
+    public function viewQuestPage($id)
+    {
+        $user = Auth::user();
+
+        $quest = Quest::with([
+            'steps' => function ($query) {
+                $query->orderBy('sort_order', 'asc');
+            },
+            'steps.stepCompletions' => function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            },
+            'questActivities.reputationScoreCategory',
+            'questLabels',
+            'userCompletions' => function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+            },
+            'dependencies' => function ($query) use ($user) {
+                $query->with([
+                    'steps',
+                    'userCompletions' => function ($query) use ($user) {
+                        $query->where('user_id', $user->id);
+                    },
+                ]);
+            },
+            'dependentQuests' => function ($query) use ($user) {
+                $query->with([
+                    'steps',
+                    'userCompletions' => function ($query) use ($user) {
+                        $query->where('user_id', $user->id);
+                    },
+                ])->limit(2);
+            },
+            'media'
+        ])
+            ->withCount('dependentQuests as total_dependent_quests')
+            ->withCount(['dependentQuests as has_more_dependents' => function ($query) {
+                $query->havingRaw('COUNT(*) > 2');
+            }])
+            ->findOrFail($id);
+
+        return Inertia::render('RepScore/QuestPage', [
             'quest' => new QuestResource($quest),
         ]);
     }

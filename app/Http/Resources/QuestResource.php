@@ -28,6 +28,20 @@ class QuestResource extends JsonResource
             'badge' => $this->formatBadgeData(),
             'activities' => $this->formatActivities($userId),
             'steps' => $this->formatSteps($userId),
+            'media_embed' => $this->media_embed,
+            'media' => $this->whenLoaded('media', function () {
+                return $this->media->map(function ($media) {
+                    return [
+                        'id' => $media->id,
+                        'name' => $media->name,
+                        'file_name' => $media->file_name,
+                        'mime_type' => $media->mime_type,
+                        'original_url' => $media->getUrl(),
+                        'size' => $media->size,
+                        'custom_properties' => $media->custom_properties,
+                    ];
+                });
+            }, []),
         ];
     }
 

@@ -78,7 +78,8 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
-        Route::get('/quests/{id}', [QuestViewController::class, 'viewSingleQuest'])->name('rep.quests-one');
+        Route::get('/quests/{id}/legacy', [QuestViewController::class, 'viewSingleQuest'])->name('rep.quests-page');
+        Route::get('/quests/{id}', [QuestViewController::class, 'viewQuestPage'])->name('rep.quests-one');
        // Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests-all');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');

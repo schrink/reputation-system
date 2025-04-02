@@ -15,6 +15,7 @@ use KirschbaumDevelopment\Nova\InlineSelect;
 use Laravel\Nova\Actions\Action;
 use Laravel\Nova\Fields\Badge;
 use Laravel\Nova\Fields\BelongsToMany;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Select;
@@ -23,6 +24,7 @@ use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\HasMany;
+use Laravel\Nova\Fields\KeyValue;
 
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Spatie\Image\Image;
@@ -44,111 +46,150 @@ class Quest extends Resource
 
     public function fields(Request $request)
     {
-
-
         return [
             ID::make()->sortable(),
-
 
             Text::make('Name')
                 ->sortable()
                 ->updateRules('sometimes')
-                ->rules('required', 'max:255'),
+                ->rules('required', 'max:255')
+                ->help('The name of the quest that will be displayed to users'),
 
-            Textarea::make('Description')->rules('nullable'),
+            Textarea::make('Description')
+                ->rules('nullable')
+                ->help('Detailed description of what this quest entails')
+                ->hideFromIndex(),
 
-            Select::make('Status')->options([
-                'draft' => 'Draft',
-                'published' => 'Published',
-            ])->displayUsingLabels()->default('draft')->hideFromIndex()->hideFromDetail(),
+            BelongsTo::make('Quest Type', 'questType', QuestType::class)
+                ->nullable()
+                ->searchable()
+                ->help('The category or type this quest belongs to (optional)')
+                ->showOnIndex(),
 
+            Boolean::make('Team Quest', 'is_team_quest')
+                ->default(false)
+                ->help('Enable if this quest requires team collaboration')
+                ->showOnIndex(),
 
-//            InlineSelect::make('Status', 'status')->options(function () {
-//                return [
-//                    'published' => 'Published',
-//                    'draft' => 'Draft',
-//                ];
-//            })
-//                ->inlineOnIndex()
-//                ->inlineOnDetail()
-//                ->enableOneStepOnIndex()
-//                ->enableOneStepOnDetail()
-//                ->sortable()
-//                ->hideWhenCreating()
-//                ->hideWhenUpdating(),
-            SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
-                ->hideFromIndex()
-                ->usingIndexLabel('name')
-                ->usingDetailLabel('name'),
-
-            SelectPlus::make('Dependencies', 'dependencies', Quest::class)
-                ->usingIndexLabel('name')
-                ->usingDetailLabel('name'),
-
-            SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
-                ->usingIndexLabel('name')
-                ->usingDetailLabel('name'),
-
-
-            DateTime::make('Exp. Date', 'expiry_date')->rules('nullable'),
-
-            Select::make('Badge Type', 'badge_type')
-                ->options([
-                    'badge' => 'Badge',
-                    'nft' => 'NFT',
-                    'soulbound' => 'Soulbound NFT',
-                ])
-                ->displayUsingLabels()
-                ->default('badge')
-                ->rules('nullable'),
-
-            Badgebuilder::make('Badge')->rules('nullable'),
-
-
-            new Panel('Quest Management', $this->questManagementFields()),
-
-            HasMany::make('Quest Steps', 'steps', QuestStep::class),
-
-            BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class),
-
-            BelongsToMany::make('Quests That Depend', 'dependentQuests', Quest::class)->help('Quests that must be completed before this quest can be started.'),
+            Boolean::make('Legacy Quest', 'legacy_quest')
+                ->default(false)
+                ->help('Indicates if this is a legacy quest from the old system')
+                ->showOnIndex(),
 
             Badge::make('Status')
                 ->map([
                     'published' => 'success',
                     'draft' => 'danger',
-                ])->hideWhenCreating()->hideWhenUpdating(),
+                ])
+                ->showOnIndex(),
+
+            Select::make('Status', 'status')
+                ->options([
+                    'draft' => 'Draft',
+                    'published' => 'Published',
+                ])
+                ->displayUsingLabels()
+                ->default('draft')
+                ->help('Current publication status of the quest')
+                ->hideFromIndex()
+                ->hideFromDetail(),
+
+            DateTime::make('Exp. Date', 'expiry_date')
+                ->rules('nullable')
+                ->help('Optional expiration date for this quest')
+                ->showOnIndex(),
+
+            SelectPlus::make('Labels', 'questLabels', QuestLabel::class)
+                ->hideFromIndex()
+                ->usingIndexLabel('name')
+                ->usingDetailLabel('name')
+                ->help('Tags or labels to categorize this quest'),
+
+            SelectPlus::make('Dependencies', 'dependencies', Quest::class)
+                ->usingIndexLabel('name')
+                ->usingDetailLabel('name')
+                ->help('Other quests that must be completed before this one becomes available')
+                ->hideFromIndex(),
+
+            SelectPlus::make('Activities', 'questActivities', QuestActivity::class)
+                ->usingIndexLabel('name')
+                ->usingDetailLabel('name')
+                ->help('Activities associated with this quest')
+                ->hideFromIndex(),
+
+            new Panel('Badge Information', [
+                Text::make('Badge Name')
+                    ->rules('nullable', 'max:255')
+                    ->help('Name of the badge that will be awarded')
+                    ->hideFromIndex(),
+
+                Textarea::make('Badge Description')
+                    ->rules('nullable')
+                    ->help('Description of the badge and its significance')
+                    ->hideFromIndex(),
+
+                KeyValue::make('Badge Benefits')
+                    ->keyLabel('Benefit Title')
+                    ->valueLabel('Benefit Description')
+                    ->rules('nullable')
+                    ->help('List of benefits associated with earning this badge')
+                    ->hideFromIndex(),
+
+                Select::make('Badge Type')
+                    ->options([
+                        'badge' => 'Badge',
+                        'nft' => 'NFT',
+                        'soulbound' => 'Soulbound NFT',
+                    ])
+                    ->displayUsingLabels()
+                    ->default('badge')
+                    ->rules('nullable')
+                    ->help('Type of badge to be awarded')
+                    ->showOnIndex(),
+
+                Badgebuilder::make('Badge')
+                    ->rules('nullable')
+                    ->help('Design the visual appearance of the badge'),
+            ]),
+
+            new Panel('Quest Management', $this->questManagementFields()),
+
+            HasMany::make('Quest Steps', 'steps', QuestStep::class),
+
+            BelongsToMany::make('Quest Activity', 'questActivities', QuestActivity::class)
+                ->help('Activities that are part of this quest'),
+
+            BelongsToMany::make('Quests That Depend', 'dependentQuests', Quest::class)
+                ->help('Quests that require this quest to be completed first'),
 
             NestTool::make()
                 ->usingModel(\App\Models\Quest::class)
-//                ->slug('id') // Adjust if you have a different slug field
                 ->orderColumn('order')
                 ->parentColumn('parent_id')
-                ->displayName('display_name') // Field to display in the hierarchy
+                ->displayName('display_name')
                 ->disable(false),
-
-
         ];
     }
-
 
     protected function questManagementFields()
     {
         return [
-            //Number::make('Score')->required(),
-
-
-            Text::make('YouTube Video', 'media_embed')->rules('nullable')
+            Text::make('YouTube Video', 'media_embed')
+                ->rules('nullable')
+                ->help('YouTube video URL or ID for quest demonstration/explanation')
                 ->displayUsing(function ($value) {
-
                     if (empty($value)) {
                         return '';
                     }
                     $youtubeId = $this->extractYouTubeId($value);
                     return '<iframe width="560" height="315" src="https://www.youtube.com/embed/' . $youtubeId . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
-                })->asHtml()->hideFromIndex(),
+                })
+                ->asHtml()
+                ->hideFromIndex(),
 
-            Media::make('Media File', 'media_file')->rules('nullable')->help('Upload a video or image file for this quest.'), // Optional media field
+            Media::make('Media File', 'media_file')
+                ->rules('nullable')
+                ->help('Upload additional media files (images/videos) related to this quest'),
         ];
     }
 
