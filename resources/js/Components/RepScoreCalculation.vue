@@ -2,11 +2,14 @@
 import { Link } from '@inertiajs/vue3';
 import formulaImage from "../../../resources/assets/rep-score/score-calculation/formula.png"
 import pointsPieChart from "../../../resources/assets/rep-score/score-calculation/points-pie-chart.png"
+import { ref } from 'vue';
 
 function calculateRepScore(x) {
+    // the starting score in the event that no points were passed to the method
+
     const numerator = 9 * Math.pow(x, 4);
     const denominator = Math.pow(x, 4) + 10000 * Math.pow(x, 3) + 100 * Math.pow(x, 2);
-    
+
     // To avoid division by zero
     if (denominator === 0) {
         throw new Error("Denominator is zero. Please provide a different value for x.");
@@ -16,13 +19,17 @@ function calculateRepScore(x) {
 }
 
 function formatNumber(num) {
+    if(num == 0) return 1;
+
     const score = calculateRepScore(num)
     // Round the number to two decimal places
     const rounded = Math.round(score * 100) / 100;
-    
+
     // Convert to string and remove unnecessary trailing zeros
     return parseFloat(rounded.toFixed(2)).toString();
 }
+
+const sliderPoints = ref(9000)
 </script>
 
 
@@ -65,18 +72,23 @@ function formatNumber(num) {
         <!-- calculate your score box -->
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <div class="grid grid-cols-12">
-                <!-- slider -->
+
                 <div class="col-span-8 p-6">
                     <h3 class="text-lg leading-none font-medium mb-8">Calculate your score</h3>
 
                     <div class="grid grid-cols-12">
-                        <div class="col-span-6">Your quest points (X)</div>
+                        <label for="reputation-points" class="col-span-6">Your quest points (X)</label>
                         <div class="col-span-6 text-right">
-                            <span class="font-semibold text-[16px] leading-[24px]">2,450</span>
-                            <span class="font-medium text-[10px] leading-[23px] font-mono">PTS</span>
+                            <span class="font-semibold text-[16px] leading-[24px]">{{ sliderPoints }}</span>
+                            <span class="font-medium text-[10px] leading-[23px] font-mono"> PTS</span>
                         </div>
                     </div>
-                    <div class="the-slider"></div>
+
+                    <div class="the-slider">
+                        <input v-model="sliderPoints" id="reputation-points" type="range" min="0" max="100000" step="500"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                    </div>
+
                     <p class="font-normal text-[11px] leading-none tracking-normal opacity-50">
                         Move the slider to see how earning more points affects your reputation score.
                     </p>
@@ -88,7 +100,7 @@ function formatNumber(num) {
                         Your Reputation Score
                     </div>
                     <div class="text-4xl leading-none font-semibold text-center uppercase tracking-wider">
-                        4.8
+                        {{ formatNumber(sliderPoints) }}
                     </div>
                 </div>
             </div>
@@ -104,7 +116,8 @@ function formatNumber(num) {
                 </div>
 
                 <div class="col-span-4 p-6 bg-[#353537] rounded-md">
-                    <div class="font-medium text-[10px] leading-none text-[#F25041] uppercase font-mono mb-8">key tresholds</div>
+                    <div class="font-medium text-[10px] leading-none text-[#F25041] uppercase font-mono mb-8">key
+                        tresholds</div>
                     <div class="grid grid-cols-12">
                         <div class="col-span-6 pb-6 border-b border-r border-[#222222] text-left">
                             <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
