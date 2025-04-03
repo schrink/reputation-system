@@ -1,0 +1,29 @@
+<script setup>
+import { onMounted, provide, ref } from 'vue';
+import { Head } from '@inertiajs/vue3';
+import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
+
+import backgroundImage from '../../../assets/rep-score/bg-lines.png';
+import RepScoreCalculation from "@/Components/RepScoreCalculation.vue";
+provide('backgroundImage', backgroundImage);
+
+defineProps({
+    user: Object,
+    scores: Object,
+    profileData: Object,
+
+});
+
+</script>
+
+<template>
+    <rep-score-layout-full-menu>
+
+        <Head>
+            <title>Reputation Score</title>
+        </Head>
+
+        <rep-score-calculation />
+
+    </rep-score-layout-full-menu>
+</template>
