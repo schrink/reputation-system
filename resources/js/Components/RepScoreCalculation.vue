@@ -1,5 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import formulaImage from "../../../resources/assets/rep-score/score-calculation/formula.png"
+import pointsPieChart from "../../../resources/assets/rep-score/score-calculation/points-pie-chart.png"
 </script>
 
 
@@ -17,10 +19,10 @@ import { Link } from '@inertiajs/vue3';
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <h3 class="text-lg leading-none font-medium mb-8">Formula</h3>
             <div class="grid grid-cols-12">
-                <div class="border border-green-500 col-span-6">
-                    <img src="" alt="">
+                <div class="col-span-6">
+                    <img :src="formulaImage" alt="reputation system calculation formula">
                 </div>
-                <div class="col-span-6 border border-green-500">
+                <div class="col-span-6 px-6">
                     <ul class="text-sm leading-5 font-medium list-disc list-outside ml-4">
                         <li>Every user starts with a base score of 1.</li>
                         <li>
@@ -30,7 +32,8 @@ import { Link } from '@inertiajs/vue3';
                         <li>The more you engage with the system, the higher your score can grow.</li>
                         <li>Your points are amplified based on your activity.</li>
                         <li>
-                            To avoid your score growing too quickly, we also stabilize it, ensuring a balanced increase over
+                            To avoid your score growing too quickly, we also stabilize it, ensuring a balanced increase
+                            over
                             time.
                         </li>
                     </ul>
@@ -42,13 +45,25 @@ import { Link } from '@inertiajs/vue3';
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <div class="grid grid-cols-12">
                 <!-- slider -->
-                <div class="border border-blue-500 col-span-8 p-6">
+                <div class="col-span-8 p-6">
                     <h3 class="text-lg leading-none font-medium mb-8">Calculate your score</h3>
 
+                    <div class="grid grid-cols-12">
+                        <div class="col-span-6">Your quest points (X)</div>
+                        <div class="col-span-6 text-right">
+                            <span class="font-semibold text-[16px] leading-[24px]">2,450</span>
+                            <span class="font-medium text-[10px] leading-[23px] font-mono">PTS</span>
+                        </div>
+                    </div>
+                    <div class="the-slider"></div>
+                    <p class="font-normal text-[11px] leading-none tracking-normal opacity-50">
+                        Move the slider to see how earning more points affects your reputation score.
+                    </p>
                 </div>
 
-                <div class="border border-blue-500 col-span-4 p-6">
-                    <div class="text-xs leading-none font-medium text-center uppercase tracking-wider opacity-60 font-mono mb-8">
+                <div class="col-span-4 p-6 bg-[#353537] rounded-md">
+                    <div
+                        class="text-xs leading-none font-medium text-center uppercase tracking-wider opacity-60 font-mono mb-8">
                         Your Reputation Score
                     </div>
                     <div class="text-4xl leading-none font-semibold text-center uppercase tracking-wider">
@@ -61,22 +76,42 @@ import { Link } from '@inertiajs/vue3';
         <!-- Reputation Score Growth box -->
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <div class="grid grid-cols-12">
-                
-                <div class="col-span-8 border border-red-500 p-6">
+
+                <div class="col-span-8 p-6">
                     <h3 class="text-lg leading-none font-medium mb-8">Reputation Score Growth</h3>
                     TODO - graph goes here
                 </div>
 
-                <div class="col-span-4 border border-red-500 p-6">
-                    <!-- TODO - add image from src -->
-                    <img src="" alt="">
+                <div class="col-span-4 p-6 bg-[#353537] rounded-md">
+                    <div class="font-medium text-[10px] leading-none text-[#F25041] uppercase font-mono mb-8">key tresholds</div>
+                    <div class="grid grid-cols-12">
+                        <div class="col-span-6 pb-6 border-b border-r border-[#222222] text-left">
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                        </div>
+
+                        <div class="col-span-6 pb-6 border-b border-[#222222] text-right">
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                        </div>
+
+                        <div class="col-span-6 pt-6 border-r border-[#222222] text-left">
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                        </div>
+
+                        <div class="col-span-6 pt-6 text-right">
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="col-span-8 border border-red-500 p-6">
+                <div class="col-span-8 p-6 mt-8">
                     <p class="text-sm leading-5 font-medium">
                         The score grows rapidly at first, giving new users a sense of progress.
                     </p>
-                    <p class="text-sm leading-5 font-medium">
+                    <p class="text-sm leading-5 font-medium mb-4">
                         As you earn more points, the growth slows down and approaches a maximum value of 10.
                     </p>
                     <p class="text-sm leading-5 font-medium">
@@ -87,9 +122,9 @@ import { Link } from '@inertiajs/vue3';
                     </p>
                 </div>
 
-                <div class="col-span-4 border border-red-500 p-6">
+                <div class="col-span-4 mt-8">
                     <!-- TODO - add image pie chart from src -->
-                    <img src="" alt="">
+                    <img :src="pointsPieChart" alt="Reputation System points pie chart">
                 </div>
             </div>
         </div>
