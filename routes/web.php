@@ -17,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\DownloadController;
@@ -227,4 +226,42 @@ Route::get('auth/telegram/callback', function () {
             'error' => 'User not authenticated.',
         ], 401);
     }
+});
+
+// Error test routes
+Route::get('/errors', [\App\Http\Controllers\ErrorTestController::class, 'index'])->name('errors.index');
+Route::get('/errors/show/{code}', [\App\Http\Controllers\ErrorTestController::class, 'show'])->name('errors.show');
+Route::get('/errors/trigger/{code}', [\App\Http\Controllers\ErrorTestController::class, 'trigger'])->name('errors.trigger');
+
+// Test routes for error pages
+Route::get('/test/404', function () {
+    return Inertia\Inertia::render('404')
+        ->toResponse(request())
+        ->setStatusCode(404);
+})->name('test.404');
+
+Route::get('/test/500', function () {
+    return Inertia\Inertia::render('500')
+        ->toResponse(request())
+        ->setStatusCode(500);
+})->name('test.500');
+
+Route::get('/test/403', function () {
+    return Inertia\Inertia::render('403')
+        ->toResponse(request())
+        ->setStatusCode(403);
+})->name('test.403');
+
+Route::get('/test/503', function () {
+    return Inertia\Inertia::render('503')
+        ->toResponse(request())
+        ->setStatusCode(503);
+})->name('test.503');
+
+// Add this at the very bottom of your routes file
+// This fallback route will catch any routes that don't match any of the defined routes
+Route::fallback(function () {
+    return Inertia\Inertia::render('404')
+        ->toResponse(request())
+        ->setStatusCode(404);
 });

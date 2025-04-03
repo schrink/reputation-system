@@ -9,6 +9,7 @@
     import QuestCard from "@/Components/RepScore/QuestCard.vue";
     import { TransitionGroup } from 'vue';
     import DailyStreakWidget from "@/Components/RepScore/DailyStreakWidget.vue";
+    import NoQuestsState from "@/Components/RepScore/NoQuestsState.vue";
 
     const props = defineProps({
         quests: Object,
@@ -257,6 +258,22 @@
 
         el.addEventListener('transitionend', done, { once: true });
     };
+
+    // Add computed property for empty quests state
+    const hasNoQuests = computed(() => !props.quests.data || props.quests.data.length === 0);
+
+    // Add methods for NoQuestsState component
+    const handleCreateQuest = () => {
+        router.get(route('rep.quests.create'));
+    };
+
+    const handleRefreshQuests = () => {
+        router.get(route('rep.quests-all'), {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true
+        });
+    };
     </script>
 
     <template>
@@ -478,41 +495,56 @@
     <div class="flex-1">
         <!-- Quest Grid/List -->
         <div :class="{'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list'}">
-            <!-- Daily Streak Widget -->
-            <DailyStreakWidget
-                class="mb-8"
-                @claim="handleDailyStreakClaim"
-            />
-
-            <TransitionGroup
-                tag="div"
-                :class="{'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list'}"
-                :css="false"
-                @before-leave="onBeforeLeave"
-                @leave="onLeave"
-                @enter="onEnter"
-                :key="`quests-${quests.data.length}-${JSON.stringify(filters)}-${viewType}`"
-            >
-                <div
-                    v-for="(quest, index) in displayedQuests"
-                    :key="quest.id"
-                    :data-parent-id="quest.parentId"
-                    :data-quest-id="quest.id"
-                    :class="[
-                        viewType === 'grid' ? 'quest-item' : 'quest-list-item',
-                        { 'dimmed': shouldDimQuest(quest) }
-                    ]"
-                >
-                    <QuestCard
-                        :quest="quest"
-                        :gridRef="null"
-                        :view-type="viewType"
-                        :index="index"
-                        @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
-                        @hover="(isHovering) => handleQuestHover(quest, isHovering)"
+            <Transition name="fade-view" mode="out-in">
+                <template v-if="hasNoQuests">
+                    <NoQuestsState
+                        @create="handleCreateQuest"
+                        @refresh="handleRefreshQuests"
                     />
-                </div>
-            </TransitionGroup>
+                </template>
+                <template v-else>
+                    <div> <!-- Wrapper div for the v-else content -->
+                        <!-- Daily Streak Widget - Stays outside the layout transition -->
+                        <DailyStreakWidget
+                            class="mb-8"
+                            @claim="handleDailyStreakClaim"
+                        />
+
+                        <!-- Apply transition directly to the TransitionGroup -->
+                        <Transition name="fade-layout" mode="out-in">
+                            <TransitionGroup
+                                :key="viewType"
+                                tag="div"
+                                :class="{'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list'}"
+                                :css="false"
+                                @before-leave="onBeforeLeave"
+                                @leave="onLeave"
+                                @enter="onEnter"
+                            >
+                                <div
+                                    v-for="(quest, index) in displayedQuests"
+                                    :key="quest.id"
+                                    :data-parent-id="quest.parentId"
+                                    :data-quest-id="quest.id"
+                                    :class="[
+                                        viewType === 'grid' ? 'quest-item' : 'quest-list-item',
+                                        { 'dimmed': shouldDimQuest(quest) }
+                                    ]"
+                                >
+                                    <QuestCard
+                                        :quest="quest"
+                                        :gridRef="null"
+                                        :view-type="viewType"
+                                        :index="index"
+                                        @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
+                                        @hover="(isHovering) => handleQuestHover(quest, isHovering)"
+                                    />
+                                </div>
+                            </TransitionGroup>
+                        </Transition>
+                    </div>
+                </template>
+            </Transition>
         </div>
     </div>
     </div>
@@ -569,11 +601,11 @@
         height: 290px;
         position: relative;
         transform-origin: center center;
-        transition: opacity 0.3s ease;
     }
 
     .quest-item.dimmed {
-        opacity: 0.4;
+        filter: brightness(0.5);
+        transition: filter 0.3s ease;
     }
 
     /* Responsive grid */
@@ -618,11 +650,33 @@
     .quest-list-item {
         position: relative;
         transform-origin: center center;
-        transition: opacity 0.3s ease;
         height: auto;
     }
 
     .quest-list-item.dimmed {
-        opacity: 0.4;
+        filter: brightness(0.5);
+        transition: filter 0.3s ease;
+    }
+
+    /* Fade transition for view switching (no quests vs quests) */
+    .fade-view-enter-active,
+    .fade-view-leave-active {
+        transition: opacity 0.3s ease;
+    }
+
+    .fade-view-enter-from,
+    .fade-view-leave-to {
+        opacity: 0;
+    }
+
+    /* Fade transition for layout switching (grid vs list) */
+    .fade-layout-enter-active,
+    .fade-layout-leave-active {
+        transition: opacity 0.3s ease;
+    }
+
+    .fade-layout-enter-from,
+    .fade-layout-leave-to {
+        opacity: 0;
     }
     </style>
