@@ -55,11 +55,11 @@ function calcSliderProgressPercentage() {
         <!-- formula box -->
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <h3 class="text-lg leading-none font-medium mb-8">Formula</h3>
-            <div class="grid grid-cols-12">
+            <div class="lg:grid grid-cols-12">
                 <div class="col-span-6">
-                    <img :src="formulaImage" alt="reputation system calculation formula">
+                    <img class="max-w-[650px] lg:max-w-full w-full" :src="formulaImage" alt="reputation system calculation formula">
                 </div>
-                <div class="col-span-6 px-6">
+                <div class="col-span-6 mt-6 lg:mt-0 lg:px-6">
                     <ul class="text-sm leading-5 font-medium list-disc list-outside ml-4">
                         <li>Every user starts with a base score of 1.</li>
                         <li>
@@ -80,9 +80,9 @@ function calcSliderProgressPercentage() {
 
         <!-- calculate your score box -->
         <div class="bg-[#262626] rounded-md p-6 mb-10">
-            <div class="grid grid-cols-12">
+            <div class="lg:grid grid-cols-12">
 
-                <div class="col-span-8 p-6">
+                <div class="col-span-8 lg:p-6">
                     <h3 class="text-lg leading-none font-medium mb-8">Calculate your score</h3>
 
                     <div class="grid grid-cols-12 mb-4">
@@ -93,7 +93,7 @@ function calcSliderProgressPercentage() {
                         </div>
                     </div>
 
-                    <div class="relative h-2 rounded-[5px] w-full bg-[#F2504133] mb-4">
+                    <div class="relative h-2 rounded-[5px] w-full bg-[#F2504133] mb-4 lg:mt-0">
                         <div class="h-2 bg-[#F25041] absolute z-10 rounded-[5px] transition-width duration-600 ease-out"
                             :style="`width:${calcSliderProgressPercentage()}%`"></div>
                         <input v-model="sliderPoints" id="reputation-points" type="range" :min="sliderConfig.min"
@@ -107,7 +107,7 @@ function calcSliderProgressPercentage() {
                     </p>
                 </div>
 
-                <div class="col-span-4 p-6 bg-[#353537] rounded-md">
+                <div class="mt-6 lg:mt-0 col-span-4 p-6 bg-[#353537] rounded-md">
                     <div
                         class="text-xs leading-none font-medium text-center uppercase tracking-wider opacity-60 font-mono mb-8">
                         Your Reputation Score
@@ -123,12 +123,12 @@ function calcSliderProgressPercentage() {
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <div class="grid grid-cols-12">
 
-                <div class="col-span-8 p-6">
+                <div class="col-span-12 lg:col-span-8 lg:p-6">
                     <h3 class="text-lg leading-none font-medium mb-8">Reputation Score Growth</h3>
                     TODO - graph goes here
                 </div>
 
-                <div class="col-span-4 p-6 bg-[#353537] rounded-md">
+                <div class="col-span-12 lg:col-span-4 p-6 bg-[#353537] rounded-md">
                     <div class="font-medium text-[10px] leading-none text-[#F25041] uppercase font-mono mb-8">key
                         tresholds</div>
                     <div class="grid grid-cols-12">
@@ -154,14 +154,14 @@ function calcSliderProgressPercentage() {
                     </div>
                 </div>
 
-                <div class="col-span-8 p-6 mt-8">
+                <div class="col-span-12 lg:col-span-8 lg:p-6 mt-8">
                     <p class="text-sm leading-5 font-medium">
                         The score grows rapidly at first, giving new users a sense of progress.
                     </p>
-                    <p class="text-sm leading-5 font-medium mb-4">
+                    <p class="text-sm leading-5 font-medium">
                         As you earn more points, the growth slows down and approaches a maximum value of 10.
                     </p>
-                    <p class="text-sm leading-5 font-medium">
+                    <p class="hidden lg:block text-sm leading-5 font-medium mt-4">
                         The total score displayed in the center of the chart is the average of the scores from the three
                         categories: Sentinel, Mason, and Citizen. Each segment represents a specific category's
                         contribution to the overall score. The total score is derived by summing up the individual
@@ -169,9 +169,15 @@ function calcSliderProgressPercentage() {
                     </p>
                 </div>
 
-                <div class="col-span-4 mt-8">
+                <div class="col-span-12 lg:col-span-4 mt-8">
                     <!-- TODO - add image pie chart from src -->
-                    <img :src="pointsPieChart" alt="Reputation System points pie chart">
+                    <img class="max-w-[400px] w-full" :src="pointsPieChart" alt="Reputation System points pie chart">
+                    <p class="lg:hidden text-sm leading-5 font-medium mt-4">
+                        The total score displayed in the center of the chart is the average of the scores from the three
+                        categories: Sentinel, Mason, and Citizen. Each segment represents a specific category's
+                        contribution to the overall score. The total score is derived by summing up the individual
+                        category scores and then dividing by three.
+                    </p>
                 </div>
             </div>
         </div>
