@@ -32,6 +32,7 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::get('/check-domain-availability', [AFNSController::class, 'checkNameAvailability']);
 
     Route::post('/quests/verify', [VerificationController::class, 'handle']);
+    Route::post('/quests/steps/{step}/appeal', [QuestController::class, 'submitAppeal']);
 
     Route::post('/quests/connect-wallet', [QuestController::class, 'connectWallet']);
     Route::post('/quests/connect-eternl-wallet', [QuestController::class, 'connectEternlWallet']);

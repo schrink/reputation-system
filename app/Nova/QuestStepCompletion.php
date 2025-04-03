@@ -14,12 +14,19 @@ use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Resource;
 use Whitecube\NovaFlexibleContent\Flexible;
+use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Actions\Action;
+use App\Nova\Actions\ResolveAppeal;
 
 class QuestStepCompletion extends Resource
 {
     public static $model = \App\Models\QuestStepCompletion::class;
 
     public static $title = 'id';
+
+    public static $search = [
+        'id', 'status'
+    ];
 
     public static function label()
     {
@@ -50,21 +57,52 @@ class QuestStepCompletion extends Resource
                     'rejected' => 'Rejected',
                 ])
                 ->rules('required')
-                ->displayUsingLabels(),
+                ->displayUsingLabels()
+                ->sortable(),
+
+            Boolean::make('Has Appeal')
+                ->sortable()
+                ->readonly(),
+
+            Code::make('Appeal', 'proofs->appeal')
+                ->json()
+                ->onlyOnDetail(),
 
             DateTime::make('Locked At')->nullable(),
 
-            KeyValue::make('Proofs', 'proofs')
-                ->rules('json') // Ensures valid JSON format
-                ->keyLabel('Key') // Label for the key column
-                ->valueLabel('Value') // Label for the value column
+            Code::make('Proofs', 'proofs')
+                ->json()
+                ->onlyOnDetail(),
+
+            DateTime::make('Created At')
                 ->sortable()
-                ->resolveUsing(function ($value) {
-                    return !is_array($value) ? json_decode($value, true) : $value; // Decode JSON for display
+                ->readonly(),
+
+            DateTime::make('Updated At')
+                ->sortable()
+                ->readonly(),
+        ];
+    }
+
+    public function actions(Request $request)
+    {
+        return [
+            (new ResolveAppeal)
+                ->confirmText('Are you sure you want to resolve this appeal?')
+                ->confirmButtonText('Resolve Appeal')
+                ->cancelButtonText('Cancel')
+                ->showOnTableRow()
+                ->canSee(function ($request) {
+                    return $this->has_appeal &&
+                        $this->proofs['appeal']['status'] === 'pending';
                 }),
+        ];
+    }
 
-
-
+    public function filters(Request $request)
+    {
+        return [
+            new Filters\HasPendingAppeal,
         ];
     }
 }

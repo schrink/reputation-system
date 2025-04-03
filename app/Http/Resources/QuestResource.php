@@ -138,6 +138,8 @@ class QuestResource extends JsonResource
                 $status = 'not_started';
                 $isLocked = false;
                 $lockedAt = null;
+                $hasAppeal = false;
+                $proofs = [];
                 if ($completion) {
                     $status = $completion->status;
                     if ($completion->locked_at && $completion->locked_at->diffInHours(now()) < 24) {
@@ -145,9 +147,11 @@ class QuestResource extends JsonResource
                         $isLocked = true;
                     }
                     $lockedAt = $completion->locked_at;
+                    $hasAppeal = $completion->has_appeal;
+                    $proofs = $completion->proofs;
                 }
 
-              
+
 //            }
 
             return [
@@ -156,6 +160,8 @@ class QuestResource extends JsonResource
                 'description' => $step->description,
                 'script_params' => $this->sanitizeScriptParams($step->script_params),
                 'script_path' => $step->script_path,
+                'has_appeal' => $hasAppeal,
+                'proofs' => $proofs,
                 'status' => $status,
                 'locked' => $isLocked,
                 'finished' => $status === 'completed',
