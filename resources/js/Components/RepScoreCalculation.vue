@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import formulaImage from "../../../resources/assets/rep-score/score-calculation/formula.png"
 import pointsPieChart from "../../../resources/assets/rep-score/score-calculation/points-pie-chart.png"
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 function calculateRepScore(x) {
     // the starting score in the event that no points were passed to the method
@@ -29,7 +29,8 @@ function formatNumber(num) {
     return parseFloat(rounded.toFixed(2)).toString();
 }
 
-const sliderPoints = ref(9000)
+// const sliderPoints = ref(0)
+const sliderPoints = ref(23000)
 const sliderConfig = {
     min: 0,
     max: 100000,
@@ -37,8 +38,19 @@ const sliderConfig = {
 }
 
 function calcSliderProgressPercentage() {
-      return (sliderPoints.value / sliderConfig.max) * 100;
-    };
+    return (sliderPoints.value / sliderConfig.max) * 100;
+};
+
+/* onMounted(()=>{
+    let interval;
+    interval = setInterval(()=>{
+        if(sliderPoints.value >= 23000) {
+            clearInterval(interval);
+        }
+
+        sliderPoints.value = sliderPoints.value + 500
+    },10)
+}) */
 </script>
 
 
@@ -47,7 +59,7 @@ function calcSliderProgressPercentage() {
     <Link :href="route('rep.profile')">Back</Link>
 
     <!-- box -->
-    <div class="bg-[#1B1B1B] p-16">
+    <div class="bg-[#1B1B1B] p-8 lg:p-16">
         <p class="text-lg leading-none font-medium mb-8">
             Your Reputation Score is a combination of your base score and the points you earn from completing quests.
         </p>
@@ -57,7 +69,8 @@ function calcSliderProgressPercentage() {
             <h3 class="text-lg leading-none font-medium mb-8">Formula</h3>
             <div class="lg:grid grid-cols-12">
                 <div class="col-span-6">
-                    <img class="max-w-[650px] lg:max-w-full w-full" :src="formulaImage" alt="reputation system calculation formula">
+                    <img class="max-w-[650px] lg:max-w-full w-full" :src="formulaImage"
+                        alt="reputation system calculation formula">
                 </div>
                 <div class="col-span-6 mt-6 lg:mt-0 lg:px-6">
                     <ul class="text-sm leading-5 font-medium list-disc list-outside ml-4">
