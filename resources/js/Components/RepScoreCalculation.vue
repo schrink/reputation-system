@@ -19,7 +19,7 @@ function calculateRepScore(x) {
 }
 
 function formatNumber(num) {
-    if(num == 0) return 1;
+    if (num == 0) return 1;
 
     const score = calculateRepScore(num)
     // Round the number to two decimal places
@@ -30,6 +30,15 @@ function formatNumber(num) {
 }
 
 const sliderPoints = ref(9000)
+const sliderConfig = {
+    min: 0,
+    max: 100000,
+    step: 500
+}
+
+function calcSliderProgressPercentage() {
+      return (sliderPoints.value / sliderConfig.max) * 100;
+    };
 </script>
 
 
@@ -76,7 +85,7 @@ const sliderPoints = ref(9000)
                 <div class="col-span-8 p-6">
                     <h3 class="text-lg leading-none font-medium mb-8">Calculate your score</h3>
 
-                    <div class="grid grid-cols-12">
+                    <div class="grid grid-cols-12 mb-4">
                         <label for="reputation-points" class="col-span-6">Your quest points (X)</label>
                         <div class="col-span-6 text-right">
                             <span class="font-semibold text-[16px] leading-[24px]">{{ sliderPoints }}</span>
@@ -84,9 +93,13 @@ const sliderPoints = ref(9000)
                         </div>
                     </div>
 
-                    <div class="the-slider">
-                        <input v-model="sliderPoints" id="reputation-points" type="range" min="0" max="100000" step="500"
-                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                    <div class="relative h-2 rounded-[5px] w-full bg-[#F2504133] mb-4">
+                        <div class="h-2 bg-[#F25041] absolute z-10 rounded-[5px] transition-width duration-600 ease-out"
+                            :style="`width:${calcSliderProgressPercentage()}%`"></div>
+                        <input v-model="sliderPoints" id="reputation-points" type="range" :min="sliderConfig.min"
+                            :max="sliderConfig.max" :step="sliderConfig.step"
+                            class="w-full h-2 rounded-lg appearance-none cursor-pointer
+                            absolute top-0 left-0 w-full h-full bg-transparent outline-none transition-opacity rounded-[5px] z-20">
                     </div>
 
                     <p class="font-normal text-[11px] leading-none tracking-normal opacity-50">
@@ -166,3 +179,34 @@ const sliderPoints = ref(9000)
 
     <Link :href="route('rep.profile')">Go Back</Link>
 </template>
+
+<style scoped>
+#reputation-points::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    /* Remove default styling */
+    appearance: none;
+    width: 16px;
+    /* Thumb width */
+    height: 16px;
+    /* Thumb height */
+    border-radius: 50%;
+    /* Circle shape */
+    background: #F25041;
+    /* Thumb color */
+    cursor: pointer;
+    /* Pointer cursor on hover */
+}
+
+#reputation-points::-moz-range-thumb {
+    width: 16px;
+    /* Thumb width */
+    height: 16px;
+    /* Thumb height */
+    border-radius: 50%;
+    /* Circle shape */
+    background: #F25041;
+    /* Thumb color */
+    cursor: pointer;
+    /* Pointer cursor on hover */
+}
+</style>
