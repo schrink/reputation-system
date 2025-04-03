@@ -2,6 +2,27 @@
 import { Link } from '@inertiajs/vue3';
 import formulaImage from "../../../resources/assets/rep-score/score-calculation/formula.png"
 import pointsPieChart from "../../../resources/assets/rep-score/score-calculation/points-pie-chart.png"
+
+function calculateRepScore(x) {
+    const numerator = 9 * Math.pow(x, 4);
+    const denominator = Math.pow(x, 4) + 10000 * Math.pow(x, 3) + 100 * Math.pow(x, 2);
+    
+    // To avoid division by zero
+    if (denominator === 0) {
+        throw new Error("Denominator is zero. Please provide a different value for x.");
+    }
+
+    return 1 + (numerator / denominator);
+}
+
+function formatNumber(num) {
+    const score = calculateRepScore(num)
+    // Round the number to two decimal places
+    const rounded = Math.round(score * 100) / 100;
+    
+    // Convert to string and remove unnecessary trailing zeros
+    return parseFloat(rounded.toFixed(2)).toString();
+}
 </script>
 
 
@@ -87,22 +108,22 @@ import pointsPieChart from "../../../resources/assets/rep-score/score-calculatio
                     <div class="grid grid-cols-12">
                         <div class="col-span-6 pb-6 border-b border-r border-[#222222] text-left">
                             <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
-                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                            <div class="font-semibold text-[16px] leading-none">{{ formatNumber(500) }} score</div>
                         </div>
 
                         <div class="col-span-6 pb-6 border-b border-[#222222] text-right">
-                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
-                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">5,000 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">{{ formatNumber(5000) }} score</div>
                         </div>
 
                         <div class="col-span-6 pt-6 border-r border-[#222222] text-left">
-                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
-                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">20,000 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">{{ formatNumber(20000) }} score</div>
                         </div>
 
                         <div class="col-span-6 pt-6 text-right">
-                            <div class="font-medium text-[10px] leading-none uppercase mb-1">500 pts</div>
-                            <div class="font-semibold text-[16px] leading-none">1.5 score</div>
+                            <div class="font-medium text-[10px] leading-none uppercase mb-1">30,000 pts</div>
+                            <div class="font-semibold text-[16px] leading-none">{{ formatNumber(30000) }} score</div>
                         </div>
                     </div>
                 </div>
