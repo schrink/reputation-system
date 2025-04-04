@@ -58,7 +58,7 @@ onMounted(() => {
 
     // swiper parameters
     const swiperParamsSteps = {
-        slidesPerView: 1.3,
+        slidesPerView: 1.1,
         breakpoints: {
           580: {
             spaceBetween:0,
