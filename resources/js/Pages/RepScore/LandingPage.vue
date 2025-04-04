@@ -70,6 +70,8 @@ onMounted(() => {
                 slidesPerView: 4.2,
             },
         },
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
         /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
@@ -87,6 +89,8 @@ onMounted(() => {
                 slidesPerView: 4,
             },
         },
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
         /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
@@ -381,7 +385,7 @@ const howItWorksSteps = [
           <swiper-slide
             v-for="(step, index) in howItWorksSteps"
             :key="index"
-            class="px-4 pt-20 h-auto flex flex-col justify-between"
+            class="px-4 pt-20 h-auto flex flex-col justify-between pb-10"
           >
             <!-- top section of swiper slide -->
             <div class="relative">
@@ -620,7 +624,7 @@ const howItWorksSteps = [
             <swiper-slide
               v-for="(role,index) in roles"
               :key="index"
-              class="p-[10px] xl:p-[32px]"
+              class="p-[10px] xl:p-[32px] pb-10"
             >
               <!-- Shown from lg size and above -->
               <div class="desktop-role hidden lg:block">
