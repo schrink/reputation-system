@@ -57,21 +57,32 @@ onMounted(() => {
     const rolesSliderEl = document.querySelector('#role-slider-container');
 
     // swiper parameters
-    const swiperParams = {
+    const swiperParamsSteps = {
         slidesPerView: 1.3,
         breakpoints: {
-            580: {
-                slidesPerView: 1.3
-            },
-            640: {
-                slidesPerView: 2.3,
-            },
-            1024: {
-                slidesPerView: 4.2,
-            },
+          580: {
+            spaceBetween:0,
+            slidesPerView: 1.1
+          },
+          640: {
+            slidesPerView: 2,
+            spaceBetween:30,
+          },
+          1024: {
+            spaceBetween:15,
+            slidesPerView: 4.1,
+          },
+          1120:{
+              slidesPerView: 5
+            }
         },
         pagination:true,
-        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
+        navigation:true,
+        injectStyles:[`
+          .swiper-pagination-bullet {background-color:rgb(79,78,78)}
+          .swiper-button-prev {color: #fff; left:0;}
+          .swiper-button-next {color: #fff; right:0;}
+        `]
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
         /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
@@ -95,7 +106,7 @@ onMounted(() => {
         /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
 
-    Object.assign(stepsSliderEl, swiperParams);
+    Object.assign(stepsSliderEl, swiperParamsSteps);
     Object.assign(rolesSliderEl, swiperParamsRoles);
     stepsSliderEl.initialize();
     rolesSliderEl.initialize();
@@ -377,7 +388,7 @@ const howItWorksSteps = [
     <!-- Section 3: How it works -->
     <section id="how-it-works">
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
+        class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
       >
         <h2 class="text-4xl text-center">How it works?</h2>
         <!-- Using Swiper -->
@@ -400,8 +411,12 @@ const howItWorksSteps = [
             <div class="mt-[30px]">
 
               <!-- arrow -->
-              <div class="mb-[30px] flex items-center justify-between">
-                <a v-if="step.link" :href="step.link.url" :target="step.link.openInNewTab ? '_blank' : '_self'" class="underline text-[#F25041] hover:text-[#f26d61]">{{ step.link.text }}</a> <!-- custom url div -->
+              <div class="mb-[30px] flex items-center justify-end relative">
+                <a v-if="step.link" 
+                  :href="step.link.url" 
+                  :target="step.link.openInNewTab ? '_blank' : '_self'" 
+                  class="underline text-[#F25041] hover:text-[#f26d61] absolute left-0">{{ step.link.text }}
+                </a> <!-- custom url div -->
                 <div v-else><!-- phantom div --></div>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
