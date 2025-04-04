@@ -47,8 +47,9 @@ function setUpChart() {
     const yPoints = xPoints.map(calculateRepScore);
 
     // Create the chart
-    const ctx = document.getElementById('myChart').getContext('2d');
-    const myChart = new Chart(ctx, {
+    const ctx = document.getElementById('repScoreGraphChart').getContext('2d');
+    // const repScoreGraphChart = 
+    new Chart(ctx, {
         type: 'line',
         data: {
             labels: xPoints,
@@ -63,6 +64,7 @@ function setUpChart() {
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
                     display: false // Hide the legend
@@ -75,16 +77,18 @@ function setUpChart() {
                         text: 'QUEST POINTS (X)',
                         color: 'rgba(255, 255, 255, 0.5)', // Title color
                         font: {
-                            size: '10px', // Title font size
-                            family: 'Geist Mono, sans-serif', // Title font family
-                            weight: 500 // Title font weight
+                            size: '10px',
+                            family: 'Geist Mono, sans-serif',
+                            weight: 500
                         },
                         align: 'start'
                     },
                     grid: {
                         color: '#5F6368', // Grid line color
-                        borderDash: [5, 5] // Dashed line style
-                    }
+                    },
+                    border: {
+                        dash: [5, 5],
+                    },
                 },
                 y: {
                     beginAtZero: false,
@@ -93,15 +97,17 @@ function setUpChart() {
                         text: 'REPUTATION SCORE',
                         color: 'rgba(255, 255, 255, 0.5)', // Title color
                         font: {
-                            size: '10px', // Title font size
-                            family: 'Geist Mono, sans-serif', // Title font family
-                            weight: 500 // Title font weight
+                            size: '10px',
+                            family: 'Geist Mono, sans-serif',
+                            weight: 500
                         }
                     },
                     grid: {
                         color: '#5F6368', // Grid line color
-                        borderDash: [5, 5] // Dashed line style
-                    }
+                    },
+                    border: {
+                        dash: [5, 5],
+                    },
                 }
             }
         }
@@ -204,10 +210,9 @@ onMounted(() => {
         <div class="bg-[#262626] rounded-md p-6 mb-10">
             <h3 class="text-lg leading-none font-medium mb-8">Reputation Score Growth</h3>
             <div class="grid grid-cols-12">
-                <div class="col-span-12 lg:col-span-8 lg:p-6">
-                    <div>
-                        <canvas id="myChart"></canvas>
-                    </div>
+                <div class="col-span-12 lg:col-span-8 lg:pr-6 lg:min-h-[255px]">
+                    <!-- points graph chart -->
+                    <canvas id="repScoreGraphChart"></canvas>
                 </div>
 
                 <div class="col-span-12 lg:col-span-4 p-6 bg-[#353537] rounded-md">
