@@ -168,10 +168,11 @@ const howItWorksSteps = [
       title: 'Connect to Nexus', 
       description: 'You\'ll need an EVM-compatible connected to Nexus. We recommend MetaMask', 
       imgUrl: step1, 
+      // optional - if 'link' attribute is included like this, it's automatically added
       link: {
         url: 'https://developers.apexfusion.org/documentation/l2-nexus-wallet-integration', 
         text:"How to Connect",
-        openInNewTab: true
+        openInNewTab: true // optional
       }
     },
     {title: 'Choose Your Role', description: 'Choose between Citizen, Sentinel, Mason or Senator', imgUrl: step2},
@@ -395,7 +396,7 @@ const howItWorksSteps = [
             <div class="mt-[30px]">
 
               <!-- arrow -->
-              <div class="mb-[30px] flex items-center justify-end">
+              <div class="mb-[30px] flex items-center justify-between">
                 <a v-if="step.link" :href="step.link.url" :target="step.link.openInNewTab ? '_blank' : '_self'" class="underline text-[#F25041] hover:text-[#f26d61]">{{ step.link.text }}</a> <!-- custom url div -->
                 <div v-else><!-- phantom div --></div>
                 <svg
@@ -442,6 +443,16 @@ const howItWorksSteps = [
                   <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
                   rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
         </div>
+
+        
+        <p class="text-center mt-8 text-[16px]">
+          Don't have Nexus network?
+          <a href="https://developers.apexfusion.org/documentation/l2-nexus-wallet-integration"
+            target="_blank"
+            class="block sm:inline underline text-[#F25041] hover:text-[#f26d61]">Here's how to connect.
+          </a>
+        </p>
+        
       </div>
     </section>
 
