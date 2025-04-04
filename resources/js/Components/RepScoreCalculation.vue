@@ -3,8 +3,9 @@ import { Link } from '@inertiajs/vue3';
 import formulaImage from "../../../resources/assets/rep-score/score-calculation/formula.png"
 import pointsPieChart from "../../../resources/assets/rep-score/score-calculation/points-pie-chart.png"
 import { onMounted, ref } from 'vue';
-import { Chart, CategoryScale, LinearScale, LineElement, LineController, PointElement } from "chart.js"
-Chart.register([CategoryScale, LinearScale, LineElement, LineController, PointElement])
+import { Chart, CategoryScale, LinearScale, LineElement, LineController, PointElement, Filler } from "chart.js"
+
+Chart.register([CategoryScale, LinearScale, LineElement, LineController, PointElement, Filler])
 
 // const sliderPoints = ref(0)
 const sliderPoints = ref(23000)
@@ -48,6 +49,13 @@ function setUpChart() {
 
     // Create the chart
     const ctx = document.getElementById('repScoreGraphChart').getContext('2d');
+
+    // Create a linear gradient
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(242, 80, 65, 0.1)'); // Start color
+    gradient.addColorStop(1, 'rgba(132, 132, 132, 0.1)'); // End color
+
+
     // const repScoreGraphChart = 
     new Chart(ctx, {
         type: 'line',
@@ -57,8 +65,8 @@ function setUpChart() {
                 label: 'Reputation Score',
                 data: yPoints,
                 borderColor: 'rgba(242, 80, 65, 1)', // Red line
-                backgroundColor: 'rgba(242, 80, 65, 0.2)', // Red gradient fill
                 fill: true,
+                backgroundColor: gradient,
                 tension: 0.2 // Smooth line
             }]
         },
