@@ -3,10 +3,20 @@ import { Link } from '@inertiajs/vue3';
 import formulaImage from "../../../resources/assets/rep-score/score-calculation/formula.png"
 import pointsPieChart from "../../../resources/assets/rep-score/score-calculation/points-pie-chart.png"
 import { onMounted, ref } from 'vue';
+import { Chart, CategoryScale, LinearScale, LineElement, LineController, PointElement } from "chart.js"
+Chart.register([CategoryScale, LinearScale, LineElement, LineController, PointElement])
+
+// const sliderPoints = ref(0)
+const sliderPoints = ref(23000)
+const sliderConfig = {
+    min: 0,
+    max: 100000,
+    step: 500
+}
 
 function calculateRepScore(x) {
     // the starting score in the event that no points were passed to the method
-
+    if (x == 0) return 1;
     const numerator = 9 * Math.pow(x, 4);
     const denominator = Math.pow(x, 4) + 10000 * Math.pow(x, 3) + 100 * Math.pow(x, 2);
 
@@ -19,8 +29,6 @@ function calculateRepScore(x) {
 }
 
 function formatNumber(num) {
-    if (num == 0) return 1;
-
     const score = calculateRepScore(num)
     // Round the number to two decimal places
     const rounded = Math.round(score * 100) / 100;
@@ -29,30 +37,90 @@ function formatNumber(num) {
     return parseFloat(rounded.toFixed(2)).toString();
 }
 
-// const sliderPoints = ref(0)
-const sliderPoints = ref(23000)
-const sliderConfig = {
-    min: 0,
-    max: 100000,
-    step: 500
-}
-
 function calcSliderProgressPercentage() {
     return (sliderPoints.value / sliderConfig.max) * 100;
 };
 
-/* onMounted(()=>{
-    let interval;
+function setUpChart() {
+    const xPoints = [0, 5000, 10000, 15000, 20000, 30000];
+    // Calculate Y points
+    const yPoints = xPoints.map(calculateRepScore);
+
+    // Create the chart
+    const ctx = document.getElementById('myChart').getContext('2d');
+    const myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: xPoints,
+            datasets: [{
+                label: 'Reputation Score',
+                data: yPoints,
+                borderColor: 'rgba(242, 80, 65, 1)', // Red line
+                backgroundColor: 'rgba(242, 80, 65, 0.2)', // Red gradient fill
+                fill: true,
+                tension: 0.2 // Smooth line
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false // Hide the legend
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'QUEST POINTS (X)',
+                        color: 'rgba(255, 255, 255, 0.5)', // Title color
+                        font: {
+                            size: '10px', // Title font size
+                            family: 'Geist Mono, sans-serif', // Title font family
+                            weight: 500 // Title font weight
+                        },
+                        align: 'start'
+                    },
+                    grid: {
+                        color: '#5F6368', // Grid line color
+                        borderDash: [5, 5] // Dashed line style
+                    }
+                },
+                y: {
+                    beginAtZero: false,
+                    title: {
+                        display: true,
+                        text: 'REPUTATION SCORE',
+                        color: 'rgba(255, 255, 255, 0.5)', // Title color
+                        font: {
+                            size: '10px', // Title font size
+                            family: 'Geist Mono, sans-serif', // Title font family
+                            weight: 500 // Title font weight
+                        }
+                    },
+                    grid: {
+                        color: '#5F6368', // Grid line color
+                        borderDash: [5, 5] // Dashed line style
+                    }
+                }
+            }
+        }
+    });
+}
+
+onMounted(() => {
+    /* let interval;
     interval = setInterval(()=>{
         if(sliderPoints.value >= 23000) {
             clearInterval(interval);
         }
 
         sliderPoints.value = sliderPoints.value + 500
-    },10)
-}) */
-</script>
+    },10) */
 
+    setUpChart()
+})
+</script>
 
 <template>
     <h1 class="text-4xl leading-none font-medium">Understanding Your Reputation Score</h1>
@@ -134,11 +202,12 @@ function calcSliderProgressPercentage() {
 
         <!-- Reputation Score Growth box -->
         <div class="bg-[#262626] rounded-md p-6 mb-10">
+            <h3 class="text-lg leading-none font-medium mb-8">Reputation Score Growth</h3>
             <div class="grid grid-cols-12">
-
                 <div class="col-span-12 lg:col-span-8 lg:p-6">
-                    <h3 class="text-lg leading-none font-medium mb-8">Reputation Score Growth</h3>
-                    TODO - graph goes here
+                    <div>
+                        <canvas id="myChart"></canvas>
+                    </div>
                 </div>
 
                 <div class="col-span-12 lg:col-span-4 p-6 bg-[#353537] rounded-md">
@@ -183,7 +252,7 @@ function calcSliderProgressPercentage() {
                 </div>
 
                 <div class="col-span-12 lg:col-span-4 mt-8">
-                    <!-- TODO - add image pie chart from src -->
+                    <!-- add image pie chart from src -->
                     <img class="max-w-[400px] w-full" :src="pointsPieChart" alt="Reputation System points pie chart">
                     <p class="lg:hidden text-sm leading-5 font-medium mt-4">
                         The total score displayed in the center of the chart is the average of the scores from the three

@@ -60,6 +60,7 @@
         "bech32-converting": "^1.0.9",
         "buffer": "^6.0.3",
         "canvas-confetti": "^1.9.3",
+        "chart.js": "^4.4.8",
         "clipboard-copy": "^4.0.1",
         "color": "^3.2.1",
         "crypto-js": "^4.2.0",
