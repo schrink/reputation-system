@@ -139,8 +139,8 @@ onMounted(() => {
 <template>
     <div class="sm:px-6 lg:px-8">
         <h1 class="px-6 sm:px-0 text-4xl leading-none font-medium text-center my-[40px]">Understanding Your Reputation Score</h1>
-        <Link :href="route('rep.profile')"
-            class="hidden sm:flex items-center text-[24px] text-white hover:text-rep_primary transition duration-150 ease-in-out">
+        <Link :href="route('rep.dashboard')"
+            class="hidden sm:inline-flex items-center text-[24px] text-white hover:text-rep_primary transition duration-150 ease-in-out">
         <svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <g clip-path="url(#clip0_3603_1257)">
                 <path d="M10 22L0 12L10 2L11.775 3.775L3.55 12L11.775 20.225L10 22Z" fill="currentColor" />
@@ -309,7 +309,7 @@ onMounted(() => {
                 </div>
             </div>
             <div class="text-center">
-                <Link :href="route('rep.profile')" class="bg-[#F25041] hover:bg-[#f06356] px-6 py-4 rounded-md">Go Back
+                <Link :href="route('rep.dashboard')" class="bg-[#F25041] hover:bg-[#f06356] px-6 py-4 rounded-md transition duration-150 ease-in-out">Go Back
                 </Link>
             </div>
         </div>
