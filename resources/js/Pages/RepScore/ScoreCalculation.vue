@@ -17,7 +17,7 @@ defineProps({
 </script>
 
 <template>
-    <rep-score-layout-full-menu>
+    <rep-score-layout-full-menu :removeContainerPadding="true">
 
         <Head>
             <title>Reputation Score</title>
