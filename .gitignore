@@ -24,3 +24,4 @@ yarn-error.log
 /node-scripts/mvpw-utilities/node_modules
 /public/build
 /.cursor
+/mcp/node_modules
