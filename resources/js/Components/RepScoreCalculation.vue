@@ -278,7 +278,7 @@ onMounted(() => {
 
                     <div class="col-span-12 lg:col-span-8 lg:p-6 mt-8">
                         <p class="text-sm leading-5 font-medium">
-                            The score grows rapidly at first, giving new users a sense of progress.
+                            The score increases rapidly at first, giving users a clear sense of progress.
                         </p>
                         <p class="text-sm leading-5 font-medium">
                             As you earn more points, the growth slows down and approaches a maximum value of 10.
