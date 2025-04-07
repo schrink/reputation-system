@@ -14,10 +14,12 @@ import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
 import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
 
 // steps images
-import step1 from '../../../assets/landingpage/steps/1.png'
-import step2 from '../../../assets/landingpage/steps/2.png'
-import step3 from '../../../assets/landingpage/steps/3.png'
-import step4 from '../../../assets/landingpage/steps/4.png'
+import step1 from '../../../assets/landingpage/steps/step1.png'
+import step2 from '../../../assets/landingpage/steps/step2.png'
+import step3 from '../../../assets/landingpage/steps/step3.png'
+import step4 from '../../../assets/landingpage/steps/step4.png'
+import step5 from '../../../assets/landingpage/steps/step5.png'
+
 import ApplicationMark from "@/Components/ApplicationMark.vue";
 
 import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
@@ -55,7 +57,37 @@ onMounted(() => {
     const rolesSliderEl = document.querySelector('#role-slider-container');
 
     // swiper parameters
-    const swiperParams = {
+    const swiperParamsSteps = {
+        slidesPerView: 1.1,
+        breakpoints: {
+          580: {
+            spaceBetween:0,
+            slidesPerView: 1.1
+          },
+          640: {
+            slidesPerView: 2,
+            spaceBetween:30,
+          },
+          1024: {
+            spaceBetween:15,
+            slidesPerView: 4.1,
+          },
+          1120:{
+              slidesPerView: 5
+            }
+        },
+        pagination:true,
+        navigation:true,
+        injectStyles:[`
+          .swiper-pagination-bullet {background-color:rgb(79,78,78)}
+          .swiper-button-prev {color: #fff; left:0;}
+          .swiper-button-next {color: #fff; right:0;}
+        `]
+        // This could be used to have slider scroll as user scrolls down, and release when all slides end
+        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
+    };
+    
+    const swiperParamsRoles = {
         slidesPerView: 1.3,
         breakpoints: {
             580: {
@@ -68,12 +100,14 @@ onMounted(() => {
                 slidesPerView: 4,
             },
         },
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
         /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
 
-    Object.assign(stepsSliderEl, swiperParams);
-    Object.assign(rolesSliderEl, swiperParams);
+    Object.assign(stepsSliderEl, swiperParamsSteps);
+    Object.assign(rolesSliderEl, swiperParamsRoles);
     stepsSliderEl.initialize();
     rolesSliderEl.initialize();
 })
@@ -145,10 +179,21 @@ const roles = [
 ]
 
 const howItWorksSteps = [
-    {title: 'Choose Your Role', description: 'Choose between Citizen, Sentinel, Mason or Senator', imgUrl: step1},
-    {title: 'Engage', description: 'Participate in activities that build your reputation.', imgUrl: step2},
-    {title: 'Earn Reputation', description: 'Track your progress and access rewards.', imgUrl: step3},
-    {title: 'Unlock Rewards', description: 'Enjoy benefits tied to your reputation status.', imgUrl: step4}
+    { 
+      title: 'Connect to Nexus', 
+      description: 'You\'ll need an EVM-compatible connected to Nexus. We recommend MetaMask', 
+      imgUrl: step1, 
+      // optional - if 'link' attribute is included like this, it's automatically added
+      link: {
+        url: 'https://developers.apexfusion.org/documentation/l2-nexus-wallet-integration', 
+        text:"How to Connect",
+        openInNewTab: true // optional
+      }
+    },
+    {title: 'Choose Your Role', description: 'Choose between Citizen, Sentinel, Mason or Senator', imgUrl: step2},
+    {title: 'Engage', description: 'Participate in activities that build your reputation.', imgUrl: step3},
+    {title: 'Earn Reputation', description: 'Track your progress and access rewards.', imgUrl: step4},
+    {title: 'Unlock Rewards', description: 'Enjoy benefits tied to your reputation status.', imgUrl: step5}
 ]
 
 </script>
@@ -343,7 +388,7 @@ const howItWorksSteps = [
     <!-- Section 3: How it works -->
     <section id="how-it-works">
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
+        class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
       >
         <h2 class="text-4xl text-center">How it works?</h2>
         <!-- Using Swiper -->
@@ -351,48 +396,63 @@ const howItWorksSteps = [
           <swiper-slide
             v-for="(step, index) in howItWorksSteps"
             :key="index"
-            class="px-4 pt-20"
+            class="px-4 pt-20 h-auto flex flex-col justify-between pb-10"
           >
+            <!-- top section of swiper slide -->
             <div class="relative">
-              <span class="step-number absolute bottom-[50px] font-secondary leading-none left-0 text-[120px] text-semibold leading-[100px]">
+              <span class="step-number absolute top-[-90px] font-secondary leading-none left-0 text-[120px] text-semibold leading-[100px]">
                 0{{ index + 1 }}
               </span>
               <h3 class="text-2xl font-bold">{{ step.title }}</h3>
               <p class="min-h-[50px]">{{ step.description }}</p>
             </div>
-            <div class="mt-[30px] flex justify-end">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="132"
-                height="21"
-                viewBox="0 0 132 21"
-                fill="none"
-              >
-                <path
-                  d="M0 10.357L131.001 10.357"
-                  stroke="white"
-                  stroke-opacity="0.1"
-                  stroke-width="0.863095"
-                />
-                <path
-                  d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z"
-                  fill="white"
-                  fill-opacity="0.1"
-                />
-                <path
-                  d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z"
-                  fill="white"
-                  fill-opacity="0.6"
-                />
-              </svg>
-            </div>
-            <div class="mt-[34px] rounded-md w-full">
-              <img
-                class="w-full h-full object-contain"
+            
+            <!-- bottom section of swiper slide -->
+            <div class="mt-[30px]">
+
+              <!-- arrow -->
+              <div class="mb-[30px] flex items-center justify-end relative">
+                <a v-if="step.link" 
+                  :href="step.link.url" 
+                  :target="step.link.openInNewTab ? '_blank' : '_self'" 
+                  class="underline text-[#F25041] hover:text-[#f26d61] absolute left-0">{{ step.link.text }}
+                </a> <!-- custom url div -->
+                <div v-else><!-- phantom div --></div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="132"
+                  height="21"
+                  viewBox="0 0 132 21"
+                  fill="none"
+                >
+                  <path
+                    d="M0 10.357L131.001 10.357"
+                    stroke="white"
+                    stroke-opacity="0.1"
+                    stroke-width="0.863095"
+                  />
+                  <path
+                    d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z"
+                    fill="white"
+                    fill-opacity="0.1"
+                  />
+                  <path
+                    d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z"
+                    fill="white"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+
+              <!-- slide image -->
+              <div>
+                <img
+                class="w-full h-full inline-block object-contain"
                 :src="step.imgUrl"
                 loading="lazy"
                 :alt="`Apex Res System ${step.title}`"
-              />
+                />
+              </div>
             </div>
           </swiper-slide>
         </swiper-container>
@@ -402,6 +462,16 @@ const howItWorksSteps = [
                   <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
                   rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
         </div>
+
+        
+        <p class="text-center mt-8 text-[16px]">
+          Don't have Nexus network?
+          <a href="https://developers.apexfusion.org/documentation/l2-nexus-wallet-integration"
+            target="_blank"
+            class="block sm:inline underline text-[#F25041] hover:text-[#f26d61]">Here's how to connect.
+          </a>
+        </p>
+        
       </div>
     </section>
 
@@ -569,7 +639,7 @@ const howItWorksSteps = [
             <swiper-slide
               v-for="(role,index) in roles"
               :key="index"
-              class="p-[10px] xl:p-[32px]"
+              class="p-[10px] xl:p-[32px] pb-10"
             >
               <!-- Shown from lg size and above -->
               <div class="desktop-role hidden lg:block">
