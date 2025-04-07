@@ -104,6 +104,14 @@ class QuestService
      */
     protected function createQuestStep(Quest $quest, array $stepData)
     {
+        // Validate manual validation type is only used with input_fields layout
+        if (($stepData['validation_type'] ?? '') === 'manual') {
+            $layout = $stepData['script_params']['layout'] ?? null;
+            if ($layout !== 'input_fields') {
+                throw new \InvalidArgumentException('Manual validation is only allowed with input_fields layout type.');
+            }
+        }
+
         return QuestStep::create([
             'quest_id' => $quest->id,
             'name' => $stepData['name'],

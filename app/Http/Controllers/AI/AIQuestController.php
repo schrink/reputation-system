@@ -32,16 +32,28 @@ class AIQuestController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'score' => 'required|integer',
-            'quest_type_id' => 'required|exists:quest_types,id',
             'badge_name' => 'required|string|max:255',
             'badge_description' => 'required|string',
             'badge_benefits' => 'nullable|array',
             'steps' => 'required|array|min:1',
             'steps.*.name' => 'required|string|max:255',
             'steps.*.description' => 'required|string',
-            'steps.*.validation_type' => 'required|string|in:manual,automatic,quiz',
+            'steps.*.validation_type' => 'required|string|in:manual,automatic',
             'steps.*.script_params' => 'required|array',
         ]);
+
+        // Add custom validation for manual validation type
+        foreach ($request->input('steps', []) as $index => $step) {
+            if (($step['validation_type'] ?? '') === 'manual') {
+                $layout = $step['script_params']['layout'] ?? null;
+                if ($layout !== 'input_fields') {
+                    $validator->errors()->add(
+                        "steps.{$index}.validation_type",
+                        'Manual validation is only allowed with input_fields layout type.'
+                    );
+                }
+            }
+        }
 
         if ($validator->fails()) {
             return response()->json([
@@ -157,6 +169,17 @@ class AIQuestController extends Controller
             'validation_type' => 'required|string|in:manual,automatic,quiz',
             'script_params' => 'required|array',
         ]);
+
+        // Add custom validation for manual validation type
+        if ($request->input('validation_type') === 'manual') {
+            $layout = $request->input('script_params.layout');
+            if ($layout !== 'input_fields') {
+                $validator->errors()->add(
+                    'validation_type',
+                    'Manual validation is only allowed with input_fields layout type.'
+                );
+            }
+        }
 
         if ($validator->fails()) {
             return response()->json([

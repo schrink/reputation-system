@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "MCP server for Apex Faucet quest testing",
   "main": "mcp-server.js",
+  "type": "module",
   "bin": {
     "apex-mcp": "./mcp-server.js"
   },

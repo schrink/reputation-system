@@ -1,193 +1,24 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const axios = require('axios');
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import axios from 'axios'; // Use import for ES Modules
+import https from 'https'; // Import the https module
 
 // Configuration
 const config = {
     apiToken: process.env.APEX_MCP_API_TOKEN || 'anGeMvRYQ6vsXPYx2eTGjPKM0cKOvNpbEjKW2jHG9d6003e6',
     apiUrl: process.env.APEX_MCP_API_URL || 'https://reputation.apexfusion.test/api/ai',
-    simulationMode: process.env.MCP_SIMULATION_MODE === 'true' || true
+    simulationMode: process.env.MCP_SIMULATION_MODE === 'true' || false // Default to false unless explicitly true
 };
 
-// MCP Protocol implementation
-class MCPServer {
-    constructor() {
-        this.buffer = '';
-        this.initialized = false;
-        
-        // Initialize stdin/stdout
-        process.stdin.setEncoding('utf8');
-        
-        // Prevent program from exiting when stdin closes
-        process.stdin.resume();
-        
-        // Log startup
-        this.log('MCP Server started');
-    }
-    
-    start() {
-        // Handle input data
-        process.stdin.on('data', (chunk) => {
-            this.log(`Received data chunk: ${chunk}`);
-            this.buffer += chunk;
-            this.processBuffer();
-        });
-        
-        // Handle server shutdown
-        process.on('SIGINT', () => {
-            this.log('Received SIGINT, shutting down');
-            process.exit(0);
-        });
-        
-        process.on('SIGTERM', () => {
-            this.log('Received SIGTERM, shutting down');
-            process.exit(0);
-        });
-    }
-    
-    processBuffer() {
-        // Check for Content-Length header
-        const match = this.buffer.match(/Content-Length: (\d+)\r\n\r\n/);
-        if (!match) return;
-        
-        const contentLength = parseInt(match[1], 10);
-        const headerEndPos = this.buffer.indexOf('\r\n\r\n') + 4;
-        const messageEndPos = headerEndPos + contentLength;
-        
-        // If we have the complete message
-        if (this.buffer.length >= messageEndPos) {
-            const jsonString = this.buffer.substring(headerEndPos, messageEndPos);
-            this.buffer = this.buffer.substring(messageEndPos);
-            
-            try {
-                const message = JSON.parse(jsonString);
-                this.log(`Received message: ${JSON.stringify(message)}`);
-                this.handleMessage(message);
-            } catch (err) {
-                this.log(`Error parsing JSON: ${err.message}`);
-            }
-            
-            // Continue processing if there's more in the buffer
-            if (this.buffer.length > 0) {
-                this.processBuffer();
-            }
-        }
-    }
-    
-    handleMessage(message) {
-        this.log(`Handling message: ${JSON.stringify(message)}`);
-        if (!message.method) return;
-        
-        switch (message.method) {
-            case 'initialize':
-                this.log('Processing initialize message');
-                this.initialized = true;
-                const capabilities = this.getCapabilities();
-                this.log(`Sending capabilities: ${JSON.stringify(capabilities)}`);
-                this.sendResponse(message.id, capabilities);
-                this.log('Initialization complete, response sent');
-                break;
-                
-            case 'execute':
-                if (!this.initialized) {
-                    this.sendError(message.id, -32803, 'Server not initialized');
-                    return;
-                }
-                this.executeFunction(message);
-                break;
-                
-            case 'shutdown':
-                this.log('Shutting down server');
-                this.sendResponse(message.id, null);
-                process.exit(0);
-                break;
-                
-            default:
-                this.log(`Unknown method: ${message.method}`);
-                this.sendError(message.id, -32000, `Unknown function: ${message.method}`);
-        }
-    }
-    
-    executeFunction(message) {
-        try {
-            const { api, arguments: args = {} } = message.params;
-            
-            this.log(`Executing function: ${api} with args: ${JSON.stringify(args)}`);
-            
-            // Handle functions
-            switch (api) {
-                case 'getQuestTypes':
-                    this.makeApiRequest('GET', '/quest-types', null, message.id);
-                    break;
-                    
-                case 'getQuest':
-                    this.makeApiRequest('GET', `/quests/${args.questId}`, null, message.id);
-                    break;
-                    
-                case 'createQuest':
-                    this.makeApiRequest('POST', '/quests', args.questData, message.id);
-                    break;
-                    
-                case 'updateQuest':
-                    this.makeApiRequest('PUT', `/quests/${args.questId}`, args.questData, message.id);
-                    break;
-                    
-                case 'addQuestStep':
-                    this.makeApiRequest('POST', `/quests/${args.questId}/steps`, args.stepData, message.id);
-                    break;
-                    
-                case 'getVerificationScripts':
-                    this.makeApiRequest('GET', '/verification-scripts', null, message.id);
-                    break;
-                    
-                case 'getScriptParameters':
-                    this.makeApiRequest('GET', `/verification-scripts/${args.scriptName}`, null, message.id);
-                    break;
-                    
-                case 'getAllQuests':
-                    this.makeApiRequest('GET', '/all-quests', null, message.id);
-                    break;
-                    
-                case 'getQuestSteps':
-                    this.makeApiRequest('GET', `/quests/${args.questId}/steps`, null, message.id);
-                    break;
-                    
-                case 'testQuest':
-                    const data = {};
-                    if (args.quest_data) data.quest_data = args.quest_data;
-                    if (args.step_data) data.step_data = args.step_data;
-                    if (args.test_inputs) data.test_inputs = args.test_inputs;
-                    if (args.user_id) data.user_id = args.user_id;
-                    
-                    if (!data.quest_data && !data.step_data) {
-                        this.sendError(message.id, -32000, 'Must provide either quest_data or step_data');
-                        return;
-                    }
-                    
-                    this.makeApiRequest('POST', '/test-quest', data, message.id);
-                    break;
-                    
-                default:
-                    this.sendError(message.id, -32000, `Unknown function: ${api}`);
-            }
-        } catch (err) {
-            this.sendError(message.id, -32000, err.message);
-        }
-    }
-    
-    makeApiRequest(method, endpoint, data, messageId) {
-        this.log(`Making API request: ${method} ${endpoint} with data: ${JSON.stringify(data)}`);
-        
-        // If in simulation mode, return mock data
-        if (config.simulationMode) {
-            this.log('Using simulation mode');
-            this.sendResponse(messageId, this.simulateResponse(endpoint, data));
-            return;
-        }
-        
-        // Make actual API request
-        axios({
+// Helper function for making API requests (adapted from previous code)
+async function makeApiRequest(method, endpoint, data) {
+    console.error(`[apex-faucet-mcp] Making API request: ${method} ${endpoint} with data: ${JSON.stringify(data)}`);
+
+    try {
+        const response = await axios({
             method,
             url: `${config.apiUrl}${endpoint}`,
             data,
@@ -195,223 +26,231 @@ class MCPServer {
                 'Authorization': `Bearer ${config.apiToken}`,
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
-            }
-        })
-        .then(response => {
-            this.log(`API response: ${JSON.stringify(response.data)}`);
-            this.sendResponse(messageId, response.data);
-        })
-        .catch(error => {
-            const errorMessage = error.response 
-                ? `API error: ${error.response.status} - ${JSON.stringify(error.response.data)}`
-                : `Network error: ${error.message}`;
-            
-            this.log(errorMessage);
-            this.sendError(messageId, -32000, errorMessage);
-        });
-    }
-    
-    simulateResponse(endpoint, data) {
-        // Simulate API responses for testing
-        if (endpoint === '/test-quest') {
-            if (data.quest_data) {
-                return {
-                    success: true,
-                    message: 'Test completed successfully',
-                    test_results: {
-                        quest_id: 1,
-                        quest_name: data.quest_data.name || 'Test Quest',
-                        steps_results: [{
-                            step_id: 1,
-                            step_name: 'Test Step',
-                            validation_type: 'script',
-                            test_result: {
-                                success: true,
-                                status: 'verified',
-                                inputs_used: data.test_inputs || {},
-                                response: {
-                                    data: {
-                                        status: 'verified',
-                                        message: 'Verification successful'
-                                    }
-                                }
-                            }
-                        }]
-                    }
-                };
-            } else if (data.step_data) {
-                return {
-                    success: true,
-                    message: 'Test completed successfully',
-                    test_results: {
-                        success: true,
-                        status: 'verified',
-                        script_path: data.step_data.script_path,
-                        validation_type: data.step_data.validation_type || 'script',
-                        inputs_used: data.test_inputs || {},
-                        handler_used: 'TestVerifier',
-                        response: {
-                            success: true,
-                            data: {
-                                status: 'verified',
-                                message: 'Step verification successful'
-                            }
-                        }
-                    }
-                };
-            }
-        }
-        
-        // Default simulated response
-        return {
-            success: true,
-            data: {
-                message: `Simulated response for ${endpoint}`
-            }
-        };
-    }
-    
-    getCapabilities() {
-        return {
-            capabilities: {
-                executionApis: {
-                    getQuestTypes: {
-                        description: 'Get all available quest types'
-                    },
-                    getQuest: {
-                        description: 'Get details for a specific quest',
-                        parameters: {
-                            questId: {
-                                type: 'integer',
-                                description: 'ID of the quest to retrieve'
-                            }
-                        }
-                    },
-                    createQuest: {
-                        description: 'Create a new quest with the provided data',
-                        parameters: {
-                            questData: {
-                                type: 'object',
-                                description: 'Data for the new quest including name, description, steps, etc.'
-                            }
-                        }
-                    },
-                    updateQuest: {
-                        description: 'Update an existing quest',
-                        parameters: {
-                            questId: {
-                                type: 'integer',
-                                description: 'ID of the quest to update'
-                            },
-                            questData: {
-                                type: 'object',
-                                description: 'Updated quest data'
-                            }
-                        }
-                    },
-                    addQuestStep: {
-                        description: 'Add a step to an existing quest',
-                        parameters: {
-                            questId: {
-                                type: 'integer',
-                                description: 'ID of the quest to add a step to'
-                            },
-                            stepData: {
-                                type: 'object',
-                                description: 'Step data to add'
-                            }
-                        }
-                    },
-                    getVerificationScripts: {
-                        description: 'Get all available verification scripts'
-                    },
-                    getScriptParameters: {
-                        description: 'Get parameters for a specific verification script',
-                        parameters: {
-                            scriptName: {
-                                type: 'string',
-                                description: 'Name of the script to get parameters for'
-                            }
-                        }
-                    },
-                    getAllQuests: {
-                        description: 'Get all existing quests with their dependencies'
-                    },
-                    getQuestSteps: {
-                        description: 'Get detailed steps for a specific quest',
-                        parameters: {
-                            questId: {
-                                type: 'integer',
-                                description: 'ID of the quest to get steps for'
-                            }
-                        }
-                    },
-                    testQuest: {
-                        description: 'Test a quest or step without affecting the database',
-                        parameters: {
-                            quest_data: {
-                                type: 'object',
-                                description: 'Quest data to test (required if step_data not provided)'
-                            },
-                            step_data: {
-                                type: 'object',
-                                description: 'Step data to test (required if quest_data not provided)'
-                            },
-                            test_inputs: {
-                                type: 'object',
-                                description: 'Custom inputs to use for testing'
-                            },
-                            user_id: {
-                                type: 'integer',
-                                description: 'Optional user ID to test with'
-                            }
-                        }
-                    }
-                }
             },
-            serverInfo: {
-                name: 'apex-faucet-mcp',
-                version: '1.0.0'
-            }
-        };
-    }
-    
-    sendResponse(id, result) {
-        const response = {
-            jsonrpc: '2.0',
-            id,
-            result
-        };
-        
-        this.sendMessage(response);
-    }
-    
-    sendError(id, code, message) {
-        const error = {
-            jsonrpc: '2.0',
-            id,
-            error: {
-                code,
-                message
-            }
-        };
-        
-        this.sendMessage(error);
-    }
-    
-    sendMessage(message) {
-        const jsonString = JSON.stringify(message);
-        const header = `Content-Length: ${Buffer.byteLength(jsonString, 'utf8')}\r\n\r\n`;
-        
-        process.stdout.write(header + jsonString);
-        this.log(`Sent response: ${JSON.stringify(message, null, 2)}`);
-    }
-    
-    log(message) {
-        console.error(`[apex-faucet-mcp] ${message}`);
+            // WARNING: Only for development/testing with self-signed or invalid certs!
+            // Disables SSL certificate verification.
+            httpsAgent: new https.Agent({  
+                rejectUnauthorized: false
+            })
+        });
+        console.error(`[apex-faucet-mcp] API response: ${JSON.stringify(response.data)}`);
+        // Return data suitable for MCP tool response (e.g., text or structured content)
+        // Adjust this based on how you want to present API results in Claude
+        return { content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }] };
+    } catch (error) {
+        const errorMessage = error.response
+            ? `API error: ${error.response.status} - ${JSON.stringify(error.response.data)}`
+            : `Network error: ${error.message}`;
+
+        console.error(`[apex-faucet-mcp] ${errorMessage}`);
+        // Throw an error that the SDK can catch and format as a JSON-RPC error
+        throw new Error(errorMessage);
     }
 }
 
+// Helper function for simulation (adapted from previous code)
+function simulateResponse(apiName, endpoint, args) {
+     console.error(`[apex-faucet-mcp] Simulating response for API: ${apiName}, Endpoint: ${endpoint}, Args: ${JSON.stringify(args)}`);
+     let simulatedResult = { success: true, data: { message: `Simulated response for ${apiName}` } };
+
+    if (apiName === 'testQuest') {
+         if (args.quest_data) {
+             simulatedResult = {
+                 success: true, message: 'Test completed successfully', test_results: {
+                     quest_id: 1, quest_name: args.quest_data.name || 'Test Quest', steps_results: [{
+                         step_id: 1, step_name: 'Test Step', validation_type: 'script', test_result: {
+                             success: true, status: 'verified', inputs_used: args.test_inputs || {}, response: {
+                                 data: { status: 'verified', message: 'Verification successful' }
+                             }
+                         }
+                     }]
+                 }
+             };
+         } else if (args.step_data) {
+              simulatedResult = {
+                  success: true, message: 'Test completed successfully', test_results: {
+                      success: true, status: 'verified', script_path: args.step_data.script_path, validation_type: args.step_data.validation_type || 'script', inputs_used: args.test_inputs || {}, handler_used: 'TestVerifier', response: {
+                          success: true, data: { status: 'verified', message: 'Step verification successful' }
+                      }
+                  }
+              };
+         }
+     }
+     // Add more simulation logic for other endpoints if needed
+
+     return { content: [{ type: 'text', text: JSON.stringify(simulatedResult, null, 2) }] };
+}
+
+
+// --- MCP Server Setup using SDK ---
+
+const server = new McpServer({
+    name: "apex-faucet-mcp",
+    version: "1.0.0", // Use the same name/version
+});
+
+// Register tools based on the previous capabilities
+// Tool: getQuestTypes
+server.tool(
+    "getQuestTypes",
+    "Get all available quest types",
+    {}, // No input parameters
+    async () => {
+        if (config.simulationMode) return simulateResponse('getQuestTypes', '/quest-types', {});
+        return makeApiRequest('GET', '/quest-types', null);
+    }
+);
+
+// Tool: getQuest
+server.tool(
+    "getQuest",
+    "Get details for a specific quest",
+    { questId: z.number().int().describe("ID of the quest to retrieve") },
+    async ({ questId }) => {
+        if (config.simulationMode) return simulateResponse('getQuest', `/quests/${questId}`, { questId });
+        return makeApiRequest('GET', `/quests/${questId}`, null);
+    }
+);
+
+// Tool: createQuest
+server.tool(
+    "createQuest",
+    "Create a new quest with the provided data",
+    { questData: z.object({}).passthrough().describe("Data for the new quest including name, description, steps, etc.") },
+    async ({ questData }) => {
+        if (config.simulationMode) return simulateResponse('createQuest', '/quests', { questData });
+        return makeApiRequest('POST', '/quests', questData);
+    }
+);
+
+// Tool: updateQuest
+server.tool(
+    "updateQuest",
+    "Update an existing quest",
+    {
+        questId: z.number().int().describe("ID of the quest to update"),
+        questData: z.object({}).passthrough().describe("Updated quest data")
+    },
+    async ({ questId, questData }) => {
+         if (config.simulationMode) return simulateResponse('updateQuest', `/quests/${questId}`, { questId, questData });
+        return makeApiRequest('PUT', `/quests/${questId}`, questData);
+    }
+);
+
+// Tool: addQuestStep
+server.tool(
+    "addQuestStep",
+    "Add a step to an existing quest",
+    {
+        questId: z.number().int().describe("ID of the quest to add a step to"),
+        stepData: z.object({}).passthrough().describe("Step data to add")
+    },
+    async ({ questId, stepData }) => {
+         if (config.simulationMode) return simulateResponse('addQuestStep', `/quests/${questId}/steps`, { questId, stepData });
+        return makeApiRequest('POST', `/quests/${questId}/steps`, stepData);
+    }
+);
+
+// Tool: getVerificationScripts
+server.tool(
+    "getVerificationScripts",
+    "Get all available verification scripts",
+    {}, // No input parameters
+    async () => {
+        if (config.simulationMode) return simulateResponse('getVerificationScripts', '/verification-scripts', {});
+        return makeApiRequest('GET', '/verification-scripts', null);
+    }
+);
+
+// Tool: getScriptParameters
+server.tool(
+    "getScriptParameters",
+    "Get parameters for a specific verification script",
+    { scriptName: z.string().describe("Name of the script to get parameters for") },
+    async ({ scriptName }) => {
+        if (config.simulationMode) return simulateResponse('getScriptParameters', `/verification-scripts/${scriptName}`, { scriptName });
+        return makeApiRequest('GET', `/verification-scripts/${scriptName}`, null);
+    }
+);
+
+// Tool: getAllQuests
+server.tool(
+    "getAllQuests",
+    "Get all existing quests with their dependencies",
+    {}, // No input parameters
+    async () => {
+        if (config.simulationMode) return simulateResponse('getAllQuests', '/all-quests', {});
+        return makeApiRequest('GET', '/all-quests', null);
+    }
+);
+
+// Tool: getQuestSteps
+server.tool(
+    "getQuestSteps",
+    "Get detailed steps for a specific quest",
+    { questId: z.number().int().describe("ID of the quest to get steps for") },
+    async ({ questId }) => {
+        if (config.simulationMode) return simulateResponse('getQuestSteps', `/quests/${questId}/steps`, { questId });
+        return makeApiRequest('GET', `/quests/${questId}/steps`, null);
+    }
+);
+
+// Tool: testQuest
+// Define more specific Zod schemas if possible, using passthrough() for now
+const testQuestInputSchema = z.object({
+  quest_data: z.object({}).passthrough().optional().describe("Quest data to test"),
+  step_data: z.object({}).passthrough().optional().describe("Step data to test"),
+  test_inputs: z.object({}).passthrough().optional().describe("Custom inputs to use for testing"),
+  user_id: z.number().int().optional().describe("Optional user ID to test with"),
+}).refine(data => data.quest_data || data.step_data, {
+    message: "Must provide either quest_data or step_data",
+});
+
+server.tool(
+    "testQuest",
+    "Test a quest or step without affecting the database",
+    testQuestInputSchema,
+    async (args) => {
+        // Extract relevant data for the API call
+        const data = {};
+        if (args.quest_data) data.quest_data = args.quest_data;
+        if (args.step_data) data.step_data = args.step_data;
+        if (args.test_inputs) data.test_inputs = args.test_inputs;
+        if (args.user_id) data.user_id = args.user_id;
+
+        if (config.simulationMode) return simulateResponse('testQuest', '/test-quest', args); // Pass original args to simulation
+
+        return makeApiRequest('POST', '/test-quest', data);
+    }
+);
+
+
 // Start the server
-const server = new MCPServer();
-server.start(); 
+async function main() {
+    const transport = new StdioServerTransport();
+
+    // Optional: Log transport errors
+    transport.onerror = (error) => {
+        console.error("[apex-faucet-mcp] Error in transport:", error);
+    };
+
+    // Optional: Log when the transport closes
+     transport.onclose = () => {
+         console.error("[apex-faucet-mcp] Transport closed.");
+         // The SDK handles cleanup, but you can add custom logic here if needed
+     };
+
+    console.error("[apex-faucet-mcp] Connecting server to stdio transport...");
+    await server.connect(transport);
+    console.error("[apex-faucet-mcp] MCP Server running on stdio using SDK.");
+}
+
+main().catch((error) => {
+    console.error("[apex-faucet-mcp] Fatal error during server startup:", error);
+    process.exit(1);
+});
+
+// Note: Removed custom SIGINT/SIGTERM handlers. The SDK and Node's lifecycle
+// should handle shutdown more gracefully when stdin closes or signals are received.
+// If specific cleanup is needed on exit, process.on('exit', ...) can be used,
+// but ensure it doesn't interfere with SDK cleanup. 

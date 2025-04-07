@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\DownloadController;
-
+use Inertia\Inertia;
 use App\Http\Controllers\RepScore\HomeController;
 use App\Http\Controllers\RepScore\DashboardController;
 use App\Http\Controllers\RepScore\QuestController;
@@ -235,25 +235,25 @@ Route::get('/errors/trigger/{code}', [\App\Http\Controllers\ErrorTestController:
 
 // Test routes for error pages
 Route::get('/test/404', function () {
-    return Inertia\Inertia::render('404')
+    return \Inertia\Inertia::render('404')
         ->toResponse(request())
         ->setStatusCode(404);
 })->name('test.404');
 
 Route::get('/test/500', function () {
-    return Inertia\Inertia::render('500')
+    return \Inertia\Inertia::render('500')
         ->toResponse(request())
         ->setStatusCode(500);
 })->name('test.500');
 
 Route::get('/test/403', function () {
-    return Inertia\Inertia::render('403')
+    return \Inertia\Inertia::render('403')
         ->toResponse(request())
         ->setStatusCode(403);
 })->name('test.403');
 
 Route::get('/test/503', function () {
-    return Inertia\Inertia::render('503')
+    return \Inertia\Inertia::render('503')
         ->toResponse(request())
         ->setStatusCode(503);
 })->name('test.503');
@@ -261,7 +261,7 @@ Route::get('/test/503', function () {
 // Add this at the very bottom of your routes file
 // This fallback route will catch any routes that don't match any of the defined routes
 Route::fallback(function () {
-    return Inertia\Inertia::render('404')
+    return \Inertia\Inertia::render('404')
         ->toResponse(request())
         ->setStatusCode(404);
 });

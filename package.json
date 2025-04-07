@@ -45,6 +45,7 @@
         "@bugsnag/plugin-vue": "^8.1.1",
         "@heroicons/vue": "^2.1.4",
         "@meshsdk/core": "^1.9.0-beta.4",
+        "@modelcontextprotocol/sdk": "^1.8.0",
         "@reown/appkit": "^1.3.2",
         "@reown/appkit-adapter-ethers": "^1.3.2",
         "@reown/appkit-siwe": "^1.5.3",
@@ -93,6 +94,7 @@
         "vue3-jazzicon": "^0.1.4",
         "vue3-toastify": "^0.2.8",
         "web3-signer-provider": "^2.0.0",
-        "web3modal": "^1.9.12"
+        "web3modal": "^1.9.12",
+        "zod": "^3.24.2"
     }
 }
