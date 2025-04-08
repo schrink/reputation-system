@@ -179,7 +179,7 @@ class SpaceMessageController extends Controller
         // Find unique user IDs the current user has chatted with (sent or received)
         $sentTo = SpaceMessage::where('type', 'direct')
             ->where('sender_id', $userId)
-            ->whereNotNull('receiver_id')
+            ->whereNotNull('receiver_id') // Ensures receiver_id is not null
             ->distinct()
             ->pluck('receiver_id');
 
@@ -198,16 +198,33 @@ class SpaceMessageController extends Controller
 
         // Fetch user details for these IDs
         $contacts = User::whereIn('id', $contactIds)
+            // ->with('profile:user_id,avatar') // Eager load profile for avatar - Assuming profile relation now exists
             ->select('id', 'name') // Select only needed fields
             ->get()
             ->map(function ($user) {
-                // Include category info if available (assuming it's stored similarly)
-                // Adjust this part based on how category is actually linked/stored
-                $category = $user->preferredCategory(); // Assuming a relationship or method exists
+                // Safely get category info using the correct method name
+                $category = null;
+                $categoryName = 'Unknown';
+                // Check if the method exists before calling it (good practice, though we know it's preferredRole now)
+                if (method_exists($user, 'preferredRole')) {
+                    $category = $user->preferredRole; // Access the relationship result
+                    // Check if the category object itself is not null before accessing its name
+                    if ($category) {
+                       $categoryName = $category->name ?? 'Unknown'; // Now safely access name or default
+                    }
+                }
+
+                // Also fetch avatar - requires a profile relationship
+                $avatar = null;
+                if (method_exists($user, 'profile') && $user->profile) {
+                     $avatar = $user->profile->avatar ?? null;
+                }
+
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
-                    'category' => $category->name ?? 'Unknown' // Get category name
+                    'avatar' => $avatar,
+                    'category' => $categoryName
                 ];
             });
 
