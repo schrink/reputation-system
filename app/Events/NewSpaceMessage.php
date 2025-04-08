@@ -23,15 +23,19 @@ class NewSpaceMessage implements ShouldBroadcast
 
     public function broadcastOn()
     {
+        \Log::info('Broadcasting message of type: ' . $this->message->type);
+        
         if ($this->message->type === 'direct') {
             // For direct messages, broadcast to both sender and receiver's private channels
+            \Log::info('Broadcasting to private channels: ' . 'space.chat.' . $this->message->sender_id . ' and space.chat.' . $this->message->receiver_id);
             return [
                 new PrivateChannel('space.chat.' . $this->message->sender_id),
                 new PrivateChannel('space.chat.' . $this->message->receiver_id)
             ];
         }
         
-        // For broadcast/system/achievement messages, broadcast to public channel
+        // For broadcast/system/achievement/hal8 messages, broadcast to public channel
+        \Log::info('Broadcasting to public channel: space.chat.public');
         return [
             new Channel('space.chat.public')
         ];
@@ -57,6 +61,7 @@ class NewSpaceMessage implements ShouldBroadcast
             'reply_to' => $this->message->replyTo ? [
                 'id' => $this->message->replyTo->id,
                 'translated_content' => $this->message->replyTo->translated_content,
+                'type' => $this->message->replyTo->type,
                 'sender' => [
                     'id' => $this->message->replyTo->sender->id,
                     'name' => $this->message->replyTo->sender->name,

@@ -80,6 +80,8 @@
         "isotope-layout": "^3.0.6",
         "leaflet": "^1.9.4",
         "lucide-vue-next": "^0.487.0",
+        "markdown-it": "^14.1.0",
+        "marked": "^15.0.8",
         "momentum-modal": "^0.2.2",
         "notyf": "^3.10.0",
         "poseidon-lite": "^0.3.0",

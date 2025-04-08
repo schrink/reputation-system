@@ -1,7 +1,147 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
+import { ref, onMounted, onUnmounted, watch, computed, nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+import MarkdownIt from 'markdown-it';
+import { marked } from 'marked';
+// Import Lucide icons
+import { Shield, Zap, Gauge, Battery, Stars, Ship, Cpu, Mail, Reply, X } from 'lucide-vue-next';
+
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  typographer: true,
+  breaks: true
+});
+
+// Typing effect for HAL8 messages
+const typingSpeed = 50; // ms per character - slower for more terminal-like effect
+const typingMessages = ref(new Map()); // Store messages being typed
+
+// Function to simulate typing effect
+const simulateTyping = (messageId, fullText, callback) => {
+  typingMessages.value.set(messageId, { fullText, displayedContent: '', index: 0 });
+
+  const typingInterval = setInterval(() => {
+    const typingInfo = typingMessages.value.get(messageId);
+    if (typingInfo.index < typingInfo.fullText.length) {
+      typingInfo.displayedContent = typingInfo.fullText.substring(0, typingInfo.index + 1);
+      typingInfo.index++;
+      callback(typingInfo.displayedContent);
+    } else {
+      clearInterval(typingInterval);
+
+      // Brief pause at the end to indicate completion
+      setTimeout(() => {
+        typingMessages.value.delete(messageId);
+      }, 500);
+    }
+  }, 50); // Slowed down for a more terminal-like effect
+};
+
+// Add sound for new messages
+const messageSound = new Audio();
+messageSound.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; // Empty audio to initialize
+let messageSoundLoaded = false;
+
+// Create a message sent sound (higher pitch)
+const createMessageSentSound = () => {
+  try {
+    const context = new (window.AudioContext || window.webkitAudioContext)();
+    const gainNode = context.createGain();
+    gainNode.gain.value = 0.2; // Low volume
+
+    const oscillator = context.createOscillator();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(1800, context.currentTime);
+    oscillator.connect(gainNode);
+
+    gainNode.connect(context.destination);
+
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.1);
+
+    // Add a higher beep for sent messages
+    setTimeout(() => {
+      const osc2 = context.createOscillator();
+      const gain2 = context.createGain();
+      gain2.gain.value = 0.15;
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(2200, context.currentTime);
+      osc2.connect(gain2);
+      gain2.connect(context.destination);
+      osc2.start();
+      osc2.stop(context.currentTime + 0.05);
+    }, 120);
+  } catch (e) {
+    console.error('Error playing sent sound:', e);
+  }
+};
+
+// Create a message received sound (lower pitch)
+const createMessageReceivedSound = () => {
+  try {
+    const context = new (window.AudioContext || window.webkitAudioContext)();
+    const gainNode = context.createGain();
+    gainNode.gain.value = 0.2; // Low volume
+
+    const oscillator = context.createOscillator();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(980, context.currentTime);
+    oscillator.connect(gainNode);
+
+    gainNode.connect(context.destination);
+
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.1);
+
+    // Add a second lower tone
+    setTimeout(() => {
+      const osc2 = context.createOscillator();
+      const gain2 = context.createGain();
+      gain2.gain.value = 0.15;
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(1200, context.currentTime);
+      osc2.connect(gain2);
+      gain2.connect(context.destination);
+      osc2.start();
+      osc2.stop(context.currentTime + 0.05);
+    }, 120);
+  } catch (e) {
+    console.error('Error playing received sound:', e);
+  }
+};
+
+// Load message sound
+const loadMessageSound = () => {
+  if (messageSoundLoaded) return;
+
+  fetch('/audio/message-click.mp3')
+    .then(response => {
+      if (response.ok) return response.blob();
+      throw new Error('Sound file not found');
+    })
+    .then(blob => {
+      messageSound.src = URL.createObjectURL(blob);
+      messageSoundLoaded = true;
+    })
+    .catch(err => {
+      console.log('Using synthesized sound instead');
+      messageSoundLoaded = true; // Mark as loaded even if it failed
+    });
+};
+
+const playMessageSound = () => {
+  if (messageSoundLoaded && messageSound.src) {
+    messageSound.currentTime = 0;
+    messageSound.play().catch(e => {
+      // Fallback to synthesized sound if audio playback fails
+      createMessageSentSound();
+    });
+  } else {
+    createMessageSentSound();
+  }
+};
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -12,8 +152,9 @@ const isPowered = ref(true);
 // Recording state
 const isRecording = ref(false);
 
-// Selected user for direct messaging
+// Selected user for direct messaging (exposed to parent)
 const selectedUser = ref(null);
+defineExpose({ selectedUser });
 
 // Stardate
 const calculateStardate = () => {
@@ -33,14 +174,36 @@ const alertOptions = ['GREEN', 'YELLOW', 'RED'];
 
 // Ship status
 const shields = ref(85);
-const power = ref(80);
-const warpSpeed = ref(5.2);
+const power = ref(62);
+const warp = ref(73);
+const energy = ref(41);
+
+// Number of animated bars to show per system
+const numShieldBars = ref(10);
+const numPowerBars = ref(10);
+const numWarpBars = ref(10);
+const numEnergyBars = ref(10);
+
+// Create arrays for the animated bars
+const shieldBars = computed(() => Array.from({ length: numShieldBars.value }, (_, i) => i));
+const powerBars = computed(() => Array.from({ length: numPowerBars.value }, (_, i) => i));
+const warpBars = computed(() => Array.from({ length: numWarpBars.value }, (_, i) => i));
+const energyBars = computed(() => Array.from({ length: numEnergyBars.value }, (_, i) => i));
+
+// Calculate active bars based on current system values
+const activeShieldBars = computed(() => Math.floor(shields.value / 10));
+const activePowerBars = computed(() => Math.floor(power.value / 10));
+const activeWarpBars = computed(() => Math.floor(warp.value / 10));
+const activeEnergyBars = computed(() => Math.floor(energy.value / 10));
+
+// For signal quality animation
+const signalQuality = ref('green');
+const activeSignalBars = ref(5);
 
 // Captain's Log (Messages)
 const logContainer = ref(null);
 const logEntries = ref([]);
 const newLogEntry = ref('');
-const messageType = ref('broadcast');
 const replyTo = ref(null); // For storing the message being replied to
 
 // Pagination
@@ -58,37 +221,131 @@ const dataStreamLines = ref([
   { width: '40%', opacity: 0.3 }
 ]);
 
+// Add message type filter
+const messageFilter = ref('broadcast'); // Default to FLEET
+
+// Filtered log entries
+const filteredLogEntries = computed(() => {
+  if (messageFilter.value === 'all') {
+    return logEntries.value;
+  } else {
+    return logEntries.value.filter(entry => entry.type === messageFilter.value);
+  }
+});
+
+// Computed property to disable send button
+const isSendDisabled = computed(() => {
+  return messageFilter.value === 'direct' && !selectedUser.value;
+});
+
+// Computed property for placeholder text
+const inputPlaceholder = computed(() => {
+  if (messageFilter.value === 'hal8') {
+    return 'Ask HAL8 about Apex Fusion...';
+  }
+  if (messageFilter.value === 'direct') {
+    return selectedUser.value
+      ? `Direct message to ${selectedUser.value.category || 'Unknown Craft'} ${selectedUser.value.name}...`
+      : 'Establish communication with a spacecraft on the radar...';
+  }
+  return 'Enter fleet broadcast message...';
+});
+
+// Watch for changes in selectedUser to control PRIVATE tab
+watch(selectedUser, (newUser, oldUser) => {
+  if (newUser) {
+    // User selected on radar, automatically switch to PRIVATE
+    messageFilter.value = 'direct';
+  } else if (!newUser && messageFilter.value === 'direct') {
+    // User deselected on radar, switch back to FLEET if PRIVATE was active
+    messageFilter.value = 'broadcast';
+  }
+});
+
 // Load messages
-const loadMessages = async (page = 1) => {
+const loadMessages = async (page = 1, append = false) => {
   try {
     isLoadingMore.value = true;
     const response = await axios.get('/api/space-messages', {
       params: { page }
     });
-    
+
+    // Process messages to filter out empty ones
+    const validMessages = response.data.data.filter(message =>
+      message.translated_content && message.translated_content.trim() !== ''
+    );
+
+    if (append) {
+      // Prepend older messages to the beginning
+      logEntries.value = [...validMessages, ...logEntries.value];
+    } else {
+      // Sort messages in ascending order by ID to ensure newest are at bottom
+      logEntries.value = validMessages.sort((a, b) => a.id - b.id);
+    }
+
+    currentPage.value = response.data.current_page;
+    lastPage.value = response.data.last_page;
+
+    // Find the last HAL8 message for typing effect
+    let lastHal8Message = null;
     if (page === 1) {
+      for (let i = validMessages.length - 1; i >= 0; i--) {
+        if (validMessages[i].type === 'hal8') {
+          lastHal8Message = validMessages[i];
+          break;
+        }
+      }
+    }
+
+    // Reset entries array to ensure proper order
+    if (!append) {
       logEntries.value = [];
     }
-    
-    const messages = response.data.data;
-    lastPage.value = response.data.last_page;
-    
-    messages.forEach(message => {
-      logEntries.value.push({
+
+    // Add messages oldest to newest (already sorted from backend)
+    validMessages.forEach(message => {
+      // Skip empty messages
+      if (!message.translated_content || message.translated_content.trim() === '') {
+        return;
+      }
+
+      const newMessage = {
         id: message.id,
         timestamp: `STARDATE ${calculateStardate()}`,
-        location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` : 
-                 message.type === 'hal8' ? 'HAL8 COMPUTER' : 'FLEET BROADCAST',
+        location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` :
+                 message.type === 'hal8' ? 'HAL8 COMPUTER' :
+                 message.type === 'broadcast' ? `FLEET BROADCAST - ${message.sender?.name || 'Unknown'}` :
+                 'SYSTEM MESSAGE',
         content: message.translated_content,
         priority: getPriorityFromType(message.type),
         type: message.type,
         sender: message.sender,
         receiver: message.receiver,
-        reply_to: message.reply_to,
+        reply_to: message.reply_to ? {...message.reply_to, type: message.reply_to.type || null} : null,
         reply_to_id: message.reply_to_id
-      });
+      };
+
+      // Apply typing effect only to the latest HAL8 message
+      // if (message.type === 'hal8' && message.id === lastHal8Message?.id) {
+      //   newMessage.content = ''; // Start with empty content for typing effect
+      // }
+
+      if (!append) {
+        logEntries.value.push(newMessage);
+      }
+
+      // Start typing effect for the last HAL8 message
+      if (message.type === 'hal8' && message.id === lastHal8Message?.id) {
+        simulateTyping(message.id, message.translated_content, (typedContent) => {
+          if (typingMessages.value.has(message.id)) {
+            typingMessages.value.get(message.id).displayedContent = typedContent;
+            scrollToBottom();
+          }
+        });
+      }
     });
-    
+
+    // Always scroll to bottom on initial load
     if (page === 1) {
       scrollToBottom();
     }
@@ -114,191 +371,387 @@ const getPriorityFromType = (type) => {
   }
 };
 
+// Send a message
 const sendMessage = async () => {
   if (!newLogEntry.value.trim()) return;
-  
-  const messageContent = newLogEntry.value;
-  newLogEntry.value = ''; // Clear input immediately
-  isRecording.value = true;
-  
+
+  // Determine message type based on messageFilter
+  let type = 'broadcast';
+  if (messageFilter.value === 'hal8') {
+    type = 'hal8';
+  } else if (messageFilter.value === 'direct') {
+    // Check if a user is selected for direct messages
+    if (!selectedUser.value) {
+      console.warn('Cannot send direct message: No user selected.');
+      // Optionally show a user-friendly alert here
+      // alert('Please select a user from the Radar to send a private message.');
+      return;
+    }
+    type = 'direct';
+  }
+
+  // Play sent sound immediately for user feedback
+  playMessageSound();
+
+  const payload = {
+    content: newLogEntry.value,
+    type: type,
+    reply_to_id: replyTo.value ? replyTo.value.id : null
+  };
+
+  if (type === 'direct' && selectedUser.value) {
+    // Log the selected user object and ID before assigning
+    console.log('[CaptainsLog] Preparing direct message. Selected User:', selectedUser.value);
+    console.log('[CaptainsLog] Selected User ID:', selectedUser.value ? selectedUser.value.id : 'undefined');
+    payload.receiver_id = selectedUser.value.id;
+  }
+
+  // Removed parent_id, using reply_to_id now
+  // if (replyTo.value) {
+  //   payload.parent_id = replyTo.value.id;
+  // }
+
   try {
-    await axios.post('/api/space-messages', {
-      content: messageContent,
-      receiver_id: selectedUser?.id,
-      type: messageType.value,
-      reply_to_id: replyTo.value?.id || null
-    });
-    
-    // Clear reply after sending
+    // Reset entry first for better UX
+    const entryContent = newLogEntry.value;
+    newLogEntry.value = '';
     replyTo.value = null;
+
+    const response = await axios.post('/api/space-messages', payload);
+
+    // No need to manually add the message as it should come through the broadcast
+    // channel, but we might need to add it for direct messages
+    if (type === 'direct') {
+      // Check if message isn't already in the list (to avoid duplicates)
+      if (!logEntries.value.some(entry => entry.id === response.data.id)) {
+        const newMessage = {
+          id: response.data.id,
+          timestamp: `STARDATE ${calculateStardate()}`,
+          location: 'DIRECT MESSAGE',
+          content: response.data.translated_content,
+          priority: 'high',
+          type: 'direct',
+          sender: response.data.sender,
+          receiver: response.data.receiver,
+          reply_to: response.data.reply_to,
+        };
+
+        logEntries.value.push(newMessage);
+        scrollToBottom();
+      }
+    }
   } catch (error) {
     console.error('Error sending message:', error);
-    alertStatus.value = 'RED';
-    // Optionally show error to user
-  } finally {
-    isRecording.value = false;
+    // Restore the entry if failed
+    newLogEntry.value = entryContent;
   }
 };
 
-const setReplyTo = (message) => {
-  replyTo.value = message;
-  newLogEntry.value = ''; // Clear any existing entry
-  
-  // Scroll to the input area
-  setTimeout(() => {
-    const inputArea = document.querySelector('.log-input');
-    if (inputArea) {
-      inputArea.focus();
+// Toggle reply mode
+const toggleReply = (entry) => {
+  if (replyTo.value && replyTo.value.id === entry.id) {
+    replyTo.value = null;
+  } else {
+    replyTo.value = entry;
+
+    // Set appropriate message filter based on who we're replying to
+    if (entry.type === 'hal8') {
+      messageFilter.value = 'hal8';
+    } else if (entry.type === 'direct' || (entry.sender && entry.sender.id !== user.value?.id)) {
+      messageFilter.value = 'direct';
+      selectedUser.value = entry.sender;
     }
-  }, 100);
+
+    // Focus input after setting reply
+    nextTick(() => {
+      const input = document.querySelector('.log-input');
+      if (input) input.focus();
+    });
+  }
 };
 
+// Scroll to bottom of log entries
+const scrollToBottom = () => {
+  if (logContainer.value) {
+    logContainer.value.scrollTo({
+      top: logContainer.value.scrollHeight,
+      behavior: 'smooth'
+    });
+    showScrollButton.value = false;
+  }
+};
+
+// Watch for new messages and only apply typing effect to new HAL8 messages
+watch(logEntries, (newEntries, oldEntries) => {
+  if (newEntries.length > oldEntries.length) {
+    // Find new HAL8 messages
+    const newMessages = newEntries.filter(entry =>
+      entry.type === 'hal8' &&
+      !oldEntries.some(oldEntry => oldEntry.id === entry.id) &&
+      !typingMessages.value.has(entry.id)
+    );
+
+    newMessages.forEach(entry => {
+      simulateTyping(entry.id, entry.content, (text) => {
+        // Update the typed content in the entry
+        entry.typedContent = text;
+      });
+    });
+
+    // If new message is added, check if we need to scroll down
+    if (logContainer.value) {
+      const isScrolledToBottom =
+        Math.abs((logContainer.value.scrollHeight - logContainer.value.scrollTop) -
+        logContainer.value.clientHeight) < 10;
+
+      if (isScrolledToBottom) {
+        scrollToBottom();
+      } else {
+        // Show scroll button if not at bottom
+        showScrollButton.value = true;
+      }
+    }
+  }
+}, { deep: true });
+
+// Add scroll to bottom button visibility state
+const showScrollButton = ref(false);
+
+// Check scroll position to show/hide the button
+const handleScroll = (e) => {
+  const element = e.target;
+
+  // Show button when not at bottom
+  const isAtBottom =
+    Math.abs((element.scrollHeight - element.scrollTop) -
+    element.clientHeight) < 10;
+
+  showScrollButton.value = !isAtBottom;
+
+  // Load more messages when scrolled to top
+  if (element.scrollTop === 0 && !isLoadingMore.value && currentPage.value < lastPage.value) {
+    currentPage.value++;
+    loadMessages(currentPage.value, true);
+  }
+};
+
+// Play received message sound
+const playReceivedMessageSound = () => {
+  createMessageReceivedSound();
+};
+
+// Setup WebSocket listeners for real-time updates
+const setupWebSocketListeners = () => {
+  // Listen for public messages on the space.chat.public channel
+  window.Echo.channel('space.chat.public')
+    .listen('.NewSpaceMessage', (e) => {
+      // Avoid adding duplicates (in case we're the sender)
+      if (!logEntries.value.some(entry => entry.id === e.id)) {
+        const newMessage = {
+          id: e.id,
+          timestamp: `STARDATE ${calculateStardate()}`,
+          location: e.type === 'hal8' ? 'HAL8 COMPUTER' :
+                    e.type === 'broadcast' ? `FLEET BROADCAST - ${e.sender?.name || 'Unknown'}` :
+                    e.type === 'system' ? 'SYSTEM CONTROL' :
+                    e.type === 'achievement' ? `ACHIEVEMENT - ${e.sender?.name || 'System'}` :
+                    'UNKNOWN SOURCE',
+          content: e.translated_content,
+          priority: getPriorityFromType(e.type),
+          type: e.type,
+          sender: e.sender,
+          receiver: e.receiver,
+          reply_to: e.reply_to
+        };
+
+        if (e.type === 'hal8') {
+          newMessage.typedContent = '';
+          simulateTyping(e.id, e.translated_content, (text) => {
+            newMessage.typedContent = text;
+            scrollToBottom();
+          });
+        }
+
+        logEntries.value.push(newMessage);
+        scrollToBottom();
+
+        // -- DEBUGGING --
+        console.log('[CaptainsLog Listener] Received Event Payload (e):', JSON.parse(JSON.stringify(e)));
+        console.log('[CaptainsLog Listener] Current User ID (user.value.id):', user.value ? user.value.id : 'undefined');
+        console.log('[CaptainsLog Listener] Is Receiver Check:', e.receiver && user.value ? (e.receiver.id === user.value.id) : 'Cannot check');
+        // -- END DEBUGGING --
+
+        // Perform actions only for the receiver
+        if (e.receiver && user.value && e.receiver.id === user.value.id) {
+          scrollToBottom();
+          playReceivedMessageSound();
+        }
+      }
+    });
+
+  // Listen for direct messages on the user's private channel
+  if (user.value) {
+    window.Echo.private(`space.chat.${user.value.id}`)
+      .listen('.NewSpaceMessage', (e) => {
+        // Only add if it's a direct message intended for this user or sent by this user
+        // and not already present
+        if (e.type === 'direct' && !logEntries.value.some(entry => entry.id === e.id)) {
+          const newMessage = {
+            id: e.id,
+            timestamp: `STARDATE ${calculateStardate()}`,
+            location: `PRIVATE CHANNEL - ${e.sender.name}`,
+            content: e.translated_content,
+            priority: 'high',
+            type: 'direct',
+            sender: e.sender,
+            receiver: e.receiver,
+            reply_to: e.reply_to
+          };
+
+          logEntries.value.push(newMessage);
+          // Play sound only if the user is the receiver
+          if (e.receiver && e.receiver.id === user.value.id) {
+            scrollToBottom();
+            playReceivedMessageSound();
+          }
+        }
+      });
+  }
+};
+
+// Variable to store the current simulation interval
+let systemUpdateInterval;
+
+// Function to set the simulation interval based on system status
+function setSimulationInterval() {
+  // Clear existing interval if it exists
+  if (systemUpdateInterval) {
+    clearInterval(systemUpdateInterval);
+  }
+
+  // Determine interval timing based on alert status
+  let intervalTime = 2000; // Default interval
+
+  if (alertStatus.value === 'RED') {
+    intervalTime = 1000; // Faster updates during critical conditions
+  } else if (alertStatus.value === 'YELLOW') {
+    intervalTime = 1500; // Moderately fast updates during cautionary conditions
+  }
+
+  // Set new interval
+  systemUpdateInterval = setInterval(() => {
+    simulateSystemUpdates();
+    // Dynamically adjust interval based on new system status
+    if ((alertStatus.value === 'RED' && intervalTime !== 1000) ||
+        (alertStatus.value === 'YELLOW' && intervalTime !== 1500) ||
+        (alertStatus.value === 'GREEN' && intervalTime !== 2000)) {
+      setSimulationInterval();
+    }
+  }, intervalTime);
+}
+
+// Setup on mount
+onMounted(() => {
+  loadMessageSound();
+  loadMessages();
+  setupWebSocketListeners();
+
+  // Update stardate every hour
+  stardateInterval = setInterval(() => {
+    stardate.value = calculateStardate();
+  }, 60 * 60 * 1000);
+
+  // Add scroll listener for infinite loading
+  const container = document.querySelector('.log-entries');
+  if (container) {
+    container.addEventListener('scroll', handleScroll);
+  }
+
+  // Initialize the system simulation
+  simulateSystemUpdates();
+  setSimulationInterval();
+});
+
+// Cleanup on unmount
+onUnmounted(() => {
+  clearInterval(stardateInterval);
+
+  // Remove scroll listener
+  const container = document.querySelector('.log-entries');
+  if (container) {
+    container.removeEventListener('scroll', handleScroll);
+  }
+
+  // Clean up WebSocket listeners
+  if (window.Echo) {
+    window.Echo.leaveChannel('space.chat.public');
+    if (user.value) {
+      window.Echo.leaveChannel(`space.chat.${user.value.id}`);
+    }
+  }
+});
+
+// Random data simulation - just for the demo
+function simulateSystemUpdates() {
+  // Create more dynamic fluctuations for ship systems
+  const shieldDelta = Math.random() * 10 - 5;
+  const powerDelta = Math.random() * 8 - 4;
+  const warpDelta = Math.random() * 12 - 6;
+  const energyDelta = Math.random() * 6 - 3;
+
+  // Occasionally add more dramatic shifts
+  if (Math.random() < 0.1) {
+    // Dramatic event (10% chance)
+    const eventType = Math.floor(Math.random() * 4);
+    switch(eventType) {
+      case 0: // Shield fluctuation
+        shields.value = Math.max(0, Math.min(100, shields.value + (Math.random() > 0.5 ? 15 : -15)));
+        break;
+      case 1: // Power surge
+        power.value = Math.max(0, Math.min(100, power.value + (Math.random() > 0.5 ? 12 : -12)));
+        break;
+      case 2: // Warp instability
+        warp.value = Math.max(0, Math.min(100, warp.value + (Math.random() > 0.5 ? 18 : -18)));
+        break;
+      case 3: // Energy fluctuation
+        energy.value = Math.max(0, Math.min(100, energy.value + (Math.random() > 0.5 ? 10 : -10)));
+        break;
+    }
+  } else {
+    // Normal fluctuations
+    shields.value = Math.max(0, Math.min(100, shields.value + shieldDelta));
+    power.value = Math.max(0, Math.min(100, power.value + powerDelta));
+    warp.value = Math.max(0, Math.min(100, warp.value + warpDelta));
+    energy.value = Math.max(0, Math.min(100, energy.value + energyDelta));
+  }
+
+  // Update alert status based on system values
+  if (shields.value < 30 || power.value < 20 || warp.value < 25 || energy.value < 15) {
+    alertStatus.value = 'RED';
+  } else if (shields.value < 60 || power.value < 40 || warp.value < 50 || energy.value < 30) {
+    alertStatus.value = 'YELLOW';
+  } else {
+    alertStatus.value = 'GREEN';
+  }
+
+  // Update signal quality occasionally
+  if (Math.random() < 0.1) {
+    const signalStrength = Math.floor(Math.random() * 5) + 1;
+    activeSignalBars.value = signalStrength;
+
+    if (signalStrength > 3) {
+      signalQuality.value = 'green';
+    } else if (signalStrength > 1) {
+      signalQuality.value = 'yellow';
+    } else {
+      signalQuality.value = 'red';
+    }
+  }
+}
+
+// Cancel reply mode
 const cancelReply = () => {
   replyTo.value = null;
 };
-
-const scrollToBottom = () => {
-  if (logContainer.value) {
-    setTimeout(() => {
-      logContainer.value.scrollTop = logContainer.value.scrollHeight;
-    }, 100);
-  }
-};
-
-// Handle scroll for infinite loading
-const handleScroll = async (e) => {
-  const element = e.target;
-  if (element.scrollTop === 0 && !isLoadingMore.value && currentPage.value < lastPage.value) {
-    currentPage.value++;
-    await loadMessages(currentPage.value);
-  }
-};
-
-// Listen for new messages
-const listenToMessages = () => {
-  // Listen to public channel
-  Echo.channel('space.chat.public')
-    .listen('.NewSpaceMessage', (e) => {
-      logEntries.value.push({
-        id: e.id,
-        timestamp: `STARDATE ${calculateStardate()}`,
-        location: e.type === 'direct' ? `PRIVATE CHANNEL - ${e.sender.name}` : 
-                 e.type === 'hal8' ? 'HAL8 COMPUTER' : 'FLEET BROADCAST',
-        content: e.type === 'direct' ? e.content : e.translated_content,
-        priority: getPriorityFromType(e.type),
-        type: e.type,
-        sender: e.sender,
-        receiver: e.receiver,
-        reply_to: e.reply_to,
-        reply_to_id: e.reply_to_id
-      });
-      scrollToBottom();
-    });
-    
-  // Listen to private channel
-  Echo.private(`space.chat.${user.value.id}`)
-    .listen('.NewSpaceMessage', (e) => {
-      console.log('NewSpaceMessage - private channel - Full event:', e);
-      if (e.type === 'direct') {
-        logEntries.value.push({
-          id: e.id,
-          timestamp: `STARDATE ${calculateStardate()}`,
-          location: `PRIVATE CHANNEL - ${e.sender.name}`,
-          content: e.translated_content, // Use original content for private messages
-          priority: 'high',
-          type: 'direct',
-          sender: e.sender,
-          receiver: e.receiver,
-          reply_to: e.reply_to,
-          reply_to_id: e.reply_to_id
-        });
-        scrollToBottom();
-      }
-    });
-};
-
-// Watch for selected user changes (from radar)
-watch(() => selectedUser, (newUser) => {
-  if (newUser) {
-    messageType.value = 'direct';
-    alertStatus.value = 'YELLOW';
-  } else {
-    messageType.value = 'broadcast';
-    alertStatus.value = 'GREEN';
-  }
-});
-
-// Smooth update functions
-const updateStardate = () => {
-  stardateInterval = setInterval(() => {
-    stardate.value = calculateStardate();
-  }, 3600000); // Update every hour (3600000 ms)
-};
-
-const updateStatus = () => {
-  let lastUpdate = performance.now();
-  
-  const animate = (currentTime) => {
-    const deltaTime = currentTime - lastUpdate;
-    
-    // Only update every 2 seconds
-    if (deltaTime >= 2000) {
-      // Update shields with smoother transitions (70-100 range)
-      const shieldDelta = (Math.random() - 0.5) * 4;
-      shields.value = Math.round(Math.max(70, Math.min(100, shields.value + shieldDelta)));
-      
-      // Update power with smoother transitions (70-100 range)
-      const powerDelta = (Math.random() - 0.5) * 4;
-      power.value = Math.round(Math.max(70, Math.min(100, power.value + powerDelta)));
-      
-      // Update warp speed with smoother transitions
-      const warpDelta = (Math.random() - 0.5) * 0.1;
-      warpSpeed.value = Math.max(1, Math.min(9.9, warpSpeed.value + warpDelta));
-      
-      // Randomly change alert status (less frequently)
-      if (Math.random() > 0.95) {
-        alertStatus.value = alertOptions[Math.floor(Math.random() * alertOptions.length)];
-      }
-      
-      lastUpdate = currentTime;
-    }
-    
-    animationFrameId = requestAnimationFrame(animate);
-  };
-  
-  animate(performance.now());
-};
-
-// Lifecycle hooks
-onMounted(() => {
-  updateStardate();
-  updateStatus();
-  loadMessages();
-  listenToMessages();
-  
-  if (logContainer.value) {
-    logContainer.value.addEventListener('scroll', handleScroll);
-  }
-});
-
-onUnmounted(() => {
-  clearInterval(stardateInterval);
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-  }
-  
-  if (logContainer.value) {
-    logContainer.value.removeEventListener('scroll', handleScroll);
-  }
-  
-  Echo.leave('space.chat.public');
-  Echo.leave(`space.chat.${user.value.id}`);
-});
-
-// Expose selectedUser to parent components
-defineExpose({
-  selectedUser
-});
 </script>
 
 <template>
@@ -309,46 +762,195 @@ defineExpose({
       <div class="bolt top-right"></div>
       <div class="bolt bottom-left"></div>
       <div class="bolt bottom-right"></div>
-      
+
       <!-- Status lights -->
       <div class="status-lights">
         <div class="status-light" :class="{ 'blink-slow': isPowered }"></div>
         <div class="status-light" :class="{ 'blink-medium': alertStatus === 'YELLOW' || alertStatus === 'RED' }"></div>
         <div class="status-light" :class="{ 'blink-fast': alertStatus === 'RED' }"></div>
       </div>
-      
+
       <!-- Screen bezel with power indicator -->
       <div class="screen-bezel">
         <div class="power-indicator" :class="{ 'active': isPowered }"></div>
         <div class="model-number">SCC-1701-D</div>
       </div>
-      
+
       <!-- Screen with glare effect -->
       <div class="screen" :class="{ 'power-off': !isPowered }">
         <div class="screen-glare"></div>
-        
+
         <!-- Widget header -->
         <div class="widget-header">
           <div class="title-section">
             <h2 class="widget-title">MISSION COMMAND</h2>
             <div class="stardate">STARDATE <span class="glow-text">{{ stardate }}</span></div>
           </div>
+
+          <!-- Ship systems status - redesigned as spacecraft instrument cluster -->
+          <div class="instrument-cluster">
+            <!-- Signal quality indicator integrated with cluster -->
+            <div class="signal-quality" :class="alertStatus.toLowerCase()">
+              <div class="signal-led"></div>
+              <div class="signal-bars">
+                <div class="signal-bar" :class="{'active': alertStatus === 'GREEN' || alertStatus === 'YELLOW' || alertStatus === 'RED'}"></div>
+                <div class="signal-bar" :class="{'active': alertStatus === 'GREEN' || alertStatus === 'YELLOW'}"></div>
+              </div>
+            </div>
+
+            <div class="system-instruments">
+              <div class="instrument-row">
+                <!-- Shields -->
+                <div class="ship-system">
+                  <div class="system-header">
+                    <div class="system-icon shield-icon">
+                      <Shield :size="14" />
+                    </div>
+                    <div class="system-label">SHIELDS</div>
+                    <div class="system-value">{{ shields.toFixed(0) }}%</div>
+                  </div>
+                  <div class="system-bar-container">
+                    <div class="system-bar-background">
+                      <div class="system-bar shields" :style="{ width: `${shields}%` }"></div>
+                    </div>
+                    <!-- Animated bars -->
+                    <div class="animated-bars shields">
+                      <div
+                        v-for="(bar, index) in shieldBars"
+                        :key="'shield-'+index"
+                        class="animated-bar"
+                        :class="{ active: index < activeShieldBars }"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Power -->
+                <div class="ship-system">
+                  <div class="system-header">
+                    <div class="system-icon power-icon">
+                      <Zap :size="14" />
+                    </div>
+                    <div class="system-label">POWER</div>
+                    <div class="system-value">{{ power.toFixed(0) }}%</div>
+                  </div>
+                  <div class="system-bar-container">
+                    <div class="system-bar-background">
+                      <div class="system-bar power" :style="{ width: `${power}%` }"></div>
+                    </div>
+                    <!-- Animated bars -->
+                    <div class="animated-bars power">
+                      <div
+                        v-for="(bar, index) in powerBars"
+                        :key="'power-'+index"
+                        class="animated-bar"
+                        :class="{ active: index < activePowerBars }"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="instrument-row">
+                <!-- Warp -->
+                <div class="ship-system">
+                  <div class="system-header">
+                    <div class="system-icon warp-icon">
+                      <Gauge :size="14" />
+                    </div>
+                    <div class="system-label">WARP</div>
+                    <div class="system-value">{{ warp.toFixed(1) }}</div>
+                  </div>
+                  <div class="system-bar-container">
+                    <div class="system-bar-background">
+                      <div class="system-bar warp" :style="{ width: `${warp}%` }"></div>
+                    </div>
+                    <!-- Animated bars -->
+                    <div class="animated-bars warp">
+                      <div
+                        v-for="(bar, index) in warpBars"
+                        :key="'warp-'+index"
+                        class="animated-bar"
+                        :class="{ active: index < activeWarpBars }"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Energy usage (dummy indicator for visual balance) -->
+                <div class="ship-system">
+                  <div class="system-header">
+                    <div class="system-icon energy-icon">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 2V22M17 2V22M2 12H22M2 7H7M2 17H7M17 7H22M17 17H22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <div class="system-label">ENERGY</div>
+                    <div class="system-value">{{ energy.toFixed(0) }}%</div>
+                  </div>
+                  <div class="system-bar-container">
+                    <div class="system-bar-background">
+                      <div class="system-bar energy" :style="{ width: `${energy}%` }"></div>
+                    </div>
+                    <!-- Animated bars -->
+                    <div class="animated-bars energy">
+                      <div
+                        v-for="(bar, index) in energyBars"
+                        :key="'energy-'+index"
+                        class="animated-bar"
+                        :class="{ active: index < activeEnergyBars }"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="status-indicator" :class="alertStatus.toLowerCase()">
             {{ alertStatus }}
           </div>
         </div>
-        
+
+        <!-- Message filter tabs -->
+        <div class="message-filter-tabs">
+          <button
+            @click="messageFilter = 'broadcast'" 
+            :class="{ active: messageFilter === 'broadcast' }" 
+            class="filter-tab">
+            <Ship :size="14" />
+            FLEET
+          </button>
+          <button 
+            @click="messageFilter = 'hal8'" 
+            :class="{ active: messageFilter === 'hal8' }" 
+            class="filter-tab">
+            <Cpu :size="14" />
+            HAL8
+          </button>
+          <button 
+            @click="messageFilter = 'direct'" 
+            :class="{ active: messageFilter === 'direct' }" 
+            class="filter-tab"
+            :disabled="!selectedUser" 
+          >
+            <Mail :size="14" />
+            PRIVATE
+          </button>
+        </div>
+
         <!-- Main content -->
         <div class="content-section">
           <!-- Log entries -->
-          <div class="log-entries" ref="logContainer">
-            <div v-for="(entry, index) in logEntries" :key="index" 
-                class="log-entry" :class="entry.priority">
+          <div class="log-entries" ref="logContainer" :style="{ 'flex-direction': 'column', 'display': 'flex', 'overflow-y': 'auto', 'max-height': '100%' }">
+            <div v-for="(entry, index) in filteredLogEntries" :key="index"
+                class="log-entry"
+                :class="[entry.priority, { 'message-sent': entry.sender && user && entry.sender.id === user.id }]" >
               <div class="log-entry-header">
                 <span class="timestamp">{{ entry.timestamp }}</span>
                 <span class="location">{{ entry.location }}</span>
               </div>
-              
+
               <!-- Replied to message -->
               <div v-if="entry.reply_to" class="replied-message">
                 <div class="replied-header">
@@ -358,12 +960,19 @@ defineExpose({
                   </svg>
                   <span>Reply to {{ entry.reply_to.sender && entry.reply_to.sender.name ? entry.reply_to.sender.name : 'Unknown' }}</span>
                 </div>
-                <div class="replied-content">{{ entry.reply_to.translated_content || 'No content available' }}</div>
+                <div v-if="entry.reply_to && entry.reply_to.type === 'hal8'" class="replied-content" v-html="md.render(entry.reply_to.translated_content || 'No content available')"></div>
+                <div v-else class="replied-content">{{ entry.reply_to.translated_content || 'No content available' }}</div>
               </div>
-              
-              <div class="log-content">{{ entry.content }}</div>
+
+              <!-- Message content with typing effect for HAL8 -->
+              <div v-if="entry.type === 'hal8'" class="hal8-message">
+                <div class="typing-effect" v-html="entry.typedContent ? marked.parse(entry.typedContent) : ''"></div>
+                <span class="cursor" v-if="typingMessages.has(entry.id)">_</span>
+              </div>
+              <div v-else class="log-content">{{ entry.content }}</div>
+
               <div class="log-entry-actions">
-                <button @click="setReplyTo(entry)" class="reply-button">
+                <button @click="toggleReply(entry)" class="reply-button">
                   <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 17 4 12 9 7"></polyline>
                     <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
@@ -373,85 +982,10 @@ defineExpose({
               </div>
             </div>
           </div>
-          
-          <!-- Ship status -->
-          <div class="ship-status">
-            <div class="status-bar">
-              <span class="status-label">
-                <svg class="status-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 3L4 9V21H20V9L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                SHIELDS
-              </span>
-              <div class="status-bar-bg">
-                <div class="status-bar-fill shields" :style="{ width: `${shields}%` }"></div>
-              </div>
-              <span class="status-value">{{ shields }}%</span>
-            </div>
-            
-            <div class="status-bar">
-              <span class="status-label">
-                <svg class="status-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                POWER
-              </span>
-              <div class="status-bar-bg">
-                <div class="status-bar-fill power" :style="{ width: `${power}%` }"></div>
-              </div>
-              <span class="status-value">{{ power }}%</span>
-            </div>
-            
-            <div class="warp-indicator">
-              <span class="warp-label">
-                <svg class="status-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M22 12H18L15 21L9 3L6 12H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                WARP
-              </span>
-              <div class="warp-value">{{ warpSpeed.toFixed(1) }}</div>
-            </div>
-          </div>
         </div>
-        
+
         <!-- Input controls -->
         <div class="input-controls">
-          <div class="message-type-selector">
-            <div class="message-type-toggle">
-              <label :class="{ active: messageType === 'broadcast' }">
-                <input type="radio" v-model="messageType" value="broadcast">
-                <span class="toggle-label">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z"></path>
-                    <path d="M12 8v8"></path>
-                    <path d="M8 12h8"></path>
-                  </svg>
-                  FLEET
-                </span>
-              </label>
-              <label :class="{ active: messageType === 'hal8', disabled: !!selectedUser }">
-                <input type="radio" v-model="messageType" value="hal8" :disabled="!!selectedUser">
-                <span class="toggle-label">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <circle cx="12" cy="12" r="4"></circle>
-                  </svg>
-                  HAL8
-                </span>
-              </label>
-              <label :class="{ active: messageType === 'direct', disabled: !selectedUser }">
-                <input type="radio" v-model="messageType" value="direct" :disabled="!selectedUser">
-                <span class="toggle-label">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                    <polyline points="22,6 12,13 2,6"></polyline>
-                  </svg>
-                  PRIVATE
-                </span>
-              </label>
-            </div>
-          </div>
-          
           <!-- Reply context -->
           <div v-if="replyTo" class="reply-context">
             <div class="reply-header">
@@ -463,29 +997,34 @@ defineExpose({
                 </svg>
               </button>
             </div>
-            <div class="reply-content">{{ replyTo.content }}</div>
+            <div v-if="replyTo.type === 'hal8'" class="reply-content" v-html="md.render(replyTo.content)"></div>
+            <div v-else class="reply-content">{{ replyTo.content }}</div>
           </div>
-          
+
           <div class="input-row">
-            <textarea 
-              v-model="newLogEntry" 
+            <textarea
+              v-model="newLogEntry"
               class="log-input"
-              :placeholder="messageType === 'hal8' ? 'Ask HAL8 about Apex Fusion...' : 'Enter new log entry...'"
-              @keydown.enter.prevent="sendMessage"></textarea>
-            <button 
+              :placeholder="inputPlaceholder"
+              @keydown.enter.prevent="sendMessage"
+              :disabled="isSendDisabled && messageFilter === 'direct'"
+            ></textarea>
+            <button
               @click="sendMessage"
-              class="record-button">
+              class="record-button"
+              :disabled="isSendDisabled"
+            >
               <span class="record-icon" :class="{ 'recording': isRecording }"></span>
-              {{ messageType === 'hal8' ? 'ASK' : 'SEND' }}
+              {{ messageFilter === 'hal8' ? 'ASK' : 'SEND' }}
             </button>
           </div>
         </div>
-        
+
         <!-- Data stream animation -->
         <div class="data-stream">
           <div v-for="(line, index) in dataStreamLines" :key="index" class="data-line" :style="{ width: line.width, opacity: line.opacity }"></div>
         </div>
-        
+
         <!-- Interface scanlines effect -->
         <div class="scanlines"></div>
       </div>
@@ -658,10 +1197,33 @@ defineExpose({
 .widget-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 15px;
   border-bottom: 1px solid #333;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
+  background: linear-gradient(180deg, rgba(30,30,30,1) 0%, rgba(18,18,18,1) 100%);
+  border-radius: 5px 5px 0 0;
+  padding: 12px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  gap: 10px;
+}
+
+.widget-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.7), transparent);
+  animation: scan-line 4s infinite linear;
+}
+
+@keyframes scan-line {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 .title-section {
@@ -693,97 +1255,96 @@ defineExpose({
 }
 
 .status-indicator {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 4px 8px;
-  border-radius: 3px;
-  background-color: #333;
-  letter-spacing: 0.5px;
+  display: none; /* Hide this since we integrated it into the instrument cluster */
 }
 
-.status-indicator.green {
-  background-color: #2a9d8f;
-  color: #121212;
-  box-shadow: 0 0 10px rgba(42, 157, 143, 0.7);
-}
-
-.status-indicator.yellow {
-  background-color: #f4a261;
-  color: #121212;
-  box-shadow: 0 0 10px rgba(244, 162, 97, 0.7);
-}
-
-.status-indicator.red {
-  background-color: #e63946;
-  color: #121212;
-  box-shadow: 0 0 10px rgba(230, 57, 70, 0.7);
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
+@keyframes blink-slow {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes blink-medium {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes blink-fast {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 /* Content section */
 .content-section {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 20px;
+  margin-bottom: 20px;
 }
 
 /* Log entries */
 .log-entries {
-  height: 288px;
+  height: 400px;
   overflow-y: auto;
-  padding-right: 5px;
+  padding-right: 8px;
+  margin-right: -5px;
   scrollbar-width: thin;
-  scrollbar-color: #333 #121212;
+  scrollbar-color: #444 #121212;
 }
 
 .log-entries::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 .log-entries::-webkit-scrollbar-track {
   background: #121212;
+  border-radius: 4px;
 }
 
 .log-entries::-webkit-scrollbar-thumb {
-  background-color: #333;
-  border-radius: 3px;
+  background-color: #444;
+  border-radius: 4px;
+  border: 2px solid #121212;
 }
 
 .log-entry {
-  margin-bottom: 10px;
-  padding: 8px;
-  border-radius: 4px;
-  background-color: #1a1a1a;
+  margin-bottom: 15px;
+  padding: 12px;
+  border-radius: 6px;
+  background-color: rgba(30, 30, 30, 0.7);
   border-left: 3px solid #666;
+  box-shadow: none;
+  max-width: 90%; /* Limit max width */
+  align-self: flex-start; /* Default alignment for received messages */
+}
+
+/* Styles for messages sent by the current user */
+.log-entry.message-sent {
+  background-color: rgba(40, 45, 55, 0.7); /* Slightly different background */
+  border-left: none;
+  border-right: 3px solid #2a9d8f; /* Different border side and color */
+  align-self: flex-end; /* Align sent messages to the right */
 }
 
 .log-entry.high {
   border-left-color: #e63946;
-  box-shadow: 0 0 5px rgba(230, 57, 70, 0.3);
+  border-right-color: #e63946; /* Keep priority color on the right border for sent */
 }
 
-.log-entry.medium {
-  border-left-color: #f4a261;
-  box-shadow: 0 0 5px rgba(244, 162, 97, 0.3);
+.log-entry.medium.message-sent {
+  border-right-color: #f4a261;
 }
 
-.log-entry.low {
-  border-left-color: #2a9d8f;
-  box-shadow: 0 0 5px rgba(42, 157, 143, 0.3);
+.log-entry.low.message-sent {
+  border-right-color: #2a9d8f;
 }
 
 .log-entry-header {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 5px;
-  font-size: 11px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .timestamp {
@@ -794,129 +1355,106 @@ defineExpose({
 }
 
 .location {
-  color: #666;
+  color: #999;
   font-family: 'Orbitron', sans-serif;
 }
 
 .log-content {
-  font-size: 13px;
-  color: #ccc;
-  line-height: 1.4;
+  font-size: 14px;
+  color: #ddd;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  word-wrap: break-word;
 }
 
-/* Ship status */
-.ship-status {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 15px;
+/* Typing effect */
+.typing-effect {
+  font-family: 'JetBrains Mono', monospace;
+  color: #3f3;
+  white-space: pre-wrap;
 }
-
-.status-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
+.typing-effect :deep(p) {
+  margin-bottom: 0.5rem;
 }
-
-.status-label {
-  width: 70px;
-  color: #999;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.status-icon {
-  width: 12px;
-  height: 12px;
-  color: currentColor;
-}
-
-.status-bar-bg {
-  flex-grow: 1;
-  height: 6px;
-  background-color: #1a1a1a;
+.typing-effect :deep(code) {
+  background-color: rgba(0, 0, 0, 0.3);
+  padding: 2px 4px;
   border-radius: 3px;
-  overflow: hidden;
-  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  background-color: #3f3;
+  animation: blink 1s step-end infinite;
+  vertical-align: text-bottom;
 }
 
-.status-bar-fill {
-  height: 100%;
-  transition: width 0.5s;
+/* Markdown styles */
+.log-content a {
+  color: #e63946;
+  text-decoration: underline;
 }
 
-.status-bar-fill.shields {
-  background-color: #e63946;
-  box-shadow: 0 0 8px #e63946;
-  animation: shieldGlow 2s infinite;
-}
-
-.status-bar-fill.power {
-  background-color: rgb(245, 132, 31);
-  box-shadow: 0 0 8px rgb(245, 132, 31);
-  animation: powerGlow 2s infinite;
-}
-
-@keyframes shieldGlow {
-  0%, 100% { 
-    box-shadow: 0 0 8px #e63946;
-    filter: brightness(1);
-  }
-  50% { 
-    box-shadow: 0 0 15px #e63946;
-    filter: brightness(1.2);
-  }
-}
-
-@keyframes powerGlow {
-  0%, 100% { 
-    box-shadow: 0 0 8px rgb(245, 132, 31);
-    filter: brightness(1);
-  }
-  50% { 
-    box-shadow: 0 0 15px rgb(245, 132, 31);
-    filter: brightness(1.2);
-  }
-}
-
-.status-value {
-  width: 30px;
-  text-align: right;
-  color: #ccc;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.warp-indicator {
-  display: flex;
-  align-items: center;
-  margin-top: 5px;
-}
-
-.warp-label {
-  width: 70px;
-  font-size: 10px;
-  color: #999;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.warp-value {
-  font-size: 18px;
-  font-weight: bold;
+.log-content code {
+  background-color: rgba(30, 30, 30, 0.6);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: monospace;
   color: #2a9d8f;
-  text-shadow: 0 0 10px rgba(42, 157, 143, 0.7);
-  animation: warp-pulse 2s infinite;
+}
+
+.log-content pre {
+  background-color: rgba(30, 30, 30, 0.6);
+  border-radius: 3px;
+  padding: 8px;
+  margin: 8px 0;
+  overflow-x: auto;
+}
+
+.log-content pre code {
+  background-color: transparent;
+  padding: 0;
+}
+
+.log-content ul, .log-content ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.log-content li {
+  margin-bottom: 4px;
+}
+
+.log-content p {
+  margin-bottom: 8px;
+}
+
+.log-content strong, .log-content b {
+  color: #f4a261;
+}
+
+.log-content em, .log-content i {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.log-content h1, .log-content h2, .log-content h3, .log-content h4 {
+  color: #e63946;
+  margin: 12px 0 8px;
   font-family: 'Orbitron', sans-serif;
 }
 
-@keyframes warp-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.8; }
+.log-content h1 {
+  font-size: 18px;
+}
+
+.log-content h2 {
+  font-size: 16px;
+}
+
+.log-content h3 {
+  font-size: 14px;
 }
 
 /* Input controls */
@@ -1139,7 +1677,7 @@ defineExpose({
   .message-type-toggle {
     flex-direction: row;
   }
-  
+
   .message-type-toggle label {
     width: auto;
   }
@@ -1171,73 +1709,374 @@ defineExpose({
 }
 
 .reply-context {
-  background-color: rgba(26, 26, 26, 0.8);
+  background-color: rgba(20, 20, 20, 0.8);
   border-left: 3px solid #e63946;
-  padding: 8px;
-  margin-bottom: 8px;
-  border-radius: 3px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(230, 57, 70, 0.25);
 }
 
 .reply-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .reply-label {
-  font-size: 10px;
+  font-size: 11px;
   color: #e63946;
   font-family: 'Orbitron', sans-serif;
+  font-weight: bold;
 }
 
 .cancel-reply {
   background: transparent;
   border: none;
-  color: #666;
-  padding: 2px;
+  color: #888;
+  padding: 3px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 3px;
+  transition: all 0.2s;
 }
 
 .cancel-reply:hover {
   color: #e63946;
+  background-color: rgba(230, 57, 70, 0.1);
 }
 
 .reply-content {
-  color: #999;
+  color: #aaa;
   font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  line-height: 1.4;
+  max-height: 60px;
+  overflow-y: auto;
+  padding-right: 5px;
+  word-break: break-word;
 }
 
 .replied-message {
-  margin: 4px 0;
-  padding: 4px 8px;
-  background-color: rgba(0, 0, 0, 0.3);
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  background-color: rgba(10, 10, 10, 0.5);
   border-left: 2px solid #666;
-  border-radius: 2px;
+  border-radius: 4px;
   font-size: 12px;
+  max-height: 80px;
+  overflow-y: auto;
 }
 
 .replied-header {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #999;
-  font-size: 10px;
-  margin-bottom: 4px;
+  color: #bbb;
+  font-size: 11px;
+  margin-bottom: 6px;
+  font-weight: bold;
 }
 
 .replied-content {
-  color: #888;
+  color: #aaa;
   font-style: italic;
-  white-space: nowrap;
+  line-height: 1.4;
   overflow: hidden;
-  text-overflow: ellipsis;
+  max-height: 60px;
 }
-</style> 
+
+/* Message filter tabs */
+.message-filter-tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #333;
+  padding-bottom: 8px;
+}
+
+.filter-tab {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #999;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+}
+
+.filter-tab svg {
+  width: 14px;
+  height: 14px;
+}
+
+.filter-tab:hover {
+  background-color: #252525;
+  color: #ccc;
+}
+
+.filter-tab.active {
+  background-color: rgba(230, 57, 70, 0.2);
+  color: #fff;
+  border-color: #e63946;
+  box-shadow: 0 0 8px rgba(230, 57, 70, 0.3);
+  position: relative;
+}
+
+.filter-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #e63946;
+}
+
+.filter-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #151515; /* Darker background when disabled */
+  color: #666;
+  box-shadow: none;
+}
+
+.filter-tab:disabled:hover {
+  background-color: #151515; /* Keep background same on hover when disabled */
+  color: #666;
+}
+
+.filter-tab:disabled::after {
+  content: none; /* Remove the active indicator arrow when disabled */
+}
+
+.scroll-to-bottom {
+  position: absolute;
+  bottom: 120px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: rgba(15, 25, 40, 0.8);
+  border: 1px solid var(--accent-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 0 10px rgba(33, 209, 255, 0.3);
+  transition: all 0.2s ease;
+}
+
+.scroll-to-bottom:hover {
+  background: rgba(33, 209, 255, 0.2);
+  transform: scale(1.1);
+}
+
+/* Ship systems in header */
+.instrument-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(to bottom, #1a1a1a, #0d0d0d);
+  border: 1px solid #333;
+  border-radius: 5px;
+  padding: 8px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.system-instruments {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.instrument-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+
+.ship-system {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(180deg, rgba(30, 30, 30, 0.8) 0%, rgba(20, 20, 20, 0.9) 100%);
+  border-radius: 4px;
+  padding: 8px;
+  border: 1px solid rgba(100, 100, 100, 0.2);
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+.system-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.system-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+}
+
+.system-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  color: #999;
+  margin-top: 3px;
+  letter-spacing: 0.5px;
+}
+
+.system-value {
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+  min-width: 40px;
+  text-align: right;
+}
+
+.system-bar-container {
+  height: 10px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.system-bar-background {
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.system-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s;
+}
+
+.system-bar.shields {
+  background: linear-gradient(90deg, #481d1d 0%, #e63946 100%);
+  box-shadow: 0 0 8px rgba(230, 57, 70, 0.7);
+}
+
+.system-bar.power {
+  background: linear-gradient(90deg, #54370e 0%, #f5841f 100%);
+  box-shadow: 0 0 8px rgba(245, 132, 31, 0.7);
+}
+
+.system-bar.warp {
+  background: linear-gradient(90deg, #163832 0%, #2a9d8f 100%);
+  box-shadow: 0 0 8px rgba(42, 157, 143, 0.7);
+}
+
+.system-bar.energy {
+  background: linear-gradient(90deg, #26295c 0%, #4361ee 100%);
+  box-shadow: 0 0 8px rgba(67, 97, 238, 0.7);
+}
+
+.tick-marks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tick {
+  width: 1px;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.animated-bars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 8px;
+  padding: 0 1px;
+}
+
+.animated-bar {
+  flex: 1;
+  height: 10px;
+  background-color: rgba(255, 255, 255, 0.7);
+  border-radius: 1px;
+  animation: blink-fast 1.5s infinite;
+}
+
+.animated-bars.shields .animated-bar {
+  background-color: rgba(230, 57, 70, 0.7);
+}
+
+.animated-bars.power .animated-bar {
+  background-color: rgba(245, 132, 31, 0.7);
+  animation-delay: 0.2s;
+}
+
+.animated-bars.warp .animated-bar {
+  background-color: rgba(42, 157, 143, 0.7);
+  animation-delay: 0.3s;
+}
+
+.animated-bars.energy .animated-bar {
+  background-color: rgba(67, 97, 238, 0.7);
+  animation-delay: 0.1s;
+}
+
+.animated-bar:nth-child(even) {
+  animation-delay: 0.5s;
+}
+
+.animated-bar:nth-child(3n) {
+  animation-delay: 0.7s;
+}
+
+.animated-bar:nth-child(4n) {
+  animation-delay: 0.9s;
+}
+
+.shield-icon {
+  color: #e63946;
+}
+
+.power-icon {
+  color: #f5841f;
+}
+
+.warp-icon {
+  color: #2a9d8f;
+}
+
+.energy-icon {
+  color: #4361ee;
+}
+</style>

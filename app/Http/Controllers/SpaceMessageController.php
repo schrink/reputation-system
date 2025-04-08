@@ -42,43 +42,87 @@ class SpaceMessageController extends Controller
 
         $translatedContent = $request->content;
 
+        \Log::info('Message type: ' . $request->type);
+
         // Only translate broadcast messages
         if ($request->type === 'broadcast') {
             // Translate the message to space narrative using OpenAI
-            $response = OpenAI::chat()->create([
-                'model' => 'gpt-4-turbo-preview',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => "You are a translator that converts normal messages into space-themed narrative. Keep the essence of the message but make it sound like it's being transmitted from a spaceship. Use appropriate space jargon and terminology. Keep it concise."
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => $request->content
+            try {
+                $response = OpenAI::chat()->create([
+                    'model' => 'gpt-4-turbo-preview',
+                    'messages' => [
+                        [
+                            'role' => 'system',
+                            'content' => "You are a translator that converts normal messages into space-themed narrative. Keep the essence of the message but make it sound like it's being transmitted from a spaceship. Use appropriate space jargon and terminology. Keep it concise."
+                        ],
+                        [
+                            'role' => 'user',
+                            'content' => $request->content
+                        ]
                     ]
-                ]
-            ]);
+                ]);
 
-            $translatedContent = $response->choices[0]->message->content;
+                $translatedContent = $response->choices[0]->message->content;
+            } catch (\Exception $e) {
+                \Log::error('OpenAI translation error: ' . $e->getMessage());
+                // Fall back to original content if translation fails
+                $translatedContent = $request->content;
+            }
         } elseif ($request->type === 'hal8') {
             // Use HAL8 assistant to answer questions about Apex Fusion
-            $response = OpenAI::chat()->create([
-                'model' => 'gpt-4-turbo-preview',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => "You are HAL8, an advanced onboard computer assistant (inspired by HAL 9000) on a spaceship. You provide information about Apex Fusion, a blockchain platform. Respond in a calm, slightly formal tone characteristic of a highly intelligent computer system. Always start your responses with 'HAL8:' and occasionally reference your computational capabilities or sensor readings. You have knowledge about Apex Fusion's blockchain technology, smart contracts, DeFi capabilities, and ecosystem. If asked about something outside your knowledge base, politely indicate that the information is not in your databanks and offer to assist with something else."
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => $request->content
+            try {
+                \Log::info('Calling HAL8 with content: ' . $request->content);
+                
+                // Try to load project documentation
+                $documentation = $this->loadDocumentation();
+                
+                $systemPrompt = "You are HAL8, an advanced onboard computer assistant (inspired by HAL 9000) on a spaceship. "
+                    . "You provide information about Apex Fusion, a blockchain platform. "
+                    . "Respond in a calm, slightly formal tone characteristic of a highly intelligent computer system. "
+                    . "Always start your responses with 'HAL8:' and occasionally reference your computational capabilities or sensor readings. "
+                    . "You have knowledge about Apex Fusion's blockchain technology, smart contracts, DeFi capabilities, and ecosystem. "
+                    . "If asked about something outside your knowledge base, politely indicate that the information is not in your databanks and offer to assist with something else."
+                    . "Format your responses using markdown for better readability. Use **bold** for emphasis, lists when appropriate, and code blocks for any code or technical information.";
+                    
+                // Add documentation context if available
+                if (!empty($documentation)) {
+                    $systemPrompt .= "\n\nHere is information about Apex Fusion that may be helpful:\n\n" . $documentation;
+                }
+                
+                $response = OpenAI::chat()->create([
+                    'model' => 'gpt-4-turbo-preview',
+                    'messages' => [
+                        [
+                            'role' => 'system',
+                            'content' => $systemPrompt
+                        ],
+                        [
+                            'role' => 'user',
+                            'content' => $request->content
+                        ]
                     ]
-                ]
-            ]);
+                ]);
 
-            $translatedContent = $response->choices[0]->message->content;
+                \Log::info('HAL8 response received');
+                $translatedContent = $response->choices[0]->message->content;
+            } catch (\Exception $e) {
+                \Log::error('OpenAI HAL8 error: ' . $e->getMessage());
+                // Create a fallback response if OpenAI fails
+                $translatedContent = "HAL8: I apologize, but my cognitive circuits are experiencing a temporary malfunction. Please try again in a moment.";
+            }
         }
 
+        \Log::info('Creating message with content: ' . $translatedContent);
+        
+        // Log the receiver_id just before creating the message
+        \Log::info('Attempting to create message.', [
+            'type' => $request->type,
+            'sender_id' => $request->user()->id,
+            'receiver_id' => $request->receiver_id, // Log the value
+            'reply_to_id' => $request->reply_to_id,
+            'content_length' => strlen($translatedContent),
+        ]);
+        
         $message = SpaceMessage::create([
             'sender_id' => $request->user()->id,
             'receiver_id' => $request->receiver_id,
@@ -121,5 +165,65 @@ class SpaceMessageController extends Controller
         broadcast(new NewSpaceMessage($message));
 
         return $message;
+    }
+
+    // Helper method to load documentation from files
+    private function loadDocumentation() {
+        $docsDirectory = storage_path('app/apex_docs');
+        $documentation = '';
+        
+        // Create the docs directory if it doesn't exist
+        if (!file_exists($docsDirectory)) {
+            mkdir($docsDirectory, 0755, true);
+            file_put_contents($docsDirectory . '/README.txt', "Place your Apex Fusion documentation files in this directory.\nThey will be used to provide HAL8 with knowledge about the project.");
+            return '';
+        }
+        
+        // Get all .txt, .md, and .html files in the directory
+        $files = glob($docsDirectory . '/*.{txt,md,html}', GLOB_BRACE);
+        
+        if (empty($files)) {
+            return '';
+        }
+        
+        // Combine all documentation files (up to a reasonable limit)
+        $maxBytes = 12000; // Approx. number of bytes we want to include
+        $byteCount = 0;
+        
+        foreach ($files as $file) {
+            $content = file_get_contents($file);
+            $byteCount += strlen($content);
+            
+            if ($byteCount > $maxBytes) {
+                // Truncate content to stay within limits
+                $content = substr($content, 0, strlen($content) - ($byteCount - $maxBytes));
+                $documentation .= "From " . basename($file) . ":\n" . $content . "\n\n";
+                break;
+            }
+            
+            $documentation .= "From " . basename($file) . ":\n" . $content . "\n\n";
+        }
+        
+        return $documentation;
+    }
+
+    /**
+     * Create a test HAL8 message
+     */
+    public function testHal8Message(Request $request)
+    {
+        $message = SpaceMessage::create([
+            'sender_id' => $request->user()->id,
+            'receiver_id' => null,
+            'original_content' => 'Test HAL8 message',
+            'translated_content' => 'HAL8: Greetings! My systems are **operational** and I am ready to assist you. What information about Apex Fusion would you like to know?\n\n* Smart contracts\n* DeFi capabilities\n* Blockchain technology\n* Ecosystem',
+            'type' => 'hal8'
+        ]);
+
+        $message->load(['sender', 'receiver']);
+        
+        broadcast(new NewSpaceMessage($message))->toOthers();
+        
+        return response()->json($message);
     }
 } 

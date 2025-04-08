@@ -39,8 +39,49 @@ const radarContainer = ref(null);
 let radar = null;
 const activeUsers = ref([]);
 const page = usePage();
+const previousUserIds = ref(new Set());
 
 const emit = defineEmits(['userSelected']);
+
+// Create a radar ping sound - lower frequency than the bip
+const createPingSound = () => {
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(450, audioContext.currentTime);
+  
+  gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+  gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.01);
+  gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3);
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.3);
+};
+
+// Create a quieter radar blip detection sound
+const createDetectionSound = () => {
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(650, audioContext.currentTime);
+  
+  gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+  gainNode.gain.linearRampToValueAtTime(0.2, audioContext.currentTime + 0.01);
+  gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.1);
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.1);
+};
 
 // Add audio context and sound setup
 const createBipSound = () => {
@@ -216,7 +257,8 @@ class ClickableRadar {
         categoryColor: user.categoryColor,
         totalScore: user.totalScore,
         numId: blipCount + 1,
-        isAlly: isAlly
+        isAlly: isAlly,
+        userId: user.id
       };
       blipMesh.name = `blip${blipCount + 1}`;
       blipMesh.userData.numId = blipCount + 1;
@@ -351,7 +393,8 @@ class ClickableRadar {
         emit('userSelected', {
           id: userData.userId,
           name: userData.name,
-          avatar: userData.avatar
+          avatar: userData.avatar,
+          category: userData.category
         });
       }
     } else {
@@ -613,16 +656,33 @@ onMounted(() => {
     .here((users) => {
       //   console.log('Initial users in channel:', users);
       activeUsers.value = users;
+      
+      // Store initial user IDs
+      previousUserIds.value = new Set(users.map(user => user.id));
+      
       radar.updateBlips(users);
     })
     .joining((user) => {
       //    console.log('User joining:', user);
+      // Check if this is truly a new user
+      if (!previousUserIds.value.has(user.id)) {
+        // Play sound for new user detection
+        createDetectionSound();
+        
+        // Add user to known users set
+        previousUserIds.value.add(user.id);
+      }
+      
       activeUsers.value.push(user);
       radar.updateBlips(activeUsers.value);
     })
     .leaving((user) => {
       //   console.log('User leaving:', user);
       activeUsers.value = activeUsers.value.filter(u => u.id !== user.id);
+      
+      // Remove from previous users set
+      previousUserIds.value.delete(user.id);
+      
       radar.updateBlips(activeUsers.value);
     })
     .error((error) => {

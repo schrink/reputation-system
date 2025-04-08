@@ -38,6 +38,7 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     // Space Messages
     Route::get('/space-messages', [SpaceMessageController::class, 'getMessages']);
     Route::post('/space-messages', [SpaceMessageController::class, 'sendMessage']);
+    Route::get('/space-messages/test-hal8', [SpaceMessageController::class, 'testHal8Message']);
     
     Route::post('/quests/verify', [VerificationController::class, 'handle']);
     Route::post('/quests/steps/{step}/appeal', [QuestController::class, 'submitAppeal']);

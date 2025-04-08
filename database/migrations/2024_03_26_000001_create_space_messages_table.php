@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('receiver_id')->nullable()->constrained('users');
             $table->text('original_content');
             $table->text('translated_content');
-            $table->enum('type', ['direct', 'broadcast', 'system', 'achievement']);
+            $table->enum('type', ['direct', 'broadcast', 'system', 'achievement', 'hal8']);
             $table->timestamps();
         });
     }
