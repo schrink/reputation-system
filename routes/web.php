@@ -176,7 +176,7 @@ Route::post('/login/wallet', [WalletLoginController::class, 'login']);
 
 Route::get('/', function () {
     // dispatch(new \App\Jobs\SendNexusBridgeTransaction("0x0"));
-    return Inertia\Inertia::render('Welcome');
+    return Inertia::render('Welcome');
 })->name('home');
 
 Route::get('auth/telegram', function () {
