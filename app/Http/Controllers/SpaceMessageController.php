@@ -42,7 +42,7 @@ class SpaceMessageController extends Controller
             'reply_to_id' => 'nullable|exists:space_messages,id'
         ]);
 
-        $translatedContent = $request->content;
+        $translatedContent = $request->input('content');
 
         \Log::info('Message type: ' . $request->type);
 
@@ -59,7 +59,7 @@ class SpaceMessageController extends Controller
                         ],
                         [
                             'role' => 'user',
-                            'content' => $request->content
+                            'content' => $request->input('content')
                         ]
                     ]
                 ]);
@@ -68,12 +68,12 @@ class SpaceMessageController extends Controller
             } catch (\Exception $e) {
                 \Log::error('OpenAI translation error: ' . $e->getMessage());
                 // Fall back to original content if translation fails
-                $translatedContent = $request->content;
+                $translatedContent = $request->input('content');
             }
         } elseif ($request->type === 'hal8') {
             // Use HAL8 assistant to answer questions about Apex Fusion
             try {
-                \Log::info('Calling HAL8 with content: ' . $request->content);
+                \Log::info('Calling HAL8 with content: ' . $request->input('content'));
 
                 // Try to load project documentation
                 $documentation = $this->loadDocumentation();
@@ -100,7 +100,7 @@ class SpaceMessageController extends Controller
                         ],
                         [
                             'role' => 'user',
-                            'content' => $request->content
+                            'content' => $request->input('content')
                         ]
                     ]
                 ]);
@@ -128,7 +128,7 @@ class SpaceMessageController extends Controller
         $message = SpaceMessage::create([
             'sender_id' => $request->user()->id,
             'receiver_id' => $request->receiver_id,
-            'original_content' => $request->content,
+            'original_content' => $request->input('content'),
             'translated_content' => $translatedContent,
             'type' => $request->type,
             'reply_to_id' => $request->reply_to_id
