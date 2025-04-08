@@ -207,7 +207,6 @@ class SpaceMessageController extends Controller
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
-                    'avatar' => $user->profile->avatar ?? null,
                     'category' => $category->name ?? 'Unknown' // Get category name
                 ];
             });
