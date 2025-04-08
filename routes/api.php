@@ -39,7 +39,7 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::get('/space-messages', [SpaceMessageController::class, 'getMessages']);
     Route::post('/space-messages', [SpaceMessageController::class, 'sendMessage']);
     Route::get('/space-messages/test-hal8', [SpaceMessageController::class, 'testHal8Message']);
-    
+
     Route::post('/quests/verify', [VerificationController::class, 'handle']);
     Route::post('/quests/steps/{step}/appeal', [QuestController::class, 'submitAppeal']);
 
@@ -91,4 +91,11 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
 Route::get('documentation/search', [DocumentationController::class, 'search']);
 
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/space-messages', [SpaceMessageController::class, 'sendMessage']);
+    Route::get('/space-messages', [SpaceMessageController::class, 'getMessages']);
+    Route::get('/chat-contacts', [SpaceMessageController::class, 'getChatContacts']);
+    Route::get('/test-hal8', [SpaceMessageController::class, 'testHal8Message']);
+});
 

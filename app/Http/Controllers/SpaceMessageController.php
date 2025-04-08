@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Events\NewSpaceMessage;
 use App\Models\SpaceMessage;
+use App\Models\User;
 use Illuminate\Http\Request;
 use OpenAI\Laravel\Facades\OpenAI;
+use Illuminate\Support\Facades\DB;
 
 class SpaceMessageController extends Controller
 {
@@ -53,7 +55,7 @@ class SpaceMessageController extends Controller
                     'messages' => [
                         [
                             'role' => 'system',
-                            'content' => "You are a translator that converts normal messages into space-themed narrative. Keep the essence of the message but make it sound like it's being transmitted from a spaceship. Use appropriate space jargon and terminology. Keep it concise."
+                            'content' => "You are a translator that converts normal messages into space-themed narrative of Apex Fusion. Keep the essence of the message but make it sound like it's being transmitted from a spaceship near the Apex Fusion star. There is Prime which is Dyson Sphere, and there are Nexus and Vector which are the planets. Stake pools arround are satelites. Use appropriate space jargon and terminology. Keep it concise. Don't deviate too much from the original message."
                         ],
                         [
                             'role' => 'user',
@@ -72,10 +74,10 @@ class SpaceMessageController extends Controller
             // Use HAL8 assistant to answer questions about Apex Fusion
             try {
                 \Log::info('Calling HAL8 with content: ' . $request->content);
-                
+
                 // Try to load project documentation
                 $documentation = $this->loadDocumentation();
-                
+
                 $systemPrompt = "You are HAL8, an advanced onboard computer assistant (inspired by HAL 9000) on a spaceship. "
                     . "You provide information about Apex Fusion, a blockchain platform. "
                     . "Respond in a calm, slightly formal tone characteristic of a highly intelligent computer system. "
@@ -83,12 +85,12 @@ class SpaceMessageController extends Controller
                     . "You have knowledge about Apex Fusion's blockchain technology, smart contracts, DeFi capabilities, and ecosystem. "
                     . "If asked about something outside your knowledge base, politely indicate that the information is not in your databanks and offer to assist with something else."
                     . "Format your responses using markdown for better readability. Use **bold** for emphasis, lists when appropriate, and code blocks for any code or technical information.";
-                    
+
                 // Add documentation context if available
                 if (!empty($documentation)) {
                     $systemPrompt .= "\n\nHere is information about Apex Fusion that may be helpful:\n\n" . $documentation;
                 }
-                
+
                 $response = OpenAI::chat()->create([
                     'model' => 'gpt-4-turbo-preview',
                     'messages' => [
@@ -113,7 +115,7 @@ class SpaceMessageController extends Controller
         }
 
         \Log::info('Creating message with content: ' . $translatedContent);
-        
+
         // Log the receiver_id just before creating the message
         \Log::info('Attempting to create message.', [
             'type' => $request->type,
@@ -122,7 +124,7 @@ class SpaceMessageController extends Controller
             'reply_to_id' => $request->reply_to_id,
             'content_length' => strlen($translatedContent),
         ]);
-        
+
         $message = SpaceMessage::create([
             'sender_id' => $request->user()->id,
             'receiver_id' => $request->receiver_id,
@@ -133,7 +135,7 @@ class SpaceMessageController extends Controller
         ]);
 
         $message->load(['sender', 'receiver', 'replyTo']);
-        
+
         broadcast(new NewSpaceMessage($message))->toOthers();
 
         return response()->json($message);
@@ -167,43 +169,90 @@ class SpaceMessageController extends Controller
         return $message;
     }
 
+    /**
+     * Get a list of users the authenticated user has had direct chats with.
+     */
+    public function getChatContacts(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        // Find unique user IDs the current user has chatted with (sent or received)
+        $sentTo = SpaceMessage::where('type', 'direct')
+            ->where('sender_id', $userId)
+            ->whereNotNull('receiver_id')
+            ->distinct()
+            ->pluck('receiver_id');
+
+        $receivedFrom = SpaceMessage::where('type', 'direct')
+            ->where('receiver_id', $userId)
+            ->distinct()
+            ->pluck('sender_id');
+
+        // Combine IDs, remove own ID, make unique
+        $contactIds = $sentTo->merge($receivedFrom)
+            ->filter(function ($id) use ($userId) {
+                return $id !== $userId;
+            })
+            ->unique()
+            ->values();
+
+        // Fetch user details for these IDs
+        $contacts = User::whereIn('id', $contactIds)
+            ->with('profile:user_id,avatar') // Eager load profile for avatar
+            ->select('id', 'name') // Select only needed fields
+            ->get()
+            ->map(function ($user) {
+                // Include category info if available (assuming it's stored similarly)
+                // Adjust this part based on how category is actually linked/stored
+                $category = $user->preferredCategory(); // Assuming a relationship or method exists
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'avatar' => $user->profile->avatar ?? null,
+                    'category' => $category->name ?? 'Unknown' // Get category name
+                ];
+            });
+
+        return response()->json($contacts);
+    }
+
     // Helper method to load documentation from files
     private function loadDocumentation() {
         $docsDirectory = storage_path('app/apex_docs');
         $documentation = '';
-        
+
         // Create the docs directory if it doesn't exist
         if (!file_exists($docsDirectory)) {
             mkdir($docsDirectory, 0755, true);
             file_put_contents($docsDirectory . '/README.txt', "Place your Apex Fusion documentation files in this directory.\nThey will be used to provide HAL8 with knowledge about the project.");
             return '';
         }
-        
+
         // Get all .txt, .md, and .html files in the directory
         $files = glob($docsDirectory . '/*.{txt,md,html}', GLOB_BRACE);
-        
+
         if (empty($files)) {
             return '';
         }
-        
+
         // Combine all documentation files (up to a reasonable limit)
         $maxBytes = 12000; // Approx. number of bytes we want to include
         $byteCount = 0;
-        
+
         foreach ($files as $file) {
             $content = file_get_contents($file);
             $byteCount += strlen($content);
-            
+
             if ($byteCount > $maxBytes) {
                 // Truncate content to stay within limits
                 $content = substr($content, 0, strlen($content) - ($byteCount - $maxBytes));
                 $documentation .= "From " . basename($file) . ":\n" . $content . "\n\n";
                 break;
             }
-            
+
             $documentation .= "From " . basename($file) . ":\n" . $content . "\n\n";
         }
-        
+
         return $documentation;
     }
 
@@ -221,9 +270,9 @@ class SpaceMessageController extends Controller
         ]);
 
         $message->load(['sender', 'receiver']);
-        
+
         broadcast(new NewSpaceMessage($message))->toOthers();
-        
+
         return response()->json($message);
     }
-} 
+}

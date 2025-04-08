@@ -5,7 +5,7 @@ import axios from 'axios';
 import MarkdownIt from 'markdown-it';
 import { marked } from 'marked';
 // Import Lucide icons
-import { Shield, Zap, Gauge, Battery, Stars, Ship, Cpu, Mail, Reply, X } from 'lucide-vue-next';
+import { Shield, Zap, Gauge, Battery, Stars, Ship, Cpu, Mail, Reply, X, BookUser } from 'lucide-vue-next';
 
 const md = new MarkdownIt({
   html: false,
@@ -211,6 +211,9 @@ const currentPage = ref(1);
 const lastPage = ref(1);
 const isLoadingMore = ref(false);
 
+// Contacts state
+const chatContacts = ref([]);
+
 // Keep track of animation frames
 let animationFrameId = null;
 
@@ -226,10 +229,24 @@ const messageFilter = ref('broadcast'); // Default to FLEET
 
 // Filtered log entries
 const filteredLogEntries = computed(() => {
-  if (messageFilter.value === 'all') {
-    return logEntries.value;
-  } else {
+  const currentUserId = user.value?.id;
+  const selectedUserId = selectedUser.value?.id;
+
+  if (messageFilter.value === 'direct' && selectedUserId && currentUserId) {
+    // Show only direct messages between the current user and the selected user
+    return logEntries.value.filter(entry =>
+      entry.type === 'direct' &&
+      (
+        (entry.sender?.id === currentUserId && entry.receiver?.id === selectedUserId) ||
+        (entry.sender?.id === selectedUserId && entry.receiver?.id === currentUserId)
+      )
+    );
+  } else if (messageFilter.value !== 'all') {
+    // Filter by selected type (broadcast, hal8)
     return logEntries.value.filter(entry => entry.type === messageFilter.value);
+  } else {
+    // Fallback for 'all' (though we removed the tab, keep for potential future use or safety)
+    return logEntries.value;
   }
 });
 
@@ -241,26 +258,60 @@ const isSendDisabled = computed(() => {
 // Computed property for placeholder text
 const inputPlaceholder = computed(() => {
   if (messageFilter.value === 'hal8') {
-    return 'Ask HAL8 about Apex Fusion...';
+    return 'Ask HAL8 ...';
   }
   if (messageFilter.value === 'direct') {
     return selectedUser.value
       ? `Direct message to ${selectedUser.value.category || 'Unknown Craft'} ${selectedUser.value.name}...`
-      : 'Establish communication with a spacecraft on the radar...';
+      : 'Select a contact from radar or search below...'; // Updated placeholder
   }
   return 'Enter fleet broadcast message...';
 });
 
-// Watch for changes in selectedUser to control PRIVATE tab
+// Watch for changes in selectedUser
 watch(selectedUser, (newUser, oldUser) => {
-  if (newUser) {
-    // User selected on radar, automatically switch to PRIVATE
+  // If a new user is selected (likely from Radar) and we are NOT currently in direct mode, switch to direct mode.
+  if (newUser && messageFilter.value !== 'direct') {
     messageFilter.value = 'direct';
-  } else if (!newUser && messageFilter.value === 'direct') {
-    // User deselected on radar, switch back to FLEET if PRIVATE was active
-    messageFilter.value = 'broadcast';
+    contactSearchTerm.value = ''; // Clear any search term
   }
+  // No automatic switching away from direct when newUser is null (deselected from radar)
 });
+
+// Helper function to check for potentially garbled messages
+const isMessageGarbled = (text) => {
+  const cleanedText = text.trim();
+  // Don't flag very short messages as garbled
+  if (cleanedText.length < 5) return false;
+
+  const totalChars = cleanedText.length;
+  let nonAlphaNumericCount = 0;
+  let hasVowel = false;
+
+  for (let i = 0; i < totalChars; i++) {
+    const char = cleanedText[i].toLowerCase();
+    // Check for non-alphanumeric (excluding space)
+    if (!((char >= 'a' && char <= 'z') || (char >= '0' && char <= '9') || char === ' ')) {
+      nonAlphaNumericCount++;
+    }
+    // Check for vowel
+    if ('aeiou'.includes(char)) {
+      hasVowel = true;
+    }
+  }
+
+  // Calculate ratio of non-alphanumeric characters
+  const nonAlphaNumericRatio = totalChars > 0 ? nonAlphaNumericCount / totalChars : 0;
+
+  // Conditions for garbled: High non-alphanumeric ratio (e.g., > 40%) OR no vowels
+  const garbled = nonAlphaNumericRatio > 0.4 || !hasVowel;
+
+  if (garbled) {
+    console.log(`[Garbled Check] Ratio: ${nonAlphaNumericRatio.toFixed(2)}, Has Vowel: ${hasVowel} -> Garbled`);
+  }
+
+  return garbled;
+};
 
 // Load messages
 const loadMessages = async (page = 1, append = false) => {
@@ -375,54 +426,68 @@ const getPriorityFromType = (type) => {
 const sendMessage = async () => {
   if (!newLogEntry.value.trim()) return;
 
-  // Determine message type based on messageFilter
-  let type = 'broadcast';
+  const originalContent = newLogEntry.value; // Store original content before clearing
+  let type = 'broadcast'; // Default to broadcast
+
   if (messageFilter.value === 'hal8') {
     type = 'hal8';
   } else if (messageFilter.value === 'direct') {
-    // Check if a user is selected for direct messages
     if (!selectedUser.value) {
       console.warn('Cannot send direct message: No user selected.');
-      // Optionally show a user-friendly alert here
-      // alert('Please select a user from the Radar to send a private message.');
       return;
     }
     type = 'direct';
+  } else {
+    // Explicitly handle broadcast type and perform garbled check
+    type = 'broadcast';
+    if (isMessageGarbled(originalContent)) {
+      // Message is garbled, show local system message instead of sending
+      const garbledMessage = {
+        id: `local-${Date.now()}`, // Unique local ID
+        timestamp: `STARDATE ${calculateStardate()}`,
+        location: 'SYSTEM CONTROL',
+        content: `Transmission Error: Your outgoing fleet broadcast appears garbled or lacks clarity. Please refine and resend. (Original: "${originalContent.substring(0, 50)}${originalContent.length > 50 ? '...' : ''}")`,
+        priority: 'high',
+        type: 'system',
+        sender: { id: user.value?.id || 0, name: 'System' },
+        receiver: null,
+        isLocal: true // Flag for local-only messages
+      };
+      logEntries.value.push(garbledMessage);
+      newLogEntry.value = ''; // Clear input
+      replyTo.value = null;
+      scrollToBottom();
+      // Optionally play an error sound
+      // playErrorSound();
+      return; // Stop execution
+    }
   }
 
-  // Play sent sound immediately for user feedback
+  // --- Proceed with sending if not garbled or not broadcast ---
+
   playMessageSound();
 
   const payload = {
-    content: newLogEntry.value,
+    content: originalContent, // Use original content
     type: type,
     reply_to_id: replyTo.value ? replyTo.value.id : null
   };
 
   if (type === 'direct' && selectedUser.value) {
-    // Log the selected user object and ID before assigning
-    console.log('[CaptainsLog] Preparing direct message. Selected User:', selectedUser.value);
-    console.log('[CaptainsLog] Selected User ID:', selectedUser.value ? selectedUser.value.id : 'undefined');
+    // console.log('[CaptainsLog] Preparing direct message. Selected User:', selectedUser.value);
+    // console.log('[CaptainsLog] Selected User ID:', selectedUser.value ? selectedUser.value.id : 'undefined');
     payload.receiver_id = selectedUser.value.id;
   }
 
-  // Removed parent_id, using reply_to_id now
-  // if (replyTo.value) {
-  //   payload.parent_id = replyTo.value.id;
-  // }
-
   try {
-    // Reset entry first for better UX
-    const entryContent = newLogEntry.value;
+    // Reset input *after* payload is built
     newLogEntry.value = '';
     replyTo.value = null;
 
     const response = await axios.post('/api/space-messages', payload);
 
-    // No need to manually add the message as it should come through the broadcast
-    // channel, but we might need to add it for direct messages
+    // Existing logic for handling response (mostly for direct messages now)
     if (type === 'direct') {
-      // Check if message isn't already in the list (to avoid duplicates)
       if (!logEntries.value.some(entry => entry.id === response.data.id)) {
         const newMessage = {
           id: response.data.id,
@@ -435,15 +500,15 @@ const sendMessage = async () => {
           receiver: response.data.receiver,
           reply_to: response.data.reply_to,
         };
-
         logEntries.value.push(newMessage);
-        scrollToBottom();
+        scrollToBottom(); // Explicitly scroll after adding local direct message
       }
-    }
+    } // Broadcast messages are added via Echo listener
+
   } catch (error) {
     console.error('Error sending message:', error);
     // Restore the entry if failed
-    newLogEntry.value = entryContent;
+    newLogEntry.value = originalContent;
   }
 };
 
@@ -472,66 +537,56 @@ const toggleReply = (entry) => {
 
 // Scroll to bottom of log entries
 const scrollToBottom = () => {
-  if (logContainer.value) {
-    logContainer.value.scrollTo({
-      top: logContainer.value.scrollHeight,
-      behavior: 'smooth'
-    });
-    showScrollButton.value = false;
-  }
+  nextTick(() => { // Wait for DOM update
+    if (logContainer.value) {
+      logContainer.value.scrollTo({
+        top: logContainer.value.scrollHeight, // Scroll to the very bottom
+        behavior: 'smooth'
+      });
+    }
+  });
 };
 
-// Watch for new messages and only apply typing effect to new HAL8 messages
+// Watch for new messages and scroll/apply typing effect
 watch(logEntries, (newEntries, oldEntries) => {
   if (newEntries.length > oldEntries.length) {
     // Find new HAL8 messages
-    const newMessages = newEntries.filter(entry =>
+    const newHal8Messages = newEntries.filter(entry =>
       entry.type === 'hal8' &&
       !oldEntries.some(oldEntry => oldEntry.id === entry.id) &&
       !typingMessages.value.has(entry.id)
     );
 
-    newMessages.forEach(entry => {
+    newHal8Messages.forEach(entry => {
       simulateTyping(entry.id, entry.content, (text) => {
-        // Update the typed content in the entry
-        entry.typedContent = text;
+        const index = logEntries.value.findIndex(item => item.id === entry.id);
+        if (index !== -1) {
+          logEntries.value[index].typedContent = text;
+        }
       });
     });
 
-    // If new message is added, check if we need to scroll down
-    if (logContainer.value) {
-      const isScrolledToBottom =
-        Math.abs((logContainer.value.scrollHeight - logContainer.value.scrollTop) -
-        logContainer.value.clientHeight) < 10;
-
-      if (isScrolledToBottom) {
-        scrollToBottom();
-      } else {
-        // Show scroll button if not at bottom
-        showScrollButton.value = true;
-      }
-    }
+    // Always scroll to bottom when new messages are added
+    scrollToBottom();
   }
 }, { deep: true });
 
-// Add scroll to bottom button visibility state
-const showScrollButton = ref(false);
-
-// Check scroll position to show/hide the button
+// Check scroll position for infinite loading
 const handleScroll = (e) => {
   const element = e.target;
 
-  // Show button when not at bottom
-  const isAtBottom =
-    Math.abs((element.scrollHeight - element.scrollTop) -
-    element.clientHeight) < 10;
-
-  showScrollButton.value = !isAtBottom;
-
   // Load more messages when scrolled to top
   if (element.scrollTop === 0 && !isLoadingMore.value && currentPage.value < lastPage.value) {
+    // Keep track of the scroll height before loading more
+    const oldScrollHeight = element.scrollHeight;
+
     currentPage.value++;
-    loadMessages(currentPage.value, true);
+    loadMessages(currentPage.value, true).then(() => {
+      // After loading, restore scroll position relative to the previous top
+      nextTick(() => {
+        element.scrollTop = element.scrollHeight - oldScrollHeight;
+      });
+    });
   }
 };
 
@@ -545,46 +600,43 @@ const setupWebSocketListeners = () => {
   // Listen for public messages on the space.chat.public channel
   window.Echo.channel('space.chat.public')
     .listen('.NewSpaceMessage', (e) => {
-      // Avoid adding duplicates (in case we're the sender)
-      if (!logEntries.value.some(entry => entry.id === e.id)) {
-        const newMessage = {
-          id: e.id,
-          timestamp: `STARDATE ${calculateStardate()}`,
-          location: e.type === 'hal8' ? 'HAL8 COMPUTER' :
-                    e.type === 'broadcast' ? `FLEET BROADCAST - ${e.sender?.name || 'Unknown'}` :
-                    e.type === 'system' ? 'SYSTEM CONTROL' :
-                    e.type === 'achievement' ? `ACHIEVEMENT - ${e.sender?.name || 'System'}` :
-                    'UNKNOWN SOURCE',
-          content: e.translated_content,
-          priority: getPriorityFromType(e.type),
-          type: e.type,
-          sender: e.sender,
-          receiver: e.receiver,
-          reply_to: e.reply_to
-        };
+      // Ignore direct messages (handled by private listener) and duplicates
+      if (e.type === 'direct' || logEntries.value.some(entry => entry.id === e.id)) {
+        return;
+      }
 
-        if (e.type === 'hal8') {
-          newMessage.typedContent = '';
-          simulateTyping(e.id, e.translated_content, (text) => {
-            newMessage.typedContent = text;
-            scrollToBottom();
-          });
-        }
+      // Add the non-direct message
+      const newMessage = {
+        id: e.id,
+        timestamp: `STARDATE ${calculateStardate()}`,
+        location: e.type === 'hal8' ? 'HAL8 COMPUTER' :
+                  e.type === 'broadcast' ? `FLEET BROADCAST - ${e.sender?.name || 'Unknown'}` :
+                  e.type === 'system' ? 'SYSTEM CONTROL' :
+                  e.type === 'achievement' ? `ACHIEVEMENT - ${e.sender?.name || 'System'}` :
+                  'UNKNOWN SOURCE',
+        content: e.translated_content,
+        priority: getPriorityFromType(e.type),
+        type: e.type,
+        sender: e.sender,
+        receiver: e.receiver,
+        reply_to: e.reply_to
+      };
 
-        logEntries.value.push(newMessage);
-        scrollToBottom();
-
-        // -- DEBUGGING --
-        console.log('[CaptainsLog Listener] Received Event Payload (e):', JSON.parse(JSON.stringify(e)));
-        console.log('[CaptainsLog Listener] Current User ID (user.value.id):', user.value ? user.value.id : 'undefined');
-        console.log('[CaptainsLog Listener] Is Receiver Check:', e.receiver && user.value ? (e.receiver.id === user.value.id) : 'Cannot check');
-        // -- END DEBUGGING --
-
-        // Perform actions only for the receiver
-        if (e.receiver && user.value && e.receiver.id === user.value.id) {
+      if (e.type === 'hal8') {
+        newMessage.typedContent = '';
+        simulateTyping(e.id, e.translated_content, (text) => {
+          newMessage.typedContent = text;
           scrollToBottom();
-          playReceivedMessageSound();
-        }
+        });
+      }
+
+      logEntries.value.push(newMessage);
+      scrollToBottom();
+
+      // Perform actions only for the receiver
+      if (e.receiver && user.value && e.receiver.id === user.value.id) {
+        scrollToBottom(); // Scroll only for the receiver
+        playReceivedMessageSound();
       }
     });
 
@@ -649,10 +701,28 @@ function setSimulationInterval() {
   }, intervalTime);
 }
 
+// Fetch chat contacts
+const fetchChatContacts = async () => {
+  try {
+    const response = await axios.get('/api/chat-contacts');
+    chatContacts.value = response.data;
+  } catch (error) {
+    console.error('Error fetching chat contacts:', error);
+  }
+};
+
+// Handle selecting a contact from the dropdown
+const selectContact = (contact) => {
+  selectedUser.value = contact;
+  contactSearchTerm.value = ''; // Clear search term after selection
+  // Filter is already 'direct', no need to change it
+};
+
 // Setup on mount
 onMounted(() => {
   loadMessageSound();
   loadMessages();
+  fetchChatContacts(); // Fetch contacts on mount
   setupWebSocketListeners();
 
   // Update stardate every hour
@@ -752,6 +822,30 @@ function simulateSystemUpdates() {
 const cancelReply = () => {
   replyTo.value = null;
 };
+
+// Filter function
+const setFilter = (filter) => {
+  messageFilter.value = filter;
+  contactSearchTerm.value = ''; // Clear search when switching filters
+  if (filter !== 'direct') {
+    selectedUser.value = null; // Clear selection when leaving direct
+  }
+};
+
+// Computed property for filtered chat contacts
+const filteredChatContacts = computed(() => {
+  if (!contactSearchTerm.value) {
+    return []; // Don't show dropdown if search is empty
+  }
+  const searchTerm = contactSearchTerm.value.toLowerCase();
+  return chatContacts.value.filter(contact =>
+    contact.name.toLowerCase().includes(searchTerm) ||
+    (contact.category && contact.category.toLowerCase().includes(searchTerm))
+  );
+});
+
+// Ref for contact search term
+const contactSearchTerm = ref('');
 </script>
 
 <template>
@@ -915,28 +1009,50 @@ const cancelReply = () => {
         <!-- Message filter tabs -->
         <div class="message-filter-tabs">
           <button
-            @click="messageFilter = 'broadcast'" 
-            :class="{ active: messageFilter === 'broadcast' }" 
+            @click="setFilter('broadcast')"
+            :class="{ active: messageFilter === 'broadcast' }"
             class="filter-tab">
             <Ship :size="14" />
             FLEET
           </button>
-          <button 
-            @click="messageFilter = 'hal8'" 
-            :class="{ active: messageFilter === 'hal8' }" 
+          <button
+            @click="setFilter('hal8')"
+            :class="{ active: messageFilter === 'hal8' }"
             class="filter-tab">
             <Cpu :size="14" />
             HAL8
           </button>
-          <button 
-            @click="messageFilter = 'direct'" 
-            :class="{ active: messageFilter === 'direct' }" 
+          <button
+            @click="setFilter('direct')"
+            :class="{ active: messageFilter === 'direct' }"
             class="filter-tab"
-            :disabled="!selectedUser" 
           >
             <Mail :size="14" />
             PRIVATE
           </button>
+        </div>
+
+        <!-- Contact Search Area (only for PRIVATE) -->
+        <div v-if="messageFilter === 'direct'" class="contact-search-area">
+          <input
+            type="text"
+            v-model="contactSearchTerm"
+            placeholder="Search contacts or select from radar..."
+            class="contact-search-input"
+          />
+          <div v-if="contactSearchTerm && filteredChatContacts.length > 0" class="contact-search-dropdown">
+             <div
+                v-for="contact in filteredChatContacts"
+                :key="contact.id"
+                class="contact-item"
+                @click="selectContact(contact)"
+              >
+                {{ contact.name }} <span class="contact-category">({{ contact.category || 'Unknown' }})</span>
+              </div>
+          </div>
+           <div v-else-if="contactSearchTerm && filteredChatContacts.length === 0" class="no-search-results">
+              No matching contacts found.
+            </div>
         </div>
 
         <!-- Main content -->
@@ -1007,12 +1123,12 @@ const cancelReply = () => {
               class="log-input"
               :placeholder="inputPlaceholder"
               @keydown.enter.prevent="sendMessage"
-              :disabled="isSendDisabled && messageFilter === 'direct'"
+              :disabled="messageFilter === 'direct' && !selectedUser"
             ></textarea>
             <button
               @click="sendMessage"
               class="record-button"
-              :disabled="isSendDisabled"
+              :disabled="messageFilter === 'direct' && !selectedUser"
             >
               <span class="record-icon" :class="{ 'recording': isRecording }"></span>
               {{ messageFilter === 'hal8' ? 'ASK' : 'SEND' }}
@@ -1839,7 +1955,7 @@ const cancelReply = () => {
 .filter-tab.active::after {
   content: '';
   position: absolute;
-  bottom: -8px;
+  bottom: -8px; /* Adjust to sit below the border */
   left: 50%;
   transform: translateX(-50%);
   width: 0;
@@ -2078,5 +2194,147 @@ const cancelReply = () => {
 
 .energy-icon {
   color: #4361ee;
+}
+
+/* Grouping for private tab and contacts toggle */
+.private-tab-group {
+  position: relative; /* Needed for dropdown positioning */
+  display: flex; /* Layout buttons side-by-side */
+  flex: 1; /* Allow group to take space */
+}
+
+.filter-tab.private-main {
+  flex-grow: 1; /* Allow main tab to take more space */
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none; /* Remove border between main and toggle */
+}
+
+.filter-tab.contacts-toggle {
+  width: 30px; /* Fixed width for the toggle */
+  padding: 4px; /* Adjust padding */
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  flex-shrink: 0; /* Prevent shrinking */
+}
+
+/* Ensure active state doesn't add arrow to toggle */
+.filter-tab.contacts-toggle.active::after,
+.filter-tab.contacts-toggle:active::after {
+  content: none;
+}
+
+.filter-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #151515; /* Darker background when disabled */
+  color: #666;
+  box-shadow: none;
+}
+
+.filter-tab:disabled:hover {
+  background-color: #151515; /* Keep background same on hover when disabled */
+  color: #666;
+}
+
+.filter-tab:disabled::after {
+  content: none; /* Remove the active indicator arrow when disabled */
+}
+
+/* Contacts Dropdown Styles */
+.contacts-dropdown {
+  position: absolute;
+  top: 100%; /* Position below the button group */
+  right: 0; /* Align to the right of the group */
+  background-color: #1f1f1f;
+  border: 1px solid #444;
+  border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  min-width: 180px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 4px; /* Small space between button and dropdown */
+}
+
+.contact-item {
+  padding: 8px 12px;
+  color: #ccc;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.contact-item:hover {
+  background-color: #333;
+  color: #fff;
+}
+
+.contact-category {
+  font-size: 11px;
+  color: #888;
+  margin-left: 5px;
+}
+
+.no-contacts {
+  padding: 10px;
+  color: #888;
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* Contact Search Area Styles */
+.contact-search-area {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: rgba(20, 20, 20, 0.8);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(230, 57, 70, 0.25);
+}
+
+.contact-search-input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  color: #ccc;
+  border-radius: 3px;
+}
+
+.contact-search-dropdown {
+  max-height: 150px;
+  overflow-y: auto;
+  background-color: #252525;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.contact-item {
+  padding: 8px 12px;
+  color: #ccc;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.contact-item:hover {
+  background-color: #333;
+  color: #fff;
+}
+
+.contact-category {
+  font-size: 11px;
+  color: #888;
+  margin-left: 5px;
+}
+
+.no-search-results {
+  padding: 10px;
+  color: #888;
+  font-style: italic;
+  font-size: 12px;
 }
 </style>
