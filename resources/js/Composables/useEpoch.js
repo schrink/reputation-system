@@ -69,7 +69,6 @@ export default function useEpoch() {
       const response = await axios.get('/api/epoch-info');
 
       if (response.data && response.data.epoch) {
-        console.log('Epoch data received:', response.data);
         currentEpoch.value = response.data.epoch;
         updateFromNow();
       } else {

@@ -87,6 +87,10 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
 
         Route::get('/quests', [QuestViewController::class, 'questsIndex'])
             ->name('rep.quests-all');
+            
+        Route::get('/hal8', function() {
+            return Inertia::render('Hal8Chat');
+        })->name('rep.hal8');
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');

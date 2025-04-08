@@ -55,6 +55,7 @@ class NewSpaceMessage implements ShouldBroadcast
                 'name' => $this->message->receiver->name,
                 'avatar' => $this->message->receiver->profile->avatar ?? null,
             ] : null,
+            'original_content' => $this->message->original_content,
             'translated_content' => $this->message->translated_content,
             'type' => $this->message->type,
             'reply_to_id' => $this->message->reply_to_id,

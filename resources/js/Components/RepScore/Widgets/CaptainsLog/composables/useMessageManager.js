@@ -1,4 +1,4 @@
-import { ref, computed, nextTick } from 'vue';
+import { ref, computed, nextTick, watch } from 'vue';
 import axios from 'axios';
 import { useMessageUtils } from '../../../../../Composables/RepScore/useMessageUtils';
 import useEpoch from '../../../../../Composables/useEpoch';
@@ -139,7 +139,7 @@ export function useMessageManager(
 
       // Process messages to filter out empty ones
       const validMessages = response.data.data.filter(message =>
-        message && message.translated_content && message.translated_content.trim() !== ''
+        message
       );
 
       if (append) {
@@ -173,46 +173,60 @@ export function useMessageManager(
 
       // Add messages oldest to newest (already sorted from backend)
       validMessages.forEach(message => {
-        // Skip empty messages
-        if (!message || !message.translated_content || message.translated_content.trim() === '') {
+        // Skip invalid messages
+        if (!message || !message.id) {
+          console.warn('Skipping invalid message object:', message);
           return;
         }
 
-        // For debugging
-        console.log('Message created_at:', message.created_at);
+        // Special handling for HAL8 messages to ensure both parts are represented
+        if (message.type === 'hal8') {
+          if (!message.original_content && !message.translated_content) {
+             console.warn('Skipping HAL8 message with no content:', message.id);
+             return; // Skip if both contents are missing
+          }
+        } else if (!message.translated_content || message.translated_content.trim() === '') {
+            // Skip non-HAL8 messages if translated content is empty
+            // You might want different logic depending on message type
+            // console.warn('Skipping message with empty content:', message.id, message.type);
+            // return; 
+            // For now, let's keep them to see if they appear
+        }
         
         const newMessage = {
           id: message.id,
           timestamp: dateToStardate(message.created_at),
-          location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender?.name || 'Unknown'}` :
-                   message.type === 'hal8' ? 'HAL8 COMPUTER' :
+          location: message.type === 'hal8' ? 'HAL8 INTERACTION' :
+                   message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender?.name || 'Unknown'}` :
                    message.type === 'broadcast' ? `FLEET BROADCAST - ${message.sender?.name || 'Unknown'}` :
                    'SYSTEM MESSAGE',
-          content: message.translated_content,
+          content: message.translated_content, // Keep for potential backward compatibility
+          original_content: message.original_content,
+          translated_content: message.translated_content,
           priority: getPriorityFromType ? getPriorityFromType(message.type) : 'low',
           type: message.type,
           sender: message.sender || null,
           receiver: message.receiver || null,
           reply_to: message.reply_to ? {...message.reply_to, type: message.reply_to.type || null} : null,
           reply_to_id: message.reply_to_id,
-          created_at: message.created_at // Store the original created_at for reference
+          created_at: message.created_at,
+          typedContent: '', // Reset for typing effect on load if needed
+          isSending: false, // Messages loaded from DB are not sending
+          error: null
         };
 
-        if (!append) {
-          logEntries.value.push(newMessage);
-        }
+        logEntries.value.push(newMessage);
 
-        // Start typing effect for the last HAL8 message
-        if (message.type === 'hal8' && message.id === lastHal8Message?.id && simulateTyping) {
-          simulateTyping(message.id, message.translated_content, (typedContent) => {
-            if (currentTypingMessage && currentTypingMessage.value && currentTypingMessage.value.id === message.id) {
-              const index = logEntries.value.findIndex(item => item && item.id === message.id);
-              if (index !== -1) {
-                logEntries.value[index].typedContent = typedContent;
-                if (maybeScrollToBottom) maybeScrollToBottom();
-              }
+        // Start typing effect for the last HAL8 message *response*
+        if (message.type === 'hal8' && message.id === lastHal8Message?.id && simulateTyping && newMessage.translated_content) {
+          simulateTyping(message.id, newMessage.translated_content, (typedContent) => {
+            const index = logEntries.value.findIndex(item => item && item.id === message.id);
+            if (index !== -1) {
+              logEntries.value[index].typedContent = typedContent;
+              // Always scroll to bottom after each typing update for initial messages
+              scrollToBottom();
             }
-          });
+          }, { speed: 5, initialDelay: 100 });
         }
       });
 
@@ -245,30 +259,145 @@ export function useMessageManager(
     return payload;
   };
   
+  // Create a more forceful scrolling function that ensures scrolling works
+  const forceScrollToBottom = () => {
+    // Call the provided scrollToBottom function
+    if (scrollToBottom) {
+      scrollToBottom();
+      
+      // Add a delayed second scroll for more reliability
+      setTimeout(() => {
+        scrollToBottom();
+      }, 50);
+    }
+  };
+
   // Send message to HAL8
   const sendHal8Message = async (callback = null) => {
-    if (!messageText.value.trim()) return;
+    const userQuery = messageText.value.trim();
+    if (!userQuery) return;
+
+    // --- Immediate Actions ---
+    const tempId = `temp-hal8-${Date.now()}`; // Use a more specific prefix
+    console.log(`[sendHal8Message] Creating temp message with ID: ${tempId}`);
+    messageText.value = '';
+    const tempUserMessage = {
+      id: tempId,
+      timestamp: dateToStardate(new Date().toISOString()),
+      location: 'USER QUERY', // Display location consistent with user query
+      content: userQuery, // Keep original query accessible
+      original_content: userQuery,
+      translated_content: null, // Initially no HAL8 response
+      priority: 'low',
+      type: 'hal8',
+      sender: user.value,
+      receiver: user.value,
+      isSending: true,
+      error: null,
+      typedContent: ''
+    };
+    logEntries.value.push(tempUserMessage);
+    if (replyTo.value) cancelReply();
     
+    // Force scroll with delay to ensure DOM is updated
+    setTimeout(() => {
+      console.log('[sendHal8Message] Delayed scrolling to bottom after adding temp message');
+      forceScrollToBottom();
+    }, 100);
+    // --- End Immediate Actions ---
+
+    const payload = {
+      content: userQuery,
+      type: 'hal8',
+      reply_to_id: replyTo.value ? replyTo.value.id : null
+    };
+    // No need to set payload.reply_to_id again if already done above
+    // if (replyTo.value) payload.reply_to_id = replyTo.value.id;
+
     try {
-      const response = await axios.post('/api/space-messages', {
-        content: messageText.value,
-        type: 'hal8'
-      });
+      console.log(`[sendHal8Message] Sending API request for temp ID: ${tempId}`);
+      const response = await axios.post('/api/space-messages', payload);
+      const confirmedMessage = response.data;
+      console.log(`[sendHal8Message] Received API response for temp ID: ${tempId}, Confirmed ID: ${confirmedMessage.id}`);
       
-      // Create a local log entry for the sent message
-      addNewMessage({
-        ...response.data,
-        is_self: true,
-        timestamp: dateToStardate(response.data.created_at),
-        location: 'HAL8 COMPUTER'
-      });
-      
-      messageText.value = '';
+      // Force scroll to bottom immediately after response is received
+      scrollToBottom();
+
+      // --- Update the message entry --- Find the temporary message
+      console.log('[sendHal8Message] Searching for temp message with ID:', tempId);
+      const tempIndex = logEntries.value.findIndex(m => m.id === tempId);
+      console.log(`[sendHal8Message] Found temp message at index: ${tempIndex}`);
+
+      if (tempIndex !== -1) {
+        // Get a reference to the existing temporary message object
+        const entryToUpdate = logEntries.value[tempIndex];
+        
+        console.log(`[sendHal8Message] Updating entry at index ${tempIndex} (ID: ${entryToUpdate.id}) with confirmed data (ID: ${confirmedMessage.id})`);
+
+        // Update the *properties* of the existing object
+        entryToUpdate.isSending = false;
+        entryToUpdate.error = null;
+        entryToUpdate.timestamp = dateToStardate(confirmedMessage.created_at); // Update timestamp to actual creation time
+        entryToUpdate.translated_content = confirmedMessage.translated_content;
+        entryToUpdate.reply_to = confirmedMessage.reply_to ? {...confirmedMessage.reply_to, type: confirmedMessage.reply_to.type || null} : null;
+        entryToUpdate.reply_to_id = confirmedMessage.reply_to_id;
+        entryToUpdate.created_at = confirmedMessage.created_at; // Store actual creation time
+        // IMPORTANT: We are NOT changing entryToUpdate.id - it remains tempId
+        // We also keep the original_content which was set initially.
+        entryToUpdate.typedContent = ''; // Reset for typing effect
+
+        console.log(`[sendHal8Message] Entry after update:`, entryToUpdate);
+        
+        // Trigger faster typing effect only if there's translated content
+        if (simulateTyping && entryToUpdate.translated_content) {
+          console.log(`[sendHal8Message] Starting typing effect for ID: ${entryToUpdate.id}`); // Should still be tempId
+          simulateTyping(entryToUpdate.id, entryToUpdate.translated_content, (typedContent) => {
+            // Find the entry *again* by its persistent tempId
+            const currentEntryIndex = logEntries.value.findIndex(item => item && item.id === tempId);
+            if (currentEntryIndex !== -1) {
+              logEntries.value[currentEntryIndex].typedContent = typedContent;
+              // Always scroll to bottom after each typing update for HAL8 messages
+              forceScrollToBottom();
+            }
+          }, { 
+            speed: 5, 
+            initialDelay: 100,
+            // Add onComplete callback to ensure scrolling after typing finishes
+            onComplete: () => {
+              console.log('[sendHal8Message] Typing effect completed, forcing scroll to bottom');
+              setTimeout(() => forceScrollToBottom(), 50);
+            }
+          });
+        }
+      } else {
+        // This block should ideally not be reached if temp ID logic is correct
+        console.error(`[sendHal8Message] CRITICAL: Temporary HAL8 message not found for update! Temp ID: ${tempId}. Confirmed Message:`, confirmedMessage);
+        // Fallback: Add the confirmed message as a new entry to avoid losing it
+         logEntries.value.push({
+             id: confirmedMessage.id, // Use confirmed ID for fallback entry
+             ...confirmedMessage, 
+             timestamp: dateToStardate(confirmedMessage.created_at),
+             location: 'HAL8 INTERACTION (Fallback)',
+             typedContent: '', 
+             isSending: false, 
+             error: null
+         });
+         if (scrollToBottom) scrollToBottom();
+      }
+      // --- End Update ---
       
       if (callback) callback();
+
     } catch (error) {
-      console.error('Error sending message to HAL8:', error);
-    }
+      console.error(`[sendHal8Message] Error sending HAL8 message for temp ID ${tempId}:`, error);
+      const tempIndex = logEntries.value.findIndex(m => m.id === tempId);
+      if (tempIndex !== -1) {
+        logEntries.value[tempIndex].isSending = false;
+        logEntries.value[tempIndex].error = 'Failed';
+        console.log(`[sendHal8Message] Marked message at index ${tempIndex} as failed.`);
+      }
+    } 
+    // Removed finally block as we're not using global isLoading
   };
   
   // Send a direct message to a selected user
@@ -292,6 +421,9 @@ export function useMessageManager(
       if (replyTo.value) {
         replyTo.value = null;
       }
+      
+      // Always force scroll to bottom after sending
+      scrollToBottom();
       
       if (callback) callback();
     } catch (error) {
@@ -321,6 +453,9 @@ export function useMessageManager(
         replyTo.value = null;
       }
       
+      // Always force scroll to bottom after sending
+      scrollToBottom();
+      
       if (callback) callback();
     } catch (error) {
       console.error('Error sending broadcast message:', error);
@@ -344,7 +479,12 @@ export function useMessageManager(
     
     // For debugging
     console.log('New message received:', message);
-    console.log('Message created_at:', message.created_at);
+    
+    // Skip HAL8 messages sent by the current user - these are already handled by sendHal8Message
+    if (message.type === 'hal8' && message.sender?.id === user.value?.id) {
+      console.log('Skipping HAL8 message from WebSocket as it was already handled locally:', message.id);
+      return;
+    }
     
     // Add the message to logEntries if not already present
     if (!logEntries.value.some(entry => entry.id === message.id)) {
@@ -360,6 +500,7 @@ export function useMessageManager(
         id: message.id,
         timestamp: dateToStardate(message.created_at),
         location: messageLocation,
+        original_content: message.original_content,
         content: message.translated_content,
         priority: getPriorityFromType(message.type),
         type: message.type,
@@ -371,7 +512,7 @@ export function useMessageManager(
       
       // Apply typing effect for HAL8 messages
       if (message.type === 'hal8') {
-        newMessage.typedContent = '';
+        
         if (simulateTyping && currentTypingMessage) {
           simulateTyping(message.id, message.translated_content, (text) => {
             if (!logEntries.value) return;
@@ -379,14 +520,16 @@ export function useMessageManager(
             const index = logEntries.value.findIndex(item => item && item.id === message.id);
             if (index !== -1) {
               logEntries.value[index].typedContent = text;
-              if (maybeScrollToBottom) maybeScrollToBottom();
+              // Always scroll to bottom for HAL8 messages
+              scrollToBottom();
             }
-          });
+          }, { speed: 5, initialDelay: 100 });
         }
       }
       
       logEntries.value.push(newMessage);
-      if (maybeScrollToBottom) maybeScrollToBottom();
+      // Always force scroll to bottom for new messages
+      scrollToBottom();
     }
   };
 
@@ -415,6 +558,34 @@ export function useMessageManager(
       loadMessages(currentPage.value, true);
     }
   };
+
+  // Watch for new messages (WebSockets) to apply typing effect (keep existing logic)
+  watch(logEntries, (newEntries, oldEntries) => {
+    // Find newly added *incoming* HAL8 messages (not the one we just added manually)
+    const incomingHal8Messages = newEntries.filter(entry =>
+      entry &&
+      entry.type === 'hal8' &&
+      entry.sender?.id !== user.value?.id && // Make sure it's not the user's own message representation
+      entry.id !== currentTypingMessage.value?.id && // Not currently being typed
+      (!oldEntries || !oldEntries.some(oldEntry => oldEntry && oldEntry.id === entry.id)) // Is actually new
+    );
+
+    incomingHal8Messages.forEach(entry => {
+      if (!entry || !entry.content) return;
+      
+      // Apply default speed typing effect for incoming messages
+      if (simulateTyping) {
+         simulateTyping(entry.id, entry.content, (text) => {
+           const index = logEntries.value.findIndex(item => item && item.id === entry.id);
+           if (index !== -1) {
+             logEntries.value[index].typedContent = text;
+             // Always scroll to bottom for HAL8 messages
+             scrollToBottom();
+           }
+         }, { speed: 5, initialDelay: 100 }); // Faster typing with less delay
+      }
+    });
+  }, { deep: true });
 
   return {
     logEntries,

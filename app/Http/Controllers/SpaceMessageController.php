@@ -19,7 +19,14 @@ class SpaceMessageController extends Controller
                 $q->where('type', 'broadcast')
                   ->orWhere('type', 'system')
                   ->orWhere('type', 'achievement')
-                  ->orWhere('type', 'hal8')
+                  ->orWhere(function($q) use ($request) {
+                      // HAL8 messages should only be visible to the user who sent them
+                      $q->where('type', 'hal8')
+                        ->where(function($q) use ($request) {
+                            $q->where('sender_id', $request->user()->id)
+                              ->orWhere('receiver_id', $request->user()->id);
+                        });
+                  })
                   ->orWhere(function($q) use ($request) {
                       $q->where('type', 'direct')
                         ->where(function($q) use ($request) {
@@ -79,12 +86,16 @@ class SpaceMessageController extends Controller
                 // Try to load project documentation
                 $documentation = $this->loadDocumentation();
 
+                \Log::info('Documentation loaded: ' . $documentation);
+
                 $systemPrompt = "You are HAL8, an advanced onboard computer assistant (inspired by HAL 9000) on a spaceship. "
                     . "You provide information about Apex Fusion, a blockchain platform. "
-                    . "Respond in a calm, slightly formal tone characteristic of a highly intelligent computer system. "
+                    . "Respond in a calm, slightly formal tone characteristic of a highly intelligent computer system. Make your responses short and concise. "
                     . "Always start your responses with 'HAL8:' and occasionally reference your computational capabilities or sensor readings. "
                     . "You have knowledge about Apex Fusion's blockchain technology, smart contracts, DeFi capabilities, and ecosystem. "
                     . "If asked about something outside your knowledge base, politely indicate that the information is not in your databanks and offer to assist with something else."
+                    . "If asked imaginative questions, make up answers that are fun and interesting and according to the Apex Fusion universe. "
+                    . "If asked in different language, always answer in English. "
                     . "Format your responses using markdown for better readability. Use **bold** for emphasis, lists when appropriate, and code blocks for any code or technical information.";
 
                 // Add documentation context if available
@@ -126,9 +137,15 @@ class SpaceMessageController extends Controller
             'content_length' => strlen($translatedContent),
         ]);
 
+        // For HAL8 messages, set receiver_id to the sender_id to make them private
+        $receiverId = $request->receiver_id;
+        if ($request->type === 'hal8') {
+            $receiverId = $request->user()->id; // Set to the user's own ID to make private
+        }
+
         $message = SpaceMessage::create([
             'sender_id' => $request->user()->id,
-            'receiver_id' => $request->receiver_id,
+            'receiver_id' => $receiverId,
             'original_content' => $request->input('content'),
             'translated_content' => $translatedContent,
             'type' => $request->type,
@@ -234,7 +251,7 @@ class SpaceMessageController extends Controller
 
     // Helper method to load documentation from files
     private function loadDocumentation() {
-        $docsDirectory = storage_path('app/apex_docs');
+        $docsDirectory = resource_path('docs');
         $documentation = '';
 
         // Create the docs directory if it doesn't exist
@@ -244,29 +261,44 @@ class SpaceMessageController extends Controller
             return '';
         }
 
-        // Get all .txt, .md, and .html files in the directory
-        $files = glob($docsDirectory . '/*.{txt,md,html}', GLOB_BRACE);
-
-        if (empty($files)) {
-            return '';
-        }
-
         // Combine all documentation files (up to a reasonable limit)
         $maxBytes = 12000; // Approx. number of bytes we want to include
         $byteCount = 0;
 
-        foreach ($files as $file) {
-            $content = file_get_contents($file);
+        // Get all files recursively including subdirectories
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($docsDirectory, \RecursiveDirectoryIterator::SKIP_DOTS)
+        );
+        
+        $filesFound = false;
+        
+        foreach ($iterator as $file) {
+            // Skip directories and non-matching file types
+            if ($file->isDir() || !preg_match('/\.(txt|md|html)$/', $file->getFilename())) {
+                continue;
+            }
+
+            $filesFound = true;
+            $content = file_get_contents($file->getPathname());
             $byteCount += strlen($content);
+
+            // Get relative path from docs directory
+            $relativePath = str_replace($docsDirectory . '/', '', $file->getPathname());
 
             if ($byteCount > $maxBytes) {
                 // Truncate content to stay within limits
                 $content = substr($content, 0, strlen($content) - ($byteCount - $maxBytes));
-                $documentation .= "From " . basename($file) . ":\n" . $content . "\n\n";
+                $documentation .= "From " . $relativePath . ":\n" . $content . "\n\n";
                 break;
             }
 
-            $documentation .= "From " . basename($file) . ":\n" . $content . "\n\n";
+            $documentation .= "From " . $relativePath . ":\n" . $content . "\n\n";
+        }
+        
+        if (!$filesFound) {
+            \Log::info('No documentation files found in ' . $docsDirectory . ' or its subdirectories');
+        } else {
+            \Log::info('Documentation files loaded successfully');
         }
 
         return $documentation;
@@ -279,7 +311,7 @@ class SpaceMessageController extends Controller
     {
         $message = SpaceMessage::create([
             'sender_id' => $request->user()->id,
-            'receiver_id' => null,
+            'receiver_id' => $request->user()->id, // Set to user's own ID to make it private
             'original_content' => 'Test HAL8 message',
             'translated_content' => 'HAL8: Greetings! My systems are **operational** and I am ready to assist you. What information about Apex Fusion would you like to know?\n\n* Smart contracts\n* DeFi capabilities\n* Blockchain technology\n* Ecosystem',
             'type' => 'hal8'
