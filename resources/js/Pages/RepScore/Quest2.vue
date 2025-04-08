@@ -583,26 +583,82 @@
                         </Transition>
 
                         <!-- Pagination -->
-                        <div v-if="props.quests.links && props.quests.links.length > 3" class="flex justify-center items-center mt-8 space-x-2">
+                        <div v-if="props.quests.meta && props.quests.meta.last_page > 1" class="flex justify-center items-center mt-8 space-x-2">
                             <Link
-                                v-for="(link, index) in props.quests.links"
-                                :key="index"
-                                :href="link.url || '#'"
-                                :disabled="!link.url"
+                                v-if="props.quests.links.prev"
+                                :href="props.quests.links.prev"
                                 preserve-scroll
                                 preserve-state
                                 replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out"
-                                :class="{
-                                    // Active page: Orange text, dark circle background
-                                    'bg-[#313131] text-rep_orange font-semibold rounded-full w-8 h-8 flex items-center justify-center': link.active,
-                                    // Inactive page numbers & Prev/Next: White text, hover gray bg
-                                    'text-white hover:bg-[#2a2a2a]': !link.active && link.url,
-                                    // Disabled links (ellipsis, prev/next on ends): Gray text
-                                    'text-gray-500 cursor-not-allowed': !link.url
-                                }"
-                                v-html="link.label"
-                            />
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
+                            >
+                                Previous
+                            </Link>
+
+                            <Link
+                                v-if="props.quests.meta.current_page > 2"
+                                :href="props.quests.links.first"
+                                preserve-scroll
+                                preserve-state
+                                replace
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
+                            >
+                                1
+                            </Link>
+
+                            <span v-if="props.quests.meta.current_page > 3" class="text-gray-500">...</span>
+
+                            <Link
+                                v-if="props.quests.meta.current_page > 1"
+                                :href="props.quests.links.prev"
+                                preserve-scroll
+                                preserve-state
+                                replace
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
+                            >
+                                {{ props.quests.meta.current_page - 1 }}
+                            </Link>
+
+                            <span
+                                class="bg-[#313131] text-rep_orange font-semibold rounded-full w-8 h-8 flex items-center justify-center"
+                            >
+                                {{ props.quests.meta.current_page }}
+                            </span>
+
+                            <Link
+                                v-if="props.quests.meta.current_page < props.quests.meta.last_page"
+                                :href="props.quests.links.next"
+                                preserve-scroll
+                                preserve-state
+                                replace
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
+                            >
+                                {{ props.quests.meta.current_page + 1 }}
+                            </Link>
+
+                            <span v-if="props.quests.meta.current_page < props.quests.meta.last_page - 2" class="text-gray-500">...</span>
+
+                            <Link
+                                v-if="props.quests.meta.current_page < props.quests.meta.last_page - 1"
+                                :href="props.quests.links.last"
+                                preserve-scroll
+                                preserve-state
+                                replace
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
+                            >
+                                {{ props.quests.meta.last_page }}
+                            </Link>
+
+                            <Link
+                                v-if="props.quests.links.next"
+                                :href="props.quests.links.next"
+                                preserve-scroll
+                                preserve-state
+                                replace
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
+                            >
+                                Next
+                            </Link>
                         </div>
                     </div>
                 </template>

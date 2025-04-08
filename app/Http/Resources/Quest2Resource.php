@@ -129,4 +129,25 @@ class Quest2Resource extends JsonResource
 
         return $hasAnyStepCompletion ? 'in_progress' : 'new';
     }
+
+    public static function collection($resource)
+    {
+        return parent::collection($resource)->additional([
+            'links' => [
+                'first' => $resource->url(1),
+                'last' => $resource->url($resource->lastPage()),
+                'prev' => $resource->previousPageUrl(),
+                'next' => $resource->nextPageUrl(),
+            ],
+            'meta' => [
+                'current_page' => $resource->currentPage(),
+                'from' => $resource->firstItem(),
+                'last_page' => $resource->lastPage(),
+                'path' => $resource->path(),
+                'per_page' => $resource->perPage(),
+                'to' => $resource->lastItem(),
+                'total' => $resource->total(),
+            ],
+        ]);
+    }
 }
