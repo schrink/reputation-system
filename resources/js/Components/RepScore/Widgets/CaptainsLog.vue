@@ -2,193 +2,162 @@
 import { ref, onMounted, onUnmounted, watch, computed, nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import MarkdownIt from 'markdown-it';
 import { marked } from 'marked';
+
 // Import Lucide icons
 import { Shield, Zap, Gauge, Battery, Stars, Ship, Cpu, Mail, Reply, X, BookUser } from 'lucide-vue-next';
 
-const md = new MarkdownIt({
-  html: false,
-  linkify: true,
-  typographer: true,
-  breaks: true
-});
+// Import global composables
+import { useTypingEffect } from '../../../Composables/RepScore/useTypingEffect';
+import { useChatScroll } from '../../../Composables/RepScore/useChatScroll';
+import { useSound } from '../../../Composables/RepScore/useSound';
+import { useSystemSimulation } from '../../../Composables/RepScore/useSystemSimulation';
+import { useWebSocketListeners } from '../../../Composables/RepScore/useWebSocketListeners';
+import { useMessageUtils } from '../../../Composables/RepScore/useMessageUtils';
 
-// Typing effect for HAL8 messages
-const typingSpeed = 50; // ms per character - slower for more terminal-like effect
-const typingMessages = ref(new Map()); // Store messages being typed
+// Import local composables
+import { useDataStream } from './CaptainsLog/composables/useDataStream';
+import { useMessageManager } from './CaptainsLog/composables/useMessageManager';
+import { useContactSearch } from './CaptainsLog/composables/useContactSearch';
+import { useInputPlaceholder } from './CaptainsLog/composables/useInputPlaceholder';
 
-// Function to simulate typing effect
-const simulateTyping = (messageId, fullText, callback) => {
-  typingMessages.value.set(messageId, { fullText, displayedContent: '', index: 0 });
+// Import view components
+import FleetView from './CaptainsLog/FleetView.vue';
+import Hal8View from './CaptainsLog/Hal8View.vue';
+import PrivateView from './CaptainsLog/PrivateView.vue';
 
-  const typingInterval = setInterval(() => {
-    const typingInfo = typingMessages.value.get(messageId);
-    if (typingInfo.index < typingInfo.fullText.length) {
-      typingInfo.displayedContent = typingInfo.fullText.substring(0, typingInfo.index + 1);
-      typingInfo.index++;
-      callback(typingInfo.displayedContent);
-    } else {
-      clearInterval(typingInterval);
-
-      // Brief pause at the end to indicate completion
-      setTimeout(() => {
-        typingMessages.value.delete(messageId);
-      }, 500);
-    }
-  }, 50); // Slowed down for a more terminal-like effect
-};
-
-// Add sound for new messages
-const messageSound = new Audio();
-messageSound.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; // Empty audio to initialize
-let messageSoundLoaded = false;
-
-// Create a message sent sound (higher pitch)
-const createMessageSentSound = () => {
-  try {
-    const context = new (window.AudioContext || window.webkitAudioContext)();
-    const gainNode = context.createGain();
-    gainNode.gain.value = 0.2; // Low volume
-
-    const oscillator = context.createOscillator();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(1800, context.currentTime);
-    oscillator.connect(gainNode);
-
-    gainNode.connect(context.destination);
-
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.1);
-
-    // Add a higher beep for sent messages
-    setTimeout(() => {
-      const osc2 = context.createOscillator();
-      const gain2 = context.createGain();
-      gain2.gain.value = 0.15;
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(2200, context.currentTime);
-      osc2.connect(gain2);
-      gain2.connect(context.destination);
-      osc2.start();
-      osc2.stop(context.currentTime + 0.05);
-    }, 120);
-  } catch (e) {
-    console.error('Error playing sent sound:', e);
-  }
-};
-
-// Create a message received sound (lower pitch)
-const createMessageReceivedSound = () => {
-  try {
-    const context = new (window.AudioContext || window.webkitAudioContext)();
-    const gainNode = context.createGain();
-    gainNode.gain.value = 0.2; // Low volume
-
-    const oscillator = context.createOscillator();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(980, context.currentTime);
-    oscillator.connect(gainNode);
-
-    gainNode.connect(context.destination);
-
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.1);
-
-    // Add a second lower tone
-    setTimeout(() => {
-      const osc2 = context.createOscillator();
-      const gain2 = context.createGain();
-      gain2.gain.value = 0.15;
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(1200, context.currentTime);
-      osc2.connect(gain2);
-      gain2.connect(context.destination);
-      osc2.start();
-      osc2.stop(context.currentTime + 0.05);
-    }, 120);
-  } catch (e) {
-    console.error('Error playing received sound:', e);
-  }
-};
-
-// Load message sound
-const loadMessageSound = () => {
-  if (messageSoundLoaded) return;
-
-  fetch('/audio/message-click.mp3')
-    .then(response => {
-      if (response.ok) return response.blob();
-      throw new Error('Sound file not found');
-    })
-    .then(blob => {
-      messageSound.src = URL.createObjectURL(blob);
-      messageSoundLoaded = true;
-    })
-    .catch(err => {
-      console.log('Using synthesized sound instead');
-      messageSoundLoaded = true; // Mark as loaded even if it failed
-    });
-};
-
-const playMessageSound = () => {
-  if (messageSoundLoaded && messageSound.src) {
-    messageSound.currentTime = 0;
-    messageSound.play().catch(e => {
-      // Fallback to synthesized sound if audio playback fails
-      createMessageSentSound();
-    });
-  } else {
-    createMessageSentSound();
-  }
-};
-
+// Initialize page and user
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 
-// Power state
+// UI state
+const logContainer = ref(null);
 const isPowered = ref(true);
-
-// Recording state
 const isRecording = ref(false);
+const messageFilter = ref('broadcast'); // Default to FLEET
+const contactSearchTerm = ref('');
 
 // Selected user for direct messaging (exposed to parent)
 const selectedUser = ref(null);
 defineExpose({ selectedUser });
 
-// Stardate
-const calculateStardate = () => {
-  const now = new Date();
-  const epochHours = Math.floor(now.getTime() / (1000 * 60 * 60));
-  const epochNumber = Math.floor(epochHours / (24 * 5));
-  const hoursInEpoch = epochHours % (24 * 5);
-  return `8.${epochNumber}.${Math.floor(hoursInEpoch)}`;
-};
+// Contacts state
+const chatContacts = ref([]);
 
+// Initialize essential composables
+const { 
+  scrollToBottom, 
+  maybeScrollToBottom,
+  preserveScrollOnPrepend,
+  isUserNearBottom, 
+  showScrollToBottom 
+} = useChatScroll(logContainer);
+
+const { 
+  typingMessages, 
+  simulateTyping, 
+  isTyping,
+  completeTyping,
+  cancelAllTyping,
+  currentTypingMessage
+} = useTypingEffect();
+
+const {
+  soundEnabled,
+  createMessageSentSound,
+  createMessageReceivedSound,
+  loadMessageSound,
+  playButtonSound,
+  playAlertSound
+} = useSound();
+
+const {
+  shields,
+  power,
+  warp,
+  energy,
+  alertStatus,
+  signalQuality,
+  activeSignalBars,
+  initializeSimulation,
+  cleanupSimulation,
+  simulateSystemUpdates
+} = useSystemSimulation();
+
+const {
+  calculateStardate,
+  getPriorityFromType,
+  isMessageGarbled,
+  formatMessageLocation,
+  clamp
+} = useMessageUtils();
+
+// Initialize UI composables
+const {
+  dataStreamLines,
+  animateDataStream,
+  cleanupAnimation
+} = useDataStream();
+
+// Initialize message manager
+const {
+  logEntries,
+  newLogEntry,
+  replyTo,
+  currentPage,
+  lastPage,
+  isLoadingMore,
+  filteredLogEntries,
+  loadMessages,
+  sendMessage: sendMessageFunc,
+  addNewMessage,
+  toggleReply,
+  cancelReply,
+  handleScroll
+} = useMessageManager(
+  messageFilter,
+  user,
+  selectedUser,
+  calculateStardate,
+  getPriorityFromType,
+  formatMessageLocation,
+  isMessageGarbled,
+  scrollToBottom,
+  maybeScrollToBottom,
+  preserveScrollOnPrepend,
+  simulateTyping,
+  currentTypingMessage
+);
+
+// Initialize input placeholders
+const {
+  inputPlaceholder,
+  isSendDisabled
+} = useInputPlaceholder(messageFilter, selectedUser);
+
+// Initialize contact search
+const {
+  showContactDropdown,
+  filteredContacts,
+  onSearchBlur,
+  clearSearchTerm
+} = useContactSearch(chatContacts, selectedUser);
+
+// Stardate
 const stardate = ref(calculateStardate());
 let stardateInterval;
 
-// Alert status
-const alertStatus = ref('GREEN');
-const alertOptions = ['GREEN', 'YELLOW', 'RED'];
-
 // Ship status
-const shields = ref(85);
-const power = ref(62);
-const warp = ref(73);
-const energy = ref(41);
-
-// Number of animated bars to show per system
-const numShieldBars = ref(10);
-const numPowerBars = ref(10);
-const numWarpBars = ref(10);
-const numEnergyBars = ref(10);
+const NUM_SHIELD_BARS = 10;
+const NUM_POWER_BARS = 10;
+const NUM_WARP_BARS = 10;
+const NUM_ENERGY_BARS = 10;
 
 // Create arrays for the animated bars
-const shieldBars = computed(() => Array.from({ length: numShieldBars.value }, (_, i) => i));
-const powerBars = computed(() => Array.from({ length: numPowerBars.value }, (_, i) => i));
-const warpBars = computed(() => Array.from({ length: numWarpBars.value }, (_, i) => i));
-const energyBars = computed(() => Array.from({ length: numEnergyBars.value }, (_, i) => i));
+const shieldBars = computed(() => Array.from({ length: NUM_SHIELD_BARS }, (_, i) => i));
+const powerBars = computed(() => Array.from({ length: NUM_POWER_BARS }, (_, i) => i));
+const warpBars = computed(() => Array.from({ length: NUM_WARP_BARS }, (_, i) => i));
+const energyBars = computed(() => Array.from({ length: NUM_ENERGY_BARS }, (_, i) => i));
 
 // Calculate active bars based on current system values
 const activeShieldBars = computed(() => Math.floor(shields.value / 10));
@@ -196,631 +165,9 @@ const activePowerBars = computed(() => Math.floor(power.value / 10));
 const activeWarpBars = computed(() => Math.floor(warp.value / 10));
 const activeEnergyBars = computed(() => Math.floor(energy.value / 10));
 
-// For signal quality animation
-const signalQuality = ref('green');
-const activeSignalBars = ref(5);
-
-// Captain's Log (Messages)
-const logContainer = ref(null);
-const logEntries = ref([]);
-const newLogEntry = ref('');
-const replyTo = ref(null); // For storing the message being replied to
-
-// Pagination
-const currentPage = ref(1);
-const lastPage = ref(1);
-const isLoadingMore = ref(false);
-
-// Contacts state
-const chatContacts = ref([]);
-
-// Keep track of animation frames
-let animationFrameId = null;
-
-// Data stream lines
-const dataStreamLines = ref([
-  { width: '80%', opacity: 0.7 },
-  { width: '60%', opacity: 0.5 },
-  { width: '40%', opacity: 0.3 }
-]);
-
-// Add message type filter
-const messageFilter = ref('broadcast'); // Default to FLEET
-
-// Filtered log entries
-const filteredLogEntries = computed(() => {
-  const currentUserId = user.value?.id;
-  const selectedUserId = selectedUser.value?.id;
-
-  if (messageFilter.value === 'direct' && selectedUserId && currentUserId) {
-    // Show only direct messages between the current user and the selected user
-    return logEntries.value.filter(entry =>
-      entry.type === 'direct' &&
-      (
-        (entry.sender?.id === currentUserId && entry.receiver?.id === selectedUserId) ||
-        (entry.sender?.id === selectedUserId && entry.receiver?.id === currentUserId)
-      )
-    );
-  } else if (messageFilter.value !== 'all') {
-    // Filter by selected type (broadcast, hal8)
-    return logEntries.value.filter(entry => entry.type === messageFilter.value);
-  } else {
-    // Fallback for 'all' (though we removed the tab, keep for potential future use or safety)
-    return logEntries.value;
-  }
-});
-
-// Computed property to disable send button
-const isSendDisabled = computed(() => {
-  return messageFilter.value === 'direct' && !selectedUser.value;
-});
-
-// Computed property for placeholder text
-const inputPlaceholder = computed(() => {
-  if (messageFilter.value === 'hal8') {
-    return 'Ask HAL8 ...';
-  }
-  if (messageFilter.value === 'direct') {
-    return selectedUser.value
-      ? `Direct message to ${selectedUser.value.category || 'Unknown Craft'} ${selectedUser.value.name}...`
-      : 'Select a contact from radar or search below...'; // Updated placeholder
-  }
-  return 'Enter fleet broadcast message...';
-});
-
-// Watch for changes in selectedUser
-watch(selectedUser, (newUser, oldUser) => {
-  // If a new user is selected (likely from Radar) and we are NOT currently in direct mode, switch to direct mode.
-  if (newUser && messageFilter.value !== 'direct') {
-    messageFilter.value = 'direct';
-    contactSearchTerm.value = ''; // Clear any search term
-  }
-  // No automatic switching away from direct when newUser is null (deselected from radar)
-});
-
-// Helper function to check for potentially garbled messages
-const isMessageGarbled = (text) => {
-  const cleanedText = text.trim();
-  // Don't flag very short messages as garbled
-  if (cleanedText.length < 5) return false;
-
-  const totalChars = cleanedText.length;
-  let nonAlphaNumericCount = 0;
-  let hasVowel = false;
-
-  for (let i = 0; i < totalChars; i++) {
-    const char = cleanedText[i].toLowerCase();
-    // Check for non-alphanumeric (excluding space)
-    if (!((char >= 'a' && char <= 'z') || (char >= '0' && char <= '9') || char === ' ')) {
-      nonAlphaNumericCount++;
-    }
-    // Check for vowel
-    if ('aeiou'.includes(char)) {
-      hasVowel = true;
-    }
-  }
-
-  // Calculate ratio of non-alphanumeric characters
-  const nonAlphaNumericRatio = totalChars > 0 ? nonAlphaNumericCount / totalChars : 0;
-
-  // Conditions for garbled: High non-alphanumeric ratio (e.g., > 40%) OR no vowels
-  const garbled = nonAlphaNumericRatio > 0.4 || !hasVowel;
-
-  if (garbled) {
-    console.log(`[Garbled Check] Ratio: ${nonAlphaNumericRatio.toFixed(2)}, Has Vowel: ${hasVowel} -> Garbled`);
-  }
-
-  return garbled;
-};
-
-// Load messages
-const loadMessages = async (page = 1, append = false) => {
-  try {
-    isLoadingMore.value = true;
-    const response = await axios.get('/api/space-messages', {
-      params: { page }
-    });
-
-    // Process messages to filter out empty ones
-    const validMessages = response.data.data.filter(message =>
-      message.translated_content && message.translated_content.trim() !== ''
-    );
-
-    if (append) {
-      // Prepend older messages to the beginning
-      logEntries.value = [...validMessages, ...logEntries.value];
-    } else {
-      // Sort messages in ascending order by ID to ensure newest are at bottom
-      logEntries.value = validMessages.sort((a, b) => a.id - b.id);
-    }
-
-    currentPage.value = response.data.current_page;
-    lastPage.value = response.data.last_page;
-
-    // Find the last HAL8 message for typing effect
-    let lastHal8Message = null;
-    if (page === 1) {
-      for (let i = validMessages.length - 1; i >= 0; i--) {
-        if (validMessages[i].type === 'hal8') {
-          lastHal8Message = validMessages[i];
-          break;
-        }
-      }
-    }
-
-    // Reset entries array to ensure proper order
-    if (!append) {
-      logEntries.value = [];
-    }
-
-    // Add messages oldest to newest (already sorted from backend)
-    validMessages.forEach(message => {
-      // Skip empty messages
-      if (!message.translated_content || message.translated_content.trim() === '') {
-        return;
-      }
-
-      const newMessage = {
-        id: message.id,
-        timestamp: `STARDATE ${calculateStardate()}`,
-        location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` :
-                 message.type === 'hal8' ? 'HAL8 COMPUTER' :
-                 message.type === 'broadcast' ? `FLEET BROADCAST - ${message.sender?.name || 'Unknown'}` :
-                 'SYSTEM MESSAGE',
-        content: message.translated_content,
-        priority: getPriorityFromType(message.type),
-        type: message.type,
-        sender: message.sender,
-        receiver: message.receiver,
-        reply_to: message.reply_to ? {...message.reply_to, type: message.reply_to.type || null} : null,
-        reply_to_id: message.reply_to_id
-      };
-
-      // Apply typing effect only to the latest HAL8 message
-      // if (message.type === 'hal8' && message.id === lastHal8Message?.id) {
-      //   newMessage.content = ''; // Start with empty content for typing effect
-      // }
-
-      if (!append) {
-        logEntries.value.push(newMessage);
-      }
-
-      // Start typing effect for the last HAL8 message
-      if (message.type === 'hal8' && message.id === lastHal8Message?.id) {
-        simulateTyping(message.id, message.translated_content, (typedContent) => {
-          if (typingMessages.value.has(message.id)) {
-            typingMessages.value.get(message.id).displayedContent = typedContent;
-            scrollToBottom();
-          }
-        });
-      }
-    });
-
-    // Always scroll to bottom on initial load
-    if (page === 1) {
-      scrollToBottom();
-    }
-  } catch (error) {
-    console.error('Error loading messages:', error);
-  } finally {
-    isLoadingMore.value = false;
-  }
-};
-
-const getPriorityFromType = (type) => {
-  switch (type) {
-    case 'system':
-      return 'high';
-    case 'achievement':
-      return 'medium';
-    case 'direct':
-      return 'high';
-    case 'hal8':
-      return 'high';
-    default:
-      return 'low';
-  }
-};
-
-// Send a message
-const sendMessage = async () => {
-  if (!newLogEntry.value.trim()) return;
-
-  const originalContent = newLogEntry.value; // Store original content before clearing
-  let type = 'broadcast'; // Default to broadcast
-
-  if (messageFilter.value === 'hal8') {
-    type = 'hal8';
-  } else if (messageFilter.value === 'direct') {
-    if (!selectedUser.value) {
-      console.warn('Cannot send direct message: No user selected.');
-      return;
-    }
-    type = 'direct';
-  } else {
-    // Explicitly handle broadcast type and perform garbled check
-    type = 'broadcast';
-    if (isMessageGarbled(originalContent)) {
-      // Message is garbled, show local system message instead of sending
-      const garbledMessage = {
-        id: `local-${Date.now()}`, // Unique local ID
-        timestamp: `STARDATE ${calculateStardate()}`,
-        location: 'SYSTEM CONTROL',
-        content: `Transmission Error: Your outgoing fleet broadcast appears garbled or lacks clarity. Please refine and resend. (Original: "${originalContent.substring(0, 50)}${originalContent.length > 50 ? '...' : ''}")`,
-        priority: 'high',
-        type: 'system',
-        sender: { id: user.value?.id || 0, name: 'System' },
-        receiver: null,
-        isLocal: true // Flag for local-only messages
-      };
-      logEntries.value.push(garbledMessage);
-      newLogEntry.value = ''; // Clear input
-      replyTo.value = null;
-      scrollToBottom();
-      // Optionally play an error sound
-      // playErrorSound();
-      return; // Stop execution
-    }
-  }
-
-  // --- Proceed with sending if not garbled or not broadcast ---
-
-  playMessageSound();
-
-  const payload = {
-    content: originalContent, // Use original content
-    type: type,
-    reply_to_id: replyTo.value ? replyTo.value.id : null
-  };
-
-  if (type === 'direct' && selectedUser.value) {
-    // console.log('[CaptainsLog] Preparing direct message. Selected User:', selectedUser.value);
-    // console.log('[CaptainsLog] Selected User ID:', selectedUser.value ? selectedUser.value.id : 'undefined');
-    payload.receiver_id = selectedUser.value.id;
-  }
-
-  try {
-    // Reset input *after* payload is built
-    newLogEntry.value = '';
-    replyTo.value = null;
-
-    const response = await axios.post('/api/space-messages', payload);
-
-    // Existing logic for handling response (mostly for direct messages now)
-    if (type === 'direct') {
-      if (!logEntries.value.some(entry => entry.id === response.data.id)) {
-        const newMessage = {
-          id: response.data.id,
-          timestamp: `STARDATE ${calculateStardate()}`,
-          location: 'DIRECT MESSAGE',
-          content: response.data.translated_content,
-          priority: 'high',
-          type: 'direct',
-          sender: response.data.sender,
-          receiver: response.data.receiver,
-          reply_to: response.data.reply_to,
-        };
-        logEntries.value.push(newMessage);
-        scrollToBottom(); // Explicitly scroll after adding local direct message
-      }
-    } // Broadcast messages are added via Echo listener
-
-  } catch (error) {
-    console.error('Error sending message:', error);
-    // Restore the entry if failed
-    newLogEntry.value = originalContent;
-  }
-};
-
-// Toggle reply mode
-const toggleReply = (entry) => {
-  if (replyTo.value && replyTo.value.id === entry.id) {
-    replyTo.value = null;
-  } else {
-    replyTo.value = entry;
-
-    // Set appropriate message filter based on who we're replying to
-    if (entry.type === 'hal8') {
-      messageFilter.value = 'hal8';
-    } else if (entry.type === 'direct' || (entry.sender && entry.sender.id !== user.value?.id)) {
-      messageFilter.value = 'direct';
-      selectedUser.value = entry.sender;
-    }
-
-    // Focus input after setting reply
-    nextTick(() => {
-      const input = document.querySelector('.log-input');
-      if (input) input.focus();
-    });
-  }
-};
-
-// Scroll to bottom of log entries
-const scrollToBottom = () => {
-  nextTick(() => { // Wait for DOM update
-    if (logContainer.value) {
-      logContainer.value.scrollTo({
-        top: logContainer.value.scrollHeight, // Scroll to the very bottom
-        behavior: 'smooth'
-      });
-    }
-  });
-};
-
-// Watch for new messages and scroll/apply typing effect
-watch(logEntries, (newEntries, oldEntries) => {
-  if (newEntries.length > oldEntries.length) {
-    // Find new HAL8 messages
-    const newHal8Messages = newEntries.filter(entry =>
-      entry.type === 'hal8' &&
-      !oldEntries.some(oldEntry => oldEntry.id === entry.id) &&
-      !typingMessages.value.has(entry.id)
-    );
-
-    newHal8Messages.forEach(entry => {
-      simulateTyping(entry.id, entry.content, (text) => {
-        const index = logEntries.value.findIndex(item => item.id === entry.id);
-        if (index !== -1) {
-          logEntries.value[index].typedContent = text;
-        }
-      });
-    });
-
-    // Always scroll to bottom when new messages are added
-    scrollToBottom();
-  }
-}, { deep: true });
-
-// Check scroll position for infinite loading
-const handleScroll = (e) => {
-  const element = e.target;
-
-  // Load more messages when scrolled to top
-  if (element.scrollTop === 0 && !isLoadingMore.value && currentPage.value < lastPage.value) {
-    // Keep track of the scroll height before loading more
-    const oldScrollHeight = element.scrollHeight;
-
-    currentPage.value++;
-    loadMessages(currentPage.value, true).then(() => {
-      // After loading, restore scroll position relative to the previous top
-      nextTick(() => {
-        element.scrollTop = element.scrollHeight - oldScrollHeight;
-      });
-    });
-  }
-};
-
-// Play received message sound
-const playReceivedMessageSound = () => {
-  createMessageReceivedSound();
-};
-
-// Setup WebSocket listeners for real-time updates
-const setupWebSocketListeners = () => {
-  // Listen for public messages on the space.chat.public channel
-  window.Echo.channel('space.chat.public')
-    .listen('.NewSpaceMessage', (e) => {
-      // Ignore direct messages (handled by private listener) and duplicates
-      if (e.type === 'direct' || logEntries.value.some(entry => entry.id === e.id)) {
-        return;
-      }
-
-      // Add the non-direct message
-      const newMessage = {
-        id: e.id,
-        timestamp: `STARDATE ${calculateStardate()}`,
-        location: e.type === 'hal8' ? 'HAL8 COMPUTER' :
-                  e.type === 'broadcast' ? `FLEET BROADCAST - ${e.sender?.name || 'Unknown'}` :
-                  e.type === 'system' ? 'SYSTEM CONTROL' :
-                  e.type === 'achievement' ? `ACHIEVEMENT - ${e.sender?.name || 'System'}` :
-                  'UNKNOWN SOURCE',
-        content: e.translated_content,
-        priority: getPriorityFromType(e.type),
-        type: e.type,
-        sender: e.sender,
-        receiver: e.receiver,
-        reply_to: e.reply_to
-      };
-
-      if (e.type === 'hal8') {
-        newMessage.typedContent = '';
-        simulateTyping(e.id, e.translated_content, (text) => {
-          newMessage.typedContent = text;
-          scrollToBottom();
-        });
-      }
-
-      logEntries.value.push(newMessage);
-      scrollToBottom();
-
-      // Perform actions only for the receiver
-      if (e.receiver && user.value && e.receiver.id === user.value.id) {
-        scrollToBottom(); // Scroll only for the receiver
-        playReceivedMessageSound();
-      }
-    });
-
-  // Listen for direct messages on the user's private channel
-  if (user.value) {
-    window.Echo.private(`space.chat.${user.value.id}`)
-      .listen('.NewSpaceMessage', (e) => {
-        // Only add if it's a direct message intended for this user or sent by this user
-        // and not already present
-        if (e.type === 'direct' && !logEntries.value.some(entry => entry.id === e.id)) {
-          const newMessage = {
-            id: e.id,
-            timestamp: `STARDATE ${calculateStardate()}`,
-            location: `PRIVATE CHANNEL - ${e.sender.name}`,
-            content: e.translated_content,
-            priority: 'high',
-            type: 'direct',
-            sender: e.sender,
-            receiver: e.receiver,
-            reply_to: e.reply_to
-          };
-
-          logEntries.value.push(newMessage);
-          // Play sound only if the user is the receiver
-          if (e.receiver && e.receiver.id === user.value.id) {
-            scrollToBottom();
-            playReceivedMessageSound();
-          }
-        }
-      });
-  }
-};
-
-// Variable to store the current simulation interval
-let systemUpdateInterval;
-
-// Function to set the simulation interval based on system status
-function setSimulationInterval() {
-  // Clear existing interval if it exists
-  if (systemUpdateInterval) {
-    clearInterval(systemUpdateInterval);
-  }
-
-  // Determine interval timing based on alert status
-  let intervalTime = 2000; // Default interval
-
-  if (alertStatus.value === 'RED') {
-    intervalTime = 1000; // Faster updates during critical conditions
-  } else if (alertStatus.value === 'YELLOW') {
-    intervalTime = 1500; // Moderately fast updates during cautionary conditions
-  }
-
-  // Set new interval
-  systemUpdateInterval = setInterval(() => {
-    simulateSystemUpdates();
-    // Dynamically adjust interval based on new system status
-    if ((alertStatus.value === 'RED' && intervalTime !== 1000) ||
-        (alertStatus.value === 'YELLOW' && intervalTime !== 1500) ||
-        (alertStatus.value === 'GREEN' && intervalTime !== 2000)) {
-      setSimulationInterval();
-    }
-  }, intervalTime);
-}
-
-// Fetch chat contacts
-const fetchChatContacts = async () => {
-  try {
-    const response = await axios.get('/api/chat-contacts');
-    chatContacts.value = response.data;
-  } catch (error) {
-    console.error('Error fetching chat contacts:', error);
-  }
-};
-
-// Handle selecting a contact from the dropdown
-const selectContact = (contact) => {
-  selectedUser.value = contact;
-  contactSearchTerm.value = ''; // Clear search term after selection
-  // Filter is already 'direct', no need to change it
-};
-
-// Setup on mount
-onMounted(() => {
-  loadMessageSound();
-  loadMessages();
-  fetchChatContacts(); // Fetch contacts on mount
-  setupWebSocketListeners();
-
-  // Update stardate every hour
-  stardateInterval = setInterval(() => {
-    stardate.value = calculateStardate();
-  }, 60 * 60 * 1000);
-
-  // Add scroll listener for infinite loading
-  const container = document.querySelector('.log-entries');
-  if (container) {
-    container.addEventListener('scroll', handleScroll);
-  }
-
-  // Initialize the system simulation
-  simulateSystemUpdates();
-  setSimulationInterval();
-});
-
-// Cleanup on unmount
-onUnmounted(() => {
-  clearInterval(stardateInterval);
-
-  // Remove scroll listener
-  const container = document.querySelector('.log-entries');
-  if (container) {
-    container.removeEventListener('scroll', handleScroll);
-  }
-
-  // Clean up WebSocket listeners
-  if (window.Echo) {
-    window.Echo.leaveChannel('space.chat.public');
-    if (user.value) {
-      window.Echo.leaveChannel(`space.chat.${user.value.id}`);
-    }
-  }
-});
-
-// Random data simulation - just for the demo
-function simulateSystemUpdates() {
-  // Create more dynamic fluctuations for ship systems
-  const shieldDelta = Math.random() * 10 - 5;
-  const powerDelta = Math.random() * 8 - 4;
-  const warpDelta = Math.random() * 12 - 6;
-  const energyDelta = Math.random() * 6 - 3;
-
-  // Occasionally add more dramatic shifts
-  if (Math.random() < 0.1) {
-    // Dramatic event (10% chance)
-    const eventType = Math.floor(Math.random() * 4);
-    switch(eventType) {
-      case 0: // Shield fluctuation
-        shields.value = Math.max(0, Math.min(100, shields.value + (Math.random() > 0.5 ? 15 : -15)));
-        break;
-      case 1: // Power surge
-        power.value = Math.max(0, Math.min(100, power.value + (Math.random() > 0.5 ? 12 : -12)));
-        break;
-      case 2: // Warp instability
-        warp.value = Math.max(0, Math.min(100, warp.value + (Math.random() > 0.5 ? 18 : -18)));
-        break;
-      case 3: // Energy fluctuation
-        energy.value = Math.max(0, Math.min(100, energy.value + (Math.random() > 0.5 ? 10 : -10)));
-        break;
-    }
-  } else {
-    // Normal fluctuations
-    shields.value = Math.max(0, Math.min(100, shields.value + shieldDelta));
-    power.value = Math.max(0, Math.min(100, power.value + powerDelta));
-    warp.value = Math.max(0, Math.min(100, warp.value + warpDelta));
-    energy.value = Math.max(0, Math.min(100, energy.value + energyDelta));
-  }
-
-  // Update alert status based on system values
-  if (shields.value < 30 || power.value < 20 || warp.value < 25 || energy.value < 15) {
-    alertStatus.value = 'RED';
-  } else if (shields.value < 60 || power.value < 40 || warp.value < 50 || energy.value < 30) {
-    alertStatus.value = 'YELLOW';
-  } else {
-    alertStatus.value = 'GREEN';
-  }
-
-  // Update signal quality occasionally
-  if (Math.random() < 0.1) {
-    const signalStrength = Math.floor(Math.random() * 5) + 1;
-    activeSignalBars.value = signalStrength;
-
-    if (signalStrength > 3) {
-      signalQuality.value = 'green';
-    } else if (signalStrength > 1) {
-      signalQuality.value = 'yellow';
-    } else {
-      signalQuality.value = 'red';
-    }
-  }
-}
-
-// Cancel reply mode
-const cancelReply = () => {
-  replyTo.value = null;
+// Send a message wrapper function
+const sendMessage = () => {
+  sendMessageFunc(playButtonSound);
 };
 
 // Filter function
@@ -832,20 +179,113 @@ const setFilter = (filter) => {
   }
 };
 
-// Computed property for filtered chat contacts
-const filteredChatContacts = computed(() => {
-  if (!contactSearchTerm.value) {
-    return []; // Don't show dropdown if search is empty
+// Handle selecting a contact from dropdown
+const selectContact = (contact) => {
+  selectedUser.value = contact;
+  contactSearchTerm.value = ''; // Clear search term after selection
+};
+
+// Fetch chat contacts
+const fetchChatContacts = async () => {
+  try {
+    const response = await axios.get('/api/chat-contacts');
+    chatContacts.value = response.data;
+  } catch (error) {
+    console.error('Error fetching chat contacts:', error);
   }
-  const searchTerm = contactSearchTerm.value.toLowerCase();
-  return chatContacts.value.filter(contact =>
-    contact.name.toLowerCase().includes(searchTerm) ||
-    (contact.category && contact.category.toLowerCase().includes(searchTerm))
-  );
+};
+
+// Setup WebSocket listeners
+const handleNewMessage = (message) => {
+  addNewMessage(message);
+};
+
+// Initialize WebSocket listeners with the current user ID and message handler
+const { 
+  setupWebSocketListeners, 
+  cleanupWebSocketListeners, 
+  reconnectWebSocketListeners 
+} = useWebSocketListeners(user.value?.id, handleNewMessage);
+
+// Watch for changes in selectedUser
+watch(selectedUser, (newUser, oldUser) => {
+  // If a new user is selected and we are NOT currently in direct mode, switch to direct mode.
+  if (newUser && messageFilter.value !== 'direct') {
+    messageFilter.value = 'direct';
+    contactSearchTerm.value = ''; // Clear any search term
+  }
+  // No automatic switching away from direct when newUser is null (deselected from radar)
 });
 
-// Ref for contact search term
-const contactSearchTerm = ref('');
+// Watch for user changes to re-establish WebSocket connections
+watch(() => user.value?.id, (newId, oldId) => {
+  if (newId !== oldId) {
+    reconnectWebSocketListeners();
+  }
+});
+
+// Watch for new messages to apply typing effect
+watch(logEntries, (newEntries, oldEntries) => {
+  if (newEntries.length > oldEntries.length) {
+    // Find new HAL8 messages
+    const newHal8Messages = newEntries.filter(entry =>
+      entry.type === 'hal8' &&
+      !oldEntries.some(oldEntry => oldEntry.id === entry.id) &&
+      !currentTypingMessage.value
+    );
+
+    newHal8Messages.forEach(entry => {
+      simulateTyping(entry.id, entry.content, (text) => {
+        const index = logEntries.value.findIndex(item => item.id === entry.id);
+        if (index !== -1) {
+          logEntries.value[index].typedContent = text;
+        }
+      });
+    });
+  }
+}, { deep: true });
+
+// Setup on mount
+onMounted(() => {
+  loadMessages();
+  fetchChatContacts();
+  setupWebSocketListeners();
+  loadMessageSound();
+  
+  // Update stardate every hour
+  stardateInterval = setInterval(() => {
+    stardate.value = calculateStardate();
+  }, 60 * 60 * 1000);
+  
+  // Start system simulation
+  initializeSimulation();
+  
+  // Start data stream animation
+  animateDataStream();
+});
+
+// Cleanup on unmount
+onUnmounted(() => {
+  // Clear stardate interval
+  clearInterval(stardateInterval);
+  
+  // Clean up WebSocket listeners
+  cleanupWebSocketListeners();
+  
+  // Clean up system simulation
+  cleanupSimulation();
+  
+  // Cancel any active typing animations
+  cancelAllTyping();
+  
+  // Clean up data stream animation
+  cleanupAnimation();
+});
+
+// Play received message sound
+const playReceivedMessageSound = () => {
+  createMessageReceivedSound();
+};
 </script>
 
 <template>
@@ -1032,72 +472,47 @@ const contactSearchTerm = ref('');
           </button>
         </div>
 
-        <!-- Contact Search Area (only for PRIVATE) -->
-        <div v-if="messageFilter === 'direct'" class="contact-search-area">
-          <input
-            type="text"
-            v-model="contactSearchTerm"
-            placeholder="Search contacts or select from radar..."
-            class="contact-search-input"
-          />
-          <div v-if="contactSearchTerm && filteredChatContacts.length > 0" class="contact-search-dropdown">
-             <div
-                v-for="contact in filteredChatContacts"
-                :key="contact.id"
-                class="contact-item"
-                @click="selectContact(contact)"
-              >
-                {{ contact.name }} <span class="contact-category">({{ contact.category || 'Unknown' }})</span>
-              </div>
-          </div>
-           <div v-else-if="contactSearchTerm && filteredChatContacts.length === 0" class="no-search-results">
-              No matching contacts found.
-            </div>
-        </div>
-
         <!-- Main content -->
         <div class="content-section">
-          <!-- Log entries -->
-          <div class="log-entries" ref="logContainer" :style="{ 'flex-direction': 'column', 'display': 'flex', 'overflow-y': 'auto', 'max-height': '100%' }">
-            <div v-for="(entry, index) in filteredLogEntries" :key="index"
-                class="log-entry"
-                :class="[entry.priority, { 'message-sent': entry.sender && user && entry.sender.id === user.id }]" >
-              <div class="log-entry-header">
-                <span class="timestamp">{{ entry.timestamp }}</span>
-                <span class="location">{{ entry.location }}</span>
-              </div>
-
-              <!-- Replied to message -->
-              <div v-if="entry.reply_to" class="replied-message">
-                <div class="replied-header">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 17 4 12 9 7"></polyline>
-                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
-                  </svg>
-                  <span>Reply to {{ entry.reply_to.sender && entry.reply_to.sender.name ? entry.reply_to.sender.name : 'Unknown' }}</span>
-                </div>
-                <div v-if="entry.reply_to && entry.reply_to.type === 'hal8'" class="replied-content" v-html="md.render(entry.reply_to.translated_content || 'No content available')"></div>
-                <div v-else class="replied-content">{{ entry.reply_to.translated_content || 'No content available' }}</div>
-              </div>
-
-              <!-- Message content with typing effect for HAL8 -->
-              <div v-if="entry.type === 'hal8'" class="hal8-message">
-                <div class="typing-effect" v-html="entry.typedContent ? marked.parse(entry.typedContent) : ''"></div>
-                <span class="cursor" v-if="typingMessages.has(entry.id)">_</span>
-              </div>
-              <div v-else class="log-content">{{ entry.content }}</div>
-
-              <div class="log-entry-actions">
-                <button @click="toggleReply(entry)" class="reply-button">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 17 4 12 9 7"></polyline>
-                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
-                  </svg>
-                  REPLY
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- Show the appropriate view based on message filter -->
+          <FleetView
+            v-if="messageFilter === 'broadcast'"
+            :entries="logEntries"
+            :user="user"
+            :is-loading-more="isLoadingMore"
+            @toggle-reply="toggleReply"
+            @log-scroll="handleScroll"
+          />
+          
+          <Hal8View
+            v-else-if="messageFilter === 'hal8'"
+            :entries="logEntries"
+            :user="user"
+            :current-typing-message="currentTypingMessage"
+            :is-loading-more="isLoadingMore"
+            @toggle-reply="toggleReply"
+            @log-scroll="handleScroll"
+          />
+          
+          <PrivateView
+            v-else-if="messageFilter === 'direct'"
+            :entries="logEntries"
+            :user="user"
+            :contacts="chatContacts"
+            :selected-user="selectedUser"
+            :is-loading-more="isLoadingMore"
+            @toggle-reply="toggleReply"
+            @select-user="selectContact"
+            @clear-user="selectedUser = null"
+            @log-scroll="handleScroll"
+          />
+          
+          <!-- Scroll to bottom button - shared across views -->
+          <button v-if="showScrollToBottom" @click="scrollToBottom" class="scroll-to-bottom">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
         </div>
 
         <!-- Input controls -->
@@ -1113,7 +528,7 @@ const contactSearchTerm = ref('');
                 </svg>
               </button>
             </div>
-            <div v-if="replyTo.type === 'hal8'" class="reply-content" v-html="md.render(replyTo.content)"></div>
+            <div v-if="replyTo.type === 'hal8'" class="reply-content" v-html="marked.parse(replyTo.content)"></div>
             <div v-else class="reply-content">{{ replyTo.content }}</div>
           </div>
 
@@ -1123,12 +538,12 @@ const contactSearchTerm = ref('');
               class="log-input"
               :placeholder="inputPlaceholder"
               @keydown.enter.prevent="sendMessage"
-              :disabled="messageFilter === 'direct' && !selectedUser"
+              :disabled="isSendDisabled"
             ></textarea>
             <button
               @click="sendMessage"
               class="record-button"
-              :disabled="messageFilter === 'direct' && !selectedUser"
+              :disabled="isSendDisabled"
             >
               <span class="record-icon" :class="{ 'recording': isRecording }"></span>
               {{ messageFilter === 'hal8' ? 'ASK' : 'SEND' }}
