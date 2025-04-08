@@ -254,7 +254,7 @@ const displayStatus = computed(() => {
                     Locked
                 </div>
                 <div 
-                v-else-if="quest.status !== 'new'" 
+                v-else-if="quest.status !== 'not_started'" 
                 class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize"
                 :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
                 >
