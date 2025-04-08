@@ -67,7 +67,9 @@ class Quest2Resource extends JsonResource
         if ($this->userCompletions->isNotEmpty()) return 'completed';
         if ($this->steps->isEmpty()) return 'not_started';
         
-        $hasAnyStepCompletion = $this->steps()->whereHas('stepCompletions')->exists();
+        $hasAnyStepCompletion = $this->steps()->whereHas('stepCompletions', function($query) {
+            $query->where('user_id', auth()->id());
+        })->exists();
         return $hasAnyStepCompletion ? 'in_progress' : 'not_started';
     }
 
@@ -120,7 +122,7 @@ class Quest2Resource extends JsonResource
         $hasAnyStepCompletion = false;
         if ($quest->steps) {
             foreach ($quest->steps as $step) {
-                if ($step->stepCompletions && $step->stepCompletions->isNotEmpty()) {
+                if ($step->stepCompletions && $step->stepCompletions->where('user_id', auth()->id())->isNotEmpty()) {
                     $hasAnyStepCompletion = true;
                     break;
                 }
