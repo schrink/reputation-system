@@ -31,15 +31,17 @@
 </template>
 
 <script setup>
-import { onMounted, ref, onBeforeUnmount } from 'vue';
+import { onMounted, ref, onBeforeUnmount, watch } from 'vue';
 import * as THREE from 'three';
 import { usePage } from '@inertiajs/vue3';
+import { usePresence } from '../../../Composables/usePresence';
 
 const radarContainer = ref(null);
 let radar = null;
-const activeUsers = ref([]);
 const page = usePage();
-const previousUserIds = ref(new Set());
+
+// Use the presence composable
+const { activeUsers } = usePresence();
 
 const emit = defineEmits(['userSelected']);
 
@@ -649,53 +651,42 @@ onMounted(() => {
   if (radarContainer.value) {
     radar = new ClickableRadar(radarContainer.value);
     
-    // console.log('Connecting to Echo presence channel...');
+    // Force immediate initialization with current activeUsers
+    if (activeUsers.value && activeUsers.value.length > 0) {
+      console.log('Initializing radar with', activeUsers.value.length, 'existing users');
+      radar.updateBlips(activeUsers.value);
+    } else {
+      console.log('No users available for initial radar update');
+    }
     
-    // Subscribe to presence channel
-    Echo.join(`radar`)
-    .here((users) => {
-      //   console.log('Initial users in channel:', users);
-      activeUsers.value = users;
-      
-      // Store initial user IDs
-      previousUserIds.value = new Set(users.map(user => user.id));
-      
-      radar.updateBlips(users);
-    })
-    .joining((user) => {
-      //    console.log('User joining:', user);
-      // Check if this is truly a new user
-      if (!previousUserIds.value.has(user.id)) {
-        // Play sound for new user detection
-        createDetectionSound();
-        
-        // Add user to known users set
-        previousUserIds.value.add(user.id);
+    // Update the radar when activeUsers changes
+    watch(activeUsers, (users) => {
+      if (radar && users) {
+        console.log('Users updated, refreshing radar with', users.length, 'users');
+        radar.updateBlips(users);
       }
-      
-      activeUsers.value.push(user);
-      radar.updateBlips(activeUsers.value);
-    })
-    .leaving((user) => {
-      //   console.log('User leaving:', user);
-      activeUsers.value = activeUsers.value.filter(u => u.id !== user.id);
-      
-      // Remove from previous users set
-      previousUserIds.value.delete(user.id);
-      
-      radar.updateBlips(activeUsers.value);
-    })
-    .error((error) => {
-      console.error('Echo connection error:', error);
+    }, { immediate: true, deep: true });
+    
+    // Initialize a timer to periodically refresh the radar display
+    const refreshTimer = setInterval(() => {
+      if (radar && activeUsers.value && activeUsers.value.length > 0) {
+        // Just re-render the existing blips occasionally to keep animations fresh
+        radar.updateBlips(activeUsers.value);
+      }
+    }, 30000); // Refresh every 30 seconds
+    
+    // Clean up timer on unmount
+    onBeforeUnmount(() => {
+      clearInterval(refreshTimer);
     });
   }
 });
 
 onBeforeUnmount(() => {
   if (radar) {
-    console.log('Cleaning up radar and leaving Echo channel');
+    console.log('Cleaning up radar');
     radar.destroy();
-    Echo.leave('presence-online-users');
+    // We don't leave the presence channel here anymore
   }
 });
 </script>

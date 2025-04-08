@@ -20,6 +20,7 @@ import {ZiggyVue} from '../../vendor/tightenco/ziggy';
 import FloatingVue from 'floating-vue';
 import 'floating-vue/dist/style.css';
 import {register} from 'swiper/element/bundle';
+import AppContainer from './Layouts/AppContainer.vue';
 
 register();
 
@@ -179,7 +180,11 @@ createInertiaApp({
     resolve: (name) =>
         resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({el, App, props, plugin}) {
-        const app = createApp({render: () => h(App, props)})
+        const app = createApp({
+            render: () => h(AppContainer, null, {
+                default: () => h(App, props)
+            })
+        })
             .use(plugin)
             .use(ZiggyVue)
             .use(FloatingVue, {

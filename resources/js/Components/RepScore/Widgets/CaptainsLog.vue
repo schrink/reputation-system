@@ -1012,6 +1012,7 @@ const handleEnterKey = (e) => {
   flex-direction: column;
   gap: 8px;
   margin-top: 15px;
+  position: relative;
 }
 
 .input-row {
@@ -1261,9 +1262,15 @@ const handleEnterKey = (e) => {
   background-color: rgba(20, 20, 20, 0.8);
   border-left: 3px solid #e63946;
   padding: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(230, 57, 70, 0.25);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin-bottom: 5px;
 }
 
 .reply-header {
