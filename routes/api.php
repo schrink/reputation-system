@@ -35,6 +35,10 @@ Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements'
 Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function () {
     Route::get('/check-domain-availability', [AFNSController::class, 'checkNameAvailability']);
 
+    // Space Messages
+    Route::get('/space-messages', [SpaceMessageController::class, 'getMessages']);
+    Route::post('/space-messages', [SpaceMessageController::class, 'sendMessage']);
+    
     Route::post('/quests/verify', [VerificationController::class, 'handle']);
     Route::post('/quests/steps/{step}/appeal', [QuestController::class, 'submitAppeal']);
 

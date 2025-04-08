@@ -11,11 +11,12 @@ class SpaceMessageController extends Controller
 {
     public function getMessages(Request $request)
     {
-        $query = SpaceMessage::with(['sender', 'receiver'])
+        $query = SpaceMessage::with(['sender', 'receiver', 'replyTo'])
             ->where(function($q) use ($request) {
                 $q->where('type', 'broadcast')
                   ->orWhere('type', 'system')
                   ->orWhere('type', 'achievement')
+                  ->orWhere('type', 'hal8')
                   ->orWhere(function($q) use ($request) {
                       $q->where('type', 'direct')
                         ->where(function($q) use ($request) {
@@ -35,7 +36,8 @@ class SpaceMessageController extends Controller
         $request->validate([
             'content' => 'required|string',
             'receiver_id' => 'nullable|exists:users,id',
-            'type' => 'required|in:direct,broadcast'
+            'type' => 'required|in:direct,broadcast,hal8',
+            'reply_to_id' => 'nullable|exists:space_messages,id'
         ]);
 
         $translatedContent = $request->content;
@@ -58,6 +60,23 @@ class SpaceMessageController extends Controller
             ]);
 
             $translatedContent = $response->choices[0]->message->content;
+        } elseif ($request->type === 'hal8') {
+            // Use HAL8 assistant to answer questions about Apex Fusion
+            $response = OpenAI::chat()->create([
+                'model' => 'gpt-4-turbo-preview',
+                'messages' => [
+                    [
+                        'role' => 'system',
+                        'content' => "You are HAL8, an advanced onboard computer assistant (inspired by HAL 9000) on a spaceship. You provide information about Apex Fusion, a blockchain platform. Respond in a calm, slightly formal tone characteristic of a highly intelligent computer system. Always start your responses with 'HAL8:' and occasionally reference your computational capabilities or sensor readings. You have knowledge about Apex Fusion's blockchain technology, smart contracts, DeFi capabilities, and ecosystem. If asked about something outside your knowledge base, politely indicate that the information is not in your databanks and offer to assist with something else."
+                    ],
+                    [
+                        'role' => 'user',
+                        'content' => $request->content
+                    ]
+                ]
+            ]);
+
+            $translatedContent = $response->choices[0]->message->content;
         }
 
         $message = SpaceMessage::create([
@@ -65,10 +84,11 @@ class SpaceMessageController extends Controller
             'receiver_id' => $request->receiver_id,
             'original_content' => $request->content,
             'translated_content' => $translatedContent,
-            'type' => $request->type
+            'type' => $request->type,
+            'reply_to_id' => $request->reply_to_id
         ]);
 
-        $message->load(['sender', 'receiver']);
+        $message->load(['sender', 'receiver', 'replyTo']);
         
         broadcast(new NewSpaceMessage($message))->toOthers();
 

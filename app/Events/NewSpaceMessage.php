@@ -53,6 +53,15 @@ class NewSpaceMessage implements ShouldBroadcast
             ] : null,
             'translated_content' => $this->message->translated_content,
             'type' => $this->message->type,
+            'reply_to_id' => $this->message->reply_to_id,
+            'reply_to' => $this->message->replyTo ? [
+                'id' => $this->message->replyTo->id,
+                'translated_content' => $this->message->replyTo->translated_content,
+                'sender' => [
+                    'id' => $this->message->replyTo->sender->id,
+                    'name' => $this->message->replyTo->sender->name,
+                ],
+            ] : null,
             'created_at' => $this->message->created_at->toIso8601String()
         ];
     }

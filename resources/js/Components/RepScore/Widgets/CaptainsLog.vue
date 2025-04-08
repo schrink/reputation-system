@@ -40,8 +40,8 @@ const warpSpeed = ref(5.2);
 const logContainer = ref(null);
 const logEntries = ref([]);
 const newLogEntry = ref('');
-const logPriority = ref('medium');
-const logLocation = ref('CURRENT POSITION');
+const messageType = ref('broadcast');
+const replyTo = ref(null); // For storing the message being replied to
 
 // Pagination
 const currentPage = ref(1);
@@ -75,13 +75,17 @@ const loadMessages = async (page = 1) => {
     
     messages.forEach(message => {
       logEntries.value.push({
+        id: message.id,
         timestamp: `STARDATE ${calculateStardate()}`,
-        location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` : 'FLEET BROADCAST',
+        location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` : 
+                 message.type === 'hal8' ? 'HAL8 COMPUTER' : 'FLEET BROADCAST',
         content: message.translated_content,
         priority: getPriorityFromType(message.type),
         type: message.type,
         sender: message.sender,
-        receiver: message.receiver
+        receiver: message.receiver,
+        reply_to: message.reply_to,
+        reply_to_id: message.reply_to_id
       });
     });
     
@@ -103,6 +107,8 @@ const getPriorityFromType = (type) => {
       return 'medium';
     case 'direct':
       return 'high';
+    case 'hal8':
+      return 'high';
     default:
       return 'low';
   }
@@ -118,9 +124,13 @@ const sendMessage = async () => {
   try {
     await axios.post('/api/space-messages', {
       content: messageContent,
-      receiver_id: selectedUser.value?.id,
-      type: selectedUser.value ? 'direct' : 'broadcast'
+      receiver_id: selectedUser?.id,
+      type: messageType.value,
+      reply_to_id: replyTo.value?.id || null
     });
+    
+    // Clear reply after sending
+    replyTo.value = null;
   } catch (error) {
     console.error('Error sending message:', error);
     alertStatus.value = 'RED';
@@ -128,6 +138,23 @@ const sendMessage = async () => {
   } finally {
     isRecording.value = false;
   }
+};
+
+const setReplyTo = (message) => {
+  replyTo.value = message;
+  newLogEntry.value = ''; // Clear any existing entry
+  
+  // Scroll to the input area
+  setTimeout(() => {
+    const inputArea = document.querySelector('.log-input');
+    if (inputArea) {
+      inputArea.focus();
+    }
+  }, 100);
+};
+
+const cancelReply = () => {
+  replyTo.value = null;
 };
 
 const scrollToBottom = () => {
@@ -153,13 +180,17 @@ const listenToMessages = () => {
   Echo.channel('space.chat.public')
     .listen('.NewSpaceMessage', (e) => {
       logEntries.value.push({
+        id: e.id,
         timestamp: `STARDATE ${calculateStardate()}`,
-        location: e.type === 'direct' ? `PRIVATE CHANNEL - ${e.sender.name}` : 'FLEET BROADCAST',
+        location: e.type === 'direct' ? `PRIVATE CHANNEL - ${e.sender.name}` : 
+                 e.type === 'hal8' ? 'HAL8 COMPUTER' : 'FLEET BROADCAST',
         content: e.type === 'direct' ? e.content : e.translated_content,
         priority: getPriorityFromType(e.type),
         type: e.type,
         sender: e.sender,
-        receiver: e.receiver
+        receiver: e.receiver,
+        reply_to: e.reply_to,
+        reply_to_id: e.reply_to_id
       });
       scrollToBottom();
     });
@@ -170,13 +201,16 @@ const listenToMessages = () => {
       console.log('NewSpaceMessage - private channel - Full event:', e);
       if (e.type === 'direct') {
         logEntries.value.push({
+          id: e.id,
           timestamp: `STARDATE ${calculateStardate()}`,
           location: `PRIVATE CHANNEL - ${e.sender.name}`,
           content: e.translated_content, // Use original content for private messages
           priority: 'high',
           type: 'direct',
           sender: e.sender,
-          receiver: e.receiver
+          receiver: e.receiver,
+          reply_to: e.reply_to,
+          reply_to_id: e.reply_to_id
         });
         scrollToBottom();
       }
@@ -184,12 +218,12 @@ const listenToMessages = () => {
 };
 
 // Watch for selected user changes (from radar)
-watch(() => selectedUser.value, (newUser) => {
+watch(() => selectedUser, (newUser) => {
   if (newUser) {
-    logLocation.value = `PRIVATE CHANNEL - ${newUser.name}`;
+    messageType.value = 'direct';
     alertStatus.value = 'YELLOW';
   } else {
-    logLocation.value = 'FLEET BROADCAST';
+    messageType.value = 'broadcast';
     alertStatus.value = 'GREEN';
   }
 });
@@ -314,7 +348,29 @@ defineExpose({
                 <span class="timestamp">{{ entry.timestamp }}</span>
                 <span class="location">{{ entry.location }}</span>
               </div>
+              
+              <!-- Replied to message -->
+              <div v-if="entry.reply_to" class="replied-message">
+                <div class="replied-header">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 17 4 12 9 7"></polyline>
+                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+                  </svg>
+                  <span>Reply to {{ entry.reply_to.sender && entry.reply_to.sender.name ? entry.reply_to.sender.name : 'Unknown' }}</span>
+                </div>
+                <div class="replied-content">{{ entry.reply_to.translated_content || 'No content available' }}</div>
+              </div>
+              
               <div class="log-content">{{ entry.content }}</div>
+              <div class="log-entry-actions">
+                <button @click="setReplyTo(entry)" class="reply-button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 17 4 12 9 7"></polyline>
+                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+                  </svg>
+                  REPLY
+                </button>
+              </div>
             </div>
           </div>
           
@@ -360,26 +416,67 @@ defineExpose({
         
         <!-- Input controls -->
         <div class="input-controls">
-          <div class="input-row">
-            <select v-model="logPriority" class="priority-select">
-              <option value="low">LOW</option>
-              <option value="medium">MEDIUM</option>
-              <option value="high">HIGH</option>
-            </select>
-            <input v-model="logLocation" placeholder="LOCATION" class="location-input" />
+          <div class="message-type-selector">
+            <div class="message-type-toggle">
+              <label :class="{ active: messageType === 'broadcast' }">
+                <input type="radio" v-model="messageType" value="broadcast">
+                <span class="toggle-label">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z"></path>
+                    <path d="M12 8v8"></path>
+                    <path d="M8 12h8"></path>
+                  </svg>
+                  FLEET
+                </span>
+              </label>
+              <label :class="{ active: messageType === 'hal8', disabled: !!selectedUser }">
+                <input type="radio" v-model="messageType" value="hal8" :disabled="!!selectedUser">
+                <span class="toggle-label">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="4"></circle>
+                  </svg>
+                  HAL8
+                </span>
+              </label>
+              <label :class="{ active: messageType === 'direct', disabled: !selectedUser }">
+                <input type="radio" v-model="messageType" value="direct" :disabled="!selectedUser">
+                <span class="toggle-label">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                  PRIVATE
+                </span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Reply context -->
+          <div v-if="replyTo" class="reply-context">
+            <div class="reply-header">
+              <span class="reply-label">REPLYING TO:</span>
+              <button @click="cancelReply" class="cancel-reply">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+            <div class="reply-content">{{ replyTo.content }}</div>
           </div>
           
           <div class="input-row">
             <textarea 
               v-model="newLogEntry" 
               class="log-input"
-              placeholder="Enter new log entry..."
+              :placeholder="messageType === 'hal8' ? 'Ask HAL8 about Apex Fusion...' : 'Enter new log entry...'"
               @keydown.enter.prevent="sendMessage"></textarea>
             <button 
               @click="sendMessage"
               class="record-button">
               <span class="record-icon" :class="{ 'recording': isRecording }"></span>
-              RECORD
+              {{ messageType === 'hal8' ? 'ASK' : 'SEND' }}
             </button>
           </div>
         </div>
@@ -835,35 +932,87 @@ defineExpose({
   gap: 8px;
 }
 
-.priority-select, .location-input, .log-input {
+.message-type-selector {
+  display: flex;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.message-type-toggle {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.message-type-toggle label {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 6px;
+  color: #999;
+  font-size: 10px;
+  background-color: #1a1a1a;
+  transition: all 0.3s ease;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 33%;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+/* Add back the missing styles */
+.message-type-toggle label.active {
+  border-color: #e63946;
+  color: #fff;
+  background-color: rgba(230, 57, 70, 0.2);
+  box-shadow: 0 0 8px rgba(230, 57, 70, 0.3);
+}
+
+.message-type-toggle label.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.message-type-toggle input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.toggle-label svg {
+  flex-shrink: 0;
+}
+
+.toggle-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log-input {
   background-color: #1a1a1a;
   border: 1px solid #333;
   color: #ccc;
   padding: 6px 8px;
   font-size: 12px;
   border-radius: 3px;
-}
-
-.priority-select {
-  width: 100px;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.location-input {
-  flex-grow: 1;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.log-input {
   flex-grow: 1;
   resize: none;
   height: 60px;
-}
-
-.priority-select:focus, .location-input:focus, .log-input:focus {
-  outline: none;
-  border-color: #e63946;
-  box-shadow: 0 0 8px rgba(230, 57, 70, 0.5);
 }
 
 .record-button {
@@ -984,5 +1133,111 @@ defineExpose({
   .content-section {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 768px) {
+  .message-type-toggle {
+    flex-direction: row;
+  }
+  
+  .message-type-toggle label {
+    width: auto;
+  }
+}
+
+.log-entry-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.reply-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.reply-button:hover {
+  color: #e63946;
+  background-color: rgba(230, 57, 70, 0.1);
+}
+
+.reply-context {
+  background-color: rgba(26, 26, 26, 0.8);
+  border-left: 3px solid #e63946;
+  padding: 8px;
+  margin-bottom: 8px;
+  border-radius: 3px;
+}
+
+.reply-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.reply-label {
+  font-size: 10px;
+  color: #e63946;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.cancel-reply {
+  background: transparent;
+  border: none;
+  color: #666;
+  padding: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cancel-reply:hover {
+  color: #e63946;
+}
+
+.reply-content {
+  color: #999;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.replied-message {
+  margin: 4px 0;
+  padding: 4px 8px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-left: 2px solid #666;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.replied-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #999;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.replied-content {
+  color: #888;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style> 

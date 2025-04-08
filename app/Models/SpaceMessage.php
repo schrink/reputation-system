@@ -12,7 +12,8 @@ class SpaceMessage extends Model
         'receiver_id',
         'original_content',
         'translated_content',
-        'type'
+        'type',
+        'reply_to_id'
     ];
 
     protected $casts = [
@@ -28,5 +29,15 @@ class SpaceMessage extends Model
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'receiver_id');
+    }
+
+    public function replyTo(): BelongsTo
+    {
+        return $this->belongsTo(SpaceMessage::class, 'reply_to_id');
+    }
+
+    public function replies()
+    {
+        return $this->hasMany(SpaceMessage::class, 'reply_to_id');
     }
 } 
