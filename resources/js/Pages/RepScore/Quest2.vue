@@ -313,6 +313,11 @@
         return status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ');
     };
 
+    console.log('Pagination data:', {
+        currentPage: props.quests.meta.current_page,
+        links: props.quests.links
+    });
+
     </script>
     <template>
         <RepScoreLayoutFullMenu>
