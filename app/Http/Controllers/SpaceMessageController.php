@@ -198,7 +198,6 @@ class SpaceMessageController extends Controller
 
         // Fetch user details for these IDs
         $contacts = User::whereIn('id', $contactIds)
-            ->with('profile:user_id,avatar') // Eager load profile for avatar
             ->select('id', 'name') // Select only needed fields
             ->get()
             ->map(function ($user) {
