@@ -6,24 +6,24 @@
       <div class="bolt top-right"></div>
       <div class="bolt bottom-left"></div>
       <div class="bolt bottom-right"></div>
-      
+
       <!-- Status lights -->
       <div class="status-lights">
         <div class="status-light blink-slow"></div>
         <div class="status-light blink-medium"></div>
         <div class="status-light blink-fast"></div>
       </div>
-      
+
       <!-- Screen bezel with power indicator -->
       <div class="screen-bezel">
         <div class="power-indicator active"></div>
         <div class="model-number">FEED-1701-D</div>
       </div>
-      
+
       <!-- Screen with glare effect -->
       <div class="screen">
         <div class="screen-glare"></div>
-        
+
         <!-- Widget header -->
         <div class="widget-header">
           <div class="title-section">
@@ -34,12 +34,12 @@
             ACTIVE
           </div>
         </div>
-        
+
         <!-- Feed content -->
         <div class="feed-content">
-          <div 
-            v-for="(feed, index) in feeds" 
-            :key="index" 
+          <div
+            v-for="(feed, index) in feeds"
+            :key="index"
             class="feed-item"
             :class="{ 'new': feed.isNew }"
           >
@@ -55,7 +55,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Status bar -->
         <div class="status-bar">
           <div class="status-item">
@@ -67,7 +67,7 @@
             <span class="status-text">ENCRYPTED</span>
           </div>
         </div>
-        
+
         <!-- Interface scanlines effect -->
         <div class="scanlines"></div>
       </div>
@@ -77,14 +77,14 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { 
-  Zap, 
-  LifeBuoy, 
-  Users, 
-  Award, 
-  AlertCircle, 
-  Radio, 
-  Shield, 
+import {
+  Zap,
+  LifeBuoy,
+  Users,
+  Award,
+  AlertCircle,
+  Radio,
+  Shield,
   Orbit
 } from 'lucide-vue-next';
 
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
 
 .intergalactic-feed-widget {
   width: 100%;
-  height: 350px;
+  height: 419px;
   margin: 0 auto;
   font-family: 'Arial', sans-serif;
 }
@@ -521,4 +521,4 @@ onBeforeUnmount(() => {
   pointer-events: none;
   animation: flicker 0.15s infinite;
 }
-</style> 
+</style>
