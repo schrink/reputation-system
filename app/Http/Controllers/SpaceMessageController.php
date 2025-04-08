@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use OpenAI\Laravel\Facades\OpenAI;
 use Illuminate\Support\Facades\DB;
+use App\Services\CardanoService;
 
 class SpaceMessageController extends Controller
 {
@@ -289,5 +290,85 @@ class SpaceMessageController extends Controller
         broadcast(new NewSpaceMessage($message))->toOthers();
 
         return response()->json($message);
+    }
+
+    /**
+     * Get current epoch information from Koios API
+     */
+    public function getEpochInfo(Request $request)
+    {
+        $cardanoService = new CardanoService();
+        
+        try {
+            \Log::info('Fetching epoch info from Koios');
+            $tipInfo = $cardanoService->getTipInfo();
+            
+            if (!$tipInfo) {
+                \Log::error('Failed to fetch epoch information from Koios API');
+                // Return mock data with a specific status code to indicate it's mock data
+                return response()->json([
+                    'epoch' => 66,
+                    'time' => [
+                        'day' => 1,
+                        'hour' => 0,
+                        'minute' => 0,
+                        'second' => 0,
+                    ],
+                    'is_mock' => true
+                ]);
+            }
+            
+            $epoch = $tipInfo['epoch_no'];
+            $epochSlot = $tipInfo['epoch_slot'];
+            
+            // Calculate time components based on epoch_slot (which is seconds since epoch start)
+            // Each slot is 1 second
+            $secondsIntoEpoch = $epochSlot;
+            
+            // Calculate days, hours, minutes, seconds
+            $secondsPerDay = 24 * 60 * 60;
+            $day = (int)floor($secondsIntoEpoch / $secondsPerDay) + 1; // 1-indexed day
+            $remainingSeconds = $secondsIntoEpoch % $secondsPerDay;
+            
+            $hour = (int)floor($remainingSeconds / 3600);
+            $minute = (int)floor(($remainingSeconds % 3600) / 60);
+            $second = (int)($remainingSeconds % 60);
+            
+            \Log::info('Epoch info calculated from epoch_slot: ', [
+                'epoch' => $epoch,
+                'epochSlot' => $epochSlot,
+                'day' => $day,
+                'hour' => $hour,
+                'minute' => $minute,
+                'second' => $second,
+                'secondsIntoEpoch' => $secondsIntoEpoch
+            ]);
+            
+            return response()->json([
+                'epoch' => (int)$epoch,
+                'time' => [
+                    'day' => $day,
+                    'hour' => $hour,
+                    'minute' => $minute,
+                    'second' => $second,
+                ],
+                'is_mock' => false
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error fetching epoch info: ' . $e->getMessage());
+            
+            // Return mock data in case of error
+            return response()->json([
+                'epoch' => 66,
+                'time' => [
+                    'day' => 1,
+                    'hour' => 0,
+                    'minute' => 0,
+                    'second' => 0,
+                ],
+                'is_mock' => true
+            ]);
+        }
     }
 }

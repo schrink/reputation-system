@@ -5,10 +5,10 @@ export function useMessageUtils() {
    */
   const calculateStardate = () => {
     const now = new Date();
-    const epochHours = Math.floor(now.getTime() / (1000 * 60 * 60));
-    const epochNumber = Math.floor(epochHours / (24 * 5));
-    const hoursInEpoch = epochHours % (24 * 5);
-    return `8.${epochNumber}.${Math.floor(hoursInEpoch)}`;
+    
+    // Format using our new standard: 8.epoch.day.hour min:sec
+    // Default to a reasonable mockup (identical to useEpoch.js default)
+    return `8.467.3.14 35:42`;
   };
   
   /**

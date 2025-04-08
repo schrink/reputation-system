@@ -26,6 +26,9 @@ import FleetView from './CaptainsLog/FleetView.vue';
 import Hal8View from './CaptainsLog/Hal8View.vue';
 import PrivateView from './CaptainsLog/PrivateView.vue';
 
+// Import the necessary
+import useEpoch from '../../../Composables/useEpoch';
+
 // Initialize page and user
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -85,7 +88,6 @@ const {
 } = useSystemSimulation();
 
 const {
-  calculateStardate,
   getPriorityFromType,
   isMessageGarbled,
   formatMessageLocation,
@@ -102,14 +104,16 @@ const {
 // Initialize message manager
 const {
   logEntries,
-  newLogEntry,
+  messageText,
   replyTo,
   currentPage,
   lastPage,
   isLoadingMore,
   filteredLogEntries,
   loadMessages,
-  sendMessage: sendMessageFunc,
+  sendHal8Message,
+  sendDirectMessage,
+  sendBroadcastMessage,
   addNewMessage,
   toggleReply,
   cancelReply,
@@ -118,7 +122,6 @@ const {
   messageFilter,
   user,
   selectedUser,
-  calculateStardate,
   getPriorityFromType,
   formatMessageLocation,
   isMessageGarbled,
@@ -143,9 +146,8 @@ const {
   clearSearchTerm
 } = useContactSearch(chatContacts, selectedUser);
 
-// Stardate
-const stardate = ref(calculateStardate());
-let stardateInterval;
+// Use the epoch composable to get the stardate
+const { stardate } = useEpoch();
 
 // Ship status
 const NUM_SHIELD_BARS = 10;
@@ -165,9 +167,18 @@ const activePowerBars = computed(() => Math.floor(power.value / 10));
 const activeWarpBars = computed(() => Math.floor(warp.value / 10));
 const activeEnergyBars = computed(() => Math.floor(energy.value / 10));
 
-// Send a message wrapper function
+// Send a message wrapper function with sound effect
 const sendMessage = () => {
-  sendMessageFunc(playButtonSound);
+  // Play sound effect first
+  playButtonSound();
+  
+  if (messageFilter.value === 'hal8') {
+    sendHal8Message();
+  } else if (messageFilter.value === 'direct' && selectedUser.value) {
+    sendDirectMessage(selectedUser.value);
+  } else {
+    sendBroadcastMessage();
+  }
 };
 
 // Filter function
@@ -259,11 +270,6 @@ onMounted(() => {
   setupWebSocketListeners();
   loadMessageSound();
   
-  // Update stardate every hour
-  stardateInterval = setInterval(() => {
-    stardate.value = calculateStardate();
-  }, 60 * 60 * 1000);
-  
   // Start system simulation
   initializeSimulation();
   
@@ -273,9 +279,6 @@ onMounted(() => {
 
 // Cleanup on unmount
 onUnmounted(() => {
-  // Clear stardate interval
-  clearInterval(stardateInterval);
-  
   // Clean up WebSocket listeners
   cleanupWebSocketListeners();
   
@@ -552,7 +555,7 @@ const handleEnterKey = (e) => {
 
           <div class="input-row">
             <textarea
-              v-model="newLogEntry"
+              v-model="messageText"
               class="log-input"
               :placeholder="inputPlaceholder"
               @keydown.enter="handleEnterKey"

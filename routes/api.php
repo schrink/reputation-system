@@ -30,6 +30,7 @@ Route::get('/txStatus/primeToNexus/{transactionHash}', [BridgeController::class,
 Route::get('/txStatus/nexusToPrime/{transactionHash}', [BridgeController::class, 'getTransactionStatus']);
 Route::get('/bridge/transactions', [BridgeController::class, 'getTransactions']);
 Route::get('/badge-elements', [BadgeElementController::class, 'getBadgeElements']);
+Route::get('/epoch-info', [SpaceMessageController::class, 'getEpochInfo']);
 
 
 Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function () {

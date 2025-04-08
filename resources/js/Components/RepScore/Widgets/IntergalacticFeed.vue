@@ -28,10 +28,11 @@
         <div class="widget-header">
           <div class="title-section">
             <h2 class="widget-title">GALACTIC INTEL FEED</h2>
-            <div class="stardate">STARDATE <span class="glow-text">{{ currentTime }}</span></div>
+            <div class="stardate">STARDATE <span class="glow-text">{{ stardate }}</span></div>
           </div>
           <div class="status-indicator" :class="'green'">
-            ACTIVE
+            <span v-if="isLoading" class="loading-indicator"></span>
+            <span v-else>ACTIVE</span>
           </div>
         </div>
 
@@ -87,9 +88,10 @@ import {
   Shield,
   Orbit
 } from 'lucide-vue-next';
+import useEpoch from '../../../Composables/useEpoch';
 
-const currentTime = ref("47129.8");
-let timer = null;
+// Use the epoch composable to get the stardate
+const { stardate, isLoading, error } = useEpoch();
 
 const feeds = ref([
   {
@@ -141,20 +143,6 @@ const feeds = ref([
     isNew: false
   }
 ]);
-
-onMounted(() => {
-  timer = setInterval(() => {
-    const currentStardate = Number.parseFloat(currentTime.value);
-    const newStardate = (currentStardate + 0.1).toFixed(1);
-    currentTime.value = newStardate;
-  }, 10000);
-});
-
-onBeforeUnmount(() => {
-  if (timer) {
-    clearInterval(timer);
-  }
-});
 </script>
 
 <style scoped>
@@ -365,6 +353,20 @@ onBeforeUnmount(() => {
   background-color: #2a9d8f;
   color: #121212;
   box-shadow: 0 0 10px rgba(42, 157, 143, 0.7);
+}
+
+.loading-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(18, 18, 18, 0.3);
+  border-radius: 50%;
+  border-top-color: #121212;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Feed content */

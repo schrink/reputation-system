@@ -104,7 +104,7 @@
             >
               <!-- Display inline terminal-style timestamp -->
               <div class="entry-header">
-                <span class="timestamp-display">[{{ entry.timestamp.split(' ')[1] }}]</span>
+                <span class="timestamp-display stardateformat">{{ entry.timestamp.split(' ')[1]  }} {{ entry.timestamp.split(' ')[2]  }}</span>
                 <span class="sender-indicator">{{ entry.sender?.id === user.id ? 'OUT' : 'IN ' }} >></span>
               </div>
 
@@ -799,5 +799,13 @@ const formatMessage = (content) => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.stardateformat {
+  font-family: 'Orbitron', monospace;
+  color: #e63946;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(230, 57, 70, 0.5);
+  letter-spacing: 0.5px;
 }
 </style> 
