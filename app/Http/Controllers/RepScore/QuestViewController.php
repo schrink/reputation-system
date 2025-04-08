@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class QuestViewController extends Controller
 {
@@ -147,29 +148,41 @@ class QuestViewController extends Controller
             $query->whereHas('questLabels', fn($q) => $q->whereIn('name', $request->labels));
         }
 
-        if ($request->has('statuses')) {
+        // Apply status filters OR default behavior
+        if ($request->filled('statuses')) {
+            // Status filters ARE provided, apply them using OR logic
             $query->where(function ($q) use ($request, $user) {
                 foreach ($request->statuses as $status) {
                     switch ($status) {
                         case 'not_started':
-                            $q->orWhereDoesntHave('userCompletions', fn($q) => $q->where('user_id', $user->id));
+                            $q->orWhereDoesntHave('userCompletions', fn($uc) => $uc->where('user_id', $user->id));
                             break;
                         case 'pending':
-                            $q->orWhereHas('userCompletions', fn($q) => $q->where('user_id', $user->id)
+                            $q->orWhereHas('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
                                 ->where('completed', false)
                             );
                             break;
                         case 'completed':
-                            $q->orWhereHas('userCompletions', fn($q) => $q->where('user_id', $user->id)
+                            $q->orWhereHas('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
                                 ->where('completed', true)
                             );
                             break;
                         case 'locked':
-                            // Assuming there's a method to check if a quest is locked for a user
-                            $q->orWhere(fn($q) => !$q->canBeUnlockedBy($user));
+                            // TODO: Review and fix 'locked' status filtering logic.
+                            // Original logic `$q->orWhere(fn($q_lock) => !$q_lock->canBeUnlockedBy($user));` is likely incorrect/inefficient.
+                            // Using a placeholder that prevents locked quests from being shown via this filter until fixed.
+                            $q->orWhereRaw('1 = 0'); 
                             break;
+                        case 'rejected':
+                             // TODO: Add logic for rejected status
+                             break;
                     }
                 }
+            });
+        } else {
+            // NO status filters provided, apply default: exclude completed quests
+            $query->whereDoesntHave('userCompletions', function ($q_completed) use ($user) {
+                $q_completed->where('user_id', $user->id)->where('completed', true);
             });
         }
 
@@ -221,22 +234,61 @@ class QuestViewController extends Controller
         }
 
         // Pagination
-        $quests = $query->paginate(12);
+        $quests = $query->paginate(15);
 
         // Get filter options
+        $maxPoints = DB::table('quest_activity_quest')->max('weight') ?? 0; // Get max weight, default to 0 if table is empty
+
         $filterOptions = [
             'categories' => ReputationScoreCategory::distinct()->pluck('name', 'id'),
             'activities' => QuestActivity::select('name')->distinct()->pluck('name'),
             'statuses' => ['not_started', 'pending', 'completed', 'locked', 'rejected'],
             'labels' => QuestLabel::select('name')->distinct()->pluck('name'),
-            'max_points' => 1000,
+            'max_points' => $maxPoints,
             'step_counts' => ['1', '1-3', '4-5', '5+'],
         ];
 
+        // --- Prepare Streak Data ---
+        $currentStreak = $user->login_streak ?? 0;
+        $longestStreak = $user->longest_streak ?? 0;
+        $lastClaimDate = $user->last_streak_claim_date; // Already a Carbon instance due to cast
+        $canClaimToday = !$lastClaimDate || !$lastClaimDate->isToday();
+        
+        // Determine next milestone and progress (mirroring frontend reward structure)
+        // TODO: Make reward structure dynamic/configurable
+        $rewards = [
+            ['days' => 3, 'points' => 50],
+            ['days' => 7, 'points' => 100],
+            ['days' => 14, 'points' => 200],
+            ['days' => 30, 'points' => 500]
+        ];
+        $nextMilestone = null;
+        foreach ($rewards as $reward) {
+            if ($currentStreak < $reward['days']) {
+                $nextMilestone = $reward;
+                break;
+            }
+        }
+        // If all milestones passed, maybe show the last one or a default state
+        if (!$nextMilestone) $nextMilestone = end($rewards);
+        
+        $targetDays = $nextMilestone['days'];
+        // Progress days should be the current streak, capped by the target
+        $progressDays = min($currentStreak, $targetDays);
+        $currentPoints = 0; // Points are tied to milestones, not daily claim in this setup
+        
         return Inertia::render('RepScore/Quest2', [
             'quests' => Quest2Resource::collection($quests),
             'filters' => $request->all(),
             'filterOptions' => $filterOptions,
+            'streakData' => [
+                'currentStreak' => $currentStreak,
+                'longestStreak' => $longestStreak,
+                'canClaim' => $canClaimToday,
+                'targetDays' => $targetDays,
+                'progressDays' => $progressDays,
+                'currentPoints' => $currentPoints, // Represents points for *next* milestone target
+            ]
         ]);
     }
 
@@ -327,6 +379,61 @@ class QuestViewController extends Controller
 
         return Inertia::render('RepScore/QuestPage', [
             'quest' => new QuestResource($quest),
+        ]);
+    }
+
+    /**
+     * Handle the daily streak claim request.
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function claimStreak(Request $request)
+    {
+        $user = Auth::user();
+
+        // Check if the user has already claimed today
+        if ($user->last_streak_claim_date && $user->last_streak_claim_date->isToday()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Daily streak already claimed today.'
+            ], 400);
+        }
+
+        // Check if the streak is active (login_streak > 0)
+        if ($user->login_streak <= 0) {
+             return response()->json([
+                'success' => false,
+                'message' => 'No active streak to claim.'
+            ], 400);
+        }
+
+        // Update last claim date
+        $user->last_streak_claim_date = Carbon::now();
+
+        // Update longest streak if current streak is greater
+        if ($user->login_streak > $user->longest_streak) {
+            $user->longest_streak = $user->login_streak;
+        }
+
+        $user->save();
+
+        // Determine points based on streak length (mirroring frontend logic for now)
+        // TODO: Make this configurable or link to a points system
+        $pointsAwarded = 0;
+        // The frontend widget doesn't seem to award points directly on claim,
+        // but rather shows potential rewards for hitting milestones.
+        // We will return success status for now. Actual point awarding might
+        // happen when milestones (3d, 7d, etc.) are hit, potentially via Quest steps.
+        // Or a separate point awarding mechanism needs implementation.
+
+        // For now, just confirm the claim was successful.
+        return response()->json([
+            'success' => true,
+            'message' => 'Daily streak claimed successfully!',
+            'new_claim_date' => $user->last_streak_claim_date->toIso8601String(),
+            'longest_streak' => $user->longest_streak,
+            // 'points_awarded' => $pointsAwarded // Add this if points are awarded directly on claim
         ]);
     }
 }

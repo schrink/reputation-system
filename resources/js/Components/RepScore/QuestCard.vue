@@ -174,6 +174,14 @@ onBeforeUnmount(() => {
         props.gridRef.layout();
     }
 });
+
+// Computed property for display status
+const displayStatus = computed(() => {
+    if (!props.quest.status || props.quest.status === 'new') return 'Not Started'; // Assuming 'new' means not started
+    if (props.quest.status === 'not_started') return 'Not Started';
+    return props.quest.status.charAt(0).toUpperCase() + props.quest.status.slice(1).replace('_', ' ');
+});
+
 </script>
 
 <template>
@@ -247,12 +255,12 @@ onBeforeUnmount(() => {
                 </div>
                 <div 
                 v-else-if="quest.status !== 'new'" 
-                class="px-2 py-0.5 text-xs rounded flex items-center gap-1"
+                class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize"
                 :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'"
                 >
                 <Lock v-if="quest.status === 'locked'" class="w-3 h-3" />
                 <AlertTriangle v-else-if="quest.status === 'pending'" class="w-3 h-3" />
-                {{ quest.status }}
+                {{ displayStatus }}
             </div>
             <div v-else class="flex items-center gap-3">
                 <div

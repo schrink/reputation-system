@@ -66,9 +66,14 @@
   
         <button
           @click="$emit('claim')"
-          class="w-full bg-[#F25041] hover:bg-[#f03e2f] text-white font-semibold py-2.5 rounded-md transition-all"
+          :disabled="!canClaim || isClaiming"
+          class="w-full bg-[#F25041] text-white font-semibold py-2.5 rounded-md transition-all"
+          :class="{
+            'opacity-50 cursor-not-allowed': !canClaim || isClaiming,
+            'hover:bg-[#f03e2f]': canClaim && !isClaiming
+          }"
         >
-          Claim Daily Streak
+          {{ isClaiming ? 'Claiming...' : (canClaim ? 'Claim Daily Streak' : 'Claimed Today') }}
         </button>
       </div>
     </div>
@@ -82,7 +87,9 @@
     longestStreak: { type: Number, default: 7 },
     currentPoints: { type: Number, default: 0 },
     progressDays: { type: Number, default: 3 },
-    targetDays: { type: Number, default: 7 }
+    targetDays: { type: Number, default: 7 },
+    canClaim: { type: Boolean, default: true },
+    isClaiming: { type: Boolean, default: false }
   });
   
   const emit = defineEmits(['claim']);

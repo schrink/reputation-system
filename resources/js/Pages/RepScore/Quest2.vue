@@ -15,6 +15,7 @@
         quests: Object,
         filters: Object,
         filterOptions: Object,
+        streakData: Object,
     });
 
     // Reactive array for displayed quests
@@ -132,7 +133,7 @@
     const selectedStatuses = ref(props.filters.statuses || []);
     const selectedLabels = ref(props.filters.labels || []);
     const selectedStepCount = ref(props.filters.step_count || []);
-    const selectedPoints = ref([props.filters.min_points || 0, props.filters.max_points || 1000]);
+    const selectedPoints = ref([props.filters.min_points || 0, props.filters.max_points || props.filterOptions.max_points || 0]);
 
     // Debounce function
     function debounce(func, wait) {
@@ -169,10 +170,33 @@
     ];
     const selectedSort = ref('newest'); // Always default to newest
 
+    // Add state for streak claim status
+    const canClaimStreak = ref(props.streakData.canClaim);
+    const isClaimingStreak = ref(false); // To prevent double clicks
+
     // Handle daily streak claim
     const handleDailyStreakClaim = () => {
-        // TODO: Implement the claim functionality
-        console.log('Daily streak claimed');
+        if (!canClaimStreak.value || isClaimingStreak.value) return;
+
+        isClaimingStreak.value = true;
+        router.post(route('rep.claim-streak'), {}, {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                // Update local state based on response (optional, as Inertia might refresh props)
+                // Or simply disable the button locally
+                canClaimStreak.value = false;
+                // Update streakData based on response if needed, e.g.:
+                // props.streakData.longestStreak = page.props.streakData.longestStreak; // Requires Inertia to return updated props
+                console.log('Daily streak claimed successfully!', page);
+            },
+            onError: (errors) => {
+                console.error('Error claiming daily streak:', errors);
+                // Handle error display if necessary
+            },
+            onFinish: () => {
+                isClaimingStreak.value = false;
+            },
+        });
     };
 
     // Animation handlers
@@ -274,8 +298,16 @@
             replace: true
         });
     };
-    </script>
 
+    // Helper function to format status names for display
+    const formatStatusName = (status) => {
+        if (!status) return '';
+        if (status === 'not_started') return 'Not Started';
+        // Add other specific cases if needed, e.g., 'rejected' -> 'Rejected'
+        return status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ');
+    };
+
+    </script>
     <template>
         <RepScoreLayoutFullMenu>
             <Head title="Quests"/>
@@ -423,7 +455,7 @@
                 :value="status"
                 class=""
                 >
-                <span>{{ status }}</span>
+                <span>{{ formatStatusName(status) }}</span>
             </label>
         </div>
     </CollapsibleFilterSection>
@@ -433,7 +465,7 @@
     <div class="mb-6">
         <CollapsibleFilterSection title="Points Range">
             <div class="text-gray-300">
-                <Slider v-model="selectedPoints" :min="0" :max="filterOptions.max_points" :step="10"
+                <Slider v-model="selectedPoints" :min="0" :max="props.filterOptions.max_points || 0" :step="10"
 
                 class="slider-red"/>
             </div>
@@ -504,11 +536,18 @@
                 </template>
                 <template v-else>
                     <div> <!-- Wrapper div for the v-else content -->
-                        <!-- Daily Streak Widget - Stays outside the layout transition -->
-                        <DailyStreakWidget
+                        <!-- Daily Streak Widget -->
+                        <!-- <DailyStreakWidget
                             class="mb-8"
+                            :current-streak="streakData.currentStreak"
+                            :longest-streak="streakData.longestStreak"
+                            :current-points="streakData.currentPoints"
+                            :progress-days="streakData.progressDays"
+                            :target-days="streakData.targetDays"
+                            :can-claim="canClaimStreak" 
+                            :is-claiming="isClaimingStreak"
                             @claim="handleDailyStreakClaim"
-                        />
+                        /> -->
 
                         <!-- Apply transition directly to the TransitionGroup -->
                         <Transition name="fade-layout" mode="out-in">
@@ -542,6 +581,26 @@
                                 </div>
                             </TransitionGroup>
                         </Transition>
+
+                        <!-- Pagination -->
+                        <div v-if="props.quests.links && props.quests.links.length > 3" class="flex justify-center mt-8 space-x-1">
+                            <Link
+                                v-for="(link, index) in props.quests.links"
+                                :key="index"
+                                :href="link.url || '#'"
+                                :disabled="!link.url"
+                                preserve-scroll
+                                preserve-state
+                                replace
+                                class="px-4 py-2 rounded text-sm"
+                                :class="{
+                                    'bg-rep_orange text-white': link.active,
+                                    'bg-[#313131] text-gray-400 hover:bg-[#4a4a4a]': !link.active && link.url,
+                                    'text-gray-600 cursor-not-allowed': !link.url
+                                }"
+                                v-html="link.label"
+                            />
+                        </div>
                     </div>
                 </template>
             </Transition>
