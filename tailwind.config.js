@@ -1,7 +1,10 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
-import { resolve } from 'path';
+
+const plugin = require('tailwindcss/plugin');
+
+import {resolve} from 'path';
 
 const svgToDataUri = require('mini-svg-data-uri')
 
@@ -15,9 +18,28 @@ export default {
         './resources/views/**/*.blade.php',
         './resources/js/**/*.vue',
     ],
+    safelist: [
+        // Za osnovne boje
+        {
+            pattern: /(bg|text|border|outline|ring|accent|shadow)-\[var\(--category-color-\d+\)\]/,
+            variants: ['hover', 'focus', 'active', 'dark']
+        },
+        // Za RGBA kombinacije
+        {
+            pattern: /(bg|from|to|via|border|outline|ring|text)-\[rgba\(var\(--category-color-\d+-(r|g|b)\),var\(--category-color-\d+-(r|g|b)\),var\(--category-color-\d+-(r|g|b)\),\d*\.?\d+\)\]/,
+            variants: ['hover', 'focus', 'active', 'dark']
+        },
+        // Za opacity klase
+        {
+            pattern: /(bg|text|border|outline|ring)-opacity-\d+/
+        }
+    ],
 
     theme: {
         extend: {
+            backgroundColor: ({theme}) => ({
+                'category-dark': 'rgba(var(--category-color-r), var(--category-color-g), var(--category-color-b), 0.9)'
+            }),
             backgroundImage: (theme) => ({
                 'multiselect-caret': `url("${svgToDataUri(
                     `<svg viewBox="0 0 320 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path></svg>`,
@@ -40,6 +62,7 @@ export default {
             },
             colors: {
                 background: "#051d26",
+                background_rep: "#161616",
                 primary: "#f27b50",
                 secondary: "#1ed926",
                 tertiary: "#FCCF47",
@@ -47,6 +70,15 @@ export default {
                 rep_primary_accent: '#F2C94C',
                 rep_secondary: '#F2F2F2',
                 rep_secondary_accent: '#F2F2F2',
+                rep_ash: '#A1B3A0',
+                category: ({opacityVariable, opacityValue}) => ({
+                    DEFAULT: 'var(--category-color)',
+                    rgb: 'rgba(var(--category-color-r), var(--category-color-g), var(--category-color-b))',
+                    1: 'var(--category-color-1)',
+                    2: 'var(--category-color-2)',
+                    3: 'var(--category-color-3)',
+                    4: 'var(--category-color-4)',
+                }),
 
             },
             animation:{
@@ -62,5 +94,20 @@ export default {
 
     },
 
-    plugins: [forms, typography],
+    plugins: [
+        forms,
+        typography,
+        plugin(function ({addUtilities, theme}) {
+            const categoryColors = {};
+            for (let i = 1; i <= 4; i++) {
+                categoryColors[`.category-${i}`] = {
+                    '--category-color': `var(--category-color-${i})`,
+                    '--category-color-r': `var(--category-color-${i}-r)`,
+                    '--category-color-g': `var(--category-color-${i}-g)`,
+                    '--category-color-b': `var(--category-color-${i}-b)`,
+                };
+            }
+            addUtilities(categoryColors);
+        })
+    ],
 };

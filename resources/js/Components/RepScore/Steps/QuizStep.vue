@@ -35,7 +35,7 @@
                 @click="selectedAnswers[currentQuestionIndex] = answer.key"
                 :class="[
                     'p-2 rounded',
-                    selectedAnswers[currentQuestionIndex] === answer.key ? 'bg-gray-300 text-black' : 'bg-white text-black'
+                    selectedAnswers[currentQuestionIndex] === answer.key ? 'bg-amber-500 text-black' : 'bg-white text-black'
                 ]"
             >
                 {{ answer.attributes.answer_text }}

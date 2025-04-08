@@ -1,12 +1,9 @@
 <?php
 
-use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Controllers\AppStoreController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\RepScore\QuestViewController;
 use App\Http\Controllers\RepScore\WalletAddController;
-use App\Http\Controllers\RepScoreController;
-use App\Http\Controllers\RepScoreControllers\UserController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\SpoController;
 use App\Http\Controllers\WalletLoginController;
@@ -20,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\DownloadController;
@@ -82,11 +78,15 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
-        Route::get('/quests/{id}', [QuestViewController::class, 'listQuests'])->name('rep.quests-one');
-        Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests-all');
+        Route::get('/quests/{id}/legacy', [QuestViewController::class, 'viewSingleQuest'])->name('rep.quests-page');
+        Route::get('/quests/{id}', [QuestViewController::class, 'viewQuestPage'])->name('rep.quests-one');
+       // Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests-all');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
         Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
+
+        Route::get('/quests', [QuestViewController::class, 'questsIndex'])
+            ->name('rep.quests-all');
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');
@@ -227,4 +227,42 @@ Route::get('auth/telegram/callback', function () {
             'error' => 'User not authenticated.',
         ], 401);
     }
+});
+
+// Error test routes
+Route::get('/errors', [\App\Http\Controllers\ErrorTestController::class, 'index'])->name('errors.index');
+Route::get('/errors/show/{code}', [\App\Http\Controllers\ErrorTestController::class, 'show'])->name('errors.show');
+Route::get('/errors/trigger/{code}', [\App\Http\Controllers\ErrorTestController::class, 'trigger'])->name('errors.trigger');
+
+// Test routes for error pages
+Route::get('/test/404', function () {
+    return Inertia\Inertia::render('404')
+        ->toResponse(request())
+        ->setStatusCode(404);
+})->name('test.404');
+
+Route::get('/test/500', function () {
+    return Inertia\Inertia::render('500')
+        ->toResponse(request())
+        ->setStatusCode(500);
+})->name('test.500');
+
+Route::get('/test/403', function () {
+    return Inertia\Inertia::render('403')
+        ->toResponse(request())
+        ->setStatusCode(403);
+})->name('test.403');
+
+Route::get('/test/503', function () {
+    return Inertia\Inertia::render('503')
+        ->toResponse(request())
+        ->setStatusCode(503);
+})->name('test.503');
+
+// Add this at the very bottom of your routes file
+// This fallback route will catch any routes that don't match any of the defined routes
+Route::fallback(function () {
+    return Inertia\Inertia::render('404')
+        ->toResponse(request())
+        ->setStatusCode(404);
 });

@@ -37,7 +37,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         'name', 'email', 'profile', 'profile->preferredRole', 'profile->profile_address', 'profile->bio',
         'wallet_address', 'afns', 'email_verified_at', 'password', 'affiliated_entity', 'discord_username',
-        'social_media_handles', 'builder', 'spo', 'developer', 'community', 'running_project', 'testnet_ticker',
+        'social_media_handles', 'builder', 'spo', 'developer', 'community', 'running_project', 'testnet_ticker', 
+        'longest_streak', 'last_streak_claim_date'
     ];
 
     protected $hidden = [
@@ -52,6 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_streak_claim_date' => 'datetime',
             'password' => 'hashed',
             'profile' => 'array',
         ];
@@ -201,7 +203,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Check if the user’s score changed recently.
+     * Check if the user's score changed recently.
      */
     public function scoreChangedRecently()
     {

@@ -96,7 +96,7 @@ class ReputationScoreCategory extends Model implements HasMedia
      */
     public function registerMediaConversions(Media $media = null): void
     {
-        $sizes = ['30px' => 30, '40px' => 40, '146px' => 146, '180px' => 180, '240px' => 240, '400px' => 400, '422px' => 422];
+        $sizes = ['24' => 24, '30px' => 30, '40px' => 40, '146px' => 146, '180px' => 180, '240px' => 240, '400px' => 400, '422px' => 422];
 
         foreach ($sizes as $label => $dimension) {
             $this->addMediaConversion($label)

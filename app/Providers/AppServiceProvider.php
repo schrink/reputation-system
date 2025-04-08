@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 
+use App\Models\ReputationScoreCategory;
 use App\Models\User;
 use Bugsnag\BugsnagLaravel\Facades\Bugsnag;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -26,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
 
+        ReputationScoreCategory::saved(function () {
+            Artisan::call('generate:category-colors');
+        });
+
+        ReputationScoreCategory::deleted(function () {
+            Artisan::call('generate:category-colors');
+        });
 
         if (app()->environment('local')) {
             URL::forceScheme('https');

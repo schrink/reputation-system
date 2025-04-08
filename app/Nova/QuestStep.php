@@ -21,6 +21,7 @@ use Outl1ne\NovaSortable\Traits\HasSortableRows;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Preset;
 use ZiffMedia\NovaSelectPlus\SelectPlus;
+use Laravel\Nova\Fields\Markdown;
 
 class QuestStep extends Resource
 {
@@ -209,6 +210,10 @@ class QuestStep extends Resource
 
                         $field->addLayout('Display Text', 'display_text', [
                             Trix::make('Description')->rules('nullable')->fullWidth(),
+                            Textarea::make('Info')
+                                ->rules('nullable')
+                                ->help('Optional info message that will be displayed in an info box below the description')
+                                ->fullWidth(),
                         ]);
 
                         $field->addLayout('Generate Code', 'generate_code', [

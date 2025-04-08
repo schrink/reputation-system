@@ -643,4 +643,33 @@ class QuestController extends Controller
             }
         }
     }
+
+    public function submitAppeal(Request $request, $stepId)
+    {
+        $completion = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', Auth::id())
+            ->where('status', 'rejected')
+            ->firstOrFail();
+
+        // Get existing proofs or initialize empty array
+        $proofs = $completion->proofs ?? [];
+        
+        // Add appeal data to proofs
+        $proofs['appeal'] = [
+            'text' => $request->input('proofs.appeal_text'),
+            'date' => $request->input('proofs.appeal_date'),
+            'status' => 'pending',
+        ];
+
+        // Update the completion record
+        $completion->update([
+            'proofs' => $proofs,
+            'has_appeal' => true,
+        ]);
+
+        return response()->json([
+            'message' => 'Appeal submitted successfully',
+            'status' => 'success'
+        ]);
+    }
 }
