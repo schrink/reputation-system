@@ -42,7 +42,7 @@ const { getCategoryColors } = useCategoryColors();
                         <template #popper>
                             <div class="px-2 py-1 text-white">
                                 <div>Average score: {{ topCharacter.totalScore.toFixed(1) }}</div>
-                                <div>{{topCharacter.categoryName}} score: {{ topCharacter.totalScore.toFixed(1) }}</div>
+                                <div>{{topCharacter.categoryName}} score: {{ topCharacter.scoreInCategory.toFixed(1) }}</div>
                             </div>
                         </template>
                     </VDropdown>
