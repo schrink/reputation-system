@@ -13,7 +13,7 @@ use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
 use App\Http\Controllers\RepScore\VerificationController;
 use App\Http\Controllers\RepScoreController;
-use App\Http\Controllers\QuestExamplesController;
+use App\Http\Controllers\AI\QuestExamplesController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -59,9 +59,10 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
         Route::post('/quests/{questId}/steps', [AIQuestController::class, 'addQuestStep']);
         
         // Quest step examples
-        Route::get('/examples/layouts', [QuestExamplesController::class, 'getAvailableLayouts']);
+        Route::get('/examples/categories', [QuestExamplesController::class, 'getAvailableCategories']);
         Route::get('/examples/all', [QuestExamplesController::class, 'getAllExamples']);
-        Route::get('/examples/{layoutType}', [QuestExamplesController::class, 'getLayoutExample']);
+        Route::get('/examples/search', [QuestExamplesController::class, 'searchExamples']);
+        Route::get('/examples/{category}', [QuestExamplesController::class, 'getExample']);
         
         // Verification scripts and parameters
         Route::get('/verification-scripts', [AIQuestController::class, 'getVerificationScripts']);

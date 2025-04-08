@@ -195,6 +195,91 @@ server.tool(
     }
 );
 
+// Tool: getStepExample
+server.tool(
+    "getStepExample",
+    "Get an example step structure based on validation type, layout, or script path",
+    {
+        validation_type: z.string().optional().describe("The validation type (manual, automatic, script)"),
+        layout: z.string().optional().describe("The layout type (quiz, input_fields, display_text, etc.)"),
+        script_path: z.string().optional().describe("The verification script path if any")
+    },
+    async (params) => {
+        if (config.simulationMode) {
+            return simulateResponse('getStepExample', '/examples/search', params);
+        }
+        
+        const queryParams = new URLSearchParams();
+        if (params.validation_type) queryParams.append('validation_type', params.validation_type);
+        if (params.layout) queryParams.append('layout', params.layout);
+        if (params.script_path) queryParams.append('script_path', params.script_path);
+        
+        const queryString = queryParams.toString();
+        const endpoint = `/examples/search${queryString ? '?' + queryString : ''}`;
+        
+        return makeApiRequest('GET', endpoint, null);
+    }
+);
+
+// Tool: formatScriptParams
+server.tool(
+    "formatScriptParams", 
+    "Format script_params with required keys for API submission",
+    {
+        script_params: z.array(z.object({}).passthrough()).describe("The script params array to format"),
+        layout: z.string().describe("The layout type (e.g., execute_action, input_fields)"),
+        script_path: z.string().optional().describe("The script path for verification if using script validation type")
+    },
+    async ({ script_params, layout, script_path }) => {
+        // Function to generate a random key
+        const generateKey = () => {
+            return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        };
+
+        // Add required keys to script_params
+        const formattedParams = script_params.map(param => {
+            // Make a copy to avoid modifying the original
+            const formattedParam = { ...param };
+            
+            // Add key if missing
+            if (!formattedParam.key) {
+                formattedParam.key = generateKey();
+            }
+            
+            // Make sure layout is set
+            if (!formattedParam.layout) {
+                formattedParam.layout = layout;
+            }
+            
+            // Process parameters in attributes if they exist
+            if (formattedParam.attributes && formattedParam.attributes.parameters) {
+                formattedParam.attributes.parameters = formattedParam.attributes.parameters.map(subParam => {
+                    const formattedSubParam = { ...subParam };
+                    if (!formattedSubParam.key) {
+                        formattedSubParam.key = generateKey();
+                    }
+                    return formattedSubParam;
+                });
+            }
+            
+            return formattedParam;
+        });
+        
+        // Create a formatted result with guidance
+        const result = {
+            formatted_params: formattedParams,
+            validation_notes: [
+                "These script_params are now correctly formatted with required keys.",
+                script_path ? `Using script_path: ${script_path}` : "No script_path provided. Required for script validation type.",
+                "Each element now has a unique key field.",
+                "Parameters inside attributes now have unique key fields."
+            ]
+        };
+        
+        return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    }
+);
+
 // Tool: testQuest
 // Define more specific Zod schemas if possible, using passthrough() for now
 const testQuestInputSchema = z.object({

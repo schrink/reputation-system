@@ -117,6 +117,7 @@ class QuestService
             'name' => $stepData['name'],
             'description' => $stepData['description'],
             'validation_type' => $stepData['validation_type'],
+            'script_path' => $stepData['script_path'] ?? null,
             'script_params' => $stepData['script_params'],
             'media_embed' => $stepData['media_embed'] ?? null,
         ]);

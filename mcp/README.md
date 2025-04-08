@@ -121,620 +121,11 @@ To create a new quest, make a POST request to `/api/ai/quests` with the followin
 }
 ```
 
-## Using the MCP
-
-The PHP-based MCP client provides several functions:
-
-```php
-// QUEST MANAGEMENT
-// Get quest types
-$questTypes = getQuestTypes();
-
-// Get a specific quest
-$quest = getQuest($questId);
-
-// Create a quest
-$newQuest = createQuest($questData);
-
-// Update a quest
-$updatedQuest = updateQuest($questId, $questData);
-
-// Add a step to a quest
-$newStep = addQuestStep($questId, $stepData);
-
-// VERIFICATION SCRIPTS
-// Get all available verification scripts
-$scripts = getVerificationScripts();
-
-// Get parameters for a specific script
-$scriptParams = getScriptParameters($scriptName);
-
-// QUEST DISCOVERY
-// Get all existing quests with their dependencies
-$allQuests = getAllQuests();
-
-// Get detailed steps for a specific quest
-$steps = getQuestSteps($questId);
-
-// Find quests that match a search term
-$matches = findSimilarQuests('cardano');
-
-// Check if a quest with similar name/description exists
-$existingQuests = checkQuestExists('Learn Cardano', 'A quest about Cardano');
-
-// Get dependency tree for a quest
-$dependencies = getQuestDependencyTree($questId, 2); // Depth of 2 levels
-```
-
-## Automatic Verification
-
-To create a quest with automatic verification:
-
-1. Use `getVerificationScripts()` to get available verification scripts
-2. Use `getScriptParameters(scriptName)` to understand what parameters are needed
-3. Create a quest step with `validation_type` set to `automatic` and appropriate `script_params`
-
-Example script params structure:
-
-```php
-$scriptParams = [
-    'script_name' => 'twitter_follow', // Name of the verification script
-    'parameters' => [
-        'username' => 'apexfusion', // Parameters specific to the script
-        'min_followers' => 100
-    ]
-];
-```
-
-## Example: Creating a Quest with Automatic Verification
-
-```php
-// Get available scripts
-$scripts = getVerificationScripts();
-
-// Choose a script (e.g., the first one)
-$scriptName = $scripts['data'][0]['name'];
-
-// Get script parameters
-$scriptParamsInfo = getScriptParameters($scriptName);
-
-// Build script parameters based on the script's requirements
-$scriptParams = [
-    'script_name' => $scriptName,
-    'parameters' => [
-        // Fill with appropriate values based on scriptParamsInfo
-    ]
-];
-
-// Create quest with automatic verification
-$questData = [
-    'name' => 'Verification Quest',
-    'description' => 'Complete the verification task',
-    'score' => 50,
-    'quest_type_id' => 1,
-    'badge_name' => 'Verifier',
-    'badge_description' => 'Completed verification',
-    'badge_benefits' => ['Verified status'],
-    'steps' => [
-        [
-            'name' => 'Verify Task',
-            'description' => 'Follow the instructions',
-            'validation_type' => 'automatic',
-            'script_params' => $scriptParams
-        ]
-    ]
-];
-
-$newQuest = createQuest($questData);
-```
-
-## Avoiding Duplication
-
-Before creating a new quest, use these functions to check for similar existing quests:
-
-```php
-// Check if similar quests exist
-$existingQuests = checkQuestExists('Quest Name', 'Quest Description');
-
-if ($existingQuests) {
-    // Handle existing quests
-    foreach ($existingQuests as $quest) {
-        echo "Similar quest found: {$quest['name']}\n";
-    }
-} else {
-    // Create new quest
-    $newQuest = createQuest($questData);
-}
-```
-
-## Understanding Dependencies
-
-Quest dependencies can be managed through the API:
-
-```php
-// Include dependencies when creating a quest
-$questData = [
-    // Other quest data...
-    'dependencies' => [1, 2, 3] // IDs of quests that must be completed first
-];
-
-// Get dependency tree for a quest
-$dependencyTree = getQuestDependencyTree($questId);
-```
-
-## Validation Types
-
-Quest steps can have different validation types:
-
-- `manual`: Requires manual verification by an admin. Only `input_fiels` step can sometimes be manual.
-- `automatic`: Automatically verified using the specified verification script
-
-## Step Layouts
+## Step Layout Types
 
 Quest steps can have different layouts:
 
-- `quiz`: Multiple-choice questions with exactly 4 choices per question and exactly 1 correct answer
-- `input_fields`: Form-based input to collect user information
-- `execute_action`: Button-based action that triggers verification
-- `display_text`: Educational content display with HTML support
-- `social_login`: Social media login verification (Discord, Telegram, Twitter, LinkedIn)
-- `interact_social`: Interaction with a social media post
-- `watch_video`: Video watching verification
-- `generate_code`: Code generation challenge
-- `connect_evm_wallet`: Connect an Ethereum-compatible wallet
-- `connect_utxo_wallet`: Connect a UTXO-based wallet (like Cardano)
-
-### Layout Structure Examples
-
-#### Quiz Layout
-```json
-{
-  "layout": "quiz",
-  "attributes": {
-    "description": "Quiz description text",
-    "questions": [
-      {
-        "key": "q1",
-        "attributes": {
-          "question": "Question text?",
-          "answers": [
-            {"key": "a1", "attributes": {"text": "Answer 1", "is_correct": true}},
-            {"key": "a2", "attributes": {"text": "Answer 2", "is_correct": false}},
-            {"key": "a3", "attributes": {"text": "Answer 3", "is_correct": false}},
-            {"key": "a4", "attributes": {"text": "Answer 4", "is_correct": false}}
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-#### Input Fields Layout
-```json
-{
-  "layout": "input_fields",
-  "attributes": {
-    "description": "Please provide the following information:",
-    "screens": [
-      {
-        "layout": "screen",
-        "attributes": {
-          "description": "Enter your details below:",
-          "fields": [
-            {
-              "layout": "field",
-              "attributes": {
-                "key": "parameter_name",
-                "label": "User-friendly label",
-                "type": "text"
-              }
-            }
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-#### Execute Action Layout
-```json
-{
-  "layout": "execute_action",
-  "attributes": {
-    "description": "Click the button below to verify:",
-    "action_name": "Button Text",
-    "parameters": [
-      {
-        "layout": "field",
-        "attributes": {
-          "key": "parameter_name",
-          "value": "parameter_value"
-        }
-      }
-    ]
-  }
-}
-```
-
-#### Display Text Layout
-```json
-{
-  "layout": "display_text",
-  "attributes": {
-    "description": "HTML content goes here",
-    "info": "Additional instructions for users"
-  }
-}
-```
-
-## Notes for AI
-
-When using this MCP:
-
-1. Always ensure each quiz question has exactly 4 answers with exactly 1 correct answer
-2. Keep quest scores reasonable (typically between 10-1000)
-3. Structure badge benefits as an array of strings
-4. Use descriptive names and instructions for users to complete quests
-5. Before creating a new quest, check for existing similar quests to avoid duplication
-6. When using automatic verification, verify that the script exists and the parameters match its requirements
-7. Aim for automatic verification always
-8. Manual verification is only possible with `input_fields` type of step layouts
-
-
-## Input Fields and Execute Action Steps
-
-The MCP also supports creating quests with dynamic input fields and execute action steps:
-
-### Input Fields Quest
-
-This quest type presents users with a form to fill out, which is then verified by a script:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "input_fields",
-    "options": {
-      "script_name": "wallet_verification",
-      "parameters": {
-        "wallet_address": "Address to verify"
-      }
-    }
-  }'
-```
-
-### Execute Action Quest
-
-This quest type presents users with a button that triggers verification when clicked:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "execute_action",
-    "options": {
-      "script_name": "twitter_follow",
-      "parameters": {
-        "username": "apexfusion"
-      }
-    }
-  }'
-```
-
-### Display Text Quest
-
-This quest type displays educational content to the user:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "display_text",
-    "options": {
-      "description": "<h2>Educational Content</h2><p>This is the content users will see.</p>",
-      "info": "Additional information displayed in an info box"
-    }
-  }'
-```
-
-### Watch Video Quest
-
-This quest type allows users to watch a video as part of the quest:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "watch_video",
-    "options": {
-      "video_url": "https://www.youtube.com/watch?v=example"
-    }
-  }'
-```
-
-### Social Login Quest
-
-This quest type requires users to connect a social media account:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "social_login",
-    "options": {
-      "provider": "twitter"
-    }
-  }'
-```
-
-### Interact with Social Media Quest
-
-This quest type requires users to interact with a social media post:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "interact_social",
-    "options": {
-      "post_url": "https://twitter.com/apexfusion/status/123456789"
-    }
-  }'
-```
-
-### Wallet Connection Quests
-
-Connect an EVM-compatible wallet:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "connect_evm_wallet",
-    "options": {
-      "description": "Connect your Ethereum wallet to verify ownership"
-    }
-  }'
-```
-
-Connect a UTXO-based wallet:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "connect_utxo_wallet",
-    "options": {
-      "description": "Connect your Cardano wallet to verify ownership"
-    }
-  }'
-```
-
-### Generate Code Quest
-
-This quest type challenges users to generate code:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "generate_code",
-    "options": {
-      "description": "Write a simple function that calculates the Fibonacci sequence"
-    }
-  }'
-```
-
-## Testing Quests and Steps
-
-The MCP provides a way to test quests and steps without making permanent changes to the database. This is useful for verifying that your quest design works correctly before creating it permanently.
-
-### Testing a Quest
-
-To test a complete quest with all its steps, make a POST request to `/api/ai-quest/test` with the following structure:
-
-```json
-{
-  "quest_data": {
-    "name": "Quest Name",
-    "description": "Quest Description",
-    "score": 100,
-    "quest_type_id": 1,
-    "badge_name": "Badge Name",
-    "badge_description": "Badge Description",
-    "steps": [
-      {
-        "name": "Step 1",
-        "description": "Step 1 Description",
-        "validation_type": "script",
-        "script_path": "tweet_verification",
-        "script_params": [
-          {
-            "layout": "input_fields",
-            "attributes": {
-              "description": "Please provide your tweet URL:",
-              "screens": [
-                {
-                  "layout": "screen",
-                  "attributes": {
-                    "description": "Enter your tweet URL below:",
-                    "fields": [
-                      {
-                        "layout": "field",
-                        "attributes": {
-                          "key": "tweet_url",
-                          "label": "Tweet URL",
-                          "type": "text"
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "test_inputs": {
-    "tweet_url": "https://twitter.com/username/status/1234567890"
-  },
-  "user_id": 123 // Optional: Specify a user ID to test with
-}
-```
-
-### Testing a Single Step
-
-To test just a single step, use:
-
-```json
-{
-  "step_data": {
-    "name": "Step Name",
-    "description": "Step Description",
-    "validation_type": "script",
-    "script_path": "evm_wallet_verification",
-    "script_params": [
-      {
-        "layout": "connect_evm_wallet",
-        "attributes": {
-          "description": "Connect your Ethereum wallet"
-        }
-      }
-    ]
-  },
-  "test_inputs": {
-    "wallet_address": "0x1234567890abcdef1234567890abcdef12345678",
-    "signature": "0xsample_signature"
-  }
-}
-```
-
-### Response Format
-
-The test endpoint returns detailed information about how each step was processed:
-
-```json
-{
-  "success": true,
-  "message": "Test completed successfully",
-  "test_results": {
-    "quest_id": 123,
-    "quest_name": "Test Quest",
-    "steps_results": [
-      {
-        "step_id": 456,
-        "step_name": "Step 1",
-        "validation_type": "script",
-        "test_result": {
-          "success": true,
-          "status": "completed",
-          "script_path": "tweet_verification",
-          "validation_type": "script",
-          "inputs_used": {
-            "tweet_url": "https://twitter.com/username/status/1234567890"
-          },
-          "handler_used": "SubmitTweetForVerificationHandler",
-          "response": {
-            "success": true,
-            "data": {
-              "status": "completed",
-              "message": "Verification successful"
-            }
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-### Benefits of Testing
-
-- Verify your quest design works as expected
-- Test different input scenarios
-- Check if verification handlers process inputs correctly
-- All without making permanent changes to the database
-
-### Test Behavior
-
-When testing:
-1. A database transaction is started
-2. The quest and/or step is temporarily created
-3. Verification is performed using real handlers
-4. Results are captured and returned
-5. The transaction is rolled back, leaving no trace in the database
-
-This creates a safe "sandbox" for testing quest designs before implementing them permanently.
-
-## Step Layout Examples and Required Parameters
-
-When creating quest steps, each step must follow a specific JSON structure based on its layout type. Here are the complete examples for each layout:
-
-### 1. Input Fields Layout (Manual or Automatic)
-```json
-{
-  "name": "User Information Step",
-  "description": "Please provide your information",
-  "validation_type": "manual",
-  "script_params": {
-    "layout": "input_fields",
-    "attributes": {
-      "description": "Please provide the following information:",
-      "screens": [
-        {
-          "layout": "screen",
-          "attributes": {
-            "description": "Enter your details below:",
-            "fields": [
-              {
-                "layout": "field",
-                "attributes": {
-                  "key": "username",
-                  "label": "Username",
-                  "type": "text"
-                }
-              },
-              {
-                "layout": "field",
-                "attributes": {
-                  "key": "email",
-                  "label": "Email Address",
-                  "type": "email"
-                }
-              }
-            ]
-          }
-        }
-      ]
-    }
-  }
-}
-```
-Available field types: `text`, `textarea`, `hidden`, `file`, `image`, `email`, `code`, `password`
-
-### 2. Quiz Layout
+### 1. Quiz Layout
 ```json
 {
   "name": "Knowledge Check",
@@ -786,6 +177,48 @@ Available field types: `text`, `textarea`, `hidden`, `file`, `image`, `email`, `
   }
 }
 ```
+
+### 2. Input Fields Layout
+```json
+{
+  "name": "User Information Step",
+  "description": "Please provide your information",
+  "validation_type": "manual",
+  "script_params": {
+    "layout": "input_fields",
+    "attributes": {
+      "description": "Please provide the following information:",
+      "screens": [
+        {
+          "layout": "screen",
+          "attributes": {
+            "description": "Enter your details below:",
+            "fields": [
+              {
+                "layout": "field",
+                "attributes": {
+                  "key": "username",
+                  "label": "Username",
+                  "type": "text"
+                }
+              },
+              {
+                "layout": "field",
+                "attributes": {
+                  "key": "email",
+                  "label": "Email Address",
+                  "type": "email"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+Available field types: `text`, `textarea`, `hidden`, `file`, `image`, `email`, `code`, `password`
 
 ### 3. Display Text Layout
 ```json
@@ -896,169 +329,106 @@ Available providers: `discord`, `telegram`, `twitter`, `linkedin`
 3. Each step must have a unique name within its quest
 4. All validation_type values must be either "manual" or "automatic"
 5. The script_params structure must match exactly with the layout type being used
+6. Each element in script_params array MUST include a unique "key" field
+7. Each parameter inside "parameters" array MUST also include a unique "key" field
+8. For script verification, you MUST include a valid script_path value
 
-
-## Input Fields and Execute Action Steps
-
-The MCP also supports creating quests with dynamic input fields and execute action steps:
-
-### Input Fields Quest
-
-This quest type presents users with a form to fill out, which is then verified by a script:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "input_fields",
-    "options": {
-      "script_name": "wallet_verification",
-      "parameters": {
-        "wallet_address": "Address to verify"
-      }
+### Example of the correct TelegramGroupVerification script_params structure:
+```json
+"script_params": [
+    {
+        "key": "uniqueRandomKey1",
+        "layout": "execute_action",
+        "attributes": {
+            "parameters": [
+                {
+                    "key": "uniqueRandomKey2",
+                    "layout": "field",
+                    "attributes": {
+                        "key": "chatId",
+                        "value": "-1002053599013" 
+                    }
+                }
+            ],
+            "action_name": "Verify Membership",
+            "description": "Once you've joined the group, please click on the submit button."
+        }
     }
-  }'
+]
 ```
 
-### Execute Action Quest
+## Using Step Examples API
 
-This quest type presents users with a button that triggers verification when clicked:
+The Step Examples API provides real-world examples of different quest step configurations that you can use as templates for creating new steps.
 
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "execute_action",
-    "options": {
-      "script_name": "twitter_follow",
-      "parameters": {
-        "username": "apexfusion"
-      }
-    }
-  }'
+### Building the Examples Library
+
+Before using the API, you need to populate it with examples:
+
+1. First, create a quest step with the exact structure you want to use as an example:
+   ```
+   # Create a quest with steps for each layout type and verification approach
+   ```
+
+2. For each step that should be used as an example, run the artisan command:
+   ```bash
+   php artisan quest:dump-examples {step_id} [category_name]
+   ```
+   - `step_id`: The ID of the step to use as an example
+   - `category_name`: (Optional) A custom category name for the example (defaults to validation_type_layout_scriptpath)
+
+3. The command will save the example to the examples library and display the current categories.
+
+### Accessing Examples via the API
+
+The following endpoints are available:
+
+1. **List all example categories**:  
+   ```
+   GET /api/ai/examples/categories
+   ```
+
+2. **Get all examples**:  
+   ```
+   GET /api/ai/examples/all
+   ```
+
+3. **Search for examples by criteria**:  
+   ```
+   GET /api/ai/examples/search?validation_type=automatic&layout=quiz
+   ```
+   Supported query parameters:
+   - `validation_type`: Filter by validation type (manual, automatic, script)
+   - `layout`: Filter by layout type (quiz, input_fields, etc.)
+   - `script_path`: Filter by verification script
+
+4. **Get a specific example by category**:  
+   ```
+   GET /api/ai/examples/{category}
+   ```
+   The category is the unique identifier for each example, typically combining validation_type, layout, and script_path.
+
+### MCP Tool for Claude
+
+The MCP provides the `getStepExample` tool that Claude can use to fetch appropriate examples:
+
+```javascript
+// Claude can get an example quiz with automatic validation:
+getStepExample({ validation_type: "automatic", layout: "quiz" })
+
+// Claude can get an example input form with manual validation:
+getStepExample({ validation_type: "manual", layout: "input_fields" })
+
+// Claude can get examples for a specific verification script:
+getStepExample({ script_path: "twitter_verification" })
 ```
 
-### Display Text Quest
+Examples will include:
+- Complete step structure (name, description, validation_type, script_params)
+- Script information (if available)
+- Metadata about the example (original step ID, quest ID, etc.)
 
-This quest type displays educational content to the user:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "display_text",
-    "options": {
-      "description": "<h2>Educational Content</h2><p>This is the content users will see.</p>",
-      "info": "Additional information displayed in an info box"
-    }
-  }'
-```
-
-### Watch Video Quest
-
-This quest type allows users to watch a video as part of the quest:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "watch_video",
-    "options": {
-      "video_url": "https://www.youtube.com/watch?v=example"
-    }
-  }'
-```
-
-### Social Login Quest
-
-This quest type requires users to connect a social media account:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "social_login",
-    "options": {
-      "provider": "twitter"
-    }
-  }'
-```
-
-### Interact with Social Media Quest
-
-This quest type requires users to interact with a social media post:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "interact_social",
-    "options": {
-      "post_url": "https://twitter.com/apexfusion/status/123456789"
-    }
-  }'
-```
-
-### Wallet Connection Quests
-
-Connect an EVM-compatible wallet:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "connect_evm_wallet",
-    "options": {
-      "description": "Connect your Ethereum wallet to verify ownership"
-    }
-  }'
-```
-
-Connect a UTXO-based wallet:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "connect_utxo_wallet",
-    "options": {
-      "description": "Connect your Cardano wallet to verify ownership"
-    }
-  }'
-```
-
-### Generate Code Quest
-
-This quest type challenges users to generate code:
-
-```bash
-curl -X POST \
-  'https://reputation.apexfusion.test/api/ai-quest/generate' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_TOKEN' \
-  -d '{
-    "quest_type": "generate_code",
-    "options": {
-      "description": "Write a simple function that calculates the Fibonacci sequence"
-    }
-  }'
-```
+Use these examples as templates when creating new quest steps to ensure the correct structure and parameter format.
 
 ## Testing Quests and Steps
 
@@ -1081,7 +451,7 @@ To test a complete quest with all its steps, make a POST request to `/api/ai-que
       {
         "name": "Step 1",
         "description": "Step 1 Description",
-        "validation_type": "script",
+        "validation_type": "automatic",
         "script_path": "tweet_verification",
         "script_params": [
           {
@@ -1128,7 +498,7 @@ To test just a single step, use:
   "step_data": {
     "name": "Step Name",
     "description": "Step Description",
-    "validation_type": "script",
+    "validation_type": "automatic",
     "script_path": "evm_wallet_verification",
     "script_params": [
       {
@@ -1161,12 +531,12 @@ The test endpoint returns detailed information about how each step was processed
       {
         "step_id": 456,
         "step_name": "Step 1",
-        "validation_type": "script",
+        "validation_type": "automatic",
         "test_result": {
           "success": true,
           "status": "completed",
           "script_path": "tweet_verification",
-          "validation_type": "script",
+          "validation_type": "automatic",
           "inputs_used": {
             "tweet_url": "https://twitter.com/username/status/1234567890"
           },
@@ -1201,4 +571,4 @@ When testing:
 4. Results are captured and returned
 5. The transaction is rolled back, leaving no trace in the database
 
-This creates a safe "sandbox" for testing quest designs before implementing them permanently. 
+This creates a safe "sandbox" for testing quest designs before implementing them permanently.

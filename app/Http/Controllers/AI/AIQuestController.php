@@ -166,7 +166,7 @@ class AIQuestController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'validation_type' => 'required|string|in:manual,automatic,quiz',
+            'validation_type' => 'required|string|in:manual,script',
             'script_params' => 'required|array',
         ]);
 
