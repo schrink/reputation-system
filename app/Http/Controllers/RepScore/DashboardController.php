@@ -367,40 +367,37 @@ class DashboardController extends Controller
     {
         $cacheKey = "uncompleted_quests_{$user->id}";
         return Cache::remember($cacheKey, self::CACHE_TTL['uncompleted_quests'], function () use ($user, $preferredRoleId) {
-            return Quest::select(
-                'quests.id as quest_id',
-                'quests.name as quest_name',
-                'quest_activity_quest.weight as points',
-                'quest_activity_quest.quest_activity_id',
-                'quest_activities.reputation_score_category_id'
-            )
-                ->with(['steps', 'media'])
+            // Get all uncompleted quests with their complete data including media
+            $quests = Quest::with(['steps', 'media'])
+                ->select('quests.*')
                 ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
                 ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
                 ->whereHas('questActivities', fn($query) => $query->where('reputation_score_category_id', $preferredRoleId))
                 ->whereDoesntHave('userCompletions', fn($query) => $query->where('user_id', $user->id)->whereNotNull('completed_at'))
                 ->get()
-                ->filter(fn($quest) => Quest::find($quest->quest_id)?->canBeUnlockedBy($user))
-                ->take(10)
-                ->groupBy('quest_id')
+                ->filter(fn($quest) => $quest->canBeUnlockedBy($user))
+                ->take(10);
+            
+            // Group quests by ID
+            return $quests->groupBy('id')
                 ->map(function ($groupedItems) {
-                    $firstItem = $groupedItems->first();
-                    $quest = Quest::find($firstItem->quest_id);
-                    $badgeMedia = $quest->getFirstMedia('badge');
-                    $stepsCount = $quest->steps()->count();
-
-                    $pointsArray = $groupedItems->map(fn($item) => [
-                        'points' => $item->points,
-                        'reputation_score_category_id' => $item->reputation_score_category_id,
+                    $quest = $groupedItems->first();
+                    
+                    // Get points data from quest activities
+                    $pointsArray = $quest->questActivities->map(fn($activity) => [
+                        'points' => $activity->pivot->weight,
+                        'reputation_score_category_id' => $activity->reputation_score_category_id,
                     ])->all();
-
+                    
+                    $badgeMedia = $quest->getFirstMedia('badge');
+                    
                     return [
-                        'questId' => $firstItem->quest_id,
-                        'questName' => $firstItem->quest_name,
-                        'preferredRole' => $firstItem->reputation_score_category_id,
+                        'questId' => $quest->id,
+                        'questName' => $quest->name,
+                        'preferredRole' => $quest->questActivities->first()?->reputation_score_category_id,
                         'points' => $pointsArray,
                         'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
-                        'steps' => $stepsCount,
+                        'steps' => $quest->steps->count(),
                     ];
                 })->values();
         });
