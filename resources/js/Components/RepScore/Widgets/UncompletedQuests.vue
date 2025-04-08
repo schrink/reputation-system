@@ -42,7 +42,7 @@ onMounted(()=>{
 </script>
 
 <template>
-    <div class="mt-8 w-full">
+    <div class="w-full">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg font-bold px-4 sm:px-6 lg:px-0">Quests</h2>
         </div>

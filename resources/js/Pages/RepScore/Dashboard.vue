@@ -186,21 +186,21 @@ const handleUserSelected = (user) => {
         </div>
         
 
-        <div class="px-0 lg:px-8">
-            <div class="flex font-secondary mt-10 space-x-4">
+        <div class="px-0 lg:px-8" v-if="page.props.uncompletedQuests.length > 0">
+            <div class="flex mt-8 font-secondary space-x-4">
                 <UncompletedQuests :quests="page.props.uncompletedQuests"/>
             </div>
         </div>
 
 
         <div class="px-4 sm:px-6 lg:px-8">
-            <div class="flex font-secondary mt-10 relative">
+            <div class="flex font-secondary mt-5 relative">
                 <RecentActivities :recentActions="page.props.recentActions"/>
             </div>
         </div>
 
         <div class="px-4 sm:px-6 lg:px-8">
-            <div class="lg:flex font-secondary mt-10 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
+            <div class="lg:flex font-secondary mt-5 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
                 <Leaderboard :topUsers="page.props.topUsers"/>
                 <TopCharacters :topCharacters="page.props.topCharacters"/>
             </div>
@@ -208,7 +208,7 @@ const handleUserSelected = (user) => {
 
 
         <div class="px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-10 border-[#353535] relative">
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-5 border-[#353535] relative">
                 <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
                 <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
                 <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
