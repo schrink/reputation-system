@@ -481,7 +481,7 @@ onMounted(()=>{
                 <!-- Total Score Chart -->
                 <div class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full col-span-12 lg:col-span-4 mt-0 h-full z-0">
                     <div class="flex justify-start">
-                        <h3 class="mr-1 font-secondary">Total Score</h3>
+                        <h3 class="mr-1 font-secondary">Average Score</h3>
                         <!-- Info Icon -->
                         <!-- <svg
                             xmlns="http://www.w3.org/2000/svg"
