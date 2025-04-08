@@ -65,10 +65,10 @@ class Quest2Resource extends JsonResource
     protected function getStatus()
     {
         if ($this->userCompletions->isNotEmpty()) return 'completed';
-        if ($this->steps->isEmpty()) return 'new';
+        if ($this->steps->isEmpty()) return 'not_started';
         
         $hasAnyStepCompletion = $this->steps()->whereHas('stepCompletions')->exists();
-        return $hasAnyStepCompletion ? 'in_progress' : 'new';
+        return $hasAnyStepCompletion ? 'in_progress' : 'not_started';
     }
 
     protected function completionPercentage()
