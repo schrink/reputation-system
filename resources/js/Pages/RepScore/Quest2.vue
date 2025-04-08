@@ -583,7 +583,7 @@
                         </Transition>
 
                         <!-- Pagination -->
-                        <div v-if="props.quests.links && props.quests.links.length > 3" class="flex justify-center mt-8 space-x-1">
+                        <div v-if="props.quests.links && props.quests.links.length > 3" class="flex justify-center items-center mt-8 space-x-2">
                             <Link
                                 v-for="(link, index) in props.quests.links"
                                 :key="index"
@@ -592,11 +592,14 @@
                                 preserve-scroll
                                 preserve-state
                                 replace
-                                class="px-4 py-2 rounded text-sm"
+                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out"
                                 :class="{
-                                    'bg-rep_orange text-white': link.active,
-                                    'bg-[#313131] text-gray-400 hover:bg-[#4a4a4a]': !link.active && link.url,
-                                    'text-gray-600 cursor-not-allowed': !link.url
+                                    // Active page: Orange text, dark circle background
+                                    'bg-[#313131] text-rep_orange font-semibold rounded-full w-8 h-8 flex items-center justify-center': link.active,
+                                    // Inactive page numbers & Prev/Next: White text, hover gray bg
+                                    'text-white hover:bg-[#2a2a2a]': !link.active && link.url,
+                                    // Disabled links (ellipsis, prev/next on ends): Gray text
+                                    'text-gray-500 cursor-not-allowed': !link.url
                                 }"
                                 v-html="link.label"
                             />
