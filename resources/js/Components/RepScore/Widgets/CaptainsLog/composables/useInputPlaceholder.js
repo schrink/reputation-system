@@ -9,7 +9,7 @@ export function useInputPlaceholder(messageFilter, selectedUser) {
     if (messageFilter.value === 'direct') {
       return selectedUser.value
         ? `Direct message to ${selectedUser.value.category || 'Unknown Craft'} ${selectedUser.value.name}...`
-        : 'Select a contact from radar or search below...';
+        : 'Select a ship from radar or search above...';
     }
     return 'Enter fleet broadcast message...';
   });

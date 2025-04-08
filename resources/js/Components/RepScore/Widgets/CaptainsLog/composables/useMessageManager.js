@@ -60,29 +60,34 @@ export function useMessageManager(
         params: { page }
       });
 
+      if (!response || !response.data || !response.data.data) {
+        console.error('Invalid response from API');
+        return;
+      }
+
       // Process messages to filter out empty ones
       const validMessages = response.data.data.filter(message =>
-        message.translated_content && message.translated_content.trim() !== ''
+        message && message.translated_content && message.translated_content.trim() !== ''
       );
 
       if (append) {
         // Prepend older messages to the beginning
         logEntries.value = [...validMessages, ...logEntries.value];
         // Preserve scroll position
-        preserveScrollOnPrepend(beforeHeight);
+        if (preserveScrollOnPrepend) preserveScrollOnPrepend(beforeHeight);
       } else {
         // Sort messages in ascending order by ID to ensure newest are at bottom
         logEntries.value = validMessages.sort((a, b) => a.id - b.id);
       }
 
-      currentPage.value = response.data.current_page;
-      lastPage.value = response.data.last_page;
+      if (response.data.current_page) currentPage.value = response.data.current_page;
+      if (response.data.last_page) lastPage.value = response.data.last_page;
 
       // Find the last HAL8 message for typing effect
       let lastHal8Message = null;
       if (page === 1) {
         for (let i = validMessages.length - 1; i >= 0; i--) {
-          if (validMessages[i].type === 'hal8') {
+          if (validMessages[i] && validMessages[i].type === 'hal8') {
             lastHal8Message = validMessages[i];
             break;
           }
@@ -97,22 +102,22 @@ export function useMessageManager(
       // Add messages oldest to newest (already sorted from backend)
       validMessages.forEach(message => {
         // Skip empty messages
-        if (!message.translated_content || message.translated_content.trim() === '') {
+        if (!message || !message.translated_content || message.translated_content.trim() === '') {
           return;
         }
 
         const newMessage = {
           id: message.id,
           timestamp: `STARDATE ${calculateStardate()}`,
-          location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender.name}` :
+          location: message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender?.name || 'Unknown'}` :
                    message.type === 'hal8' ? 'HAL8 COMPUTER' :
                    message.type === 'broadcast' ? `FLEET BROADCAST - ${message.sender?.name || 'Unknown'}` :
                    'SYSTEM MESSAGE',
           content: message.translated_content,
-          priority: getPriorityFromType(message.type),
+          priority: getPriorityFromType ? getPriorityFromType(message.type) : 'low',
           type: message.type,
-          sender: message.sender,
-          receiver: message.receiver,
+          sender: message.sender || null,
+          receiver: message.receiver || null,
           reply_to: message.reply_to ? {...message.reply_to, type: message.reply_to.type || null} : null,
           reply_to_id: message.reply_to_id
         };
@@ -122,13 +127,13 @@ export function useMessageManager(
         }
 
         // Start typing effect for the last HAL8 message
-        if (message.type === 'hal8' && message.id === lastHal8Message?.id) {
+        if (message.type === 'hal8' && message.id === lastHal8Message?.id && simulateTyping) {
           simulateTyping(message.id, message.translated_content, (typedContent) => {
-            if (currentTypingMessage.value && currentTypingMessage.value.id === message.id) {
-              const index = logEntries.value.findIndex(item => item.id === message.id);
+            if (currentTypingMessage && currentTypingMessage.value && currentTypingMessage.value.id === message.id) {
+              const index = logEntries.value.findIndex(item => item && item.id === message.id);
               if (index !== -1) {
                 logEntries.value[index].typedContent = typedContent;
-                maybeScrollToBottom();
+                if (maybeScrollToBottom) maybeScrollToBottom();
               }
             }
           });
@@ -136,7 +141,7 @@ export function useMessageManager(
       });
 
       // Always scroll to bottom on initial load (if page 1)
-      if (page === 1) {
+      if (page === 1 && scrollToBottom) {
         scrollToBottom();
       }
     } catch (error) {
@@ -232,12 +237,22 @@ export function useMessageManager(
 
   // Add new incoming message (called from WebSocket listener)
   const addNewMessage = (message) => {
+    if (!message) return;
+    
     // Add the message to logEntries if not already present
     if (!logEntries.value.some(entry => entry.id === message.id)) {
+      // Create a default location if formatMessageLocation is undefined
+      const messageLocation = formatMessageLocation ? 
+        formatMessageLocation(message.type, message.sender) : 
+        message.type === 'direct' ? `PRIVATE CHANNEL - ${message.sender?.name || 'Unknown'}` :
+        message.type === 'hal8' ? 'HAL8 COMPUTER' :
+        message.type === 'broadcast' ? `FLEET BROADCAST - ${message.sender?.name || 'Unknown'}` :
+        'SYSTEM MESSAGE';
+        
       const newMessage = {
         id: message.id,
         timestamp: `STARDATE ${calculateStardate()}`,
-        location: formatMessageLocation(message.type, message.sender),
+        location: messageLocation,
         content: message.translated_content,
         priority: getPriorityFromType(message.type),
         type: message.type,
@@ -249,17 +264,21 @@ export function useMessageManager(
       // Apply typing effect for HAL8 messages
       if (message.type === 'hal8') {
         newMessage.typedContent = '';
-        simulateTyping(message.id, message.translated_content, (text) => {
-          const index = logEntries.value.findIndex(item => item.id === message.id);
-          if (index !== -1) {
-            logEntries.value[index].typedContent = text;
-            maybeScrollToBottom();
-          }
-        });
+        if (simulateTyping && currentTypingMessage) {
+          simulateTyping(message.id, message.translated_content, (text) => {
+            if (!logEntries.value) return;
+            
+            const index = logEntries.value.findIndex(item => item && item.id === message.id);
+            if (index !== -1) {
+              logEntries.value[index].typedContent = text;
+              if (maybeScrollToBottom) maybeScrollToBottom();
+            }
+          });
+        }
       }
       
       logEntries.value.push(newMessage);
-      maybeScrollToBottom();
+      if (maybeScrollToBottom) maybeScrollToBottom();
     }
   };
 

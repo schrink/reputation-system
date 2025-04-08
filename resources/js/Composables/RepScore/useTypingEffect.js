@@ -1,8 +1,14 @@
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 export function useTypingEffect() {
   // Store info about currently typing messages
   const typingMessages = ref({});
+  
+  // Computed property to get the current typing message
+  const currentTypingMessage = computed(() => {
+    const activeMessages = Object.entries(typingMessages.value);
+    return activeMessages.length > 0 ? activeMessages[0][1] : null;
+  });
   
   /**
    * Simulate typing effect for a given message
@@ -114,6 +120,7 @@ export function useTypingEffect() {
   
   return {
     typingMessages,
+    currentTypingMessage,
     simulateTyping,
     cancelTyping,
     isTyping,

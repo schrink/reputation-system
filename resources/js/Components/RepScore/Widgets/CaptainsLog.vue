@@ -226,17 +226,24 @@ watch(() => user.value?.id, (newId, oldId) => {
 
 // Watch for new messages to apply typing effect
 watch(logEntries, (newEntries, oldEntries) => {
+  if (!newEntries || !oldEntries) return;
+  
   if (newEntries.length > oldEntries.length) {
     // Find new HAL8 messages
     const newHal8Messages = newEntries.filter(entry =>
+      entry && 
       entry.type === 'hal8' &&
-      !oldEntries.some(oldEntry => oldEntry.id === entry.id) &&
+      !oldEntries.some(oldEntry => oldEntry && oldEntry.id === entry.id) &&
       !currentTypingMessage.value
     );
 
     newHal8Messages.forEach(entry => {
+      if (!entry || !entry.content) return;
+      
       simulateTyping(entry.id, entry.content, (text) => {
-        const index = logEntries.value.findIndex(item => item.id === entry.id);
+        if (!logEntries.value) return;
+        
+        const index = logEntries.value.findIndex(item => item && item.id === entry.id);
         if (index !== -1) {
           logEntries.value[index].typedContent = text;
         }
