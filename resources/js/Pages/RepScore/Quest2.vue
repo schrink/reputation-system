@@ -19,7 +19,7 @@
     });
 
     // Reactive array for displayed quests
-    const displayedQuests = ref([...props.quests.data]);
+    const displayedQuests = ref(props.quests);
     const hoveredQuestWithDependents = ref(null);
 
     // View type state
@@ -49,8 +49,8 @@
     };
 
     // Watch for quests changes
-    watch(() => props.quests.data, (newQuests) => {
-        displayedQuests.value = [...newQuests];
+    watch(() => props.quests, (newQuests) => {
+        displayedQuests.value = newQuests;
     }, { deep: true });
 
     // Handle quest expansion
@@ -66,18 +66,24 @@
             }));
 
             // Find the index of the current quest
-            const currentIndex = displayedQuests.value.findIndex(q => q.id === quest.id);
+            const currentIndex = displayedQuests.value.data.findIndex(q => q.id === quest.id);
             if (currentIndex !== -1) {
                 // Insert dependent quests after the current quest
-                const newQuests = [...displayedQuests.value];
+                const newQuests = [...displayedQuests.value.data];
                 newQuests.splice(currentIndex + 1, 0, ...dependentQuestsWithProps);
-                displayedQuests.value = newQuests;
+                displayedQuests.value = {
+                    ...displayedQuests.value,
+                    data: newQuests
+                };
             }
         } else {
             // Remove only dependent quests that belong to this parent
-            displayedQuests.value = displayedQuests.value.filter(q =>
-                !q.isDependentQuest || (q.isDependentQuest && q.parentId !== quest.id)
-            );
+            displayedQuests.value = {
+                ...displayedQuests.value,
+                data: displayedQuests.value.data.filter(q =>
+                    !q.isDependentQuest || (q.isDependentQuest && q.parentId !== quest.id)
+                )
+            };
         }
     };
 
@@ -121,7 +127,7 @@
             preserveScroll: true,
             replace: true,
             onSuccess: (page) => {
-                displayedQuests.value = [...page.props.quests.data];
+                displayedQuests.value = page.props.quests;
             }
         });
     }
@@ -284,7 +290,7 @@
     };
 
     // Add computed property for empty quests state
-    const hasNoQuests = computed(() => !props.quests.data || props.quests.data.length === 0);
+    const hasNoQuests = computed(() => !displayedQuests.value.data || displayedQuests.value.data.length === 0);
 
     // Add methods for NoQuestsState component
     const handleCreateQuest = () => {
@@ -561,7 +567,7 @@
                                 @enter="onEnter"
                             >
                                 <div
-                                    v-for="(quest, index) in displayedQuests"
+                                    v-for="(quest, index) in displayedQuests.data"
                                     :key="quest.id"
                                     :data-parent-id="quest.parentId"
                                     :data-quest-id="quest.id"
