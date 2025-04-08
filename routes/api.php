@@ -12,6 +12,7 @@ use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\UserFollowController;
 use App\Http\Controllers\RepScore\VerificationController;
 use App\Http\Controllers\RepScoreController;
+use App\Http\Controllers\SpaceMessageController;
 use App\Http\Controllers\RepScore\QuestViewController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -47,9 +48,6 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::get('/notifications', [NotificationsController::class, 'fetchNotifications']);
     Route::post('/notifications/mark-as-read', [NotificationsController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationsController::class, 'markAllAsRead']);
-
-    Route::post('/rep-score/claim-streak', [QuestViewController::class, 'claimStreak'])
-         ->name('rep.claim-streak');
 });
 
 /* Route::domain(env('REP_DOMAIN'))->group(function () {
@@ -59,3 +57,4 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
 Route::get('documentation/search', [DocumentationController::class, 'search']);
 
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
+

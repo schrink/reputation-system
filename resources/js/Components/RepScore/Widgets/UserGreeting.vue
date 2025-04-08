@@ -62,6 +62,7 @@ const props = defineProps({
                 </div>
                 <ProgressBar :level="level" :maxLevel="5" :color="preferredCategory.color"/>
             </div>
+            
         </div>
 
         <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border-[#353535] border welcome2 rounded-sm mx-4 md:mx-4 lg:mx-0"
@@ -88,8 +89,9 @@ const props = defineProps({
                 </ProfileButton>
             </div>
 
-            <div class="p-4 sm:p-6 ">
-                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :chartData="questsByDay":color="preferredCategory.color"/>
+            <!-- Quest Progress Chart -->
+            <div class="p-4 sm:p-6">
+                <RepQuestProgressChart v-if="weeklyQuestsCompleted" :chartData="questsByDay" :color="preferredCategory.color"/>
                 
                 <div v-else class="h-[200px] border border-[#353535] text-[#A4A4A4] flex justify-center items-center font-mono text-sm text-center">
                     <ProfileButton :color="preferredCategory.color" link="/quests">Start some quests</ProfileButton>

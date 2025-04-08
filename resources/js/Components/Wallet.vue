@@ -39,13 +39,33 @@ const preferredRole = (page.props.auth.user.profile && page.props.auth.user.prof
  */
 const getConnectedWallet = async () => {
   try {
-    const availableWallets = await BrowserWallet.getAvailableWallets();
-    const eternlWallet = availableWallets.find(wallet => wallet.name === 'eternl');
-    if (!eternlWallet) {
-      console.warn('Eternl wallet not found.');
+    // Check if Eternl is installed first
+    if (!window?.cardano?.eternl) {
+      console.warn('Eternl wallet extension not found.');
       connectedWallet.value = null;
       return;
     }
+
+    // First try to enable Eternl directly
+    try {
+      await window.cardano.eternl.enable();
+    } catch (error) {
+      // console.warn('Failed to enable Eternl directly:', error);
+      if (error?.info === 'no account set') {
+        connectedWallet.value = null;
+        return;
+      }
+    }
+
+    // Now try with Mesh SDK
+    const availableWallets = await BrowserWallet.getAvailableWallets();
+    const eternlWallet = availableWallets.find(wallet => wallet.name === 'eternl');
+    if (!eternlWallet) {
+      console.warn('Eternl wallet not found in available wallets.');
+      connectedWallet.value = null;
+      return;
+    }
+
     const eternlApi = await BrowserWallet.enable('eternl');
     const usedAddresses = await eternlApi.getUsedAddresses();
     if (!usedAddresses.length) {
@@ -53,6 +73,7 @@ const getConnectedWallet = async () => {
       connectedWallet.value = null;
       return;
     }
+    
     // Per CIP-30, usedAddresses are returned as hex strings.
     connectedWallet.value = usedAddresses[0];
     console.log('Connected CIP-30 address (hex):', connectedWallet.value);
@@ -68,7 +89,14 @@ const getConnectedWallet = async () => {
 const handleDropdown = async (state) => {
   showDropdown.value = state;
   if (state) {
-    await getConnectedWallet();
+    try {
+      await getConnectedWallet();
+    } catch (error) {
+      // If it's our user-friendly error, we can show it directly
+      if (error.message.includes('Please create or select')) {
+        alert(error.message);
+      }
+    }
   }
 };
 
@@ -82,7 +110,7 @@ if (page.props.auth.user) {
 }
 
 /**
- * Connect to Eternl wallet and sign a message using Mesh’s CIP‑30.
+ * Connect to Eternl wallet and sign a message using Mesh's CIP‑30.
  * Since Eternl returns the address in hex, no bech32 conversion is needed.
  */
 const connectEternl = async () => {

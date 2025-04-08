@@ -36,6 +36,13 @@ class AppServiceProvider extends ServiceProvider
             Artisan::call('generate:category-colors');
         });
 
+        // Add CSRF token to meta tags for broadcasting
+        if (request()->hasSession()) {
+            $token = request()->session()->token();
+            view()->share('csrf_token', $token);
+        }
+
+
         if (app()->environment('local')) {
             URL::forceScheme('https');
         }

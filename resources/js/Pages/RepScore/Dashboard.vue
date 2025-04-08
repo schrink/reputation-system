@@ -68,7 +68,7 @@ tour.addStep({
 //   id: 'welcome3',
 //   text: `<div class="prose">
 //   <h2>Welcome to the Leaderboard!</h2>
-//   <p>What You’ll See:</p>
+//   <p>What You'll See:</p>
 //   <ul>
 //     <li>The all-time top characters across all categories.</li>
 //     <li>The top player in each category.</li>
@@ -102,6 +102,9 @@ import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
 import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
 import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
 import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
+import CaptainsLog from '@/Components/RepScore/Widgets/CaptainsLog.vue';
+import RadarWidget from '@/Components/RepScore/Widgets/RadarWidget.vue';
+import IntergalacticFeed from '@/Components/RepScore/Widgets/IntergalacticFeed.vue';
 
 provide('backgroundImage', backgroundImage);
 
@@ -136,6 +139,13 @@ onMounted(() => {
 
 });
 
+const captainsLog = ref(null);
+
+const handleUserSelected = (user) => {
+    if (captainsLog.value) {
+        captainsLog.value.selectedUser = user;
+    }
+};
 
 </script>
 
@@ -156,8 +166,19 @@ onMounted(() => {
             :averageScore="page.props.averageScore"
             :questsByDay="page.props.questsByDay"
         />
-        
 
+        <!-- Captain's Log and Radar Row -->
+        <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
+            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-0 md:mx-4 lg:mx-0"
+                :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
+                <CaptainsLog ref="captainsLog" />
+            </div>
+            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-sm mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4"
+                :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
+                <RadarWidget @userSelected="handleUserSelected" />
+                <IntergalacticFeed />
+            </div>
+        </div>
 
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
                 <GuideSection :items="page.props.guideTVItems"/>
