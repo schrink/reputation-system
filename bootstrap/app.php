@@ -1,11 +1,17 @@
 <?php
 
+use App\Providers\AIServiceProvider;
 use CodeZero\StageFront\StageFrontServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withProviders([
+        AIServiceProvider::class,
+    ])
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         api: __DIR__ . '/../routes/api.php',
@@ -27,6 +33,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // 'throttle:api',
         \Illuminate\Routing\Middleware\SubstituteBindings::class,
     ]);
+
+        $middleware->alias([
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+        ]);
 
         //
     })

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AI\AIQuestController;
 use App\Http\Controllers\BadgeElementController;
 use App\Http\Controllers\BridgeController;
 use App\Http\Controllers\FaucetController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\RepScore\VerificationController;
 use App\Http\Controllers\RepScoreController;
 use App\Http\Controllers\SpaceMessageController;
 use App\Http\Controllers\RepScore\QuestViewController;
+use App\Http\Controllers\AI\QuestExamplesController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +50,33 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::get('/notifications', [NotificationsController::class, 'fetchNotifications']);
     Route::post('/notifications/mark-as-read', [NotificationsController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationsController::class, 'markAllAsRead']);
+
+    // AI API Routes - using Sanctum authentication and requiring the 'manage-quests' ability
+    Route::prefix('ai')->middleware(['auth:sanctum', 'ability:manage-quests'])->group(function () {
+        // Quest management
+        Route::get('/quest-types', [AIQuestController::class, 'listQuestTypes']);
+        Route::post('/quests', [AIQuestController::class, 'createQuest']);
+        Route::get('/quests/{id}', [AIQuestController::class, 'getQuest']);
+        Route::put('/quests/{id}', [AIQuestController::class, 'updateQuest']);
+        Route::post('/quests/{questId}/steps', [AIQuestController::class, 'addQuestStep']);
+
+        // Quest step examples
+        Route::get('/examples/categories', [QuestExamplesController::class, 'getAvailableCategories']);
+        Route::get('/examples/all', [QuestExamplesController::class, 'getAllExamples']);
+        Route::get('/examples/search', [QuestExamplesController::class, 'searchExamples']);
+        Route::get('/examples/{category}', [QuestExamplesController::class, 'getExample']);
+
+        // Verification scripts and parameters
+        Route::get('/verification-scripts', [AIQuestController::class, 'getVerificationScripts']);
+        Route::get('/verification-scripts/{scriptName}', [AIQuestController::class, 'getScriptParameters']);
+
+        // Quest discovery endpoints for avoiding duplication
+        Route::get('/all-quests', [AIQuestController::class, 'getAllQuests']);
+        Route::get('/quests/{questId}/steps', [AIQuestController::class, 'getQuestSteps']);
+
+        // Test quest or quest step without affecting the database
+        Route::post('/test-quest', [AIQuestController::class, 'testQuest']);
+    });
 });
 
 /* Route::domain(env('REP_DOMAIN'))->group(function () {
