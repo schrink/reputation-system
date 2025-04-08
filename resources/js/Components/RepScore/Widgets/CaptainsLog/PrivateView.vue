@@ -92,10 +92,20 @@
             </div>
             
             <!-- Display direct messages with selected user -->
-            <div v-for="entry in filteredEntries" :key="entry.id" class="log-entry" :class="[entry.priority, entry.sender?.id === user.id ? 'message-sent' : '']">
-              <div class="log-entry-header">
-                <div class="timestamp">{{ entry.timestamp }}</div>
-                <div class="location">{{ entry.location }}</div>
+            <div 
+              v-for="(entry, index) in filteredEntries" 
+              :key="entry.id" 
+              class="log-entry" 
+              :class="[
+                entry.priority, 
+                entry.sender?.id === user.id ? 'message-sent' : '',
+                index > 0 && filteredEntries[index-1].sender?.id !== entry.sender?.id ? 'new-sender' : ''
+              ]"
+            >
+              <!-- Display inline terminal-style timestamp -->
+              <div class="entry-header">
+                <span class="timestamp-display">[{{ entry.timestamp.split(' ')[1] }}]</span>
+                <span class="sender-indicator">{{ entry.sender?.id === user.id ? 'OUT' : 'IN ' }} >></span>
               </div>
 
               <!-- Display replied to message if exists -->
@@ -105,13 +115,13 @@
                     <polyline points="9 17 4 12 9 7"></polyline>
                     <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
                   </svg>
-                  <span>{{ entry.reply_to.sender?.name || 'Unknown' }}</span>
+                  <span>REF:</span>
                 </div>
-                <div class="replied-content">{{ entry.reply_to.translated_content || entry.reply_to.content }}</div>
+                <div class="replied-content" v-html="formatMessage(entry.reply_to.translated_content || entry.reply_to.content)"></div>
               </div>
 
               <!-- Message content -->
-              <div class="log-content">{{ entry.content }}</div>
+              <div class="log-content" v-html="formatMessage(entry.content)"></div>
               
               <!-- Action buttons -->
               <div class="log-entry-actions">
@@ -120,7 +130,7 @@
                     <polyline points="15 17 20 12 15 7"></polyline>
                     <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
                   </svg>
-                  REPLY
+                  REF
                 </button>
               </div>
             </div>
@@ -146,6 +156,7 @@
 import { ref, computed, onMounted, toRefs, watch } from 'vue';
 import { useChatScroll } from '../../../../Composables/RepScore/useChatScroll';
 import { useContactSearch } from './composables/useContactSearch';
+import { marked } from 'marked';
 
 const props = defineProps({
   entries: {
@@ -229,6 +240,19 @@ onMounted(() => {
     scrollToBottom();
   }
 });
+
+// Format message to handle markdown and line breaks
+const formatMessage = (content) => {
+  if (!content) return '';
+  
+  // Process basic markdown (bold, italic)
+  let formatted = content
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.*?)__/g, '<em>$1</em>');
+  
+  // Preserve line breaks by replacing them with <br>
+  return formatted.replace(/\n/g, '<br>');
+};
 </script>
 
 <style scoped>
@@ -261,8 +285,14 @@ onMounted(() => {
   scrollbar-color: #444 #121212;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 0; /* Important for Firefox flex overflow handling */
+  gap: 6px;
+  min-height: 0;
+  padding: 12px;
+  background-color: rgba(15, 17, 20, 0.7);
+  border: 1px solid #444;
+  border-radius: 2px;
+  font-family: 'Arial', sans-serif;
+  position: relative;
 }
 
 .log-entries::-webkit-scrollbar {
@@ -281,128 +311,207 @@ onMounted(() => {
 }
 
 .log-entry {
-  margin-bottom: 15px;
-  padding: 12px;
-  border-radius: 6px;
-  background-color: rgba(30, 30, 30, 0.7);
-  border-left: 3px solid #666;
-  box-shadow: none;
-  max-width: 90%;
-  align-self: flex-start;
+  margin-bottom: 6px;
+  padding: 10px 14px;
+  border-radius: 3px;
+  background-color: rgba(40, 40, 45, 0.6);
+  border-left: 4px solid #666;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  max-width: 100%;
+  width: 100%;
+  position: relative;
 }
 
 .log-entry.message-sent {
-  background-color: rgba(40, 45, 55, 0.7);
+  background-color: rgba(22, 44, 44, 0.65);
   border-left: none;
-  border-right: 3px solid #2a9d8f;
-  align-self: flex-end;
+  border-right: 4px solid #3dbbad;
+  padding: 10px 14px;
+  margin-left: 30px;
+  width: calc(100% - 30px);
 }
 
 .log-entry.high {
-  border-left-color: #e63946;
-}
-
-.log-entry.high.message-sent {
-  border-right-color: #e63946;
+  border-left-color: #ff5a67;
+  background-color: rgba(40, 40, 45, 0.7);
 }
 
 .log-entry.medium {
-  border-left-color: #f4a261;
-}
-
-.log-entry.medium.message-sent {
-  border-right-color: #f4a261;
+  border-left-color: #ffb380;
+  background-color: rgba(40, 40, 45, 0.7);
 }
 
 .log-entry.low {
-  border-left-color: #2a9d8f;
+  border-left-color: #3dbbad;
+  background-color: rgba(40, 40, 45, 0.7);
+}
+
+.log-entry.high.message-sent {
+  border-right-color: #ff5a67;
+  background-color: rgba(25, 35, 40, 0.75);
+}
+
+.log-entry.medium.message-sent {
+  border-right-color: #ffb380;
+  background-color: rgba(25, 35, 40, 0.75);
 }
 
 .log-entry.low.message-sent {
-  border-right-color: #2a9d8f;
+  border-right-color: #3dbbad;
+  background-color: rgba(25, 35, 40, 0.75);
 }
 
-.log-entry-header {
+/* Remove high-contrast message grouping */
+.log-entry.new-sender {
+  margin-top: 8px;
+}
+
+/* Timestamp display */
+.entry-header {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-family: 'Arial', sans-serif;
+}
+
+.timestamp-display {
   font-size: 12px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #DDD;
+  margin-right: 8px;
+  font-weight: 600;
 }
 
-.timestamp {
-  color: #e63946;
+.sender-indicator {
+  font-size: 12px;
+  color: #DDD;
+  font-weight: 600;
+  min-width: 40px;
+  display: inline-block;
+}
+
+.log-entry.message-sent .sender-indicator {
+  color: #4dcfbf;
   font-weight: bold;
-  text-shadow: 0 0 5px rgba(230, 57, 70, 0.5);
-  font-family: 'Orbitron', sans-serif;
 }
 
-.location {
-  color: #999;
-  font-family: 'Orbitron', sans-serif;
+.log-entry.high .sender-indicator {
+  color: #ff5a67;
+}
+
+.log-entry.medium .sender-indicator {
+  color: #ffb380;
+}
+
+/* Add custom indicator before sent messages */
+.log-entry.message-sent::before {
+  content: '»';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #3dbbad;
+  font-size: 18px;
+  font-weight: bold;
 }
 
 .log-content {
-  font-size: 14px;
-  color: #ddd;
+  font-size: 15px;
+  color: #FFF;
   line-height: 1.5;
   letter-spacing: 0.3px;
   word-wrap: break-word;
+  font-family: 'Arial', sans-serif;
+  padding-left: 15px;
+  font-weight: 500;
+}
+
+.log-content :deep(strong) {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.log-content :deep(em) {
+  font-style: italic;
+  color: #E6E6E6;
+}
+
+.log-entry.message-sent .log-content {
+  color: #FFFFFF;
+}
+
+/* Remove scanline effect */
+.log-entries::before {
+  display: none;
 }
 
 .log-entry-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .reply-button {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: transparent;
-  border: none;
-  color: #666;
-  font-size: 10px;
+  background-color: rgba(40, 40, 45, 0.7);
+  border: 1px solid #666;
+  color: #CCC;
+  font-size: 11px;
   cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 3px;
+  padding: 3px 6px;
+  border-radius: 2px;
   transition: all 0.2s;
+  font-family: 'Arial', sans-serif;
+  font-weight: bold;
 }
 
 .reply-button:hover {
-  color: #e63946;
-  background-color: rgba(230, 57, 70, 0.1);
+  color: #fff;
+  border-color: #3dbbad;
+  background-color: rgba(30, 60, 45, 0.6);
 }
 
 .replied-message {
-  margin: 6px 0 10px;
-  padding: 8px 10px;
-  background-color: rgba(10, 10, 10, 0.5);
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  background-color: rgba(30, 30, 30, 0.7);
   border-left: 2px solid #666;
-  border-radius: 4px;
+  border-radius: 2px;
   font-size: 12px;
-  max-height: 80px;
+  max-height: 70px;
   overflow-y: auto;
+  font-family: 'Arial', sans-serif;
 }
 
 .replied-header {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #bbb;
+  color: #AAA;
   font-size: 11px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  font-family: 'Arial', sans-serif;
   font-weight: bold;
 }
 
 .replied-content {
-  color: #aaa;
+  color: #CCC;
   font-style: italic;
-  line-height: 1.4;
+  line-height: 1.3;
   overflow: hidden;
-  max-height: 60px;
+  max-height: 45px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Arial', sans-serif;
+}
+
+.replied-content :deep(strong) {
+  font-weight: 700;
+}
+
+.replied-content :deep(em) {
+  font-style: italic;
 }
 
 .loading-indicator {
@@ -434,26 +543,28 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #666;
+  color: #AAA;
   padding: 20px;
   text-align: center;
 }
 
 .empty-icon {
   margin-bottom: 15px;
-  color: #444;
+  color: #666;
 }
 
 .empty-message {
   font-size: 16px;
-  margin-bottom: 8px;
-  font-family: 'Orbitron', sans-serif;
-  color: #999;
+  margin-bottom: 10px;
+  font-family: 'Arial', sans-serif;
+  color: #DDD;
+  font-weight: bold;
 }
 
 .empty-action {
   font-size: 14px;
-  color: #666;
+  color: #AAA;
+  font-family: 'Arial', sans-serif;
 }
 
 /* Selected user banner styles */

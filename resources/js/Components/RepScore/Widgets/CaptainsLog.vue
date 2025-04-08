@@ -293,6 +293,17 @@ onUnmounted(() => {
 const playReceivedMessageSound = () => {
   createMessageReceivedSound();
 };
+
+// Add a function to handle the Enter key for multiline input
+const handleEnterKey = (e) => {
+  if (e.shiftKey) {
+    // Allow line break when Shift+Enter is pressed
+    return;
+  }
+  // Prevent default and send message when just Enter is pressed
+  e.preventDefault();
+  sendMessage();
+};
 </script>
 
 <template>
@@ -544,7 +555,7 @@ const playReceivedMessageSound = () => {
               v-model="newLogEntry"
               class="log-input"
               :placeholder="inputPlaceholder"
-              @keydown.enter.prevent="sendMessage"
+              @keydown.enter="handleEnterKey"
               :disabled="isSendDisabled"
             ></textarea>
             <button
