@@ -18,9 +18,6 @@
         streakData: Object,
     });
 
-    // Make streakData prop reactive locally
-    const streakData = ref(props.streakData);
-
     // Reactive array for displayed quests
     const displayedQuests = ref(props.quests);
     const hoveredQuestWithDependents = ref(null);
@@ -184,8 +181,8 @@
 
     // Handle daily streak claim
     const handleDailyStreakClaim = () => {
-        // Check directly against the reactive prop value
-        if (!streakData.value.canClaim || isClaimingStreak.value) return;
+        // Check directly against the prop value
+        if (!props.streakData.canClaim || isClaimingStreak.value) return;
 
         isClaimingStreak.value = true;
         router.post(route('rep.claim-streak'), {}, {
@@ -550,14 +547,14 @@
                         <!-- Daily Streak Widget -->
                         <DailyStreakWidget
                             class="mb-8"
-                            :current-streak="streakData.currentStreak"
-                            :longest-streak="streakData.longestStreak"
-                            :current-points="streakData.currentPoints"
-                            :progress-days="streakData.progressDays"
-                            :target-days="streakData.targetDays"
-                            :can-claim="streakData.canClaim"
+                            :current-streak="props.streakData.currentStreak"
+                            :longest-streak="props.streakData.longestStreak"
+                            :current-points="props.streakData.currentPoints"
+                            :progress-days="props.streakData.progressDays"
+                            :target-days="props.streakData.targetDays"
+                            :can-claim="props.streakData.canClaim"
                             :is-claiming="isClaimingStreak"
-                            :widget-milestones="streakData.widgetMilestones"
+                            :widget-milestones="props.streakData.widgetMilestones"
                             @claim="handleDailyStreakClaim"
                         />
 

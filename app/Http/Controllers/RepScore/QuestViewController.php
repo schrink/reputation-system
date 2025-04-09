@@ -523,7 +523,7 @@ class QuestViewController extends Controller
             try {
                 $logEntry = $this->reputationCalculator->logActivityPoints(
                     userId: $user->id,
-                    activityId: 10, // Streak Milestone Activity ID
+                    activityId: env('APP_ENV') === 'production' ? 10 : 22, // Streak Milestone Activity ID
                     pointsAwarded: $pointsAwarded,
                     questId: null,
                     source: 'streak_milestone'
@@ -531,7 +531,7 @@ class QuestViewController extends Controller
             } catch (\Exception $e) {
                 Log::error("Failed to log streak points using ReputationCalculator for user {$user->id}", [
                    'error' => $e->getMessage(), 
-                   'activity_id' => 10, 
+                   'activity_id' => env('APP_ENV') === 'production' ? 10 : 22, 
                    'points' => $pointsAwarded
                 ]);
                  // Decide how to handle - maybe return error to user?
