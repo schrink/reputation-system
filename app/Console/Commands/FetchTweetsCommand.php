@@ -52,6 +52,18 @@ class FetchTweetsCommand extends Command
         $fetchedTweets = $json['data'] ?? [];
         $includes = $json['includes'] ?? [];
 
+        // Get the list of tweet IDs that were returned from the API
+        $returnedIds = collect($fetchedTweets)->pluck('id')->toArray();
+        
+        // Mark tweets as invalid if they weren't returned in the API response
+        foreach ($pendingTweets as $tweet) {
+            if (!in_array($tweet->tweet_id, $returnedIds)) {
+                Log::warning("Tweet ID {$tweet->tweet_id} not found in Twitter API response - marking as invalid");
+                $tweet->is_valid = false;
+                $tweet->save();
+            }
+        }
+
         // Prepare a quick lookup: media_key => media object
         $mediaMap = [];
         if (!empty($includes['media'])) {

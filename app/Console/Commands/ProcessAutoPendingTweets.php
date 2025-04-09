@@ -49,9 +49,29 @@ class ProcessAutoPendingTweets extends Command
 
             if (!$tweet) {
                 Log::warning("No matching tweet found for ID: $tweetId (Completion ID: {$completion->id})");
+                // Mark quest as locked since the tweet doesn't exist
+                $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+                $questStateMachine->moveToState(
+                    $completion->quest_step_id,
+                    $completion->user_id,
+                    'locked',
+                    array_merge($proofs, ['comment' => 'Tweet not found in database.'])
+                );
                 continue;
             }
 
+            // Check if the tweet is invalid
+            if ($tweet->is_valid === false) {
+                Log::warning("Tweet ID: $tweetId is marked as invalid (Completion ID: {$completion->id})");
+                $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+                $questStateMachine->moveToState(
+                    $completion->quest_step_id,
+                    $completion->user_id,
+                    'locked',
+                    array_merge($proofs, ['comment' => 'Tweet not available or invalid.'])
+                );
+                continue;
+            }
 
             $handler = new ApiActionVerificationHandler();
             try {
