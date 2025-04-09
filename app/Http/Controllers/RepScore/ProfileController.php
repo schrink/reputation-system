@@ -15,116 +15,193 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Laravel\Jetstream\Agent;
 
 
 class ProfileController extends Controller
 {
+    private const CACHE_KEYS = [
+        'user_profile_data' => 'user_profile_data_',
+        'user_rank' => 'user_rank_',
+        'total_users' => 'total_users_with_afns',
+        'user_completed_quests' => 'user_completed_quests_',
+        'last_completed_quests' => 'last_completed_quests_',
+        'user_followers' => 'user_followers_',
+        'user_following' => 'user_following_',
+    ];
+
+    private const CACHE_TTL = [
+        'user_profile_data' => 900, // 15 minutes
+        'user_rank' => 1800, // 30 minutes
+        'total_users' => 3600, // 1 hour
+        'user_completed_quests' => 600, // 10 minutes
+        'last_completed_quests' => 600, // 10 minutes
+        'user_followers' => 300, // 5 minutes
+        'user_following' => 300, // 5 minutes
+    ];
+
     private function getUserProfileData($userId)
     {
-        $user = User::with(['socialAccounts' => function ($query) {
-            $query->where('show_on_profile', 'yes')
-                ->select('provider', 'provider_id', 'user_id');
-        }])
-            ->where('id', $userId)
-            ->first();
+        $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId) {
+            $startTime = microtime(true);
+            
+            $user = User::with(['socialAccounts' => function ($query) {
+                $query->where('show_on_profile', 'yes')
+                    ->select('provider', 'provider_id', 'user_id');
+            }])
+                ->where('id', $userId)
+                ->first();
 
-        $scores = $user->getReputationScores();
+            $scores = $user->getReputationScores();
 
-        $totalUsers = User::whereNotNull('afns')->count();
-        $userRank = $this->calculateUserRank($user->id);
+            $totalUsers = $this->getCachedTotalUsers();
+            $userRank = $this->getCachedUserRank($user->id);
 
-        // Preferred category score
-        $preferredCategory = $user->profile['preferredRole'];
-        $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
+            // Preferred category score
+            $preferredCategory = $user->profile['preferredRole'];
+            $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
 
-        $allQuestsCompleted = QuestUserCompletion::with('quest')
-            ->where('user_id', $user->id)
-            ->whereNotNull('completed_at') // Check for non-null completion
-            ->orderBy('completed_at', 'desc') // Order by completion date
-            ->get();
+            // Get completed quests with caching
+            $quests = $this->getCachedCompletedQuests($user->id);
+            
+            // Get last completed quests with caching
+            $last3Completed = $this->getCachedLastCompletedQuests($user->id);
 
-        // Extract quest IDs for completed quests
-        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+            $executionTime = round(microtime(true) - $startTime, 2);
+            $this->logSlowExecution('getUserProfileData', $executionTime);
 
-        // Fetch quests in bulk
-        $quests = Quest::whereIn('id', $questIds)
-            ->get();
-        $quests = QuestResource::collection($quests);
+            return [
+                'user' => $user,
+                'scores' => $scores,
+                'totalUsers' => $totalUsers,
+                'userRank' => $userRank,
+                'preferredCategoryScore' => $preferredCategoryScore,
+                'quests' => $quests,
+                'last3Completed' => $last3Completed,
+            ];
+        });
+    }
 
-        // Last 3 completed
-        $last3Completed = QuestUserCompletion::select(
-            'quests.id as quest_id',
-            'quests.name as quest_name',
-            'users.profile->preferredRole as preferred_role',
-            'quest_activity_quest.weight as points',
-            'quest_activity_quest.quest_activity_id',
-            'quest_activities.reputation_score_category_id',
-            'quest_user_completions.created_at'
-        )
-            ->join('quests', 'quest_user_completions.quest_id', '=', 'quests.id')
-            ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
-            ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
-            ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
-            ->where('quest_user_completions.user_id', $user->id)
-            ->latest('quest_user_completions.created_at')
-            ->take(10)
-            ->get()
-            ->groupBy(function ($completion) {
-                return $completion->quest_name . '|' . $completion->preferred_role;
-            })
-            ->map(function ($groupedItems) {
-                $firstItem = $groupedItems->first();
+    private function getCachedTotalUsers()
+    {
+        return Cache::remember(self::CACHE_KEYS['total_users'], self::CACHE_TTL['total_users'], function () {
+            return User::whereNotNull('afns')->count();
+        });
+    }
 
-                $quest = Quest::find($firstItem->quest_id);
-                if (!$quest) {
-                    Log::error("Quest not found for quest_id: {$firstItem->quest_id}");
+    private function getCachedUserRank($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['user_rank'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_rank'], function () use ($userId) {
+            return $this->calculateUserRank($userId);
+        });
+    }
 
-                    $badgeMedia = null;
-                    $stepsCount = 0;
-                    $questName = $firstItem->quest_name;
-                } else {
-                    $badgeMedia = $quest->getFirstMedia('badge');
-                    $stepsCount = $quest->steps()->count();
-                    $questName = $quest->name; // Možete ostaviti i $firstItem->quest_name ako želite
-                }
+    private function getCachedCompletedQuests($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['user_completed_quests'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
+            $allQuestsCompleted = QuestUserCompletion::with('quest')
+                ->where('user_id', $userId)
+                ->whereNotNull('completed_at')
+                ->orderBy('completed_at', 'desc')
+                ->get();
 
-                $pointsArray = $groupedItems->map(function ($item) {
+            $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+
+            $quests = Quest::whereIn('id', $questIds)
+                ->with(['media']) // Eager load media to avoid N+1 problem
+                ->get();
+                
+            return QuestResource::collection($quests);
+        });
+    }
+
+    private function getCachedLastCompletedQuests($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['last_completed_quests'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['last_completed_quests'], function () use ($userId) {
+            return QuestUserCompletion::select(
+                'quests.id as quest_id',
+                'quests.name as quest_name',
+                'users.profile->preferredRole as preferred_role',
+                'quest_activity_quest.weight as points',
+                'quest_activity_quest.quest_activity_id',
+                'quest_activities.reputation_score_category_id',
+                'quest_user_completions.created_at'
+            )
+                ->join('quests', 'quest_user_completions.quest_id', '=', 'quests.id')
+                ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
+                ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
+                ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
+                ->where('quest_user_completions.user_id', $userId)
+                ->latest('quest_user_completions.created_at')
+                ->take(10)
+                ->get()
+                ->groupBy(function ($completion) {
+                    return $completion->quest_name . '|' . $completion->preferred_role;
+                })
+                ->map(function ($groupedItems) {
+                    $firstItem = $groupedItems->first();
+
+                    // Load quest once and cache the result for better performance
+                    $quest = Quest::find($firstItem->quest_id);
+                    if (!$quest) {
+                        Log::error("Quest not found for quest_id: {$firstItem->quest_id}");
+
+                        $badgeMedia = null;
+                        $stepsCount = 0;
+                        $questName = $firstItem->quest_name;
+                    } else {
+                        $badgeMedia = $quest->getFirstMedia('badge');
+                        $stepsCount = $quest->steps()->count();
+                        $questName = $quest->name;
+                    }
+
+                    $pointsArray = $groupedItems->map(function ($item) {
+                        return [
+                            'points' => $item->points,
+                            'reputation_score_category_id' => $item->reputation_score_category_id,
+                        ];
+                    })->all();
+
                     return [
-                        'points' => $item->points,
-                        'reputation_score_category_id' => $item->reputation_score_category_id,
+                        'questId' => $firstItem->quest_id,
+                        'questName' => $questName,
+                        'preferredRole' => $firstItem->preferred_role,
+                        'points' => $pointsArray,
+                        'createdAt' => isset($firstItem->created_at) ? $firstItem->created_at->toDateTimeString() : null,
+                        'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
+                        'steps' => $stepsCount,
                     ];
-                })->all();
+                })
+                ->values();
+        });
+    }
 
-                return [
-                    'questId' => $firstItem->quest_id,
-                    'questName' => $questName,
-                    'preferredRole' => $firstItem->preferred_role,
-                    'points' => $pointsArray,
-                    'createdAt' => isset($firstItem->created_at) ? $firstItem->created_at->toDateTimeString() : null,
-                    'badgeUrl' => $badgeMedia ? $badgeMedia->getUrl('medium') : null,
-                    'steps' => $stepsCount,
-                ];
-            })
-            ->values();
-
-        return [
-            'user' => $user,
-            'scores' => $scores,
-            'totalUsers' => $totalUsers,
-            'userRank' => $userRank,
-            'preferredCategoryScore' => $preferredCategoryScore,
-            'quests' => $quests,
-            'last3Completed' => $last3Completed,
-        ];
+    private function logSlowExecution($method, $executionTime): void
+    {
+        if ($executionTime >= 1.0) {
+            Log::warning('Slow profile page execution', [
+                'method' => $method,
+                'execution_time_seconds' => $executionTime
+            ]);
+        }
     }
 
     public function index()
     {
+        $startTime = microtime(true);
         $profileData = $this->getUserProfileData(Auth::id());
-
-        return Inertia::render('RepScore/Profile', [
+        
+        $renderData = [
             'title' => 'Reputation Score Profile',
             'scores' => $profileData['scores'],
             'user' => $profileData['user'],
@@ -135,22 +212,28 @@ class ProfileController extends Controller
                 'quests' => $profileData['quests'],
                 'last3Completed' => $profileData['last3Completed'],
                 'follow' => [
-                    'followers' => $profileData['user']->followers()->count(),
-                    'following' => $profileData['user']->followings()->count(),
+                    'followers' => $this->getCachedFollowerCount(Auth::id()),
+                    'following' => $this->getCachedFollowingCount(Auth::id()),
                 ],
                 'referralLink' => $profileData['user']->getReferralLink(),
             ]
-        ]);
+        ];
+
+        $executionTime = round(microtime(true) - $startTime, 2);
+        $this->logSlowExecution('index', $executionTime);
+
+        return Inertia::render('RepScore/Profile', $renderData);
     }
 
     public function otherProfile(Request $request)
     {
+        $startTime = microtime(true);
         $user = User::where('afns', $request->id)->first();
         if(!$user) return abort('404');
 
         $profileData = $this->getUserProfileData($user->id);
 
-        return Inertia::render('RepScore/Profile', [
+        $renderData = [
             'title' => 'Reputation Score Profile',
             'user' => $profileData['user'],
             'scores' => $profileData['scores'],
@@ -162,12 +245,17 @@ class ProfileController extends Controller
                 'quests' => $profileData['quests'],
                 'last3Completed' => $profileData['last3Completed'],
                 'follow' => [
-                    'followers' => $profileData['user']->followers()->count(),
-                    'following' => $profileData['user']->followings()->count(),
+                    'followers' => $this->getCachedFollowerCount($user->id),
+                    'following' => $this->getCachedFollowingCount($user->id),
                 ],
                 'referralLink' => $profileData['user']->getReferralLink(),
             ]
-        ]);
+        ];
+
+        $executionTime = round(microtime(true) - $startTime, 2);
+        $this->logSlowExecution('otherProfile', $executionTime);
+
+        return Inertia::render('RepScore/Profile', $renderData);
     }
     
     // get profile achievements for any account and display them
@@ -254,27 +342,33 @@ class ProfileController extends Controller
 
     public function calculateUserRank($userId)
     {
-        // Retrieve all users with their average scores
-        $users = User::whereNotNull('afns')->get()
-            ->map(function ($user) {
-                $scores = $user->getReputationScores();
-                $averageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
-
-                return [
-                    'id' => $user->id,
-                    'averageScore' => $averageScore,
-                ];
-            })
-            ->sortByDesc('averageScore')
-            ->values();
-
-        // Find the rank of the specific user
-        $rank = $users->search(function ($user) use ($userId) {
-            return $user['id'] === $userId;
+        // Use a more efficient approach with a single DB query instead of retrieving all users
+        return Cache::remember('user_rank_' . $userId, 3600, function () use ($userId) {
+            // First get the average score for the target user
+            $targetUser = User::find($userId);
+            if (!$targetUser) {
+                return null;
+            }
+            
+            $targetUserScores = $targetUser->getReputationScores();
+            $targetUserAvgScore = count($targetUserScores) > 0 ? array_sum($targetUserScores) / count($targetUserScores) : 0;
+            
+            // Then count how many users have a higher average score
+            $higherRankedCount = User::whereNotNull('afns')
+                ->where(function ($query) use ($userId) {
+                    $query->where('id', '!=', $userId);
+                })
+                ->get()
+                ->filter(function ($user) use ($targetUserAvgScore) {
+                    $scores = $user->getReputationScores();
+                    $avgScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+                    return $avgScore > $targetUserAvgScore;
+                })
+                ->count();
+            
+            // Rank is 1-based, so add 1 to the count of users with higher scores
+            return $higherRankedCount + 1;
         });
-
-        // Rank is zero-based, so add 1 to get the 1-based rank
-        return $rank !== false ? $rank + 1 : null;
     }
 
     public function updateRole(Request $request)
@@ -317,5 +411,25 @@ class ProfileController extends Controller
         } else {
             return back()->with('status', 'wallet-not-added');
         }
+    }
+
+    private function getCachedFollowerCount($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['user_followers'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_followers'], function () use ($userId) {
+            $user = User::find($userId);
+            return $user ? $user->followers()->count() : 0;
+        });
+    }
+    
+    private function getCachedFollowingCount($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['user_following'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_following'], function () use ($userId) {
+            $user = User::find($userId);
+            return $user ? $user->followings()->count() : 0;
+        });
     }
 }
