@@ -51,7 +51,7 @@
       <!-- Right Column -->
       <div class="flex flex-col gap-4 w-full md:w-48 mt-6 md:mt-0">
         <div class="grid grid-cols-2 gap-3">
-          <div v-for="(reward, index) in rewards" :key="index"
+          <div v-for="(reward, index) in widgetMilestones" :key="index"
                class="bg-[#2D2D2D] rounded-md p-2 text-center flex flex-col justify-center items-center">
             <div class="text-white text-sm font-medium">{{ reward.label }}</div>
             <div class="text-xs text-[#F25041] flex items-center gap-1">
@@ -89,7 +89,13 @@
     progressDays: { type: Number, default: 3 },
     targetDays: { type: Number, default: 7 },
     canClaim: { type: Boolean, default: true },
-    isClaiming: { type: Boolean, default: false }
+    isClaiming: { type: Boolean, default: false },
+    widgetMilestones: { type: Array, default: () => [
+        { label: '3d', points: 50 },
+        { label: '7d', points: 200 },
+        { label: '14d', points: 500 },
+        { label: '30d', points: 1500 }
+    ] }
   });
   
   const emit = defineEmits(['claim']);
@@ -97,11 +103,4 @@
   const progressPercentage = computed(() => {
     return (props.progressDays / props.targetDays) * 100;
   });
-  
-  const rewards = [
-    { label: '3d', points: 50 },
-    { label: '7d', points: 100 },
-    { label: '14d', points: 200 },
-    { label: '30d', points: 500 }
-  ];
   </script> 

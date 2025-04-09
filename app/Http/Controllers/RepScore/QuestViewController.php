@@ -9,11 +9,15 @@ use App\Models\Quest;
 use App\Models\QuestActivity;
 use App\Models\QuestLabel;
 use App\Models\ReputationScoreCategory;
+use App\Models\User;
+use App\Models\QuestActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class QuestViewController extends Controller
 {
@@ -253,29 +257,94 @@ class QuestViewController extends Controller
         $longestStreak = $user->longest_streak ?? 0;
         $lastClaimDate = $user->last_streak_claim_date; // Already a Carbon instance due to cast
         $canClaimToday = !$lastClaimDate || !$lastClaimDate->isToday();
+        $lastMilestoneAwardedCount = $user->last_milestone_awarded_streak_count ?? 0;
         
         // Determine next milestone and progress (mirroring frontend reward structure)
-        // TODO: Make reward structure dynamic/configurable
+        // Use the same definition as in claimStreak for consistency
         $rewards = [
-            ['days' => 3, 'points' => 50],
-            ['days' => 7, 'points' => 100],
-            ['days' => 14, 'points' => 200],
-            ['days' => 30, 'points' => 500]
+            3 => 50,
+            7 => 200,
+            14 => 500,
+            30 => 1500,
+            60 => 3200,
+            90 => 4800,
+            120 => 7100,
+            150 => 9400,
+            180 => 11700,
+            210 => 14000,
+            365 => 20000
+            
         ];
         $nextMilestone = null;
-        foreach ($rewards as $reward) {
-            if ($currentStreak < $reward['days']) {
-                $nextMilestone = $reward;
-                break;
+        $upcomingMilestones = [];
+        foreach ($rewards as $days => $points) {
+            if ($currentStreak < $days) {
+                if ($nextMilestone === null) {
+                    $nextMilestone = ['days' => $days, 'points' => $points];
+                }
+            }
+            // Find milestones coming *after* the last one awarded
+            if ($days > $lastMilestoneAwardedCount) {
+                $upcomingMilestones[$days] = ['label' => $days . 'd', 'points' => $points];
             }
         }
-        // If all milestones passed, maybe show the last one or a default state
-        if (!$nextMilestone) $nextMilestone = end($rewards);
         
-        $targetDays = $nextMilestone['days'];
+        // If all defined milestones passed OR no next milestone found (streak >= last defined milestone)
+        if ($nextMilestone === null && !empty($rewards)) {
+             $lastRewardKey = max(array_keys($rewards));
+             $nextMilestone = ['days' => $lastRewardKey, 'points' => $rewards[$lastRewardKey]];
+        }
+        
+        // Determine the 4 milestones to display in the widget
+        $widgetMilestones = [];
+        $allMilestoneKeys = array_keys($rewards);
+        $upcomingMilestoneKeys = array_keys($upcomingMilestones);
+
+        if (count($upcomingMilestoneKeys) >= 4) {
+            // If 4 or more upcoming milestones exist, take the first 4
+            $widgetMilestoneKeys = array_slice($upcomingMilestoneKeys, 0, 4);
+        } else {
+            // If fewer than 4 upcoming, take all upcoming + preceding ones to make 4
+            $needed = 4 - count($upcomingMilestoneKeys);
+            // Find the index of the last awarded milestone
+            $lastAwardedIndex = array_search($lastMilestoneAwardedCount, $allMilestoneKeys);
+            if ($lastAwardedIndex === false) $lastAwardedIndex = -1; // Handle case where 0 was last awarded
+            
+            $startIndex = max(0, $lastAwardedIndex - $needed + 1);
+            $widgetMilestoneKeys = array_slice($allMilestoneKeys, $startIndex, 4);
+            // Ensure we don't exceed bounds if fewer than 4 total milestones exist
+            if (count($widgetMilestoneKeys) < 4) {
+                 $widgetMilestoneKeys = array_slice($allMilestoneKeys, max(0, count($allMilestoneKeys) - 4), 4);
+            }
+        }
+
+        // Build the final widgetMilestones array
+        foreach($widgetMilestoneKeys as $key) {
+            if (isset($rewards[$key])) {
+                $widgetMilestones[] = ['label' => $key . 'd', 'points' => $rewards[$key]];
+            }
+        }
+        // Ensure exactly 4 items if possible, padding with last items if necessary
+        while (count($widgetMilestones) < 4 && count($allMilestoneKeys) >= 4) {
+            $lastKey = end($allMilestoneKeys);
+            array_pop($allMilestoneKeys); // Remove last key to avoid duplication in next loop iteration
+            if (!in_array($lastKey . 'd', array_column($widgetMilestones, 'label')) && isset($rewards[$lastKey])){
+                 array_unshift($widgetMilestones, ['label' => $lastKey . 'd', 'points' => $rewards[$lastKey]]);
+            }
+        }
+        if (count($widgetMilestones) > 4) { // Should not happen with logic above, but safeguard
+            $widgetMilestones = array_slice($widgetMilestones, -4, 4);
+        }
+
+        // Calculate points already awarded for the current streak
+        $currentPoints = 0;
+        if ($lastMilestoneAwardedCount > 0 && isset($rewards[$lastMilestoneAwardedCount])) {
+            $currentPoints = $rewards[$lastMilestoneAwardedCount];
+        }
+        
+        $targetDays = $nextMilestone ? $nextMilestone['days'] : $currentStreak; // Use current streak if all milestones passed
         // Progress days should be the current streak, capped by the target
         $progressDays = min($currentStreak, $targetDays);
-        $currentPoints = 0; // Points are tied to milestones, not daily claim in this setup
         
         return Inertia::render('RepScore/Quest2', [
             'quests' => Quest2Resource::collection($quests),
@@ -287,7 +356,8 @@ class QuestViewController extends Controller
                 'canClaim' => $canClaimToday,
                 'targetDays' => $targetDays,
                 'progressDays' => $progressDays,
-                'currentPoints' => $currentPoints, // Represents points for *next* milestone target
+                'currentPoints' => $currentPoints, // Now reflects awarded points
+                'widgetMilestones' => $widgetMilestones, // Pass the dynamic milestones
             ]
         ]);
     }
@@ -408,32 +478,141 @@ class QuestViewController extends Controller
             ], 400);
         }
 
-        // Update last claim date
-        $user->last_streak_claim_date = Carbon::now();
+        // Define streak milestones and rewards
+        $streakMilestones = [
+            3 => 50,
+            7 => 200,
+            14 => 500,
+            30 => 1500,
+            60 => 3200,
+            90 => 4800,
+            120 => 7100,
+            150 => 9400,
+            180 => 11700,
+            210 => 14000,
+            365 => 20000
+        ];
 
-        // Update longest streak if current streak is greater
+        // Determine the final milestone day
+        $finalMilestoneDay = !empty($streakMilestones) ? max(array_keys($streakMilestones)) : 0;
+
+        // --- Update User Streak Info --- 
+        $user->last_streak_claim_date = Carbon::now();
         if ($user->login_streak > $user->longest_streak) {
             $user->longest_streak = $user->login_streak;
         }
 
+        // --- Check for Milestone Achievement --- 
+        $pointsAwarded = 0;
+        $achievedMilestoneDay = null;
+        $logEntry = null;
+
+        foreach (array_keys($streakMilestones) as $milestoneDay) {
+            if ($user->login_streak >= $milestoneDay && $milestoneDay > $user->last_milestone_awarded_streak_count) {
+                if ($achievedMilestoneDay === null || $milestoneDay > $achievedMilestoneDay) {
+                    $achievedMilestoneDay = $milestoneDay;
+                }
+            }
+        }
+
+        if ($achievedMilestoneDay !== null) {
+            $pointsAwarded = $streakMilestones[$achievedMilestoneDay];
+
+            $logEntry = QuestActivityLog::create([
+                'user_id' => $user->id,
+                'quest_id' => null,
+                'activity_id' => 22, //10
+                'reputation_score_category_id' => 1,
+                'weight' => 1,
+                'points' => $pointsAwarded,
+                'total_points' => $pointsAwarded,
+                'score' => $pointsAwarded,
+                'weighted_score' => $pointsAwarded * 1,
+                'source' => 'streak_milestone',
+            ]);
+
+            $user->last_milestone_awarded_streak_count = $achievedMilestoneDay;
+        }
+
+        // --- Reset if final milestone was achieved --- 
+        if ($achievedMilestoneDay === $finalMilestoneDay) {
+            $user->last_milestone_awarded_streak_count = 0;
+            Log::info("User {$user->id} completed the final streak milestone ({$finalMilestoneDay} days). Resetting milestone count.");
+        }
+
+        // Save all user updates first
         $user->save();
 
-        // Determine points based on streak length (mirroring frontend logic for now)
-        // TODO: Make this configurable or link to a points system
-        $pointsAwarded = 0;
-        // The frontend widget doesn't seem to award points directly on claim,
-        // but rather shows potential rewards for hitting milestones.
-        // We will return success status for now. Actual point awarding might
-        // happen when milestones (3d, 7d, etc.) are hit, potentially via Quest steps.
-        // Or a separate point awarding mechanism needs implementation.
+        // If a log entry was created (meaning points were awarded), send it to MVP API
+        if ($logEntry) {
+            $this->sendStreakScoreToMvp($user, $logEntry);
+        }
 
-        // For now, just confirm the claim was successful.
-        return response()->json([
-            'success' => true,
-            'message' => 'Daily streak claimed successfully!',
-            'new_claim_date' => $user->last_streak_claim_date->toIso8601String(),
-            'longest_streak' => $user->longest_streak,
-            // 'points_awarded' => $pointsAwarded // Add this if points are awarded directly on claim
-        ]);
+        // Return success response
+        return redirect()->back()->with('success', 'Daily streak claimed successfully!');
+    }
+
+    /**
+     * Sends the score from a single streak milestone log entry to the external MVP API.
+     *
+     * @param User $user
+     * @param QuestActivityLog $logEntry
+     * @return void
+     */
+    private function sendStreakScoreToMvp(User $user, QuestActivityLog $logEntry): void
+    {
+        $walletAddress = $user->wallet_address;
+        if (!$walletAddress) {
+            Log::warning("Cannot send streak score to MVP for user {$user->id}: missing wallet address.");
+            return;
+        }
+
+        $activity = QuestActivity::find($logEntry->activity_id);
+        if (!$activity || !$activity->identifier) {
+             Log::error("Cannot send streak score to MVP for user {$user->id}: Could not find QuestActivity or identifier for activity_id {$logEntry->activity_id}.");
+            return;
+        }
+
+        // Build the data structure expected by the MVP API
+        $apiData = [
+            [
+                'walletAddress' => $walletAddress,
+                'activityId' => $activity->identifier,
+                'score' => $logEntry->score,
+            ]
+        ];
+
+        try {
+            $response = Http::withHeaders([
+                'X-API-KEY' => config('services.mvp.api_key'),
+                'Content-Type' => 'application/json',
+            ])->post(config('services.mvp.base_url') . '/score', [
+                'scores' => $apiData,
+            ]);
+
+            if ($response->successful()) {
+                // Mark the log entry as sent
+                $logEntry->sent_to_api_at = now();
+                $logEntry->save();
+
+                // Optionally refresh user's cached score
+                $user->getReputationScores(true);
+
+                Log::info("Successfully posted streak score to MVP API for user {$user->id}", ['data' => $apiData]);
+            } else {
+                // Log the failure, but don't revert the claim
+                Log::error("Failed to post streak score to MVP API for user {$user->id}", [
+                    'status' => $response->status(),
+                    'response' => $response->body(),
+                    'data_sent' => $apiData
+                ]);
+            }
+        } catch (\Exception $e) {
+            // Log the exception
+            Log::error("Error posting streak score to MVP API for user {$user->id}", [
+                'error' => $e->getMessage(),
+                'data_sent' => $apiData
+             ]);
+        }
     }
 }

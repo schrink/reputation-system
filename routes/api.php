@@ -95,3 +95,5 @@ Route::get('documentation/search', [DocumentationController::class, 'search']);
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
 
 
+
+
