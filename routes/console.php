@@ -15,4 +15,6 @@ Schedule::command('backup:run')->daily()->at('01:30');
 Schedule::command('utxos:check-and-prepare')->everyFiveMinutes();
 Schedule::command('app:check-faucet-requests')->everyFifteenMinutes();
 Schedule::job(new RefreshReputationScores, 'scores')->hourly();
-//Schedule::command('tweets:fetch')->cron('*/16 * * * *');
+Schedule::command('quests:process-manual')->hourly();
+Schedule::command('tweets:fetch')->cron('*/16 * * * *');
+Schedule::command('tweets:process-auto-pending')->hourly();
