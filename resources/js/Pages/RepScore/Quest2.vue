@@ -18,6 +18,9 @@
         streakData: Object,
     });
 
+    // Make streakData prop reactive locally
+    const streakData = ref(props.streakData);
+
     // Reactive array for displayed quests
     const displayedQuests = ref(props.quests);
     const hoveredQuestWithDependents = ref(null);
