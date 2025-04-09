@@ -19,6 +19,7 @@ class QuestActivityLog extends Model
         'score',
         'weighted_score',
         'sent_to_api_at',
+        'source'
     ];
 
     public function user()
