@@ -19,11 +19,14 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Services\ReputationCalculator;
+use App\Services\MvpApiService;
 
 class QuestViewController extends Controller
 {
-    public function __construct(protected ReputationCalculator $reputationCalculator)
-    {}
+    public function __construct(
+        protected ReputationCalculator $reputationCalculator,
+        protected MvpApiService $mvpApiService
+    ){}
 
     public function listQuests($id = null)
     {
@@ -554,7 +557,8 @@ class QuestViewController extends Controller
 
         // If a log entry was created (meaning points were awarded and logged), send it to MVP API
         if ($logEntry) {
-            $this->sendStreakScoreToMvp($user, $logEntry);
+            // Use the service to send the score
+            $this->sendStreakScoreToMvp($user, $logEntry); 
         }
 
         // Return success response
@@ -562,7 +566,7 @@ class QuestViewController extends Controller
     }
 
     /**
-     * Sends the score from a single streak milestone log entry to the external MVP API.
+     * Sends the score from a single streak milestone log entry to the external MVP API using MvpApiService.
      *
      * @param User $user
      * @param QuestActivityLog $logEntry
@@ -578,50 +582,27 @@ class QuestViewController extends Controller
 
         $activity = QuestActivity::find($logEntry->activity_id);
         if (!$activity || !$activity->identifier) {
-             Log::error("Cannot send streak score to MVP for user {$user->id}: Could not find QuestActivity or identifier for activity_id {$logEntry->activity_id}.");
+             Log::error("Cannot send streak score to MVP for user {$user->id}: Could not find QuestActivity or identifier for activity_id {$logEntry->activity_id}. Skipping send.");
             return;
         }
 
-        // Build the data structure expected by the MVP API
-        $apiData = [
-            [
-                'walletAddress' => $walletAddress,
-                'activityId' => $activity->identifier,
-                'score' => $logEntry->score,
-            ]
-        ];
+        // Use the service to send the score
+        $success = $this->mvpApiService->sendScore(
+            walletAddress: $walletAddress,
+            activityIdentifier: $activity->identifier,
+            score: (float)$logEntry->score, // Cast score to float
+            logId: $logEntry->id // Pass log ID for tracing
+        );
 
-        try {
-            $response = Http::withHeaders([
-                'X-API-KEY' => config('services.mvp.api_key'),
-                'Content-Type' => 'application/json',
-            ])->post(config('services.mvp.base_url') . '/score', [
-                'scores' => $apiData,
-            ]);
+        if ($success) {
+            // Mark the log entry as sent using the service
+            $this->mvpApiService->markLogAsSent($logEntry);
 
-            if ($response->successful()) {
-                // Mark the log entry as sent
-                $logEntry->sent_to_api_at = now();
-                $logEntry->save();
-
-                // Optionally refresh user's cached score
-                $user->getReputationScores(true);
-
-                Log::info("Successfully posted streak score to MVP API for user {$user->id}", ['data' => $apiData]);
-            } else {
-                // Log the failure, but don't revert the claim
-                Log::error("Failed to post streak score to MVP API for user {$user->id}", [
-                    'status' => $response->status(),
-                    'response' => $response->body(),
-                    'data_sent' => $apiData
-                ]);
-            }
-        } catch (\Exception $e) {
-            // Log the exception
-            Log::error("Error posting streak score to MVP API for user {$user->id}", [
-                'error' => $e->getMessage(),
-                'data_sent' => $apiData
-             ]);
+            // Optionally refresh user's cached score
+            $user->getReputationScores(true);
+        } else {
+             // Error is already logged by the service
+             // No further action needed here, claim is already complete
         }
     }
 }

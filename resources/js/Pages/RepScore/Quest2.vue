@@ -552,7 +552,7 @@
                             :current-points="streakData.currentPoints"
                             :progress-days="streakData.progressDays"
                             :target-days="streakData.targetDays"
-                            :can-claim="streakData.canClaim"  // Bind directly to prop value
+                            :can-claim="streakData.canClaim"
                             :is-claiming="isClaimingStreak"
                             :widget-milestones="streakData.widgetMilestones"
                             @claim="handleDailyStreakClaim"
