@@ -1,5 +1,5 @@
 <script setup>
-import {computed, provide, ref, onMounted} from 'vue';
+import {computed, provide, ref, onMounted, h} from 'vue';
 import {Head, usePage} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
@@ -147,6 +147,75 @@ const handleUserSelected = (user) => {
     }
 };
 
+// Lazy loading functionality
+const LazySection = (props, { slots }) => {
+    const visible = ref(false);
+    const sectionRef = ref(null);
+
+    onMounted(() => {
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                visible.value = true;
+                observer.disconnect();
+            }
+        }, { threshold: 0.1 });
+
+        if (sectionRef.value) {
+            observer.observe(sectionRef.value);
+        }
+
+        return () => {
+            if (observer) {
+                observer.disconnect();
+            }
+        };
+    });
+
+    return () => {
+        return h('div', { ref: sectionRef }, [
+            visible.value ? slots.default() : h('div', { class: 'min-h-[200px] flex items-center justify-center' }, [
+                h('div', { class: 'animate-pulse text-gray-500' }, 'Loading...')
+            ])
+        ]);
+    };
+};
+
+const visibleSections = ref({
+    guide: false,
+    news: false,
+    uncompleted: false,
+    activities: false,
+    leaderboard: false,
+    categories: false
+});
+
+const observeSection = (sectionName) => {
+    return (entries) => {
+        if (entries[0].isIntersecting) {
+            visibleSections.value[sectionName] = true;
+        }
+    };
+};
+
+const setupObservers = () => {
+    const options = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+    };
+
+    Object.keys(visibleSections.value).forEach(section => {
+        const element = document.getElementById(`section-${section}`);
+        if (element) {
+            const observer = new IntersectionObserver(observeSection(section), options);
+            observer.observe(element);
+        }
+    });
+};
+
+onMounted(() => {
+    setTimeout(setupObservers, 500);
+});
 </script>
 
 <template>
@@ -180,40 +249,65 @@ const handleUserSelected = (user) => {
             </div>
         </div>
 
-        <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
+        <!-- Lazy loaded sections below -->
+        <div id="section-guide" class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
+            <template v-if="visibleSections.guide">
                 <GuideSection :items="page.props.guideTVItems"/>
-                <NewsSection :latestNews="page.props.latestNews"/>            
+                <NewsSection :latestNews="page.props.latestNews"/>
+            </template>
+            <template v-else>
+                <div class="col-span-12 flex justify-center p-8">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                </div>
+            </template>
         </div>
         
-
-        <div class="px-0 lg:px-8" v-if="page.props.uncompletedQuests.length > 0">
+        <div id="section-uncompleted" class="px-0 lg:px-8" v-if="page.props.uncompletedQuests.length > 0">
             <div class="flex mt-8 font-secondary space-x-4">
-                <UncompletedQuests :quests="page.props.uncompletedQuests"/>
+                <template v-if="visibleSections.uncompleted">
+                    <UncompletedQuests :quests="page.props.uncompletedQuests"/>
+                </template>
+                <template v-else>
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                </template>
             </div>
         </div>
 
-
-        <div class="px-4 sm:px-6 lg:px-8">
+        <div id="section-activities" class="px-4 sm:px-6 lg:px-8">
             <div class="flex font-secondary mt-5 relative">
-                <RecentActivities :recentActions="page.props.recentActions"/>
+                <template v-if="visibleSections.activities">
+                    <RecentActivities :recentActions="page.props.recentActions"/>
+                </template>
+                <template v-else>
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                </template>
             </div>
         </div>
 
-        <div class="px-4 sm:px-6 lg:px-8">
+        <div id="section-leaderboard" class="px-4 sm:px-6 lg:px-8">
             <div class="lg:flex font-secondary mt-5 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
-                <Leaderboard :topUsers="page.props.topUsers"/>
-                <TopCharacters :topCharacters="page.props.topCharacters"/>
+                <template v-if="visibleSections.leaderboard">
+                    <Leaderboard :topUsers="page.props.topUsers"/>
+                    <TopCharacters :topCharacters="page.props.topCharacters"/>
+                </template>
+                <template v-else>
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                </template>
             </div>
         </div>
 
-
-        <div class="px-4 sm:px-6 lg:px-8">
+        <div id="section-categories" class="px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-5 border-[#353535] relative">
-                <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
-                <!--            <QuestsSection :uncompletedQuests="page.props.uncompletedQuests" :preferredCategory="preferredCategory"/>-->
-                <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
-                
-                <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
+                <template v-if="visibleSections.categories">
+                    <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
+                    <UsersByCountries :countriesData="page.props.formattedCountriesData"/>
+                    <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
+                </template>
+                <template v-else>
+                    <div class="col-span-3 flex justify-center p-8">
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                    </div>
+                </template>
             </div>
         </div>
 
