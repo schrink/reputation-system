@@ -162,33 +162,42 @@ class DashboardController extends Controller
     }
 
     private function getQuestsData(User $user): array
-    {
-        $allQuestsCompleted = QuestUserCompletion::with(['quest' => function (BelongsTo $query) {
-            $query->with(['steps', 'media'])->select('id', 'name');
-        }])
-            ->where('user_id', $user->id)
-            ->whereNotNull('completed_at')
-            ->select('id', 'quest_id', 'completed_at', 'user_id')
-            ->get();
+{
+    $allQuestsCompleted = QuestUserCompletion::with(['quest' => function (BelongsTo $query) {
+        $query->with(['steps', 'media', 'questActivities.reputationScoreCategory'])->select('id', 'name');
+    }])
+        ->where('user_id', $user->id)
+        ->whereNotNull('completed_at')
+        ->select('id', 'quest_id', 'completed_at', 'user_id')
+        ->get();
 
-        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+    $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
 
-        $quests = Quest::with(['steps', 'media'])
-            ->whereIn('id', $questIds)
-            ->select('id', 'name')
-            ->get();
+    // Get quests with media
+    $quests = Quest::with(['steps', 'media', 'questActivities.reputationScoreCategory'])
+        ->whereIn('id', $questIds)
+        ->get();
 
-        $startOfWeek = Carbon::now()->startOfWeek();
-        $weeklyQuestsCompleted = $allQuestsCompleted
-            ->where('completed_at', '>=', $startOfWeek)
-            ->count();
+    $startOfWeek = Carbon::now()->startOfWeek();
+    $weeklyQuestsCompleted = $allQuestsCompleted
+        ->where('completed_at', '>=', $startOfWeek)
+        ->count();
 
-        return [
-            $allQuestsCompleted,
-            QuestResource::collection($quests),
-            $weeklyQuestsCompleted
-        ];
-    }
+    // Add logging to see what's happening
+    Log::info('Quests data for dashboard', [
+        'quest_count' => $quests->count(),
+        'has_media' => $quests->map(fn($q) => [
+            'id' => $q->id,
+            'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
+        ])
+    ]);
+
+    return [
+        $allQuestsCompleted,
+        QuestResource::collection($quests), // Use QuestResource
+        $weeklyQuestsCompleted
+    ];
+}
 
     private function calculateAverageScore(array $scores): float
     {
