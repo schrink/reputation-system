@@ -17,6 +17,8 @@ class PoolPerformanceVerificationHandler implements ActionVerificationHandlerInt
     {
         $scriptApiUrl = config('services.verification.base_url');
         $scriptPath   = $params['script_path'] ?? 'default';
+
+        //TODO: This is empty if user haven't connected their stake pool yet - we should handle this case with a message
         $stakePool = $user->socialAccounts()->withoutGlobalScopes()->where('provider', 'stake_pool')->first();
         $params['poolBech32'] = $stakePool->provider_id;
         try {
