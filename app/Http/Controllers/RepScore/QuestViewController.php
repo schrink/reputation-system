@@ -521,7 +521,7 @@ class QuestViewController extends Controller
             $logEntry = QuestActivityLog::create([
                 'user_id' => $user->id,
                 'quest_id' => null,
-                'activity_id' => 22, //10
+                'activity_id' => 10, //22
                 'reputation_score_category_id' => 1,
                 'weight' => 1,
                 'points' => $pointsAwarded,
