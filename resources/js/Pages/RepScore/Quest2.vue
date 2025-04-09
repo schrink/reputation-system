@@ -188,12 +188,39 @@
         router.post(route('rep.claim-streak'), {}, {
             preserveScroll: true,
             onSuccess: (page) => {
-                // Update local state based on response (optional, as Inertia might refresh props)
-                // Or simply disable the button locally
-                canClaimStreak.value = false;
-                // Update streakData based on response if needed, e.g.:
-                // props.streakData.longestStreak = page.props.streakData.longestStreak; // Requires Inertia to return updated props
-                console.log('Daily streak claimed successfully!', page);
+                // Instead of relying on page props refresh from redirect,
+                // update the local streak data directly from the JSON response.
+                if (page.props.jetstream.flash?.success) {
+                   console.log('Claim success message:', page.props.jetstream.flash.success);
+                   // You might want to display this message to the user
+                }
+                
+                // Assuming the response structure matches what claimStreak now returns
+                const responseData = page.props.jetstream.flash?.streakData; // Adjust path if needed
+
+                if (responseData) {
+                    console.log('Received streakData from claim response:', responseData);
+                    // Update the local reactive refs or props directly
+                    // This requires making streakData reactive or modifying props if possible
+                    // For simplicity, let's assume we update local refs
+                    // Need to make streakData reactive if it isn't already
+                    streakData.value.currentStreak = responseData.currentStreak;
+                    streakData.value.longestStreak = responseData.longestStreak;
+                    streakData.value.canClaim = responseData.canClaim;
+                    streakData.value.targetDays = responseData.targetDays;
+                    streakData.value.progressDays = responseData.progressDays;
+                    streakData.value.currentPoints = responseData.currentPoints;
+                    streakData.value.widgetMilestones = responseData.widgetMilestones;
+                    canClaimStreak.value = responseData.canClaim; // Update button state
+
+                    console.log('Updated streakData locally:', streakData.value);
+
+                } else {
+                     console.warn('Streak data not found in claim response flash message. Full props:', page.props);
+                     // Fallback: Maybe force a reload if data is missing?
+                     // router.reload({ only: ['streakData'] }); // This might work depending on setup
+                }
+
             },
             onError: (errors) => {
                 console.error('Error claiming daily streak:', errors);
@@ -548,7 +575,7 @@
                 <template v-else>
                     <div> <!-- Wrapper div for the v-else content -->
                         <!-- Daily Streak Widget -->
-                        <!-- <DailyStreakWidget
+                        <DailyStreakWidget
                             class="mb-8"
                             :current-streak="streakData.currentStreak"
                             :longest-streak="streakData.longestStreak"
@@ -557,8 +584,9 @@
                             :target-days="streakData.targetDays"
                             :can-claim="canClaimStreak" 
                             :is-claiming="isClaimingStreak"
+                            :widget-milestones="streakData.widgetMilestones"
                             @claim="handleDailyStreakClaim"
-                        /> -->
+                        />
 
                         <!-- Apply transition directly to the TransitionGroup -->
                         <Transition name="fade-layout" mode="out-in">

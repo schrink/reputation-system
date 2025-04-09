@@ -87,6 +87,8 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
 
         Route::get('/quests', [QuestViewController::class, 'questsIndex'])
             ->name('rep.quests-all');
+
+        Route::post('/claim-streak', [QuestViewController::class, 'claimStreak'])->name('rep.claim-streak');
             
         Route::get('/hal8', function() {
             return Inertia::render('Hal8Chat');
