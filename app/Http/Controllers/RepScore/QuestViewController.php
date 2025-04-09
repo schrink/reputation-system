@@ -484,7 +484,13 @@ class QuestViewController extends Controller
             7 => 200,
             14 => 500,
             30 => 1500,
-            // Add more milestones as needed
+            60 => 3200,
+            90 => 4800,
+            120 => 7100,
+            150 => 9400,
+            180 => 11700,
+            210 => 14000,
+            365 => 20000
         ];
 
         // Determine the final milestone day
@@ -544,14 +550,6 @@ class QuestViewController extends Controller
 
         // Return success response
         return redirect()->back()->with('success', 'Daily streak claimed successfully!');
-        
-        // return response()->json([
-        //     'success' => true,
-        //     'message' => 'Daily streak claimed successfully!',
-        //     'new_claim_date' => $user->last_streak_claim_date->toIso8601String(),
-        //     'longest_streak' => $user->longest_streak,
-        //     'points_awarded' => $pointsAwarded
-        // ]);
     }
 
     /**
