@@ -482,8 +482,20 @@ class QuestViewController extends Controller
             ], 400);
         }
 
-        // Define streak milestones and rewards
-        $streakMilestones = $this->getStreakRewards();
+        // Define streak milestones and rewards (Restored definition)
+        $streakMilestones = [
+            3 => 50,
+            7 => 200,
+            14 => 500,
+            30 => 1500,
+            60 => 3200,
+            90 => 4800,
+            120 => 7100,
+            150 => 9400,
+            180 => 11700,
+            210 => 14000,
+            365 => 20000
+        ];
 
         // Determine the final milestone day
         $finalMilestoneDay = !empty($streakMilestones) ? max(array_keys($streakMilestones)) : 0;
