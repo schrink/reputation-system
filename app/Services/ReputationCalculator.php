@@ -6,11 +6,12 @@ use App\Models\Quest;
 use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class ReputationCalculator
 {
     /**
-     * Calculates the user’s new reputation logs and scores based on quest activities.
+     * Calculates the user's new reputation logs and scores based on quest activities.
      *
      * @param  Quest  $quest  The quest the user just completed
      * @param  int    $userId
@@ -24,51 +25,96 @@ class ReputationCalculator
         // This will be stored in $userCompletion->scores (JSON)
         $activityScores = [];
 
-        foreach ($quest->questActivities as $activity) {
-            // In the original code, pivot->weight was used as "points to add"
-            $currentPoints = (int)($activity->pivot->weight ?? 0);
+        // Use transaction to ensure all logs are created or none
+        DB::transaction(function () use ($quest, $userId, &$logEntries, &$activityScores) {
+            foreach ($quest->questActivities as $activity) {
+                // In the original code, pivot->weight was used as "points to add"
+                $currentPoints = (int)($activity->pivot->weight ?? 0);
 
-            // sum of previous points for this activity
-            $previousPoints = QuestActivityLog::where('user_id', $userId)
-                ->where('activity_id', $activity->id)
-                ->sum('points');
+                // Delegate calculation and logging to the new method
+                $log = $this->logActivityPoints(
+                    userId: $userId,
+                    activityId: $activity->id,
+                    pointsAwarded: $currentPoints,
+                    questId: $quest->id,
+                    source: 'quest'
+                );
+                // logActivityPoints throws exception on failure, so no need to check return here
 
-            // total points for this activity so far
-            $totalPoints = $previousPoints + $currentPoints;
+                $logEntries[] = $log->toArray();
 
-            // The "fancy formula"
-            $calculatedScore = 1 + (9 * pow($totalPoints, 4))
-                                 / (pow($totalPoints, 4)
-                                    + 10000 * pow($totalPoints, 3)
-                                    + 100 * pow($totalPoints, 2));
-
-            $weightedScore = round($calculatedScore * $activity->weight, 8);
-
-            // Prepare a log entry row
-            $logEntries[] = [
-                'user_id'                    => $userId,
-                'quest_id'                   => $quest->id,
-                'reputation_score_category_id' => $activity->reputation_score_category_id,
-                'activity_id'                => $activity->id,
-                'weight'                     => $activity->weight,
-                'points'                     => $currentPoints,
-                'total_points'               => $totalPoints,
-                'score'                      => round($calculatedScore, 8),
-                'weighted_score'             => $weightedScore,
-                'created_at'                 => now(),
-                'updated_at'                 => now(),
-            ];
-
-            // Prepare data for $questUserCompletion->scores
-            $activityScores[] = [
-                'activity_id' => $activity->id,
-                'points'      => $currentPoints,
-            ];
-        }
+                // Prepare data for $questUserCompletion->scores
+                $activityScores[] = [
+                    'activity_id' => $activity->id,
+                    'points'      => $currentPoints,
+                ];
+            }
+        });
 
         return [
             'logEntries'     => $logEntries,
             'activityScores' => $activityScores,
         ];
+    }
+
+    /**
+     * Calculates scores and creates a log entry for a specific activity and points awarded.
+     *
+     * @param int $userId
+     * @param int $activityId
+     * @param int $pointsAwarded
+     * @param int|null $questId
+     * @param string $source
+     * @return QuestActivityLog The created log entry instance.
+     * @throws \Exception If QuestActivity is not found.
+     */
+    public function logActivityPoints(int $userId, int $activityId, int $pointsAwarded, ?int $questId = null, string $source = 'quest'): QuestActivityLog
+    {
+        $activity = QuestActivity::find($activityId);
+        if (!$activity) {
+            Log::error("ReputationCalculator: QuestActivity not found for ID: {$activityId}");
+            throw new \Exception("QuestActivity not found for ID: {$activityId}");
+        }
+
+        // Sum previous points for this specific activity and user
+        $previousPoints = QuestActivityLog::where('user_id', $userId)
+            ->where('activity_id', $activityId)
+            ->sum('points');
+
+        $totalPoints = $previousPoints + $pointsAwarded;
+
+        // Apply the formula
+        $calculatedScore = 1 + (9 * pow($totalPoints, 4))
+                             / (pow($totalPoints, 4)
+                                + 10000 * pow($totalPoints, 3)
+                                + 100 * pow($totalPoints, 2));
+
+        // Use the activity's own weight for weighted score calculation
+        $activityWeight = $activity->weight ?? 1;
+        $weightedScore = round($calculatedScore * $activityWeight, 8);
+
+        // Create the log entry
+        $logEntry = QuestActivityLog::create([
+            'user_id'                    => $userId,
+            'quest_id'                   => $questId,
+            'reputation_score_category_id' => $activity->reputation_score_category_id,
+            'activity_id'                => $activityId,
+            'weight'                     => $activityWeight,
+            'points'                     => $pointsAwarded,
+            'total_points'               => $totalPoints,
+            'score'                      => round($calculatedScore, 8),
+            'weighted_score'             => $weightedScore,
+            'source'                     => $source,
+        ]);
+
+        Log::info("ReputationCalculator: Logged activity points.", [
+             'user_id' => $userId, 
+             'activity_id' => $activityId, 
+             'points' => $pointsAwarded, 
+             'source' => $source, 
+             'log_id' => $logEntry->id
+        ]);
+
+        return $logEntry;
     }
 }

@@ -18,9 +18,13 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\ReputationCalculator;
 
 class QuestViewController extends Controller
 {
+    public function __construct(protected ReputationCalculator $reputationCalculator)
+    {}
+
     public function listQuests($id = null)
     {
         $user = Auth::user();
@@ -479,19 +483,7 @@ class QuestViewController extends Controller
         }
 
         // Define streak milestones and rewards
-        $streakMilestones = [
-            3 => 50,
-            7 => 200,
-            14 => 500,
-            30 => 1500,
-            60 => 3200,
-            90 => 4800,
-            120 => 7100,
-            150 => 9400,
-            180 => 11700,
-            210 => 14000,
-            365 => 20000
-        ];
+        $streakMilestones = $this->getStreakRewards();
 
         // Determine the final milestone day
         $finalMilestoneDay = !empty($streakMilestones) ? max(array_keys($streakMilestones)) : 0;
@@ -518,24 +510,35 @@ class QuestViewController extends Controller
         if ($achievedMilestoneDay !== null) {
             $pointsAwarded = $streakMilestones[$achievedMilestoneDay];
 
-            $logEntry = QuestActivityLog::create([
-                'user_id' => $user->id,
-                'quest_id' => null,
-                'activity_id' => 10, //22
-                'reputation_score_category_id' => 1,
-                'weight' => 1,
-                'points' => $pointsAwarded,
-                'total_points' => $pointsAwarded,
-                'score' => $pointsAwarded,
-                'weighted_score' => $pointsAwarded * 1,
-                'source' => 'streak_milestone',
-            ]);
+            // Use the ReputationCalculator service to log points and calculate scores
+            try {
+                $logEntry = $this->reputationCalculator->logActivityPoints(
+                    userId: $user->id,
+                    activityId: 10, // Streak Milestone Activity ID
+                    pointsAwarded: $pointsAwarded,
+                    questId: null,
+                    source: 'streak_milestone'
+                );
+            } catch (\Exception $e) {
+                Log::error("Failed to log streak points using ReputationCalculator for user {$user->id}", [
+                   'error' => $e->getMessage(), 
+                   'activity_id' => 10, 
+                   'points' => $pointsAwarded
+                ]);
+                 // Decide how to handle - maybe return error to user?
+                 // For now, we continue without a log entry, so no MVP call happens
+                 $logEntry = null;
+            }
 
-            $user->last_milestone_awarded_streak_count = $achievedMilestoneDay;
+            // Only update last awarded count if logging was successful
+            if ($logEntry) {
+                 $user->last_milestone_awarded_streak_count = $achievedMilestoneDay;
+            }
         }
 
         // --- Reset if final milestone was achieved --- 
-        if ($achievedMilestoneDay === $finalMilestoneDay) {
+        // Note: Reset only if logging was successful for the final milestone
+        if ($logEntry && $achievedMilestoneDay === $finalMilestoneDay) {
             $user->last_milestone_awarded_streak_count = 0;
             Log::info("User {$user->id} completed the final streak milestone ({$finalMilestoneDay} days). Resetting milestone count.");
         }
@@ -543,7 +546,7 @@ class QuestViewController extends Controller
         // Save all user updates first
         $user->save();
 
-        // If a log entry was created (meaning points were awarded), send it to MVP API
+        // If a log entry was created (meaning points were awarded and logged), send it to MVP API
         if ($logEntry) {
             $this->sendStreakScoreToMvp($user, $logEntry);
         }
