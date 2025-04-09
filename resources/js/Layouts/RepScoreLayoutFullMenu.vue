@@ -186,7 +186,7 @@ const backgroundImage = inject('backgroundImage', '')
                         <div class="shrink-0 flex items-center">
                             <Link href="/" class="flex items-center text-white hover:text-rep_primary">
                             <ApplicationMark class="block h-5 w-auto" />
-                            <span class="hidden sm:block ml-3 text-sm font-mono">Reputation System</span>
+                            <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
                     </div>
@@ -210,12 +210,14 @@ const backgroundImage = inject('backgroundImage', '')
                         </div>
 
 
-                        <!-- wallet - desktop icon and dropdown -->
-                        <WalletDesktop class="ml-3" />
-
-                        <!-- Notifications Links -->
-                        <NotificationOpenButton class="cursor-pointer flex items-center ml-3"
+                        <div class="flex items-center">
+                            <!-- wallet - desktop icon and dropdown -->
+                            <WalletDesktop class="order-2 lg:order-1 ml-3" />
+                            <!-- Notifications Links -->
+                            <NotificationOpenButton class="order-1 lg:order-2 cursor-pointer flex items-center ml-3"
                             :hasUndreadNotifications="hasUnreadNotifications" @click="openNotificationBar" />
+                        </div>
+
 
 
                         <!-- @todo - wallet mobile - make a button which will be separate from the dropdown, and conditionally render it on the page -->
