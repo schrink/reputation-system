@@ -100,9 +100,6 @@
   
   const emit = defineEmits(['claim']);
   
-  // Log received widget milestones for debugging
-  console.log('DailyStreakWidget received props.widgetMilestones:', props.widgetMilestones);
-  
   const progressPercentage = computed(() => {
     return (props.progressDays / props.targetDays) * 100;
   });
