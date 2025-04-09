@@ -128,11 +128,11 @@ class CardanoService
     {
         $url = $network === 'mainnet' ? $this->koiosMainnet : $this->koiosTestnet;
         try {
-            \Log::info('Attempting to fetch tip info from: ' . $url . '/tip');
+      //      \Log::info('Attempting to fetch tip info from: ' . $url . '/tip');
             $response = Http::get("{$url}/tip");
             $data = $response->json();
             
-            \Log::info('Koios tip response: ', ['data' => $data]);
+        //    \Log::info('Koios tip response: ', ['data' => $data]);
             
             if (is_array($data) && count($data) > 0) {
                 return $data[0]; // Return the first tip object
