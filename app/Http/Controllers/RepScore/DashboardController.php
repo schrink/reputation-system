@@ -162,42 +162,42 @@ class DashboardController extends Controller
     }
 
     private function getQuestsData(User $user): array
-{
-    $allQuestsCompleted = QuestUserCompletion::with(['quest' => function (BelongsTo $query) {
-        $query->with(['steps', 'media', 'questActivities.reputationScoreCategory'])->select('id', 'name');
-    }])
-        ->where('user_id', $user->id)
-        ->whereNotNull('completed_at')
-        ->select('id', 'quest_id', 'completed_at', 'user_id')
-        ->get();
+    {
+        $allQuestsCompleted = QuestUserCompletion::with(['quest' => function (BelongsTo $query) {
+            $query->with(['steps', 'media', 'questActivities.reputationScoreCategory'])->select('id', 'name');
+        }])
+            ->where('user_id', $user->id)
+            ->whereNotNull('completed_at')
+            ->select('id', 'quest_id', 'completed_at', 'user_id')
+            ->get();
 
-    $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
+        $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
 
-    // Get quests with media
-    $quests = Quest::with(['steps', 'media', 'questActivities.reputationScoreCategory'])
-        ->whereIn('id', $questIds)
-        ->get();
+        // Get quests with media
+        $quests = Quest::with(['steps', 'media', 'questActivities.reputationScoreCategory'])
+            ->whereIn('id', $questIds)
+            ->get();
 
-    $startOfWeek = Carbon::now()->startOfWeek();
-    $weeklyQuestsCompleted = $allQuestsCompleted
-        ->where('completed_at', '>=', $startOfWeek)
-        ->count();
+        $startOfWeek = Carbon::now()->startOfWeek();
+        $weeklyQuestsCompleted = $allQuestsCompleted
+            ->where('completed_at', '>=', $startOfWeek)
+            ->count();
 
-    // Add logging to see what's happening
-    Log::info('Quests data for dashboard', [
-        'quest_count' => $quests->count(),
-        'has_media' => $quests->map(fn($q) => [
-            'id' => $q->id,
-            'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
-        ])
-    ]);
+        // Add logging to see what's happening
+        Log::info('Quests data for dashboard', [
+            'quest_count' => $quests->count(),
+            'has_media' => $quests->map(fn($q) => [
+                'id' => $q->id,
+                'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
+            ])
+        ]);
 
-    return [
-        $allQuestsCompleted,
-        QuestResource::collection($quests), // Use QuestResource
-        $weeklyQuestsCompleted
-    ];
-}
+        return [
+            $allQuestsCompleted,
+            QuestResource::collection($quests), // Use QuestResource
+            $weeklyQuestsCompleted
+        ];
+    }
 
     private function calculateAverageScore(array $scores): float
     {
@@ -386,20 +386,20 @@ class DashboardController extends Controller
                 ->get()
                 ->filter(fn($quest) => $quest->canBeUnlockedBy($user))
                 ->take(10);
-            
+
             // Group quests by ID
             return $quests->groupBy('id')
                 ->map(function ($groupedItems) {
                     $quest = $groupedItems->first();
-                    
+
                     // Get points data from quest activities
                     $pointsArray = $quest->questActivities->map(fn($activity) => [
                         'points' => $activity->pivot->weight,
                         'reputation_score_category_id' => $activity->reputation_score_category_id,
                     ])->all();
-                    
+
                     $badgeMedia = $quest->getFirstMedia('badge');
-                    
+
                     return [
                         'questId' => $quest->id,
                         'questName' => $quest->name,
@@ -436,15 +436,16 @@ class DashboardController extends Controller
     }
 
 
-    public function repScoreCalculation(){
+    public function repScoreCalculation()
+    {
         return Inertia::render('RepScore/ScoreCalculation', [
             'title' => 'Reputation System - Apex Fusion',
             'repSysFAQ' => [],
-            'meta'=>[
-                'description'=>'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.',
-                'title'=>'Reputation System - Apex Fusion',
-                'og:image'=> asset('reputation-system-thumbnail.png'),
-                'og:url'=> URL::to('/'),
+            'meta' => [
+                'description' => 'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.',
+                'title' => 'Reputation System - Apex Fusion',
+                'og:image' => asset('reputation-system-thumbnail.png'),
+                'og:url' => URL::to('/'),
             ]
         ]);
     }
