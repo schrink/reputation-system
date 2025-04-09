@@ -81,14 +81,16 @@ onBeforeUnmount(() => {
 
 <template>
     <Transition name="slide">
+        <!--  DO NOT REMOVE CLASSES: pb-[100px] lg:pb-8 - its compensation for space covered by the fixed bottom navigation bar -->
         <div
-        v-if="isOpen"
-        @click="handleClickInside"
-        @touchstart="handleTouchStart"
-        @touchmove="handleTouchMove"
-        @touchend="handleTouchEnd"
-        class="notifications-container w-full md:max-w-[480px] fixed z-[9999999] top-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto"
-        :style="`right:${rightX}`">
+            v-if="isOpen"
+            @click="handleClickInside"
+            @touchstart="handleTouchStart"
+            @touchmove="handleTouchMove"
+            @touchend="handleTouchEnd"
+            class="notifications-container w-full md:max-w-[480px] border-l border-[#353535] fixed z-[9999999] top-0 bg-[#1B1B1B] px-6 py-8 text-white h-screen overflow-auto pb-[100px] lg:pb-8"
+            :style="`right:${rightX}`"
+        >
         <div class="flex justify-between items-center">
             <h2 class="text-[20px]">Notifications</h2>
             <button @click="closeNotificationBar" class="w-[26px] h-[26px] flex items-center cursor-pointer">
