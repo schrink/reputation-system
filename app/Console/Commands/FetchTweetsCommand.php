@@ -10,13 +10,24 @@ use Illuminate\Support\Facades\Log;
 
 class FetchTweetsCommand extends Command
 {
-    protected $signature = 'tweets:fetch';
+    protected $signature = 'tweets:fetch {--reset-validity : Reset all tweets to be valid}';
     protected $description = 'Fetch tweets, including media, from the Twitter API';
 
     public function handle()
     {
+        // Check if we need to reset validity for all tweets
+        if ($this->option('reset-validity')) {
+            $this->info('Resetting validity for all tweets...');
+            Tweet::query()->update(['is_valid' => true]);
+            $this->info('All tweets have been marked as valid.');
+        }
+        
         // 1. Get tweets needing an update (e.g. missing content)
         $pendingTweets = Tweet::whereNull('content')
+            ->where(function($query) {
+                $query->where('is_valid', true)
+                      ->orWhereNull('is_valid');
+            })
             ->limit(100)
             ->get();
 
@@ -89,6 +100,8 @@ class FetchTweetsCommand extends Command
             $tweetModel->tweeted_at      = $tweetedAt ?? null;
             $tweetModel->author_id = $tw['author_id'] ?? null;
             $tweetModel->conversation_id = $tw['conversation_id'] ?? null;
+            // Mark tweet as valid since it was returned by the API
+            $tweetModel->is_valid = true;
 
             // Handle media if present
             $mediaData = [];
