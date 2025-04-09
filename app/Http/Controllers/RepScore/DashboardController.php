@@ -184,13 +184,13 @@ class DashboardController extends Controller
             ->count();
 
         // Add logging to see what's happening
-        Log::info('Quests data for dashboard', [
-            'quest_count' => $quests->count(),
-            'has_media' => $quests->map(fn($q) => [
-                'id' => $q->id,
-                'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
-            ])
-        ]);
+        // Log::info('Quests data for dashboard', [
+        //     'quest_count' => $quests->count(),
+        //     'has_media' => $quests->map(fn($q) => [
+        //         'id' => $q->id,
+        //         'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
+        //     ])
+        // ]);
 
         return [
             $allQuestsCompleted,
