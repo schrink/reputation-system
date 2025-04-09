@@ -468,18 +468,12 @@ class QuestViewController extends Controller
 
         // Check if the user has already claimed today
         if ($user->last_streak_claim_date && $user->last_streak_claim_date->isToday()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Daily streak already claimed today.'
-            ], 400);
+            return redirect()->back()->with('success', 'Daily streak already claimed today.');
         }
 
         // Check if the streak is active (login_streak > 0)
         if ($user->login_streak <= 0) {
-             return response()->json([
-                'success' => false,
-                'message' => 'No active streak to claim.'
-            ], 400);
+             return redirect()->back()->with('error', 'No active streak to claim.');
         }
 
         // Define streak milestones and rewards (Restored definition)
