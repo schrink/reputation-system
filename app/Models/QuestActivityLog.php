@@ -22,6 +22,15 @@ class QuestActivityLog extends Model
         'source'
     ];
 
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'sent_to_api_at' => 'datetime'
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
