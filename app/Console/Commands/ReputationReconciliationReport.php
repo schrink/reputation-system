@@ -5,10 +5,12 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
+use App\Models\ReputationScoreCategory; // Import Category model
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB; // Added for raw query
+use Illuminate\Support\Collection; // Use Collection for convenience
 
 class ReputationReconciliationReport extends Command
 {
@@ -17,14 +19,14 @@ class ReputationReconciliationReport extends Command
      *
      * @var string
      */
-    protected $signature = 'reputation:report {--user= : Run the report for a specific user ID.}'; // Added user option
+    protected $signature = 'app:report {--user= : Run the report for a specific user ID.}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Compares local reputation scores with the external MVP API and reports discrepancies.';
+    protected $description = 'Compares local average reputation scores per category with the external MVP API and reports discrepancies.';
 
     /**
      * Execute the console command.
@@ -33,29 +35,41 @@ class ReputationReconciliationReport extends Command
      */
     public function handle()
     {
-        $this->info('Starting Reputation Reconciliation Report...');
+        $this->info('Starting Reputation Category Reconciliation Report...');
 
         $userId = $this->option('user');
-        $query = User::query()->whereNotNull('wallet_address');
+        $userQuery = User::query()->whereNotNull('wallet_address');
 
         if ($userId) {
-            $query->where('id', $userId);
+            $userQuery->where('id', $userId);
             $this->info("Running report for specific user ID: {$userId}");
         } else {
             $this->info('Running report for all users with wallet addresses.');
         }
 
-        $users = $query->get();
+        $users = $userQuery->get();
 
         if ($users->isEmpty()) {
             $this->warn('No users with wallet addresses found' . ($userId ? " for ID {$userId}" : '') . '.');
             return Command::SUCCESS;
         }
 
+        // Pre-fetch all categories and their activities to optimize queries
+        // Assuming ReputationScoreCategory has an 'identifier' field used by the API
+        // And a 'questActivities' relationship
+        $categories = ReputationScoreCategory::with('questActivities:id,reputation_score_category_id')->get()->keyBy('identifier'); // Key by identifier
+        if ($categories->isEmpty()) {
+             $this->warn('No Reputation Score Categories found in the database. Cannot proceed.');
+             return Command::FAILURE;
+        }
+         // Create a map of category_id to category_identifier for quick lookup
+        $categoryIdToIdentifierMap = $categories->pluck('identifier', 'id');
+
+
         $mismatches = 0;
         $apiErrors = 0;
         $processedUsers = 0;
-        $processedActivities = 0;
+        $processedCategories = 0;
 
         // Get MVP API config
         $apiKey = config('services.mvp.api_key');
@@ -71,47 +85,58 @@ class ReputationReconciliationReport extends Command
             $walletAddress = $user->wallet_address;
             $this->line("\nProcessing User ID: {$user->id}, Wallet: {$walletAddress}");
 
-            // --- 1. Fetch Local Scores (Latest weighted_score per activity for the user) ---
-            // We need the log entry with the highest total_points for each activity,
-            // as that represents the state when the "current" score was calculated.
-             $localScores = QuestActivityLog::select(
-                'activity_id',
-                'weighted_score',
-                'total_points',
-                'score',
-                'reputation_score_category_id',
-                'quest_id',
-                'source',
-                'created_at'
-                )
-                ->where('user_id', $user->id)
-                ->whereIn('id', function ($query) use ($user) {
-                    $query->select(DB::raw('MAX(id)')) // Use MAX(id) as proxy for latest if timestamps are equal
-                        ->from('quest_activity_logs')
-                        ->where('user_id', $user->id)
-                        ->groupBy('activity_id');
-                        // Ordering by total_points DESC and taking the first one per group
-                        // can be complex with Eloquent group by. A subquery selecting the MAX(id)
-                        // for each user/activity group is often more reliable.
-                })
-                ->with('activity:id,identifier') // Eager load activity identifier
-                ->get()
-                ->keyBy('activity.identifier'); // Key by activity identifier for easy lookup
+            // --- 1. Calculate Local Scores per Category ---
+            $localCategoryScores = new Collection();
 
+            // Get all latest logs for this user across all activities once
+            $latestUserLogsByActivity = QuestActivityLog::select('activity_id', 'weighted_score')
+                 ->where('user_id', $user->id)
+                 ->whereIn('id', function ($query) use ($user) {
+                     $query->select(DB::raw('MAX(id)'))
+                           ->from('quest_activity_logs')
+                           ->where('user_id', $user->id)
+                           ->groupBy('activity_id');
+                 })
+                 ->pluck('weighted_score', 'activity_id'); // Get as [activity_id => weighted_score]
 
-            if ($localScores->isEmpty()) {
-                $this->line("  No local activity logs found for this user.");
-                // Continue to next user, but check API if it has orphaned scores
+            foreach ($categories as $identifier => $category) {
+                $activityIdsInCategory = $category->questActivities->pluck('id');
+
+                 if ($activityIdsInCategory->isEmpty()) {
+                    // $this->line("  - Category '{$identifier}': No activities defined. Skipping local calculation.");
+                    continue; // Skip categories with no activities
+                }
+
+                $totalScore = 0;
+                $activityCount = $activityIdsInCategory->count();
+
+                foreach ($activityIdsInCategory as $activityId) {
+                     // Look up the latest score for this activity from the pre-fetched logs
+                    $latestScore = $latestUserLogsByActivity->get($activityId);
+
+                     // Use the score if found, otherwise default to 1 (matching TotalSentinelScore logic)
+                     // Consider if '0' or skipping the activity might be more appropriate than '1' if no log exists.
+                    $totalScore += $latestScore ?? 1.0; // Default to 1.0 if no log exists for this user/activity
+                }
+
+                // Calculate average score for the category
+                $averageScore = $activityCount > 0 ? round($totalScore / $activityCount, 8) : 1.0; // Avoid division by zero, default to 1
+
+                $localCategoryScores->put($identifier, $averageScore);
+            }
+
+            if ($localCategoryScores->isEmpty()) {
+                $this->line("  No local category scores could be calculated for this user (check if categories have activities).");
             } else {
-                 $this->line("  Found {$localScores->count()} unique local activity scores.");
+                 $this->line("  Calculated {$localCategoryScores->count()} local category average scores.");
             }
 
 
-            // --- 2. Fetch MVP API Scores ---
-            // IMPORTANT: This assumes a GET endpoint exists at /score/{walletAddress}
-            // returning data like: { "scores": [ {"activityId": "...", "score": ...}, ... ] }
-            // Adjust the endpoint and response parsing if the actual API differs.
-            $apiUrl = rtrim($baseUrl, '/') . '/score/' . $walletAddress; // Assumed endpoint
+            // --- 2. Fetch MVP API Scores (per Category) ---
+            // IMPORTANT: This assumes the API endpoint returns category scores.
+            // Example assumed response: { "scores": [ {"categoryId": "...", "score": ...}, ... ] }
+            // Adjust endpoint and parsing logic if the actual API differs.
+            $apiUrl = rtrim($baseUrl, '/') . '/score/' . $walletAddress; // Assumed endpoint still uses wallet address
              try {
                 $response = Http::withHeaders([
                     'X-API-KEY' => $apiKey,
@@ -120,101 +145,98 @@ class ReputationReconciliationReport extends Command
 
                 if (!$response->successful()) {
                     $this->error("  Failed to fetch scores from MVP API for {$walletAddress}. Status: {$response->status()}");
-                    Log::error("MVP API Error for {$walletAddress}", [
-                        'status' => $response->status(),
-                        'body' => $response->body(),
-                        'url' => $apiUrl
+                    Log::error("MVP API Error fetching category scores for {$walletAddress}", [
+                        'status' => $response->status(), 'body' => $response->body(), 'url' => $apiUrl
                     ]);
                     $apiErrors++;
                     continue; // Skip comparison for this user
                 }
 
                 $apiResponse = $response->json();
+                // Adjust this based on the *actual* API response structure for category scores
+                $apiScoresData = $apiResponse['scores'] ?? null; // Assuming 'scores' key holds the category scores array
 
-                // Adjust this based on the *actual* API response structure
-                $apiScoresData = $apiResponse['scores'] ?? null; // Assuming the scores are nested under a 'scores' key
-
-                if ($apiScoresData === null) {
-                    $this->error("  MVP API response for {$walletAddress} did not contain expected 'scores' data.");
-                     Log::error("MVP API Unexpected Response for {$walletAddress}", [
-                        'status' => $response->status(),
-                        'body' => $apiResponse, // Log the actual response
-                        'url' => $apiUrl
+                 if ($apiScoresData === null) {
+                    $this->error("  MVP API response for {$walletAddress} did not contain expected 'scores' data for categories.");
+                     Log::error("MVP API Unexpected Category Response for {$walletAddress}", [
+                        'status' => $response->status(), 'body' => $apiResponse, 'url' => $apiUrl
                     ]);
                     $apiErrors++;
-                    continue; // Skip comparison for this user
+                    continue;
                 }
 
                 if (empty($apiScoresData)) {
-                    $this->line("  No scores found on MVP API for {$walletAddress}.");
-                    // If local scores exist but API has none, report these as discrepancies
-                    if ($localScores->isNotEmpty()) {
-                         $this->warn("  Discrepancy: Local scores exist, but API has none for {$walletAddress}.");
-                         foreach($localScores as $identifier => $local) {
-                             $this->line("    - Activity '{$identifier}': Local score = {$local->weighted_score} (MISSING IN API)");
+                    $this->line("  No category scores found on MVP API for {$walletAddress}.");
+                     if ($localCategoryScores->isNotEmpty()) {
+                         $this->warn("  Discrepancy: Local category scores exist, but API has none for {$walletAddress}.");
+                         foreach($localCategoryScores as $identifier => $localAvg) {
+                             $this->line("    - Category '{$identifier}': Local avg score = {$localAvg} (MISSING IN API)");
                              $mismatches++;
-                             $processedActivities++;
+                             $processedCategories++; // Count as processed/checked
                          }
                     }
                     continue; // Move to the next user
                 }
 
+                // Key API scores by categoryId for easy lookup
+                $apiScores = collect($apiScoresData)->keyBy('categoryId');
+                $this->line("  Found {$apiScores->count()} category scores on MVP API.");
 
-                $apiScores = collect($apiScoresData)->keyBy('activityId'); // Key by activityId for easy lookup
-                $this->line("  Found {$apiScores->count()} scores on MVP API.");
 
+                // --- 3. Compare and Report (Category Scores) ---
+                $allCategoryIdentifiers = $localCategoryScores->keys()->merge($apiScores->keys())->unique();
 
-                // --- 3. Compare and Report ---
-                $allActivityIdentifiers = $localScores->keys()->merge($apiScores->keys())->unique();
+                foreach ($allCategoryIdentifiers as $identifier) {
+                    // Check if the identifier actually exists in our pre-fetched categories. API might return unknown IDs.
+                    if (!$categories->has($identifier)) {
+                        $this->warn("  - Category Identifier '{$identifier}' found in API but not defined locally. Skipping comparison.");
+                        // Optionally count this as a specific type of mismatch/warning
+                        continue;
+                    }
 
-                foreach ($allActivityIdentifiers as $identifier) {
-                     $processedActivities++;
-                    $local = $localScores->get($identifier);
-                    $remote = $apiScores->get($identifier);
+                    $processedCategories++;
+                    $localAvg = $localCategoryScores->get($identifier); // Calculated local average
+                    $remoteData = $apiScores->get($identifier);
+                    $remoteScore = $remoteData ? (float) ($remoteData['score'] ?? null) : null; // API score for the category
 
-                    $localScore = $local ? (float) $local->weighted_score : null;
-                    $remoteScore = $remote ? (float) ($remote['score'] ?? null) : null; // Access score from array
-
-                    if ($local && !$remote) {
-                        $this->warn("  - Activity '{$identifier}': Local score = {$localScore} (MISSING IN API)");
+                    if ($localAvg !== null && $remoteScore === null) {
+                         $this->warn("  - Category '{$identifier}': Local avg score = {$localAvg} (MISSING IN API)");
                         $mismatches++;
-                    } elseif (!$local && $remote) {
-                        $this->warn("  - Activity '{$identifier}': API score = {$remoteScore} (MISSING LOCALLY - possible orphan?)");
-                        $mismatches++; // Count as mismatch
-                    } elseif ($local && $remote) {
-                        // Compare with a small tolerance for floating point differences
-                        if (abs($localScore - $remoteScore) > 0.000001) {
-                             $this->warn("  - Activity '{$identifier}': MISMATCH! Local = {$localScore}, API = {$remoteScore}");
+                    } elseif ($localAvg === null && $remoteScore !== null) {
+                        // This case might mean the category exists but had no activities locally, or some other calculation issue.
+                        $this->warn("  - Category '{$identifier}': API score = {$remoteScore} (Not calculated locally - check category activities/logs)");
+                        $mismatches++;
+                    } elseif ($localAvg !== null && $remoteScore !== null) {
+                        // Compare averages with tolerance
+                        if (abs($localAvg - $remoteScore) > 0.000001) {
+                             $this->warn("  - Category '{$identifier}': MISMATCH! Local Avg = {$localAvg}, API = {$remoteScore}");
                             $mismatches++;
                         } else {
-                           // $this->info("  - Activity '{$identifier}': OK (Local = {$localScore}, API = {$remoteScore})");
-                           // Optionally hide OK messages for cleaner report
+                           // $this->info("  - Category '{$identifier}': OK (Local Avg = {$localAvg}, API = {$remoteScore})");
                         }
                     }
-                     // else: !$local && !$remote - this case shouldn't happen with the merged keys logic
+                     // else: localAvg is null and remoteScore is null - nothing to compare.
                 }
-
 
             } catch (\Illuminate\Http\Client\RequestException $e) {
                 $this->error("  HTTP Request Exception when calling MVP API for {$walletAddress}: " . $e->getMessage());
-                Log::error("MVP API Request Exception for {$walletAddress}", ['exception' => $e, 'url' => $apiUrl]);
+                Log::error("MVP API Category Request Exception for {$walletAddress}", ['exception' => $e, 'url' => $apiUrl]);
                 $apiErrors++;
-                continue; // Skip comparison for this user
+                 continue;
             } catch (\Exception $e) {
-                $this->error("  An unexpected error occurred while processing user {$user->id}: " . $e->getMessage());
-                 Log::error("Unexpected error in ReputationReconciliationReport for user {$user->id}", ['exception' => $e]);
-                 // Decide if you want to count this as an API error or a general processing error
-                 $apiErrors++; // Or introduce a new counter
+                $this->error("  An unexpected error occurred while processing categories for user {$user->id}: " . $e->getMessage());
+                 Log::error("Unexpected error in Category Report for user {$user->id}", ['exception' => $e]);
+                 $apiErrors++;
                 continue;
             }
         }
 
         $this->info("\n--- Report Summary ---");
         $this->info("Processed Users: {$processedUsers}");
-        $this->info("Processed Activities (Total Checks): {$processedActivities}");
+        $this->info("Processed Category Scores (Total Checks): {$processedCategories}");
         $this->warn("Total Mismatches Found: {$mismatches}");
-        $this->error("API Fetch Errors: {$apiErrors}");
-        $this->info('Reputation Reconciliation Report Finished.');
+        $this->error("API Fetch/Processing Errors: {$apiErrors}");
+        $this->info('Reputation Category Reconciliation Report Finished.');
 
         return $mismatches > 0 || $apiErrors > 0 ? Command::FAILURE : Command::SUCCESS;
     }
