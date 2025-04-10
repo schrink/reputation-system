@@ -235,8 +235,6 @@ const backgroundImage = inject('backgroundImage', '')
                             <NotificationOpenButton class="order-1 lg:order-2 cursor-pointer flex items-center ml-3"
                                 :hasUndreadNotifications="hasUnreadNotifications" @click="openNotificationBar" 
                             />
-
-                            <div v-if="showDropdown">eee</div>
                         </div>
                         
                     </div>
