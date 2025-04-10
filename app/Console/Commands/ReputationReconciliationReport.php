@@ -252,10 +252,8 @@ class ReputationReconciliationReport extends Command
                         $mismatches++;
                         $userHasMismatch = true;
                     } elseif ($localAvg === null && $remoteScore !== null) {
-                        // This case might mean the category exists but had no activities locally, or some other calculation issue.
-                        $this->warn("  - Category '{$identifier}': API score = {$remoteScore} (Not calculated locally - check category activities/logs)");
-                        $mismatches++;
-                        $userHasMismatch = true;
+                        // This case is now ignored as per user request.
+                        // Previously warned: "Not calculated locally - check category activities/logs"
                     } elseif ($localAvg !== null && $remoteScore !== null) {
                         // Compare averages with tolerance
                         if (abs($localAvg - $remoteScore) > 0.000001) {
@@ -269,7 +267,7 @@ class ReputationReconciliationReport extends Command
                            }
                         }
                     }
-                     // else: localAvg is null and remoteScore is null - nothing to compare.
+                     // else: localAvg is null and remoteScore is null - nothing to compare or report.
                 }
                  // If running for a single user and no mismatches were found for them
                 if (($userId || $afnsHandle) && !$userHasMismatch && $users->count() == 1) {
