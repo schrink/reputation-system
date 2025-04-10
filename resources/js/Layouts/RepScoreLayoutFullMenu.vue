@@ -120,39 +120,42 @@ const toggleMobileNavigation = () => {
 }
 
 onMounted(() => {
-    const userChannel = `App.Models.User.${page.props.auth.user.id}`;
-    notificationArray.value = page.props.notifications;
-    Echo.private(userChannel)
-        .stopListening('.notification')
-        .notification((notification) => {
-            console.log('Received notification:', notification);
+    // Check if user is authenticated before subscribing to the private channel
+    if (page.props.auth.user) {
+        const userChannel = `App.Models.User.${page.props.auth.user.id}`;
+        notificationArray.value = page.props.notifications;
+        Echo.private(userChannel)
+            .stopListening('.notification')
+            .notification((notification) => {
+                console.log('Received notification:', notification);
 
-            // Show as toast notification
-            toast(NotificationItem, {
-                type: 'default',
-                theme: 'dark',
-                expandCustomProps: true,
-                autoClose: 6000,
-                closeButton: false,
-                position: "top-right",
-                hideProgressBar: false,
-                progressStyle: {background: 'green'},
-                toastStyle: {
-                    background: 'transparent',
-                    color: '#fff',
-                    padding: '0',
-                    margin: '0',
-                    marginTop: '10px',
-                },
-                contentProps: notification,
-                onClick: async () => {
-                    await axios.post('/api/notifications/mark-as-read', {notification_id: notification.id});
-                },
-                onClose: async () => {
-                    refreshNotifications();
-                }
+                // Show as toast notification
+                toast(NotificationItem, {
+                    type: 'default',
+                    theme: 'dark',
+                    expandCustomProps: true,
+                    autoClose: 6000,
+                    closeButton: false,
+                    position: "top-right",
+                    hideProgressBar: false,
+                    progressStyle: {background: 'green'},
+                    toastStyle: {
+                        background: 'transparent',
+                        color: '#fff',
+                        padding: '0',
+                        margin: '0',
+                        marginTop: '10px',
+                    },
+                    contentProps: notification,
+                    onClick: async () => {
+                        await axios.post('/api/notifications/mark-as-read', {notification_id: notification.id});
+                    },
+                    onClose: async () => {
+                        refreshNotifications();
+                    }
+                });
             });
-        });
+    }
 
 
     window.addEventListener('open-modal', (event) => {
@@ -167,8 +170,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-    const userChannel = `App.Models.User.${page.props.auth.user.id}`;
-    Echo.leave(userChannel);
+    // Check if user was authenticated before trying to leave the channel
+    if (page.props.auth.user) {
+        const userChannel = `App.Models.User.${page.props.auth.user.id}`;
+        Echo.leave(userChannel);
+    }
 });
 
 const backgroundImage = inject('backgroundImage', '')
