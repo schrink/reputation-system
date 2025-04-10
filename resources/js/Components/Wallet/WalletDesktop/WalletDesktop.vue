@@ -5,7 +5,6 @@ import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
 import WalletDropdownDesktop from './WalletDropdownDesktop.vue';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 
-
 // Mesh SDK
 import { BrowserWallet } from '@meshsdk/core';
 
@@ -191,7 +190,6 @@ const logout = async () => {
       <div class="flex items-center z-10">
         <Avatar :category-id="preferredRole" :size="30" />
         <span class="hidden lg:block ml-2">{{ formattedAddress }}</span>
-
       </div>
     </div>
 

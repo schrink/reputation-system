@@ -11,6 +11,12 @@ import { toast } from 'vue3-toastify';
 import NotificationItem from "@/Components/RepScore/Notifications/components/NotificationItem.vue";
 import axios from 'axios';
 import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vue';
+// import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
+// import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
+// import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
+// const appkit = useAppKit();
+// const accountData = useAppKitAccount();
+// const { disconnect } = useDisconnect();
 
 const page = usePage();
 
@@ -116,6 +122,9 @@ const markAllNotificationsAsRead = async () => {
     }
 };
 
+// @todo - WIP - state for the desktop wallet
+
+
 
 onMounted(() => {
     const userChannel = `App.Models.User.${page.props.auth.user.id}`;
@@ -211,25 +220,40 @@ const backgroundImage = inject('backgroundImage', '')
 
 
                         <div class="flex items-center">
-                            <!-- wallet - desktop icon and dropdown -->
-                            <WalletDesktop class="order-2 lg:order-1 ml-3" />
+                            <div class="order-2 lg:order-1 ml-3" >
+                                <!-- @todo - remove this later when WalletTriggerMobile is ready -->
+                                <WalletDesktop/>
+
+                                <!-- @todo wallet - desktop icon and dropdown -->
+                                <!-- <WalletDesktop class="hidden sm:block"/> -->
+
+                                <!-- @todo wallet - trigger icon. Only relevant for mobile screens -->
+                                <!-- <WalletTriggerMobile class="block sm:hidden" /> -->
+                            </div>
+
                             <!-- Notifications Links -->
                             <NotificationOpenButton class="order-1 lg:order-2 cursor-pointer flex items-center ml-3"
-                            :hasUndreadNotifications="hasUnreadNotifications" @click="openNotificationBar" />
+                                :hasUndreadNotifications="hasUnreadNotifications" @click="openNotificationBar" 
+                            />
+
+                            <div v-if="showDropdown">eee</div>
                         </div>
-
-
-
-                        <!-- @todo - wallet mobile - make a button which will be separate from the dropdown, and conditionally render it on the page -->
+                        
                     </div>
                 </div>
             </div>
-
+            
             <!-- notifications SideBar -->
             <NotificationsBox v-if="isNotificationBarOpen" :notifications="notificationArray"
-                @closeNotificationBar="closeNotificationBar" @fetchMoreNofitications="fetchMoreNofitications"
-                :allLoaded="allLoaded" />
+            @closeNotificationBar="closeNotificationBar" @fetchMoreNofitications="fetchMoreNofitications"
+            :allLoaded="allLoaded" />
         </nav>
+        
+        <!-- @todo the wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
+        <!-- <WalletDropdownMobile
+            :user="page.props.auth.user" 
+            :accountData="accountData"
+        /> -->
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
             <slot name="modal-content"></slot>
