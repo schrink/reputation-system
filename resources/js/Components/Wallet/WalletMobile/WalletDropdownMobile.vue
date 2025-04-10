@@ -2,6 +2,9 @@
 import { Link } from '@inertiajs/vue3';
 import Jazzicon from 'vue3-jazzicon/src/components';
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
+import { onMounted, onBeforeUnmount} from 'vue';
+import { useWalletHandler } from '../WalletHandler';
+const {handleWalletDropdown} = useWalletHandler()
 
 defineProps({
   user: {
@@ -32,10 +35,35 @@ defineEmits([
   'wallet-selected',
   'open-appkit'
 ]);
+
+
+// Function to close the dropdown
+const closeWalletDropdown = () => {
+  handleWalletDropdown(false)
+};
+
+// Function to handle clicks outside the dropdown
+const handleClickOutside = (event) => {
+  const dropdown = document.getElementById('wallet-dropdown'); // Assuming you give an ID to your dropdown
+  if (dropdown && !dropdown.contains(event.target)) {
+    closeWalletDropdown();
+  }
+};
+
+// Add event listener on mount and remove it on unmount
+onMounted(() => {
+  setTimeout(()=>{
+    document.addEventListener('click', handleClickOutside);
+  },100)
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
 </script>
 
 <template>
-  <div class="block sm:hidden absolute bottom-0 w-full mt-0 text-white z-50">
+  <div class="block sm:hidden absolute bottom-0 w-full mt-0 text-white z-50" id="wallet-dropdown">
     <div class="bg-[#1B1B1B] p-6 rounded-lg border-[#353535] border shadow-lg z-50 pb-[80px]">
       <h2 class="cursor-default mb-3 flex items-center">
         Operational wallet

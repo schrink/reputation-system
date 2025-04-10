@@ -11,11 +11,15 @@ import { toast } from 'vue3-toastify';
 import NotificationItem from "@/Components/RepScore/Notifications/components/NotificationItem.vue";
 import axios from 'axios';
 import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vue';
-// import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
-// import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
-// import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
+import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
+import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
+import { useAppKitAccount } from "@reown/appkit/vue";
+
+import { useWalletHandler } from '../Components/Wallet/WalletHandler.js';
+const {showDropdown, toggleWalletDropdown} = useWalletHandler()
+
 // const appkit = useAppKit();
-// const accountData = useAppKitAccount();
+const accountData = useAppKitAccount();
 // const { disconnect } = useDisconnect();
 
 const page = usePage();
@@ -222,21 +226,19 @@ const backgroundImage = inject('backgroundImage', '')
                         <div class="flex items-center">
                             <div class="order-2 lg:order-1 ml-3" >
                                 <!-- @todo - remove this later when WalletTriggerMobile is ready -->
-                                <WalletDesktop/>
+                                <!-- <WalletDesktop/> -->
 
                                 <!-- @todo wallet - desktop icon and dropdown -->
-                                <!-- <WalletDesktop class="hidden sm:block"/> -->
+                                <WalletDesktop class="hidden sm:block"/>
 
                                 <!-- @todo wallet - trigger icon. Only relevant for mobile screens -->
-                                <!-- <WalletTriggerMobile class="block sm:hidden" /> -->
+                                <WalletTriggerMobile @click="toggleWalletDropdown" class="block sm:hidden" />
                             </div>
 
                             <!-- Notifications Links -->
                             <NotificationOpenButton class="order-1 lg:order-2 cursor-pointer flex items-center ml-3"
                                 :hasUndreadNotifications="hasUnreadNotifications" @click="openNotificationBar" 
                             />
-
-                            <div v-if="showDropdown">eee</div>
                         </div>
                         
                     </div>
@@ -250,10 +252,11 @@ const backgroundImage = inject('backgroundImage', '')
         </nav>
         
         <!-- @todo the wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
-        <!-- <WalletDropdownMobile
+        <WalletDropdownMobile
+            v-if="showDropdown"
             :user="page.props.auth.user" 
             :accountData="accountData"
-        /> -->
+        />
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
             <slot name="modal-content"></slot>
