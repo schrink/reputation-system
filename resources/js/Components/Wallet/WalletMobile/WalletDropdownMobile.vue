@@ -4,7 +4,7 @@ import Jazzicon from 'vue3-jazzicon/src/components';
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 import { onMounted, onBeforeUnmount} from 'vue';
 import { useWalletHandler } from '../WalletHandler';
-const {handleWalletDropdown} = useWalletHandler()
+const { handleWalletDropdown, wallets } = useWalletHandler()
 
 defineProps({
   user: {
@@ -13,10 +13,6 @@ defineProps({
     validator: (user) => {
       return 'wallet_address' in user && 'afns' in user;
     }
-  },
-  wallets: {
-    type: Array,
-    default: () => []
   },
   accountData: {
     type: Object,
@@ -63,7 +59,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="block sm:hidden absolute bottom-0 w-full mt-0 text-white z-50" id="wallet-dropdown">
+  <div class="block sm:hidden fixed bottom-0 w-full mt-0 text-white z-50" id="wallet-dropdown">
     <div class="bg-[#1B1B1B] p-6 rounded-lg border-[#353535] border shadow-lg z-50 pb-[80px]">
       <h2 class="cursor-default mb-3 flex items-center">
         Operational wallet

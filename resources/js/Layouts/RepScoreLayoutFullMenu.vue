@@ -13,14 +13,13 @@ import axios from 'axios';
 import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vue';
 import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
 import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
-import { useAppKitAccount } from "@reown/appkit/vue";
+import { useAppKit, useAppKitAccount } from "@reown/appkit/vue";
 
 import { useWalletHandler } from '../Components/Wallet/WalletHandler.js';
-const {showDropdown, toggleWalletDropdown} = useWalletHandler()
+const {showDropdown, toggleWalletDropdown, connectEternl, connectEvm, logout} = useWalletHandler()
 
-// const appkit = useAppKit();
+const appkit = useAppKit();
 const accountData = useAppKitAccount();
-// const { disconnect } = useDisconnect();
 
 const page = usePage();
 
@@ -256,6 +255,12 @@ const backgroundImage = inject('backgroundImage', '')
             v-if="showDropdown"
             :user="page.props.auth.user" 
             :accountData="accountData"
+            @connect-utxo="connectEternl"
+            @connect-evm="connectEvm"
+            @wallet-selected="(wallet) => console.log('Wallet selected', wallet)"
+            @open-appkit="appkit.open"
+            @logout="logout"
+            
         />
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
