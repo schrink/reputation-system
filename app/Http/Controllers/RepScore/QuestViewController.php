@@ -506,7 +506,8 @@ class QuestViewController extends Controller
         // --- Check for Milestone Achievement --- 
         $pointsAwarded = 0;
         $achievedMilestoneDay = null;
-        $logEntry = null;
+        $logData = null; // Variable to hold the array data
+        $logEntryModel = null; // Variable to hold the created model instance
 
         foreach (array_keys($streakMilestones) as $milestoneDay) {
             if ($user->login_streak >= $milestoneDay && $milestoneDay > $user->last_milestone_awarded_streak_count) {
@@ -521,33 +522,38 @@ class QuestViewController extends Controller
 
             // Use the ReputationCalculator service to log points and calculate scores
             try {
-                $logEntry = $this->reputationCalculator->logActivityPoints(
+                // Get the log data array from the calculator
+                $logData = $this->reputationCalculator->logActivityPoints(
                     userId: $user->id,
                     activityId: env('APP_ENV') === 'production' ? 10 : 22, // Streak Milestone Activity ID
                     pointsAwarded: $pointsAwarded,
                     questId: null,
                     source: 'streak_milestone'
                 );
+
+                // Create the log entry model instance from the data
+                if ($logData) {
+                     $logEntryModel = QuestActivityLog::create($logData); // Create the model
+                     Log::info("Daily streak milestone points logged for user {$user->id}", ['log_id' => $logEntryModel->id, 'points' => $pointsAwarded]); // Added log context
+                } else {
+                     Log::warning("ReputationCalculator::logActivityPoints returned empty data for user {$user->id} streak milestone.");
+                }
+
             } catch (\Exception $e) {
-                Log::error("Failed to log streak points using ReputationCalculator for user {$user->id}", [
-                   'error' => $e->getMessage(), 
-                   'activity_id' => env('APP_ENV') === 'production' ? 10 : 22, 
-                   'points' => $pointsAwarded
-                ]);
-                 // Decide how to handle - maybe return error to user?
-                 // For now, we continue without a log entry, so no MVP call happens
-                 $logEntry = null;
+                Log::error("Failed to log streak points using ReputationCalculator for user {$user->id}: " . $e->getMessage());
+                // Decide if we should abort or continue without awarding points
+                // return redirect()->back()->with('error', 'Failed to log streak points.');
             }
 
-            // Only update last awarded count if logging was successful
-            if ($logEntry) {
+            // Only update last awarded count if logging and model creation was successful
+            if ($logEntryModel) { // Check the created model instance
                  $user->last_milestone_awarded_streak_count = $achievedMilestoneDay;
             }
         }
 
         // --- Reset if final milestone was achieved --- 
         // Note: Reset only if logging was successful for the final milestone
-        if ($logEntry && $achievedMilestoneDay === $finalMilestoneDay) {
+        if ($logEntryModel && $achievedMilestoneDay === $finalMilestoneDay) { // Check the created model instance
             $user->last_milestone_awarded_streak_count = 0;
             Log::info("User {$user->id} completed the final streak milestone ({$finalMilestoneDay} days). Resetting milestone count.");
         }
@@ -555,10 +561,10 @@ class QuestViewController extends Controller
         // Save all user updates first
         $user->save();
 
-        // If a log entry was created (meaning points were awarded and logged), send it to MVP API
-        if ($logEntry) {
-            // Use the service to send the score
-            $this->sendStreakScoreToMvp($user, $logEntry); 
+        // If a log entry model was created, send it to MVP API
+        if ($logEntryModel) { // Check the created model instance
+            // Use the service to send the score, passing the model instance
+            $this->sendStreakScoreToMvp($user, $logEntryModel);
         }
 
         // Return success response
