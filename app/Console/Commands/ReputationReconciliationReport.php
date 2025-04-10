@@ -19,7 +19,7 @@ class ReputationReconciliationReport extends Command
      *
      * @var string
      */
-    protected $signature = 'app:report {--user= : Run the report for a specific user ID.}';
+    protected $signature = 'app:report {--user= : Run the report for a specific user ID.} {--afns= : Run the report for a specific user by AFNS name.}';
 
     /**
      * The console command description.
@@ -38,21 +38,48 @@ class ReputationReconciliationReport extends Command
         $this->info('Starting Reputation Category Reconciliation Report...');
 
         $userId = $this->option('user');
+        $afnsHandle = $this->option('afns'); // Get AFNS handle option
+
+        // Ensure only one identifier is provided
+        if ($userId && $afnsHandle) {
+            $this->error('Please provide either --user or --afns, not both.');
+            return Command::FAILURE;
+        }
+
         $userQuery = User::query()->whereNotNull('wallet_address');
+
+        $identifierInfo = 'all users with wallet addresses'; // Default info
 
         if ($userId) {
             $userQuery->where('id', $userId);
-            $this->info("Running report for specific user ID: {$userId}");
-        } else {
-            $this->info('Running report for all users with wallet addresses.');
+            $identifierInfo = "specific user ID: {$userId}";
+        } elseif ($afnsHandle) {
+             // Assuming the column name is 'afns'.
+            $userQuery->where('afns', $afnsHandle);
+            $identifierInfo = "specific user by AFNS handle: {$afnsHandle}";
         }
 
+        $this->info("Running report for {$identifierInfo}.");
+
+        // Important: If searching by AFNS, there might be multiple users or none.
+        // The current logic gets *all* matching users (usually just one if AFNS is unique).
+        // If AFNS is not unique or can be null/empty, consider adding more specific checks.
         $users = $userQuery->get();
 
+
         if ($users->isEmpty()) {
-            $this->warn('No users with wallet addresses found' . ($userId ? " for ID {$userId}" : '') . '.');
+            $this->warn('No users with wallet addresses found for the specified criteria (' . $identifierInfo . ').');
             return Command::SUCCESS;
         }
+
+        // If searching by a specific identifier, we might expect only one user.
+        // Add a warning if more than one user is found when searching by AFNS/ID.
+        if (($userId || $afnsHandle) && $users->count() > 1) {
+             $this->warn("Warning: Found {$users->count()} users matching the criteria ({$identifierInfo}). Processing all of them.");
+        } elseif (($userId || $afnsHandle) && $users->count() == 1) {
+             $this->info("Found user: ID {$users->first()->id}, Wallet: {$users->first()->wallet_address}");
+        }
+
 
         // Pre-fetch all categories and their activities to optimize queries
         // Assuming ReputationScoreCategory has an 'identifier' field used by the API
@@ -83,7 +110,13 @@ class ReputationReconciliationReport extends Command
         foreach ($users as $user) {
             $processedUsers++;
             $walletAddress = $user->wallet_address;
-            $this->line("\nProcessing User ID: {$user->id}, Wallet: {$walletAddress}");
+            // Only print processing line if running for multiple users or if verbosity is high
+             if (!$userId && !$afnsHandle) {
+                $this->line("\nProcessing User ID: {$user->id}, Wallet: {$walletAddress}");
+             } elseif ($this->output->isVerbose()) { // Show user ID even if only one is processed in verbose mode
+                 $this->line("\nProcessing User ID: {$user->id}, Wallet: {$walletAddress}");
+             }
+
 
             // --- 1. Calculate Local Scores per Category ---
             $localCategoryScores = new Collection();
@@ -128,14 +161,16 @@ class ReputationReconciliationReport extends Command
             if ($localCategoryScores->isEmpty()) {
                 $this->line("  No local category scores could be calculated for this user (check if categories have activities).");
             } else {
-                 $this->line("  Calculated {$localCategoryScores->count()} local category average scores.");
+                // Only show count if processing multiple users or verbose
+                if (!$userId && !$afnsHandle || $this->output->isVerbose()) {
+                     $this->line("  Calculated {$localCategoryScores->count()} local category average scores.");
+                 }
             }
 
 
             // --- 2. Fetch MVP API Scores (per Category) ---
             // IMPORTANT: This assumes the API endpoint returns category scores.
-            // Example assumed response: { "scores": [ {"categoryId": "...", "score": ...}, ... ] }
-            // Adjust endpoint and parsing logic if the actual API differs.
+            // Example response: { "scores": [ {"category": {"id": "..."}, "score": ...}, ... ] }
             $apiUrl = rtrim($baseUrl, '/') . '/score/' . $walletAddress; // Assumed endpoint still uses wallet address
              try {
                 $response = Http::withHeaders([
@@ -153,8 +188,9 @@ class ReputationReconciliationReport extends Command
                 }
 
                 $apiResponse = $response->json();
-                // Adjust this based on the *actual* API response structure for category scores
-                $apiScoresData = $apiResponse['scores'] ?? null; // Assuming 'scores' key holds the category scores array
+                // Adjust this based on the *actual* API response structure
+                 // Actual structure: { "scores": [ {"category": {"id": "..."}, "score": ...}, ... ] }
+                $apiScoresData = $apiResponse['scores'] ?? null;
 
                  if ($apiScoresData === null) {
                     $this->error("  MVP API response for {$walletAddress} did not contain expected 'scores' data for categories.");
@@ -178,13 +214,23 @@ class ReputationReconciliationReport extends Command
                     continue; // Move to the next user
                 }
 
-                // Key API scores by categoryId for easy lookup
-                $apiScores = collect($apiScoresData)->keyBy('categoryId');
-                $this->line("  Found {$apiScores->count()} category scores on MVP API.");
+                // Key API scores by the nested category.id for easy lookup
+                // Use collect() helper for robust handling
+                $apiScores = collect($apiScoresData)->keyBy(function ($item) {
+                    return $item['category']['id'] ?? null; // Extract nested category ID
+                })->filter(function ($item, $key) {
+                    return $key !== null; // Remove items where category.id was missing
+                });
+
+                 // Only show count if processing multiple users or verbose
+                 if (!$userId && !$afnsHandle || $this->output->isVerbose()) {
+                    $this->line("  Found {$apiScores->count()} category scores on MVP API.");
+                 }
 
 
                 // --- 3. Compare and Report (Category Scores) ---
                 $allCategoryIdentifiers = $localCategoryScores->keys()->merge($apiScores->keys())->unique();
+                 $userHasMismatch = false; // Track if the current user has any mismatch
 
                 foreach ($allCategoryIdentifiers as $identifier) {
                     // Check if the identifier actually exists in our pre-fetched categories. API might return unknown IDs.
@@ -196,27 +242,40 @@ class ReputationReconciliationReport extends Command
 
                     $processedCategories++;
                     $localAvg = $localCategoryScores->get($identifier); // Calculated local average
-                    $remoteData = $apiScores->get($identifier);
-                    $remoteScore = $remoteData ? (float) ($remoteData['score'] ?? null) : null; // API score for the category
+                    $remoteData = $apiScores->get($identifier); // API data for this category identifier
+
+                    // Access the score correctly from the API data structure
+                    $remoteScore = $remoteData ? (float) ($remoteData['score'] ?? null) : null;
 
                     if ($localAvg !== null && $remoteScore === null) {
                          $this->warn("  - Category '{$identifier}': Local avg score = {$localAvg} (MISSING IN API)");
                         $mismatches++;
+                        $userHasMismatch = true;
                     } elseif ($localAvg === null && $remoteScore !== null) {
                         // This case might mean the category exists but had no activities locally, or some other calculation issue.
                         $this->warn("  - Category '{$identifier}': API score = {$remoteScore} (Not calculated locally - check category activities/logs)");
                         $mismatches++;
+                        $userHasMismatch = true;
                     } elseif ($localAvg !== null && $remoteScore !== null) {
                         // Compare averages with tolerance
                         if (abs($localAvg - $remoteScore) > 0.000001) {
                              $this->warn("  - Category '{$identifier}': MISMATCH! Local Avg = {$localAvg}, API = {$remoteScore}");
                             $mismatches++;
+                            $userHasMismatch = true;
                         } else {
-                           // $this->info("  - Category '{$identifier}': OK (Local Avg = {$localAvg}, API = {$remoteScore})");
+                           // Only show OK if verbose
+                           if ($this->output->isVerbose()) {
+                               $this->info("  - Category '{$identifier}': OK (Local Avg = {$localAvg}, API = {$remoteScore})");
+                           }
                         }
                     }
                      // else: localAvg is null and remoteScore is null - nothing to compare.
                 }
+                 // If running for a single user and no mismatches were found for them
+                if (($userId || $afnsHandle) && !$userHasMismatch && $users->count() == 1) {
+                    $this->info("  No discrepancies found for user {$identifierInfo}.");
+                }
+
 
             } catch (\Illuminate\Http\Client\RequestException $e) {
                 $this->error("  HTTP Request Exception when calling MVP API for {$walletAddress}: " . $e->getMessage());
