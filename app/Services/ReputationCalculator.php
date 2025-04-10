@@ -32,16 +32,15 @@ class ReputationCalculator
                 $currentPoints = (int)($activity->pivot->weight ?? 0);
 
                 // Delegate calculation and logging to the new method
-                $log = $this->logActivityPoints(
+                $logData = $this->logActivityPoints(
                     userId: $userId,
                     activityId: $activity->id,
                     pointsAwarded: $currentPoints,
                     questId: $quest->id,
                     source: 'quest'
                 );
-                // logActivityPoints throws exception on failure, so no need to check return here
 
-                $logEntries[] = $log->toArray();
+                $logEntries[] = $logData;
 
                 // Prepare data for $questUserCompletion->scores
                 $activityScores[] = [
@@ -65,10 +64,10 @@ class ReputationCalculator
      * @param int $pointsAwarded
      * @param int|null $questId
      * @param string $source
-     * @return QuestActivityLog The created log entry instance.
+     * @return array The created log entry instance.
      * @throws \Exception If QuestActivity is not found.
      */
-    public function logActivityPoints(int $userId, int $activityId, int $pointsAwarded, ?int $questId = null, string $source = 'quest'): QuestActivityLog
+    public function logActivityPoints(int $userId, int $activityId, int $pointsAwarded, ?int $questId = null, string $source = 'quest'): array
     {
         $activity = QuestActivity::find($activityId);
         if (!$activity) {
@@ -93,8 +92,8 @@ class ReputationCalculator
         $activityWeight = $activity->weight ?? 1;
         $weightedScore = round($calculatedScore * $activityWeight, 8);
 
-        // Create the log entry
-        $logEntry = QuestActivityLog::create([
+        // Prepare the data array for bulk insert
+        $logData = [
             'user_id'                    => $userId,
             'quest_id'                   => $questId,
             'reputation_score_category_id' => $activity->reputation_score_category_id,
@@ -105,16 +104,18 @@ class ReputationCalculator
             'score'                      => round($calculatedScore, 8),
             'weighted_score'             => $weightedScore,
             'source'                     => $source,
+            'created_at'                 => now()->toDateTimeString(), // Format for MySQL
+            'updated_at'                 => now()->toDateTimeString(), // Format for MySQL
+        ];
+
+        Log::info("ReputationCalculator: Prepared activity log data.", [
+             'user_id' => $userId,
+             'activity_id' => $activityId,
+             'points' => $pointsAwarded,
+             'source' => $source,
+             // 'log_id' => $logEntry->id // Removed as we don't create the entry here
         ]);
 
-        Log::info("ReputationCalculator: Logged activity points.", [
-             'user_id' => $userId, 
-             'activity_id' => $activityId, 
-             'points' => $pointsAwarded, 
-             'source' => $source, 
-             'log_id' => $logEntry->id
-        ]);
-
-        return $logEntry;
+        return $logData; // Return the array
     }
 }
