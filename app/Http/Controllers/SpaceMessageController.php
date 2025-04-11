@@ -332,7 +332,7 @@ class SpaceMessageController extends Controller
         $cardanoService = new CardanoService();
         
         try {
-            \Log::info('Fetching epoch info from Koios');
+           // \Log::info('Fetching epoch info from Koios');
             $tipInfo = $cardanoService->getTipInfo();
             
             if (!$tipInfo) {
@@ -366,15 +366,15 @@ class SpaceMessageController extends Controller
             $minute = (int)floor(($remainingSeconds % 3600) / 60);
             $second = (int)($remainingSeconds % 60);
             
-            \Log::info('Epoch info calculated from epoch_slot: ', [
-                'epoch' => $epoch,
-                'epochSlot' => $epochSlot,
-                'day' => $day,
-                'hour' => $hour,
-                'minute' => $minute,
-                'second' => $second,
-                'secondsIntoEpoch' => $secondsIntoEpoch
-            ]);
+            // \Log::info('Epoch info calculated from epoch_slot: ', [
+            //     'epoch' => $epoch,
+            //     'epochSlot' => $epochSlot,
+            //     'day' => $day,
+            //     'hour' => $hour,
+            //     'minute' => $minute,
+            //     'second' => $second,
+            //     'secondsIntoEpoch' => $secondsIntoEpoch
+            // ]);
             
             return response()->json([
                 'epoch' => (int)$epoch,

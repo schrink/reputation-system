@@ -19,6 +19,16 @@ class QuestActivityLog extends Model
         'score',
         'weighted_score',
         'sent_to_api_at',
+        'source'
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'sent_to_api_at' => 'datetime'
     ];
 
     public function user()

@@ -1,4 +1,5 @@
 import { ref, onMounted, onUnmounted, reactive, toRef } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
 /**
  * Create a quieter radar blip detection sound
@@ -50,6 +51,15 @@ export function usePresence() {
    * Initialize presence channel connection
    */
   const connectToPresence = (forceReconnect = false) => {
+    const page = usePage();
+
+    // Check if user is authenticated
+    if (!page.props.auth.user) {
+       // console.log('User not authenticated. Skipping presence connection.');
+        sharedState.isConnected = false; // Ensure isConnected reflects the state
+        return;
+    }
+
     if (!window.Echo) {
       console.error('Echo is not available. Presence functionality disabled.');
       return;
@@ -159,8 +169,14 @@ export function usePresence() {
   // Connect on mount if not already connected or if it's been more than 30 seconds since last refresh
   onMounted(() => {
     const now = Date.now();
-    if (!sharedState.isConnected || now - sharedState.lastRefresh > 30000) {
+    const page = usePage();
+
+    // Connect only if authenticated and not already connected or if it's been a while
+    if (page.props.auth.user && (!sharedState.isConnected || now - sharedState.lastRefresh > 30000)) {
       connectToPresence();
+    } else if (!page.props.auth.user) {
+        console.log('User not authenticated on mount. Skipping presence connection.');
+        sharedState.isConnected = false; // Ensure isConnected reflects the state
     } else {
       console.log('Using existing presence connection with', sharedState.activeUsers.length, 'users');
     }

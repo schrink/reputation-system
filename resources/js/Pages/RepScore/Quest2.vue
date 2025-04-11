@@ -177,27 +177,24 @@
     const selectedSort = ref('newest'); // Always default to newest
 
     // Add state for streak claim status
-    const canClaimStreak = ref(props.streakData.canClaim);
     const isClaimingStreak = ref(false); // To prevent double clicks
 
     // Handle daily streak claim
     const handleDailyStreakClaim = () => {
-        if (!canClaimStreak.value || isClaimingStreak.value) return;
+        // Check directly against the prop value
+        if (!props.streakData.canClaim || isClaimingStreak.value) return;
 
         isClaimingStreak.value = true;
         router.post(route('rep.claim-streak'), {}, {
             preserveScroll: true,
             onSuccess: (page) => {
-                // Update local state based on response (optional, as Inertia might refresh props)
-                // Or simply disable the button locally
-                canClaimStreak.value = false;
-                // Update streakData based on response if needed, e.g.:
-                // props.streakData.longestStreak = page.props.streakData.longestStreak; // Requires Inertia to return updated props
-                console.log('Daily streak claimed successfully!', page);
+                console.log('Claim request successful, page props received:', page.props);
+                if (page.props.jetstream?.flash?.success) {
+                    console.log('Claim success message:', page.props.jetstream.flash.success);
+                }
             },
             onError: (errors) => {
                 console.error('Error claiming daily streak:', errors);
-                // Handle error display if necessary
             },
             onFinish: () => {
                 isClaimingStreak.value = false;
@@ -548,17 +545,18 @@
                 <template v-else>
                     <div> <!-- Wrapper div for the v-else content -->
                         <!-- Daily Streak Widget -->
-                        <!-- <DailyStreakWidget
+                        <DailyStreakWidget
                             class="mb-8"
-                            :current-streak="streakData.currentStreak"
-                            :longest-streak="streakData.longestStreak"
-                            :current-points="streakData.currentPoints"
-                            :progress-days="streakData.progressDays"
-                            :target-days="streakData.targetDays"
-                            :can-claim="canClaimStreak" 
+                            :current-streak="props.streakData.currentStreak"
+                            :longest-streak="props.streakData.longestStreak"
+                            :current-points="props.streakData.currentPoints"
+                            :progress-days="props.streakData.progressDays"
+                            :target-days="props.streakData.targetDays"
+                            :can-claim="props.streakData.canClaim"
                             :is-claiming="isClaimingStreak"
+                            :widget-milestones="props.streakData.widgetMilestones"
                             @claim="handleDailyStreakClaim"
-                        /> -->
+                        />
 
                         <!-- Apply transition directly to the TransitionGroup -->
                         <Transition name="fade-layout" mode="out-in">

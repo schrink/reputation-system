@@ -10,7 +10,18 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('radar', function (User $user) {
-    $category = ReputationScoreCategory::where('id', $user->profile['preferredRole'])->first();
+    $category = null;
+    
+    if (isset($user->profile) && isset($user->profile['preferredRole'])) {
+        $category = ReputationScoreCategory::where('id', $user->profile['preferredRole'])->first();
+    }
+    
+    if (!$category) {
+        $category = new \stdClass();
+        $category->name = 'Recruit';
+        $category->color = '#A1B3A0';
+    }
+
     $followers = $user->followers;
    
     return [

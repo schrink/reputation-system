@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, toRefs } from 'vue';
+import { ref, computed, onMounted, toRefs, watch } from 'vue';
 import { useChatScroll } from '../../../../Composables/RepScore/useChatScroll';
 
 const props = defineProps({
@@ -92,6 +92,11 @@ const handleScroll = (e) => {
 
 // Emit events for parent handling
 const emit = defineEmits(['toggle-reply', 'log-scroll']);
+
+// Watch for changes in filtered entries to scroll to bottom
+watch(filteredEntries, () => {
+  scrollToBottom();
+}, { deep: true });
 
 onMounted(() => {
   scrollToBottom();
