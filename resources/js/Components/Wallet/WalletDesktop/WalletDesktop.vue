@@ -1,11 +1,9 @@
 <script setup>
 import { ref } from 'vue';
-import { usePage, router, Link } from '@inertiajs/vue3';
-import Jazzicon from 'vue3-jazzicon/src/components';
+import { usePage, router } from '@inertiajs/vue3';
 import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
-import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
+import WalletDropdownDesktop from './WalletDropdownDesktop.vue';
 import Avatar from "@/Components/RepScore/Avatar.vue";
-import { Buffer } from 'buffer';
 
 // Mesh SDK
 import { BrowserWallet } from '@meshsdk/core';
@@ -170,9 +168,15 @@ const logout = async () => {
   >
     <!-- Wallet Trigger -->
     <div
-      class="flex items-center bg-gray-800 text-white px-4 py-2 rounded-full cursor-pointer"
+      class="flex items-center lg:relative bg-gray-800 text-white lg:px-3 lg:py-2 p-2 rounded-full cursor-pointer"
       style="border: 2px solid transparent; border-radius: 9999px; background-clip: padding-box; position: relative;"
     >
+      <!-- chevron - for smaller screens-->
+      <svg class="block lg:hidden absolute bottom-0 right-0 z-20 w-[16px] h-[17px]" width="16" height="17" viewBox="0 0 16 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.666667" y="0.666667" width="14.6667" height="14.6667" rx="7.33333" fill="#353535" stroke="#353535" stroke-width="1.33333"/>
+        <path d="M8 11.2666L4 7.26659L4.93333 6.33325L8 9.39992L11.0667 6.33325L12 7.26659L8 11.2666Z" fill="white"/>
+      </svg>
+
       <!-- Gradient border effect -->
       <div
         class="absolute inset-0 rounded-full pointer-events-none"
@@ -184,125 +188,24 @@ const logout = async () => {
         ></div>
       </div>
       <div class="flex items-center z-10">
-        <Avatar :category-id="preferredRole" :size="30" class="mr-2" />
-        <span>{{ formattedAddress }}</span>
+        <Avatar :category-id="preferredRole" :size="30" />
+        <span class="hidden lg:block ml-2">{{ formattedAddress }}</span>
       </div>
     </div>
 
-    <!-- Dropdown -->
-    <div
+    <!-- Dropdown desktop-->
+    <WalletDropdownDesktop
       v-if="showDropdown"
-      class="absolute right-0 top-full mt-0 pt-2 text-white z-50"
-    >
-      <div
-        class="bg-[#1B1B1B] p-6 rounded-lg border-[#353535] border shadow-lg z-50"
-      >
-        <h2 class="cursor-default mb-3 flex items-center">
-          Operational wallet
-          <span class="ml-2">
-            <!-- Optional icon here -->
-          </span>
-        </h2>
-
-        <!-- Existing operational wallet display -->
-        <div
-          class="flex items-center justify-between rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
-          @click="appkit.open"
-        >
-          <div class="flex items-center">
-            <Jazzicon
-              :address="page.props.auth.user.wallet_address"
-              :diameter="24"
-              class="mr-2 flex justify-center items-center"
-            />
-            <div class="leading-[15px]">
-              <div>{{ page.props.auth.user.afns }}.apex</div>
-              <div class="mt-0 text-xs text-gray-400 font-mono">
-                {{
-                  page.props.auth.user.wallet_address?.slice(0, 8) +
-                  '...' +
-                  page.props.auth.user.wallet_address?.slice(-6)
-                }}
-              </div>
-            </div>
-          </div>
-          <div
-            class="rounded-full w-3 h-3 ml-4"
-            :class="page.props.auth.user.wallet_address?.toLowerCase() === accountData.address?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
-          ></div>
-        </div>
-
-        <h2 class="cursor-default my-3" v-if="wallets.length > 0">
-          Other wallets
-        </h2>
-        <div
-          v-for="wallet in wallets"
-          :key="wallet.id"
-          class="flex mb-2 items-center rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
-        >
-          <Jazzicon :address="wallet.address" :diameter="24" class="mr-2 flex justify-center items-center" />
-          <div class="leading-[15px] w-3/4">
-            <div class="mt-0 text-sm">
-              {{ wallet.address?.slice(0, 8) + '...' + wallet.address?.slice(-6) }}
-            </div>
-          </div>
-          <div
-            v-if="wallet.network === 'nexus'"
-            :class="wallet.address.toLowerCase() === accountData.address?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
-            class="rounded-full w-3 h-3 ml-4"
-          ></div>
-          <div
-            v-else
-            :class="wallet.address.toLowerCase() === connectedWallet?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
-            class="rounded-full w-3 h-3 ml-4"
-          ></div>
-        </div>
-
-        <h2 class="cursor-default my-3">
-          Connect new wallet
-        </h2>
-        <div class="flex space-x-2">
-          <div class="w-1/2">
-            <!-- UTXO button: connect Eternl -->
-            <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEternl">
-              UTXO
-            </RepPrimaryButton>
-            <div class="text-gray-400 text-center text-xs mt-1">
-              Prime, Vector
-            </div>
-          </div>
-          <div class="w-1/2">
-            <!-- EVM button: reownKit logic -->
-            <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEvm">
-              EVM
-            </RepPrimaryButton>
-            <div class="text-gray-400 text-center text-xs mt-1">
-              Nexus
-            </div>
-          </div>
-        </div>
-
-        <!-- Other menu items -->
-        <ul class="py-2">
-          <li class="rounded">
-            <Link
-              href="/profile/edit"
-              class="hover:bg-[#262626] text-white active:text-primary px-4 py-2 flex items-center space-x-2 transition-all"
-            >
-              <span>Settings</span>
-            </Link>
-          </li>
-          <li class="rounded">
-            <button
-              class="hover:bg-[#262626] text-white active:text-primary px-4 py-2 w-full text-left flex items-center space-x-2 transition-all"
-              @click="logout"
-            >
-              <span>Logout</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-    </div>
+      :user="page.props.auth.user"
+      :wallets="wallets"
+      :account-data="accountData"
+      :connected-wallet="connectedWallet"
+      @connect-utxo="connectEternl"
+      @connect-evm="connectEvm"
+      @logout="logout"
+      @wallet-selected="(wallet) => console.log('Wallet selected', wallet)"
+      @open-appkit="appkit.open"
+    />
   </div>
 </template>
 

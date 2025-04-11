@@ -1,29 +1,36 @@
 <script setup>
-import {ref, onMounted, inject, onUnmounted, computed} from 'vue';
-import {Head, Link, usePage, router} from '@inertiajs/vue3';
-import Wallet from "@/Components/Wallet.vue";
+import { ref, onMounted, inject, onUnmounted, computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import WalletDesktop from "@/Components/Wallet/WalletDesktop/WalletDesktop.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import RepNavLink from "@/Components/RepNavLink.vue";
 import NotificationOpenButton from '@/Components/RepScore/Buttons/NotificationOpenButton.vue';
 import NotificationsBox from '@/Components/RepScore/Notifications/NotificationsBox.vue';
-import {toast} from 'vue3-toastify';
+import { toast } from 'vue3-toastify';
 import NotificationItem from "@/Components/RepScore/Notifications/components/NotificationItem.vue";
 import axios from 'axios';
+import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vue';
+// import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
+// import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
+// import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
+// const appkit = useAppKit();
+// const accountData = useAppKitAccount();
+// const { disconnect } = useDisconnect();
 
 const page = usePage();
 
 /* if passed to repScoreLayoutFullMenu.vue and set to true
 the padding set around the container will be removed.
 From there the developer should add padding manually to all child elements found in <slot/> of this component, as necessary. */
-const {removeContainerPadding} = defineProps({
+const { removeContainerPadding } = defineProps({
     removeContainerPadding: {
         type: Boolean,
         required: false
     },
 })
 
-const showingNavigationDropdown = ref(false);
+// const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
 const hasOverlay = ref(true);
@@ -101,23 +108,23 @@ const markAllNotificationsAsRead = async () => {
 
         // ---
         // marking all loically stored notifications as read
-        notificationArray.value = notificationArray.value.map(notification=> {
-            if(notification.read_at) return notification
-            
-            return {...notification, read_at: Date.now()}
+        notificationArray.value = notificationArray.value.map(notification => {
+            if (notification.read_at) return notification
+
+            return { ...notification, read_at: Date.now() }
         })
         // marking all loically stored notifications as read
         // --- 
-        
+
         refreshNotifications(); // retrieving new notifications
     } catch (error) {
         console.error('Failed to mark notifications as read', error);
     }
 };
 
-const toggleMobileNavigation = () => {
-    showingNavigationDropdown.value = !showingNavigationDropdown.value
-}
+// @todo - WIP - state for the desktop wallet
+
+
 
 onMounted(() => {
     // Check if user is authenticated before subscribing to the private channel
@@ -159,8 +166,8 @@ onMounted(() => {
 
 
     window.addEventListener('open-modal', (event) => {
-        const {hasOverlay} = event.detail;
-        const {hasClose} = event.detail;
+        const { hasOverlay } = event.detail;
+        const { hasClose } = event.detail;
         openModal(hasOverlay, hasClose);
     });
 
@@ -193,15 +200,15 @@ const backgroundImage = inject('backgroundImage', '')
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
                             <Link href="/" class="flex items-center text-white hover:text-rep_primary">
-                                <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="hidden sm:block ml-3 text-sm font-mono">Reputation System</span>
+                            <ApplicationMark class="block h-5 w-auto" />
+                            <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
                     </div>
 
                     <div class="flex items-center ml-6">
 
-                        <!-- Navigation Links -->
+                        <!-- Desktop Navigation Links -->
                         <div class="hidden space-x-8 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
                             <RepNavLink :href="route('rep.dashboard')" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
@@ -215,98 +222,42 @@ const backgroundImage = inject('backgroundImage', '')
                             <RepNavLink :href="route('rep.leaderboard')" :active="page.url.startsWith('/hall-of-fame')">
                                 Hall of Fame
                             </RepNavLink>
-
-                            <!--                            <Link href="/profile" class="text-gray-600 hover:text-gray-800">-->
-                            <div class="cursor-pointer">
-                                <Wallet/>
-                            </div>
-                            <!--                            </Link>-->
-
-                        </div>
-
-                        <!-- Notifications Links -->
-                        <div class="cursor-pointer flex items-center ml-3">
-                            <NotificationOpenButton
-                                :hasUndreadNotifications="hasUnreadNotifications"
-                                @click="openNotificationBar"
-                            />
-                        </div>
-
-                        <!-- Mobile Nav Button toggler -->
-                        <div class="lg:hidden flex items-center ml-3">
-                            <button @click="toggleMobileNavigation()">
-                                <svg width="40" height="40" viewBox="0 0 40 40" fill="none"
-                                     xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="8.57129" y="10.7143" width="22.8571" height="2.14286" rx="1.07143"
-                                          fill="white"/>
-                                    <rect x="8.57129" y="18.5714" width="22.8571" height="2.14286" rx="1.07143"
-                                          fill="white"/>
-                                    <rect x="8.57129" y="26.4286" width="22.8571" height="2.14286" rx="1.07143"
-                                          fill="white"/>
-                                </svg>
-                            </button>
-                        </div>
-
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- notifications SideBar -->
-            <NotificationsBox
-                v-if="isNotificationBarOpen"
-                :notifications="notificationArray"
-                @closeNotificationBar="closeNotificationBar"
-                @fetchMoreNofitications="fetchMoreNofitications"
-                :allLoaded="allLoaded"
-            />
-
-            <!-- Responsive Navigation Menu -->
-            <!-- hidden on lg: regardless on state -->
-            <div :class="{ 'lg:hidden block': showingNavigationDropdown, 'hidden': !showingNavigationDropdown }">
-                <div class="space-y-1 px-4 sm:px-6 lg:px-8 fixed inset-0 bg-[#1B1B1B]">
-                    <div class="h-16 flex items-center justify-between">
-                        <div class="shrink-0 flex items-center flex-1">
-                            <!-- logo -->
-                            <Link href="/" class="flex items-center text-white hover:text-rep_primary">
-                                <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="hidden sm:block ml-3 text-sm font-mono">Reputation System</span>
-                            </Link>
                         </div>
 
 
                         <div class="flex items-center">
-                            <Wallet/>
-                        </div>
+                            <div class="order-2 lg:order-1 ml-3" >
+                                <!-- @todo - remove this later when WalletTriggerMobile is ready -->
+                                <WalletDesktop/>
 
-                        <div class="flex-1 flex items-center justify-end">
-                            <button @click="toggleMobileNavigation()">
-                                <svg width="48" height="48" viewBox="0 0 48 48" fill="none"
-                                     xmlns="http://www.w3.org/2000/svg">
-                                    <rect width="25.3286" height="2.81428" rx="1.40714"
-                                          transform="matrix(0.706618 0.707596 -0.706618 0.707596 15.5347 13.6607)"
-                                          fill="white"/>
-                                    <rect width="25.3286" height="2.81428" rx="1.40714"
-                                          transform="matrix(0.706618 -0.707596 0.706618 0.707596 13.6597 31.4968)"
-                                          fill="white"/>
-                                </svg>
+                                <!-- @todo wallet - desktop icon and dropdown -->
+                                <!-- <WalletDesktop class="hidden sm:block"/> -->
 
-                            </button>
+                                <!-- @todo wallet - trigger icon. Only relevant for mobile screens -->
+                                <!-- <WalletTriggerMobile class="block sm:hidden" /> -->
+                            </div>
+
+                            <!-- Notifications Links -->
+                            <NotificationOpenButton class="order-1 lg:order-2 cursor-pointer flex items-center ml-3"
+                                :hasUndreadNotifications="hasUnreadNotifications" @click="openNotificationBar" 
+                            />
                         </div>
-                    </div>
-                    <div class="w-full h-[calc(100%-100px)] flex flex-col items-center justify-center">
-                        <RepNavLink href="/dashboard"><span
-                            class="text-[31px] leading-[47px] font-medium">Dashboard</span></RepNavLink>
-                        <RepNavLink href="/profile"><span class="text-[31px] leading-[47px] font-medium">Profile</span>
-                        </RepNavLink>
-                        <RepNavLink href="/quests"><span class="text-[31px] leading-[47px] font-medium">Quests</span>
-                        </RepNavLink>
-                        <RepNavLink href="/hall-of-fame"><span class="text-[31px] leading-[47px] font-medium">Hall of fame</span>
-                        </RepNavLink>
+                        
                     </div>
                 </div>
             </div>
+            
+            <!-- notifications SideBar -->
+            <NotificationsBox v-if="isNotificationBarOpen" :notifications="notificationArray"
+            @closeNotificationBar="closeNotificationBar" @fetchMoreNofitications="fetchMoreNofitications"
+            :allLoaded="allLoaded" />
         </nav>
+        
+        <!-- @todo the wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
+        <!-- <WalletDropdownMobile
+            :user="page.props.auth.user" 
+            :accountData="accountData"
+        /> -->
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
             <slot name="modal-content"></slot>
@@ -314,9 +265,13 @@ const backgroundImage = inject('backgroundImage', '')
 
         <main class="">
             <div :class="!removeContainerPadding && 'px-4 sm:px-6 lg:px-8'" class="max-w-7xl mx-auto pb-24">
-                <slot/>
+                <slot />
             </div>
         </main>
+
+        <!-- mobile navigation - fixed to bottom  -->
+        <MobileBottomNav class="lg:hidden"/>
+
     </div>
 </template>
 
