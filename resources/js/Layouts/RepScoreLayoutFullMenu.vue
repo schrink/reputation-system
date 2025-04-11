@@ -78,6 +78,8 @@ const refreshNotifications = async (page = 1) => {
             params: { page, per_page: perPage },
         });
 
+        // console.log(response.data)
+
         if (response.data.data.length > 0) {
             // Filter out notifications already present in the array
             const newNotifications = response.data.data.filter(newNotif =>
@@ -86,6 +88,15 @@ const refreshNotifications = async (page = 1) => {
 
             notificationArray.value.push(...newNotifications);
             currentPage.value = page;
+
+            /**
+             * if less notifications were fetched than the expected perPage amount, example:
+             * 1, 2, or 3 are fetched instead of the expected perPage of 4, we indicate there are no more notifications to load.
+             * NOTE: This does not handle situation where the last 4 are fetched, and there are no more after that.
+             */
+            if(response.data.data.length < perPage){
+                allLoaded.value = true; // No more notifications to load
+            }
         } else {
             allLoaded.value = true; // No more notifications to load
         }
