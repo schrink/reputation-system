@@ -7,7 +7,8 @@ const page = usePage();
 
 <template>
     <div class="fixed inset-x-0 bottom-0 bg-[#1b1b1b] border-t border-[#353535] shadow-lg pb-safe z-[999]">
-        <div class="flex justify-around p-4 text-[#757575]">
+        <!--  padding left set to zero for spacing purposes-->
+        <div class="flex justify-around p-4 pl-0 text-[#757575]">
 
             <Link :href="route('rep.dashboard')"
                 class="flex flex-col flex-1 items-center transition duration-150 ease-in-out"
