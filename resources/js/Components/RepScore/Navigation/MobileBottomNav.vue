@@ -1,8 +1,11 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
-import { usePage } from '@inertiajs/vue3';
-const page = usePage();
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
+const page = usePage();
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
+// console.log(reputationScoreCategory.value.color)
+// @todo - implement this for color of the links
 </script>
 
 <template>
