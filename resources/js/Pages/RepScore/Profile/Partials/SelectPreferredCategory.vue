@@ -87,13 +87,14 @@ const updateCategory = (newCategoryId) => {
         </template>
 
         <template #actions>
-            <div class="mr-5 mb-4">
+            <div class="md:mr-5 mb-4 w-full">
                 <ActionMessage :on="form.recentlySuccessful" class="me-3">
                     Saved.
                 </ActionMessage>
 
                 <RepPrimaryButton
-                    :class="{ 'opacity-25': form.processing || !hasChanges }"
+                    class="w-full md:w-auto"
+                    :class="{ 'opacity-25': form.processing || !hasChanges },'justify-center'"
                     :color="props.reputationScoreCategory?.color"
                 >
                     Save Changes
