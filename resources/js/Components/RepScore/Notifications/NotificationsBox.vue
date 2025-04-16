@@ -13,7 +13,7 @@ const emit = defineEmits();
 const isOpen = ref(false);
 const touchStartX = ref(0);
 const touchEndX = ref(0);
-const rightX = ref(0)
+const rightX = ref(0) 
 
 const closeNotificationBar = () => {
     isOpen.value = false;
