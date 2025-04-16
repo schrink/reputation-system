@@ -52,8 +52,8 @@ const closeModal = () => {
                 Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.
             </div>
 
-            <div class="mt-5">
-                <DangerButton @click="confirmUserDeletion">
+            <div class="mt-5 w-full">
+                <DangerButton class="w-full md:w-auto" @click="confirmUserDeletion">
                     Delete Account
                 </DangerButton>
             </div>
@@ -72,7 +72,7 @@ const closeModal = () => {
                             ref="passwordInput"
                             v-model="form.password"
                             type="password"
-                            class="mt-1 block w-3/4"
+                            class="mt-1 block w-full sm:w-3/4"
                             placeholder="Password"
                             autocomplete="current-password"
                             @keyup.enter="deleteUser"
