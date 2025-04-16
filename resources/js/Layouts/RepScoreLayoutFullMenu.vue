@@ -66,13 +66,13 @@ const hasUnreadNotifications = computed(() => {
 });
 
 const currentPage = ref(1);
-const perPage = 4;
-const loading = ref(false);
+const perPage = 10;
+const notificationsLoading = ref(false);
 const allLoaded = ref(false);
 const refreshNotifications = async (page = 1) => {
-    if (loading.value || allLoaded.value) return;
+    if (notificationsLoading.value || allLoaded.value) return;
 
-    loading.value = true;
+    notificationsLoading.value = true;
     try {
         const response = await axios.get('/api/notifications', {
             params: { page, per_page: perPage },
@@ -91,8 +91,8 @@ const refreshNotifications = async (page = 1) => {
 
             /**
              * if less notifications were fetched than the expected perPage amount, example:
-             * 1, 2, or 3 are fetched instead of the expected perPage of 4, we indicate there are no more notifications to load.
-             * NOTE: This does not handle situation where the last 4 are fetched, and there are no more after that.
+             * 1, 2, or 3 are fetched instead of the expected perPage of 4, we indicate there are no more older notifications to load.
+             * NOTE: This does not handle situation where the last 4 (or perPage amount) are fetched, and there are no more after that.
              */
             if(response.data.data.length < perPage){
                 allLoaded.value = true; // No more notifications to load
@@ -103,7 +103,7 @@ const refreshNotifications = async (page = 1) => {
     } catch (error) {
         console.error('Failed to fetch notifications', error);
     } finally {
-        loading.value = false;
+        notificationsLoading.value = false;
     }
 };
 
@@ -261,7 +261,7 @@ const backgroundImage = inject('backgroundImage', '')
             <!-- notifications SideBar -->
             <NotificationsBox v-if="isNotificationBarOpen" :notifications="notificationArray"
             @closeNotificationBar="closeNotificationBar" @fetchMoreNofitications="fetchMoreNofitications"
-            :allLoaded="allLoaded" />
+            :allLoaded="allLoaded"/>
         </nav>
         
         <!-- @todo the wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->

@@ -52,6 +52,7 @@
         "@vueform/multiselect": "^2.6.10",
         "@vueform/slider": "^2.1.10",
         "@vueform/toggle": "^2.1.4",
+        "@vueuse/core": "^13.1.0",
         "@walletconnect/client": "^1.8.0",
         "@walletconnect/qrcode-modal": "^1.8.0",
         "@walletconnect/web3-provider": "^1.8.0",
