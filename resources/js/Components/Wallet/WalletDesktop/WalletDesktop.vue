@@ -1,30 +1,23 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
-import { usePage, router } from '@inertiajs/vue3';
-import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
+import { onMounted, computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import WalletDropdownDesktop from './WalletDropdownDesktop.vue';
 import Avatar from "@/Components/RepScore/Avatar.vue";
+import { useAppKitAccount } from '@reown/appkit/vue';
 import { useWalletHandler } from '../WalletHandler.js';
 
 const {
   showDropdown,
-  connectedWallet,
-  wallets,
   preferredRole,
-  initializeStore,
   handleWalletDropdown,
-  connectEternl,
-  connectEvm,
-  logout,
 } = useWalletHandler();
 
 // Initialize the store when the component is mounted
 onMounted(() => {
-  initializeStore();
+  // initializeStore();
 });
 
 // Inertia + AppKit references
-const appkit = useAppKit();
 const accountData = useAppKitAccount();
 const page = usePage();
 
@@ -77,14 +70,7 @@ const formattedAddress = computed(() => {
     <WalletDropdownDesktop
       v-if="showDropdown"
       :user="page.props.auth.user"
-      :wallets="wallets"
       :account-data="accountData"
-      :connected-wallet="connectedWallet"
-      @connect-utxo="connectEternl"
-      @connect-evm="connectEvm"
-      @logout="logout"
-      @wallet-selected="(wallet) => console.log('Wallet selected', wallet)"
-      @open-appkit="appkit.open"
     />
   </div>
 </template>

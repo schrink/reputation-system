@@ -13,12 +13,11 @@ import axios from 'axios';
 import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vue';
 import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
 import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
-import { useAppKit, useAppKitAccount } from "@reown/appkit/vue";
+import { useAppKitAccount } from "@reown/appkit/vue";
 
 import { useWalletHandler } from '../Components/Wallet/WalletHandler.js';
-const {showDropdown, toggleWalletDropdown, connectEternl, connectEvm, logout} = useWalletHandler()
+const {showDropdown, toggleWalletDropdown } = useWalletHandler()
 
-const appkit = useAppKit();
 const accountData = useAppKitAccount();
 
 const page = usePage();
@@ -241,13 +240,10 @@ const backgroundImage = inject('backgroundImage', '')
 
                         <div class="flex items-center">
                             <div class="order-2 lg:order-1 ml-3" >
-                                <!-- @todo - remove this later when WalletTriggerMobile is ready -->
-                                <!-- <WalletDesktop/> -->
-
-                                <!-- @todo wallet - desktop icon and dropdown -->
+                                <!-- Wallet - desktop icon and wallet dropdown -->
                                 <WalletDesktop class="hidden sm:block"/>
 
-                                <!-- @todo wallet - trigger icon. Only relevant for mobile screens -->
+                                <!-- Wallet - trigger icon. Only relevant for mobile screens. Used to toggle visibility of <WalletDropdownMobile/> -->
                                 <WalletTriggerMobile @click="toggleWalletDropdown" class="block sm:hidden" />
                             </div>
 
@@ -267,17 +263,11 @@ const backgroundImage = inject('backgroundImage', '')
             :allLoaded="allLoaded"/>
         </nav>
         
-        <!-- @todo the wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
+        <!-- Wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
         <WalletDropdownMobile
             v-if="showDropdown"
             :user="page.props.auth.user" 
             :accountData="accountData"
-            @connect-utxo="connectEternl"
-            @connect-evm="connectEvm"
-            @wallet-selected="(wallet) => console.log('Wallet selected', wallet)"
-            @open-appkit="appkit.open"
-            @logout="logout"
-            
         />
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">

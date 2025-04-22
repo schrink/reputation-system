@@ -2,9 +2,10 @@
 import { Link } from '@inertiajs/vue3';
 import Jazzicon from 'vue3-jazzicon/src/components';
 import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
-import { onMounted, onBeforeUnmount} from 'vue';
+import { onMounted, onBeforeUnmount } from 'vue';
 import { useWalletHandler } from '../WalletHandler';
-const { handleWalletDropdown, wallets } = useWalletHandler()
+
+const { handleWalletDropdown, wallets, logout, connectEvm, connectEternl, openWalletAppKit } = useWalletHandler()
 
 defineProps({
   user: {
@@ -24,37 +25,30 @@ defineProps({
   }
 });
 
-defineEmits([
-  'connect-utxo',
-  'connect-evm',
-  'logout',
-  'wallet-selected',
-  'open-appkit'
-]);
-
 
 // Function to close the dropdown
-const closeWalletDropdown = () => {
+/* const closeWalletDropdown = () => {
   handleWalletDropdown(false)
-};
+}; */
 
 // Function to handle clicks outside the dropdown
-const handleClickOutside = (event) => {
-  const dropdown = document.getElementById('wallet-dropdown'); // Assuming you give an ID to your dropdown
+const handleClick = (event) => {
+  /* const dropdown = document.getElementById('wallet-dropdown'); // Assuming you give an ID to your dropdown
   if (dropdown && !dropdown.contains(event.target)) {
     closeWalletDropdown();
-  }
+  } */
+  handleWalletDropdown(false)
 };
 
 // Add event listener on mount and remove it on unmount
 onMounted(() => {
-  setTimeout(()=>{
-    document.addEventListener('click', handleClickOutside);
-  },100)
+  setTimeout(() => {
+    document.addEventListener('click', handleClick);
+  }, 100)
 });
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside);
+  document.removeEventListener('click', handleClick);
 });
 </script>
 
@@ -71,7 +65,7 @@ onBeforeUnmount(() => {
       <!-- Existing operational wallet display -->
       <div
         class="flex items-center justify-between rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
-        @click="$emit('open-appkit')">
+        @click="openWalletAppKit">
         <div class="flex items-center">
           <Jazzicon :address="user.wallet_address" :diameter="24" class="mr-2 flex justify-center items-center" />
           <div class="leading-[15px]">
@@ -94,10 +88,10 @@ onBeforeUnmount(() => {
         Other wallets
       </h2>
       <div v-for="wallet in wallets" :key="wallet.id"
-        class="flex mb-2 items-center rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
-        @click="$emit('wallet-selected', wallet)">
-        <Jazzicon :address="wallet.address" :diameter="24" class="mr-2 flex justify-center items-center" />
-        <div class="leading-[15px] w-3/4">
+        class="flex mb-2 items-center justify-between rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
+        @click="(wallet) => console.log('Wallet selected', wallet)">
+        <div class="leading-[15px] w-3/4 flex items-center">
+          <Jazzicon :address="wallet.address" :diameter="24" class="mr-2 flex justify-center items-center" />
           <div class="mt-0 text-sm">
             {{ wallet.address?.slice(0, 8) + '...' + wallet.address?.slice(-6) }}
           </div>
@@ -115,7 +109,7 @@ onBeforeUnmount(() => {
       </h2>
       <div class="flex space-x-2">
         <div class="w-1/2">
-          <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="$emit('connect-utxo')">
+          <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEternl">
             UTXO
           </RepPrimaryButton>
           <div class="text-gray-400 text-center text-xs mt-1">
@@ -123,7 +117,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="w-1/2">
-          <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="$emit('connect-evm')">
+          <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEvm">
             EVM
           </RepPrimaryButton>
           <div class="text-gray-400 text-center text-xs mt-1">
@@ -143,7 +137,7 @@ onBeforeUnmount(() => {
         <li class="rounded">
           <button
             class="hover:bg-[#262626] text-white active:text-primary px-4 py-2 w-full text-left flex items-center space-x-2 transition-all"
-            @click="$emit('logout')">
+            @click="logout">
             <span>Logout</span>
           </button>
         </li>
