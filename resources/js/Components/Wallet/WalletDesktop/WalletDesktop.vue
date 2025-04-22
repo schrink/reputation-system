@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, computed } from 'vue';
+import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import WalletDropdownDesktop from './WalletDropdownDesktop.vue';
 import Avatar from "@/Components/RepScore/Avatar.vue";
@@ -11,11 +11,6 @@ const {
   preferredRole,
   handleWalletDropdown,
 } = useWalletHandler();
-
-// Initialize the store when the component is mounted
-onMounted(() => {
-  // initializeStore();
-});
 
 // Inertia + AppKit references
 const accountData = useAppKitAccount();
