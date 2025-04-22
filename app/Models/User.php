@@ -38,7 +38,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name', 'email', 'profile', 'profile->preferredRole', 'profile->profile_address', 'profile->bio',
         'wallet_address', 'afns', 'email_verified_at', 'password', 'affiliated_entity', 'discord_username',
         'social_media_handles', 'builder', 'spo', 'developer', 'community', 'running_project', 'testnet_ticker', 
-        'longest_streak', 'last_streak_claim_date'
+        'longest_streak', 'last_streak_claim_date', 'last_milestone_awarded_streak_count',
     ];
 
     protected $hidden = [
@@ -49,15 +49,16 @@ class User extends Authenticatable implements MustVerifyEmail
         'profile_photo_url', 'formatted_address'
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'last_streak_claim_date' => 'datetime',
-            'password' => 'hashed',
-            'profile' => 'array',
-        ];
-    }
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'two_factor_confirmed_at' => 'datetime',
+        'has_completed_profile' => 'boolean',
+        'last_login_at' => 'datetime',
+        'last_streak_claim_date' => 'datetime',
+        'last_milestone_awarded_streak_count' => 'integer',
+        'password' => 'hashed',
+        'profile' => 'array',
+    ];
 
     public function isSuperAdmin()
     {

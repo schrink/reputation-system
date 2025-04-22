@@ -10,13 +10,24 @@ use Illuminate\Support\Facades\Log;
 
 class FetchTweetsCommand extends Command
 {
-    protected $signature = 'tweets:fetch';
+    protected $signature = 'tweets:fetch {--reset-validity : Reset all tweets to be valid}';
     protected $description = 'Fetch tweets, including media, from the Twitter API';
 
     public function handle()
     {
+        // Check if we need to reset validity for all tweets
+        if ($this->option('reset-validity')) {
+            $this->info('Resetting validity for all tweets...');
+            Tweet::query()->update(['is_valid' => true]);
+            $this->info('All tweets have been marked as valid.');
+        }
+        
         // 1. Get tweets needing an update (e.g. missing content)
         $pendingTweets = Tweet::whereNull('content')
+            ->where(function($query) {
+                $query->where('is_valid', true)
+                      ->orWhereNull('is_valid');
+            })
             ->limit(100)
             ->get();
 
@@ -52,6 +63,18 @@ class FetchTweetsCommand extends Command
         $fetchedTweets = $json['data'] ?? [];
         $includes = $json['includes'] ?? [];
 
+        // Get the list of tweet IDs that were returned from the API
+        $returnedIds = collect($fetchedTweets)->pluck('id')->toArray();
+        
+        // Mark tweets as invalid if they weren't returned in the API response
+        foreach ($pendingTweets as $tweet) {
+            if (!in_array($tweet->tweet_id, $returnedIds)) {
+                Log::warning("Tweet ID {$tweet->tweet_id} not found in Twitter API response - marking as invalid");
+                $tweet->is_valid = false;
+                $tweet->save();
+            }
+        }
+
         // Prepare a quick lookup: media_key => media object
         $mediaMap = [];
         if (!empty($includes['media'])) {
@@ -77,6 +100,8 @@ class FetchTweetsCommand extends Command
             $tweetModel->tweeted_at      = $tweetedAt ?? null;
             $tweetModel->author_id = $tw['author_id'] ?? null;
             $tweetModel->conversation_id = $tw['conversation_id'] ?? null;
+            // Mark tweet as valid since it was returned by the API
+            $tweetModel->is_valid = true;
 
             // Handle media if present
             $mediaData = [];

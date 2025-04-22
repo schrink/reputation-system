@@ -358,7 +358,7 @@ onMounted(()=>{
                             </div>
 
                             <!-- social accounts + country -->
-                            <SocialAndCountry class="hidden md:block" :user="props.user"/>
+                            <SocialAndCountry class="hidden md:block md:mt-1" :user="props.user"/>
                         </div>
 
                         <div class="flex w-full space-x-4 justify-center md:justify-start items-start md:items-end h-full mt-4 md:mt-0">

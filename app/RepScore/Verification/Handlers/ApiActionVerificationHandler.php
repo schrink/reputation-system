@@ -29,7 +29,7 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
             $result = $response->successful() && $response->json('result') === 'success';
 
             if ($response->json('message')) {
-            Log::info('This result has meeage', ['message' => $response->json('message')]);
+                Log::info('This result has meeage', ['message' => $response->json('message')]);
                 //AI Case
                 $completion = QuestStepCompletion::find($stepId);
                 $completion->update([

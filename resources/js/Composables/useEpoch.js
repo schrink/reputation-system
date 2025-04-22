@@ -65,7 +65,7 @@ export default function useEpoch() {
       isLoading.value = true;
       error.value = null;
 
-      console.log('Fetching epoch info from API...');
+      //console.log('Fetching epoch info from API...');
       const response = await axios.get('/api/epoch-info');
 
       if (response.data && response.data.epoch) {
@@ -89,7 +89,7 @@ export default function useEpoch() {
 
     fetchIntervalId = setInterval(() => {
       fetchEpochInfo();
-    }, 30000); // Every 30 seconds
+    }, 60000); // Every 60 seconds
 
     intervalId = setInterval(() => {
       updateFromNow();

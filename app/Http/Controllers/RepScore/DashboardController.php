@@ -184,13 +184,13 @@ class DashboardController extends Controller
             ->count();
 
         // Add logging to see what's happening
-        Log::info('Quests data for dashboard', [
-            'quest_count' => $quests->count(),
-            'has_media' => $quests->map(fn($q) => [
-                'id' => $q->id,
-                'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
-            ])
-        ]);
+        // Log::info('Quests data for dashboard', [
+        //     'quest_count' => $quests->count(),
+        //     'has_media' => $quests->map(fn($q) => [
+        //         'id' => $q->id,
+        //         'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
+        //     ])
+        // ]);
 
         return [
             $allQuestsCompleted,
@@ -377,18 +377,28 @@ class DashboardController extends Controller
         $cacheKey = "uncompleted_quests_{$user->id}";
         return Cache::remember($cacheKey, self::CACHE_TTL['uncompleted_quests'], function () use ($user, $preferredRoleId) {
             // Get all uncompleted quests with their complete data including media
-            $quests = Quest::with(['steps', 'media'])
+            $quests = Quest::with(['steps', 'media', 'questActivities'])
                 ->select('quests.*')
                 ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
                 ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
-                ->whereHas('questActivities', fn($query) => $query->where('reputation_score_category_id', $preferredRoleId))
                 ->whereDoesntHave('userCompletions', fn($query) => $query->where('user_id', $user->id)->whereNotNull('completed_at'))
                 ->get()
-                ->filter(fn($quest) => $quest->canBeUnlockedBy($user))
-                ->take(10);
+                ->filter(fn($quest) => $quest->canBeUnlockedBy($user));
+
+            // Split quests into preferred and other categories
+            $preferredQuests = $quests->filter(function($quest) use ($preferredRoleId) {
+                return $quest->questActivities->contains('reputation_score_category_id', $preferredRoleId);
+            });
+            
+            $otherQuests = $quests->reject(function($quest) use ($preferredRoleId) {
+                return $quest->questActivities->contains('reputation_score_category_id', $preferredRoleId);
+            });
+
+            // Combine preferred quests first, then other quests, and take first 10
+            $combinedQuests = $preferredQuests->merge($otherQuests)->take(10);
 
             // Group quests by ID
-            return $quests->groupBy('id')
+            return $combinedQuests->groupBy('id')
                 ->map(function ($groupedItems) {
                     $quest = $groupedItems->first();
 

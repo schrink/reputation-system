@@ -1,7 +1,7 @@
 <script setup>
 import {ref, onMounted, inject} from 'vue';
 import {Link, usePage} from '@inertiajs/vue3';
-import Wallet from "@/Components/Wallet.vue";
+import WalletDesktop from "@/Components/Wallet/WalletDesktop/WalletDesktop.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import NavLink from '@/Components/NavLink.vue';
@@ -56,7 +56,7 @@ const backgroundImage = inject('backgroundImage', '')
             <!-- Authentication Links -->
             <div class="ml-3 relative">
                 <Link href="/profile" class="text-gray-600 hover:text-gray-800">
-                    <Wallet/>
+                    <WalletDesktop/>
                 </Link>
             </div>
         </div>

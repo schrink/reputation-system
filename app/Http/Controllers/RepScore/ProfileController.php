@@ -300,6 +300,8 @@ class ProfileController extends Controller
             'profile->bio' => $request->input('bio'),
         ]);
 
+        $this->invalidateUserCache($user->id);
+
         return redirect()->route('rep.profile')->with('success', 'Bio updated successfully.');
     }
 
@@ -378,6 +380,7 @@ class ProfileController extends Controller
             'profile->preferredRole' => $request->input('selectedCategory'),
         ]);
 
+        $this->invalidateUserCache($user->id);
     }
 
     public function updateRepScoreProfile(Request $request)
@@ -386,6 +389,8 @@ class ProfileController extends Controller
         $action = app(UpdateUserProfileInformation::class);
 
         $action->updateRepScoreProfile($user, $request->all());
+        
+        $this->invalidateUserCache($user->id);
 
         return back()->with('status', 'profile-information-updated');
     }
@@ -407,6 +412,9 @@ class ProfileController extends Controller
             SocialAccount::updateOrCreate(
                 ['user_id' => Auth::id(), 'provider' => 'prime', 'provider_id' => $request->address]
             );
+            
+            $this->invalidateUserCache(Auth::id());
+            
             return back()->with('status', 'wallet-added');
         } else {
             return back()->with('status', 'wallet-not-added');
@@ -431,5 +439,15 @@ class ProfileController extends Controller
             $user = User::find($userId);
             return $user ? $user->followings()->count() : 0;
         });
+    }
+
+    private function invalidateUserCache($userId)
+    {
+        Cache::forget(self::CACHE_KEYS['user_profile_data'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_rank'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_completed_quests'] . $userId);
+        Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_following'] . $userId);
     }
 }
