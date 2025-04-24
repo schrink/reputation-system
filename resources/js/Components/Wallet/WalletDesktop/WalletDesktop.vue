@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import WalletDropdownDesktop from './WalletDropdownDesktop.vue';
 import Avatar from "@/Components/RepScore/Avatar.vue";
@@ -8,7 +8,6 @@ import { useWalletHandler } from '../WalletHandler.js';
 
 const {
   showDropdown,
-  preferredRole,
   handleWalletDropdown,
 } = useWalletHandler();
 
@@ -16,6 +15,8 @@ const {
 const accountData = useAppKitAccount();
 const page = usePage();
 
+// passed to avatar component for setting avatar and background color display based on preferredRole
+const preferredRole = computed(() => page.props.auth.user.profile['preferredRole']);
 
 // Format the existing user address or name for display
 const formattedAddress = computed(() => {

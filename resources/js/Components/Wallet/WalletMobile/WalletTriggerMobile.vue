@@ -1,11 +1,13 @@
 <script setup>
-import { usePage} from '@inertiajs/vue3';
+import { computed } from "vue";
+import { usePage } from '@inertiajs/vue3';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 
 const page = usePage();
 
-// getting preferredRole to display wallet avatar, setting to 1 if its unset
-const preferredRole = (page.props.auth.user.profile && page.props.auth.user.profile.preferredRole && page.props.auth.user.profile.preferredRole) ?? 1;
+// passed to avatar component for setting avatar and background color display based on preferredRole
+const preferredRole = computed(() => page.props.auth.user.profile['preferredRole']);
+
 </script>
 
 <template>

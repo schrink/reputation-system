@@ -2,7 +2,7 @@
  * WalletHandler.js - this wallet handler has method to handle the display of the interface for appkit, as well as loging in or loging out, etc
  * */
 
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import { useAppKit, useDisconnect } from "@reown/appkit/vue";
 import { BrowserWallet } from '@meshsdk/core';
@@ -16,32 +16,18 @@ function stringToHex(str) {
     .join('');
 }
 
-// Create a wallet handler store
-const isInitialized = ref(false)
-const showDropdown = ref(false);
-const connectedWallet = ref(null);
-const wallets = ref([]);
-const preferredRole = ref(1);
-
 const appkit = useAppKit();
 const { disconnect } = useDisconnect();
 const page = usePage();
 
-/**
- * Initialize the store with page props - only called once, 
- * in the exported useWalletHandler() function when imported into another component.
- * Not callable twice (after isInitialized is once set to true)
- */
-const initializeStore = () => {
-  if (isInitialized.value) return;
 
-  wallets.value = page.props.wallets || [];
-  preferredRole.value = (page.props.auth.user.profile && page.props.auth.user.profile.preferredRole) ?? 1;
-
-  isInitialized.value = true;
-};
+// Wallet Store wallet state variables
+const showDropdown = ref(false); // determines if a desktop (or mobile) dropdown will be visible
+const connectedWallet = ref(null); // the wallet which is connected
+const wallets = computed(() => page.props.wallets || []); // all wallets the user has connected (example, multiple metamask wallets in the list)
 
 
+// Wallet Store methods
 /**
  * Fetches the currently connected Eternl wallet (if available) using Mesh
  * and stores the address as returned (which is in hex format per CIP‑30).
@@ -158,14 +144,10 @@ const logout = async () => {
 
 // Export the store functions and state
 export const useWalletHandler = () => {
-  initializeStore()
-
   return {
     showDropdown,
     connectedWallet,
     wallets,
-    preferredRole,
-    initializeStore,
     handleWalletDropdown,
     toggleWalletDropdown,
     openWalletAppKit,
