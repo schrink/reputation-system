@@ -3,10 +3,8 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 const page = usePage();
-// console.log(reputationScoreCategory.value.color)
-// @todo - implement this for color of the links
 
-// Condition for determining which page is currently active
+// Checks for which page is currently active
 const isDashboardPageActive = page.url.startsWith('/dashboard')
 const isProfilePageActive = (/^\/profile(?:\?.*)?$/).test(page.url)
 const isQuestsPageActive = page.url.startsWith('/quests')

@@ -1,8 +1,8 @@
 /** 
- * WalletHandler.js - this wallet handles has method to handle the display of the interface for your wallet, as well as 
+ * WalletHandler.js - this wallet handler has method to handle the display of the interface for appkit, as well as loging in or loging out, etc
  * */
 
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import { useAppKit, useDisconnect } from "@reown/appkit/vue";
 import { BrowserWallet } from '@meshsdk/core';
@@ -16,24 +16,18 @@ function stringToHex(str) {
     .join('');
 }
 
-// Create a wallet handler store
-const showDropdown = ref(false);
-const connectedWallet = ref(null);
-const wallets = ref([]);
-const preferredRole = ref(1);
-
-// Inertia + AppKit references
 const appkit = useAppKit();
-// const accountData = useAppKitAccount();
 const { disconnect } = useDisconnect();
 const page = usePage();
 
-// Initialize the store with page props - only needs to be called once
-const initializeStore = () => {
-  wallets.value = page.props.wallets || [];
-  preferredRole.value = (page.props.auth.user.profile && page.props.auth.user.profile.preferredRole) ?? 1;
-};
 
+// Wallet Store wallet state variables
+const showDropdown = ref(false); // determines if a desktop (or mobile) dropdown will be visible
+const connectedWallet = ref(null); // the wallet which is connected
+const wallets = computed(() => page.props.wallets || []); // all wallets the user has connected (example, multiple metamask wallets in the list)
+
+
+// Wallet Store methods
 /**
  * Fetches the currently connected Eternl wallet (if available) using Mesh
  * and stores the address as returned (which is in hex format per CIP‑30).
@@ -83,18 +77,23 @@ const getConnectedWallet = async () => {
  * Shows/hides the dropdown and fetches wallet info only when opening depending on the state argument you pass in Shows/hides -> true/false
  */
 const handleWalletDropdown = async (state) => {
-    showDropdown.value = state;
-    if (state) {
-        await getConnectedWallet();
-    }
+  showDropdown.value = state;
+  if (state) {
+    await getConnectedWallet();
+  }
 };
 
 /**
  * Toggles the dropdowns current visibility. Takes current value of newState and calls handleWalletDropdown with the newState argument
  */
-const toggleWalletDropdown = async () =>{
-    const newState = !showDropdown.value
-    handleWalletDropdown(newState)
+const toggleWalletDropdown = async () => {
+  const newState = !showDropdown.value
+  handleWalletDropdown(newState)
+}
+
+/** Shortcut to open appkit */
+const openWalletAppKit = () => {
+  appkit.open()
 }
 
 /**
@@ -149,10 +148,9 @@ export const useWalletHandler = () => {
     showDropdown,
     connectedWallet,
     wallets,
-    preferredRole,
-    initializeStore,
     handleWalletDropdown,
     toggleWalletDropdown,
+    openWalletAppKit,
     connectEternl,
     connectEvm,
     logout,
