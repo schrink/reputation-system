@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, inject, onUnmounted, computed } from 'vue';
+import { ref, onMounted, inject, onUnmounted, computed, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import WalletDesktop from "@/Components/Wallet/WalletDesktop/WalletDesktop.vue";
 import RepModal from "@/Components/RepModal.vue";
@@ -22,6 +22,15 @@ const accountData = useAppKitAccount();
 
 const page = usePage();
 
+// setting color for reputation system home nav link button (top left btn)
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
+document.documentElement.style.setProperty('--home-nav-link-btn-color', reputationScoreCategory.value.color);
+
+watch(reputationScoreCategory, () => {
+    document.documentElement.style.setProperty('--home-nav-link-btn-color', reputationScoreCategory.value.color);
+});
+
+
 /* if passed to repScoreLayoutFullMenu.vue and set to true
 the padding set around the container will be removed.
 From there the developer should add padding manually to all child elements found in <slot/> of this component, as necessary. */
@@ -31,8 +40,6 @@ const { removeContainerPadding } = defineProps({
         required: false
     },
 })
-
-// const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
 const hasOverlay = ref(true);
@@ -212,9 +219,9 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center text-white hover:text-rep_primary">
-                            <ApplicationMark class="block h-5 w-auto" />
-                            <span class="block ml-3 text-sm font-mono">Reputation System</span>
+                            <Link href="/" class="flex items-center text-white hover:text-rep_primary homeNavLinkBtn">
+                                <ApplicationMark class="block h-5 w-auto" />
+                                <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
                     </div>
@@ -290,5 +297,9 @@ const backgroundImage = inject('backgroundImage', '')
 .Toastify__toast-body {
     padding: 0;
     margin: 0;
+}
+
+.homeNavLinkBtn:hover {
+    color: var(--home-nav-link-btn-color);
 }
 </style>
