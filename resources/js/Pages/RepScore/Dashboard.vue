@@ -253,7 +253,7 @@ onMounted(() => {
         <div id="section-guide" class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
             <template v-if="visibleSections.guide">
                 <GuideSection :items="page.props.guideTVItems"/>
-                <NewsSection :latestNews="page.props.latestNews"/>
+                <NewsSection :latestNews="page.props.latestNews" :preferredCategoryColor="preferredCategory.color"/>
             </template>
             <template v-else>
                 <div class="col-span-12 flex justify-center p-8">

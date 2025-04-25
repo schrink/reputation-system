@@ -6,7 +6,8 @@ const { width } = useDimension()
 
 
 const props = defineProps({
-    latestNews: Array
+    latestNews: Array,
+    preferredCategoryColor: String
 });
 
 const swiperRef = ref(null)
@@ -67,7 +68,7 @@ onBeforeUnmount(()=>{
     <div class="hidden lg:block col-span-4 border-[#353535] border p-4 sm:p-6 bg-[#1B1B1B]">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-white text-lg">News</h2>
-            <a href="https://thefusenews.com" target="_blank" class="text-[#F5841F] text-sm">See All</a>
+            <a href="https://thefusenews.com" target="_blank" class="text-sm" :style="`color: ${preferredCategoryColor}`">See All</a>
         </div>
         <div class="space-y-4 lg:space-y-5">
             <!-- News Items -->
