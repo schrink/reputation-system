@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch, nextTick } from 'vue';
+import { onMounted, ref, watch, nextTick, computed } from 'vue';
 import svgMap from 'svgmap';
 import 'svgmap/dist/svgMap.min.css';
 import useDimension from '@/Composables/useDimension';
@@ -16,7 +16,35 @@ const getMinZoom = width >= 640 ? 1.3 : 1; // determine initial and minZoom base
 
 const props = defineProps({
   countriesData: Object,
+  mapColor: String
 });
+
+// used to increase brightness of r,g,b by the provided amount
+const increaseBrightness = (r, g, b, amount) => {
+    return [
+        Math.min(255, r + amount),
+        Math.min(255, g + amount),
+        Math.min(255, b + amount)
+    ];
+};
+
+// calculating the mapColorMin parameter
+const mapColorMin = computed(()=> {
+    // Remove the '#' if it's there
+    const hex = props.mapColor.replace('#', '');
+    const opacity = 0.4;
+  
+    // Parse the r, g, b values from the hex string
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+
+    const brightnessIncrease = 60; // Adjust this value as needed
+    const [newR, newG, newB] = increaseBrightness(r, g, b, brightnessIncrease);
+
+    // Return the rgba string with the specified opacity
+    return `rgba(${newR}, ${newG}, ${newB}, ${opacity})`;
+})
 
 // remove html from svg map, and reset mapInstance to null
 const removeMap = function(){
@@ -42,8 +70,8 @@ async function initMap() {
   if (!mapInstance.value) {
     mapInstance.value = new svgMap({
       targetElementID: 'worldMap',
-      colorMin: '#604141', // Background map color
-      colorMax: '#df3535',
+      colorMin: mapColorMin.value, // color when there is little data
+      colorMax: props.mapColor, // color when there is a lot of data 
       colorNoData: '#262626',
       minZoom: getMinZoom,
       initialZoom: getMinZoom,
