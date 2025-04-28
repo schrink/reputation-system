@@ -150,8 +150,6 @@ const markAllNotificationsAsRead = async () => {
     }
 };
 
-// @todo - WIP - state for the desktop wallet
-
 
 
 onMounted(() => {

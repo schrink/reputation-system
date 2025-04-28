@@ -91,11 +91,12 @@ onBeforeUnmount(() => {
                         <li
                             v-for="(item, index) in props.items"
                             :key="item.id"
-                            :class="{ 'text-primary': selectedIndex === index }"
+                            :class="'video-link', { 'active-video-link': selectedIndex === index }"
                             class="cursor-pointer mb-2 sm:mb-4 md:mb-6"
-                            @click="playVideo(item.tv_item.source, index)"
                         >
-                            <h3>{{ item.tv_item.title }}</h3>
+                            <button @click="playVideo(item.tv_item.source, index)">
+                                {{ item.tv_item.title }}
+                            </button>
                         </li>
                     </ul>
                 </div>
@@ -105,7 +106,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.text-primary {
-    color: #F25041;
+.video-link:hover {
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
+    opacity: 80%;
+}
+
+.video-link.active-video-link,
+.video-link.active-video-link:hover {
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
+    opacity: 100%;
 }
 </style>
