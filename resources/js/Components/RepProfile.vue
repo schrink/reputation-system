@@ -540,8 +540,7 @@ onMounted(()=>{
                         <Link
                             v-if="profileData.quests.data.length > 0"
                             :href="`/profile/${user.afns}/achievements`"
-                            :style="{ color: getCategoryColors(profile['preferredRole']).color }"
-                            class="text-sm"
+                            class="text-sm rep-profile-page-link"
                         >
                             View All
                         </Link>
@@ -576,7 +575,7 @@ onMounted(()=>{
             <div class="mt-8" v-if="profileData.last3Completed.length > 0">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-white text-lg font-bold">Completed Quests</h2>
-                    <Link href="/quests" class="text-[#F5841F] text-sm"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
+                    <Link href="/quests" class="text-sm rep-profile-page-link"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
                 </div>
                 <swiper-container id="completed-quests-swiper-container" init='false'>
                     <swiper-slide
@@ -642,4 +641,12 @@ onMounted(()=>{
 .bg-highlight {
     transition: background-color 0.3s ease;
 }
+
+.rep-profile-page-link {
+    color: var(--nav-link-btn-color);
+}
+.rep-profile-page-link:hover {
+    filter: brightness(120%);
+}
+
 </style>

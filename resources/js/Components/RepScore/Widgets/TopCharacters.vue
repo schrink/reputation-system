@@ -25,7 +25,9 @@ const { getCategoryColors } = useCategoryColors();
                 </Link>
 
                 <div
-                    class="w-8 h-8 top-[225px] left-1/2 transform -translate-x-1/2 rounded-full flex justify-center items-center absolute bg-[#F5841F] text-black font-mono">
+                    class="w-8 h-8 top-[225px] left-1/2 transform -translate-x-1/2 rounded-full flex justify-center items-center absolute bg-[#F5841F] text-gray-100 font-mono"
+                    :style="`background-color: ${getCategoryColors(topCharacter.categoryId).color}`"
+                    >
                     {{ ind + 1 }}
                 </div>
 
