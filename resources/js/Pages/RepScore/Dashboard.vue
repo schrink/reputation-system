@@ -300,7 +300,7 @@ onMounted(() => {
             <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-5 border-[#353535] relative">
                 <template v-if="visibleSections.categories">
                     <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
-                    <UsersByCountries :countriesData="page.props.formattedCountriesData" :mapColor="preferredCategory.color"/>
+                    <UsersByCountries :countriesData="page.props.formattedCountriesData" :preferredCategory="preferredCategory"/>
                     <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
                 </template>
                 <template v-else>
