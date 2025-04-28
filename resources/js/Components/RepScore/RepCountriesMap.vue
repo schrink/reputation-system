@@ -15,7 +15,6 @@ const getMinZoom = width >= 640 ? 1.3 : 1; // determine initial and minZoom base
 
 const props = defineProps({
   countriesData: Object,
-  mapColor: String,
   preferredCategory: Object
 });
 
