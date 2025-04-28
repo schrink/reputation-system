@@ -63,7 +63,8 @@ onMounted(()=>{
                                 class="w-24 h-24 mr-4 bg-background rounded-full mb-8"
                             />
                             <div class="text-sm text-[#00B875] space-x-4 flex">
-                                #{{ index + 1 }}
+                                #{{ quest.questId }}
+
                             </div>
                         </div>
                         <h3 class="text-white text-2xl font-semibold min-h-14">{{ quest.questName }} </h3>
