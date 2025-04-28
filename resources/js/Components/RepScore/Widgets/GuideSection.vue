@@ -114,6 +114,6 @@ onBeforeUnmount(() => {
 .video-link.active-video-link,
 .video-link.active-video-link:hover {
     color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
-    filter: brightness(120%);
+    filter: brightness(100%);
 }
 </style>
