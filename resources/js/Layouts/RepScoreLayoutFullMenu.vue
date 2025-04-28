@@ -22,12 +22,15 @@ const accountData = useAppKitAccount();
 
 const page = usePage();
 
-// setting color for reputation system home nav link button (top left btn)
+
+/** Setting :root variable '--nav-link-btn-color' based on user's selected category. 
+ * To be used across desktop and mobile navigation.  
+ * */
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
-document.documentElement.style.setProperty('--home-nav-link-btn-color', reputationScoreCategory.value.color);
+document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategory.value.color);
 
 watch(reputationScoreCategory, () => {
-    document.documentElement.style.setProperty('--home-nav-link-btn-color', reputationScoreCategory.value.color);
+    document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategory.value.color);
 });
 
 
@@ -219,7 +222,7 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center text-white hover:text-rep_primary homeNavLinkBtn">
+                            <Link href="/" class="flex items-center text-white hover:text-rep_primary homeNavLinkItem">
                                 <ApplicationMark class="block h-5 w-auto" />
                                 <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
@@ -299,7 +302,7 @@ const backgroundImage = inject('backgroundImage', '')
     margin: 0;
 }
 
-.homeNavLinkBtn:hover {
-    color: var(--home-nav-link-btn-color);
+.homeNavLinkItem:hover {
+    color: var(--nav-link-btn-color);
 }
 </style>

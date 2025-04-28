@@ -1,6 +1,5 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
 
 const page = usePage();
 
@@ -9,17 +8,6 @@ const isDashboardPageActive = page.url.startsWith('/dashboard')
 const isProfilePageActive = (/^\/profile(?:\?.*)?$/).test(page.url)
 const isQuestsPageActive = page.url.startsWith('/quests')
 const isHallOfFamePageActive = page.url.startsWith('/hall-of-fame')
-
-
-const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
-
-// setting css variable to be used for bottom mobile navigation on this page
-document.documentElement.style.setProperty('--bottom-nav-item-active-color', reputationScoreCategory.value.color);
-
-// watching if value changes (user changes role in settings) to update the color
-watch(reputationScoreCategory, () => {
-    document.documentElement.style.setProperty('--bottom-nav-item-active-color', reputationScoreCategory.value.color);
-});
 
 </script>
 
@@ -107,11 +95,11 @@ watch(reputationScoreCategory, () => {
 </template>
 <style scoped>
 .mobileNavLinkItem.activeLink {
-    color: var(--bottom-nav-item-active-color)!important;
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
 }
 
 .mobileNavLinkItem:hover {
-    color: var(--bottom-nav-item-active-color)!important;
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
     opacity: 70%;
 }
 </style>
