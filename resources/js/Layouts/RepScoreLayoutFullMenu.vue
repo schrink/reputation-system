@@ -225,7 +225,7 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center text-white hover:text-rep_primary homeNavLinkItem">
+                            <Link href="/" class="flex items-center text-white homeNavLinkItem">
                                 <ApplicationMark class="block h-5 w-auto" />
                                 <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
