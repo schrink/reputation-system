@@ -70,8 +70,10 @@ async function initMap() {
   if (!mapInstance.value) {
     mapInstance.value = new svgMap({
       targetElementID: 'worldMap',
-      colorMin: mapColorMin.value, // color when there is little data
-      colorMax: props.mapColor, // color when there is a lot of data 
+      // colorMin: mapColorMin.value, // color when there is little data
+      // colorMax: props.mapColor, // color when there is a lot of data
+      colorMin: '#604141', // Background map color
+      colorMax: '#df3535',
       colorNoData: '#262626',
       minZoom: getMinZoom,
       initialZoom: getMinZoom,
