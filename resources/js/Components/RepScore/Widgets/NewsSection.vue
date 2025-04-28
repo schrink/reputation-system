@@ -109,6 +109,6 @@ onBeforeUnmount(()=>{
 }
 
 .see-all-link:hover{
-    opacity: 80%;
+    filter: brightness(120%);
 }
 </style>

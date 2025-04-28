@@ -46,10 +46,10 @@ function copyToClipboard() {
             <div
                 class=" mt-3 bg-[#1B1B1B] flex items-center justify-between px-4 py-2 rounded-lg w-full border border-[#333333]">
                 <span class="text-sm truncate pr-5">{{ referralLinkText }}</span>
-                <button class="text-red-500 font-bold text-lg hover:text-red-400 focus:outline-none"
+                <button class="text-rep_primary copyBtn font-bold text-lg focus:outline-none"
                     @click="copyToClipboard">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
-                        xmlns="http://www.w3.org/2000/svg" :style="`color:${preferredCategory.color}`">
+                        xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M6.00049 5H14.0005C14.5528 5 15.0005 5.44772 15.0005 6V7H17.0005V6C17.0005 4.34315 15.6573 3 14.0005 3H6.00049C4.34363 3 3.00049 4.34315 3.00049 6V14C3.00049 15.6569 4.34363 17 6.00049 17H7.00049V15H6.00049C5.4482 15 5.00049 14.5523 5.00049 14V6C5.00049 5.44772 5.4482 5 6.00049 5Z" />
                         <path fill-rule="evenodd" clip-rule="evenodd"
@@ -62,6 +62,12 @@ function copyToClipboard() {
 </template>
 
 
-<style>
-/* Add any additional styling if needed */
+<style scoped>
+.copyBtn {
+    color: var(--nav-link-btn-color);
+}
+
+.copyBtn:hover {
+    filter: brightness(120%);
+}
 </style>

@@ -108,12 +108,12 @@ onBeforeUnmount(() => {
 <style scoped>
 .video-link:hover {
     color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
-    opacity: 80%;
+    filter: brightness(120%);
 }
 
 .video-link.active-video-link,
 .video-link.active-video-link:hover {
     color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
-    opacity: 100%;
+    filter: brightness(120%);
 }
 </style>
