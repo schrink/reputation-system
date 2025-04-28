@@ -25,12 +25,17 @@ const page = usePage();
 
 /** Setting :root variable '--nav-link-btn-color' based on user's selected category. 
  * To be used across desktop and mobile navigation.  
+ * Citizen is assigned less saturated red color for nav item, other categories take up default assigned color.
  * */
-const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
-document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategory.value.color);
+const reputationScoreCategoryColor = computed(() => {
+    const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+    return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
+});
 
-watch(reputationScoreCategory, () => {
-    document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategory.value.color);
+document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategoryColor.value);
+
+watch(reputationScoreCategoryColor, () => {
+    document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategoryColor.value);
 });
 
 
