@@ -25,3 +25,4 @@ yarn-error.log
 /public/build
 .cursor
 /mcp/node_modules
+.rnd

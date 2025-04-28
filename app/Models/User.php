@@ -16,23 +16,23 @@ use Jijunair\LaravelReferral\Traits\Referrable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Nova\Auth\Impersonatable;
-use Laravel\Sanctum\HasApiTokens;
+use Laravel\Passport\HasApiTokens;
 use Overtrue\LaravelFollow\Traits\Followable;
 use Overtrue\LaravelFollow\Traits\Follower;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens;
-    use HasFactory;
-    use HasProfilePhoto;
-    use Notifiable;
-    use TwoFactorAuthenticatable;
-    use HasRoles;
-    use Impersonatable;
-    use Follower;
-    use Followable;
-    use Referrable;
+    use HasApiTokens,
+        HasFactory,
+        HasProfilePhoto,
+        Notifiable,
+        TwoFactorAuthenticatable,
+        HasRoles,
+        Impersonatable,
+        Follower,
+        Followable,
+        Referrable;
 
     protected $fillable = [
         'name', 'email', 'profile', 'profile->preferredRole', 'profile->profile_address', 'profile->bio',
