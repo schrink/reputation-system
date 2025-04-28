@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, inject, onUnmounted, computed } from 'vue';
+import { ref, onMounted, inject, onUnmounted, computed, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import WalletDesktop from "@/Components/Wallet/WalletDesktop/WalletDesktop.vue";
 import RepModal from "@/Components/RepModal.vue";
@@ -11,14 +11,33 @@ import { toast } from 'vue3-toastify';
 import NotificationItem from "@/Components/RepScore/Notifications/components/NotificationItem.vue";
 import axios from 'axios';
 import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vue';
-// import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
-// import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
-// import { useAppKit, useAppKitAccount, useDisconnect } from "@reown/appkit/vue";
-// const appkit = useAppKit();
-// const accountData = useAppKitAccount();
-// const { disconnect } = useDisconnect();
+import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
+import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
+import { useAppKitAccount } from "@reown/appkit/vue";
+
+import { useWalletHandler } from '../Components/Wallet/WalletHandler.js';
+const {showDropdown, toggleWalletDropdown } = useWalletHandler()
+
+const accountData = useAppKitAccount();
 
 const page = usePage();
+
+
+/** Setting :root variable '--nav-link-btn-color' based on user's selected category. 
+ * To be used across desktop and mobile navigation.  
+ * Citizen is assigned less saturated red color for nav item, other categories take up default assigned color.
+ * */
+const reputationScoreCategoryColor = computed(() => {
+    const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+    return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
+});
+
+document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategoryColor.value);
+
+watch(reputationScoreCategoryColor, () => {
+    document.documentElement.style.setProperty('--nav-link-btn-color', reputationScoreCategoryColor.value);
+});
+
 
 /* if passed to repScoreLayoutFullMenu.vue and set to true
 the padding set around the container will be removed.
@@ -29,8 +48,6 @@ const { removeContainerPadding } = defineProps({
         required: false
     },
 })
-
-// const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
 const hasOverlay = ref(true);
@@ -66,17 +83,19 @@ const hasUnreadNotifications = computed(() => {
 });
 
 const currentPage = ref(1);
-const perPage = 4;
-const loading = ref(false);
+const perPage = 10;
+const notificationsLoading = ref(false);
 const allLoaded = ref(false);
 const refreshNotifications = async (page = 1) => {
-    if (loading.value || allLoaded.value) return;
+    if (notificationsLoading.value || allLoaded.value) return;
 
-    loading.value = true;
+    notificationsLoading.value = true;
     try {
         const response = await axios.get('/api/notifications', {
             params: { page, per_page: perPage },
         });
+
+        // console.log(response.data)
 
         if (response.data.data.length > 0) {
             // Filter out notifications already present in the array
@@ -86,13 +105,22 @@ const refreshNotifications = async (page = 1) => {
 
             notificationArray.value.push(...newNotifications);
             currentPage.value = page;
+
+            /**
+             * if less notifications were fetched than the expected perPage amount, example:
+             * 1, 2, or 3 are fetched instead of the expected perPage of 4, we indicate there are no more older notifications to load.
+             * NOTE: This does not handle situation where the last 4 (or perPage amount) are fetched, and there are no more after that.
+             */
+            if(response.data.data.length < perPage){
+                allLoaded.value = true; // No more notifications to load
+            }
         } else {
             allLoaded.value = true; // No more notifications to load
         }
     } catch (error) {
         console.error('Failed to fetch notifications', error);
     } finally {
-        loading.value = false;
+        notificationsLoading.value = false;
     }
 };
 
@@ -121,8 +149,6 @@ const markAllNotificationsAsRead = async () => {
         console.error('Failed to mark notifications as read', error);
     }
 };
-
-// @todo - WIP - state for the desktop wallet
 
 
 
@@ -199,9 +225,9 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center text-white hover:text-rep_primary">
-                            <ApplicationMark class="block h-5 w-auto" />
-                            <span class="block ml-3 text-sm font-mono">Reputation System</span>
+                            <Link href="/" class="flex items-center text-white homeNavLinkItem">
+                                <ApplicationMark class="block h-5 w-auto" />
+                                <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
                         </div>
                     </div>
@@ -227,14 +253,11 @@ const backgroundImage = inject('backgroundImage', '')
 
                         <div class="flex items-center">
                             <div class="order-2 lg:order-1 ml-3" >
-                                <!-- @todo - remove this later when WalletTriggerMobile is ready -->
-                                <WalletDesktop/>
+                                <!-- Wallet - desktop icon and wallet dropdown -->
+                                <WalletDesktop class="hidden sm:block"/>
 
-                                <!-- @todo wallet - desktop icon and dropdown -->
-                                <!-- <WalletDesktop class="hidden sm:block"/> -->
-
-                                <!-- @todo wallet - trigger icon. Only relevant for mobile screens -->
-                                <!-- <WalletTriggerMobile class="block sm:hidden" /> -->
+                                <!-- Wallet - trigger icon. Only relevant for mobile screens. Used to toggle visibility of <WalletDropdownMobile/> -->
+                                <WalletTriggerMobile @click="toggleWalletDropdown" class="block sm:hidden" />
                             </div>
 
                             <!-- Notifications Links -->
@@ -250,14 +273,15 @@ const backgroundImage = inject('backgroundImage', '')
             <!-- notifications SideBar -->
             <NotificationsBox v-if="isNotificationBarOpen" :notifications="notificationArray"
             @closeNotificationBar="closeNotificationBar" @fetchMoreNofitications="fetchMoreNofitications"
-            :allLoaded="allLoaded" />
+            :allLoaded="allLoaded"/>
         </nav>
         
-        <!-- @todo the wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
-        <!-- <WalletDropdownMobile
+        <!-- Wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
+        <WalletDropdownMobile
+            v-if="showDropdown"
             :user="page.props.auth.user" 
             :accountData="accountData"
-        /> -->
+        />
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">
             <slot name="modal-content"></slot>
@@ -279,5 +303,9 @@ const backgroundImage = inject('backgroundImage', '')
 .Toastify__toast-body {
     padding: 0;
     margin: 0;
+}
+
+.homeNavLinkItem:hover {
+    color: var(--nav-link-btn-color);
 }
 </style>

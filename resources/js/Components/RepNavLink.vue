@@ -1,16 +1,20 @@
 <script setup>
-import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { computed } from "vue";
+import { Link, usePage } from '@inertiajs/vue3';
+
+const page = usePage();
 
 const props = defineProps({
     href: String,
     active: Boolean,
 });
 
+const constantClasses = 'desktopNavLinkItem inline-flex items-center px-1 pt-1 text-sm font-medium leading-5 transition duration-150 ease-in-out'
+
 const classes = computed(() => {
     return props.active
-        ? 'inline-flex items-center px-1 pt-1 text-sm font-medium leading-5 text-rep_primary transition duration-150 ease-in-out'
-        : 'inline-flex items-center px-1 pt-1 text-sm font-medium leading-5 text-gray-200 hover:text-rep_primary focus:outline-none transition duration-150 ease-in-out';
+        ? `activeLink ${constantClasses}`
+        : `text-gray-200 ${constantClasses}`
 });
 </script>
 
@@ -19,3 +23,13 @@ const classes = computed(() => {
         <slot />
     </Link>
 </template>
+
+<style scoped>
+.desktopNavLinkItem.activeLink {
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
+}
+
+.desktopNavLinkItem:hover {
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
+}
+</style>
