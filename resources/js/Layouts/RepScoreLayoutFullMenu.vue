@@ -254,7 +254,7 @@ const backgroundImage = inject('backgroundImage', '')
                         <div class="flex items-center">
                             <div class="order-2 lg:order-1 ml-3" >
                                 <!-- Wallet - desktop icon and wallet dropdown -->
-                                <WalletDesktop class="hidden sm:block"/>
+                                <WalletDesktop class="hidden sm:block" :reputationScoreCategoryColor="reputationScoreCategoryColor"/>
 
                                 <!-- Wallet - trigger icon. Only relevant for mobile screens. Used to toggle visibility of <WalletDropdownMobile/> -->
                                 <WalletTriggerMobile @click="toggleWalletDropdown" class="block sm:hidden" />
@@ -281,6 +281,7 @@ const backgroundImage = inject('backgroundImage', '')
             v-if="showDropdown"
             :user="page.props.auth.user" 
             :accountData="accountData"
+            :reputationScoreCategoryColor="reputationScoreCategoryColor"
         />
 
         <RepModal :isOpen="isModalOpen" @close="closeModal" :hasOverlay="hasOverlay" :hasClose="hasClose">

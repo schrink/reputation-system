@@ -22,43 +22,52 @@ defineProps({
   connectedWallet: {
     type: String,
     default: null
+  },
+  reputationScoreCategoryColor:{
+    type: String,
+    required: true
   }
 });
 
-
-// Function to close the dropdown
-/* const closeWalletDropdown = () => {
+/** Function to close the dropdown */
+const closeWalletDropdown = () => {
   handleWalletDropdown(false)
-}; */
+};
 
-// Function to handle clicks outside the dropdown
-const handleClick = (event) => {
-  /* const dropdown = document.getElementById('wallet-dropdown'); // Assuming you give an ID to your dropdown
+/** Executes the fn function argument passed to it, and closes the modal */
+const handleButtonClick = (fn)=> {
+  fn()
+  closeWalletDropdown()
+}
+
+/** Click handler added to the body on mount of WalletDropdownMobile.vue.
+ * Used to close the wallet dropdown when clicking outside of the wallet dropdown. */
+const handleBodyClick = (event) => {
+  const dropdown = document.getElementById('wallet-dropdown-mobile'); // mobile dropdown element
   if (dropdown && !dropdown.contains(event.target)) {
     closeWalletDropdown();
-  } */
-  handleWalletDropdown(false)
+  }
 };
 
 // prevent body scroll, and add click event listener on mount
 onMounted(() => {
   document.body.classList.add('overflow-hidden')
   setTimeout(() => {
-    document.addEventListener('click', handleClick);
+    document.addEventListener('click', handleBodyClick);
   }, 100)
-  
+
 });
 
 // re-enable body scroll, and remove click event listener
 onBeforeUnmount(() => {
   document.body.classList.remove('overflow-hidden')
-  document.removeEventListener('click', handleClick);
+  document.removeEventListener('click', handleBodyClick);
 });
 </script>
 
 <template>
   <div class="block sm:hidden fixed bottom-0 w-full h-screen bg-black bg-opacity-40 z-[998]">
-    <div class="w-full fixed bottom-0 mt-0 text-white z-50" id="wallet-dropdown">
+    <div class="w-full fixed bottom-0 mt-0 text-white z-50" id="wallet-dropdown-mobile">
       <div class="bg-[#1B1B1B] p-6 rounded-lg border-[#353535] border shadow-lg z-50 pb-[80px]">
         <h2 class="cursor-default mb-3 flex items-center">
           Operational wallet
@@ -68,9 +77,9 @@ onBeforeUnmount(() => {
         </h2>
 
         <!-- Existing operational wallet display -->
-        <div
-          class="flex items-center justify-between rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
-          @click="openWalletAppKit">
+        <button type="button"
+          class="flex items-center justify-between w-full rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
+          @click="handleButtonClick(openWalletAppKit)">
           <div class="flex items-center">
             <Jazzicon :address="user.wallet_address" :diameter="24" class="mr-2 flex justify-center items-center" />
             <div class="leading-[15px]">
@@ -87,14 +96,15 @@ onBeforeUnmount(() => {
           <div class="rounded-full w-3 h-3 ml-4"
             :class="user.wallet_address?.toLowerCase() === accountData.address?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'">
           </div>
-        </div>
+        </button>
 
         <h2 class="cursor-default my-3" v-if="wallets.length > 0">
           Other wallets
         </h2>
-        <div v-for="wallet in wallets" :key="wallet.id"
-          class="flex mb-2 items-center justify-between rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
-          @click="(wallet) => console.log('Wallet selected', wallet)">
+        <button v-for="wallet in wallets" :key="wallet.id"
+          type="button"
+          class="flex mb-2 items-center justify-between w-full rounded-full bg-[#262626] cursor-pointer py-2 px-4 border-transparent hover:border-green-500 border transition-all"
+          @click="(wallet)=> { handleButtonClick(() => console.log('Wallet selected', wallet)) }">
           <div class="leading-[15px] w-3/4 flex items-center">
             <Jazzicon :address="wallet.address" :diameter="24" class="mr-2 flex justify-center items-center" />
             <div class="mt-0 text-sm">
@@ -107,14 +117,14 @@ onBeforeUnmount(() => {
           <div v-else
             :class="wallet.address.toLowerCase() === connectedWallet?.toLowerCase() ? 'bg-green-500' : 'bg-gray-500'"
             class="rounded-full w-3 h-3 ml-4"></div>
-        </div>
+        </button>
 
         <h2 class="cursor-default my-3">
           Connect new wallet
         </h2>
         <div class="flex space-x-2">
           <div class="w-1/2">
-            <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEternl">
+            <RepPrimaryButton :inversed="true" class="w-full justify-center" type="button" :color="reputationScoreCategoryColor" @click="handleButtonClick(connectEternl)">
               UTXO
             </RepPrimaryButton>
             <div class="text-gray-400 text-center text-xs mt-1">
@@ -122,7 +132,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div class="w-1/2">
-            <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEvm">
+            <RepPrimaryButton :inversed="true" class="w-full justify-center" type="button" :color="reputationScoreCategoryColor" @click="handleButtonClick(connectEvm)">
               EVM
             </RepPrimaryButton>
             <div class="text-gray-400 text-center text-xs mt-1">
@@ -134,19 +144,26 @@ onBeforeUnmount(() => {
         <!-- Other menu items -->
         <ul class="py-2">
           <li class="rounded">
-            <Link href="/profile/edit"
+            <Link href="/profile/edit" @click="closeWalletDropdown"
               class="hover:bg-[#262626] text-white active:text-primary px-4 py-2 flex items-center space-x-2 transition-all">
-            <span>Settings</span>
+              Settings
             </Link>
           </li>
           <li class="rounded">
             <button
               class="hover:bg-[#262626] text-white active:text-primary px-4 py-2 w-full text-left flex items-center space-x-2 transition-all"
-              @click="logout">
-              <span>Logout</span>
+              @click="handleButtonClick(logout)">
+              Logout
             </button>
           </li>
         </ul>
+        <div>
+          <RepPrimaryButton :inversed="false" type="button" class="w-full justify-center closeOnClick"
+            :color="reputationScoreCategoryColor"
+            @click="closeWalletDropdown">
+            Close
+          </RepPrimaryButton>
+        </div>
       </div>
     </div>
   </div>
