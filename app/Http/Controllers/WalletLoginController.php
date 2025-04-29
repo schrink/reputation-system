@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Jijunair\LaravelReferral\Models\Referral;
 use kornrunner\Keccak;
+use Illuminate\Support\Facades\Redirect;
 
 class WalletLoginController extends Controller
 {
@@ -36,39 +37,46 @@ class WalletLoginController extends Controller
                 ], [
                     'provider_id' => $address,
                 ]);
+                $redirectUrl = Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+                return response()->json(['status' => true, 'message' => 'Wallet linked', 'redirect_url' => $redirectUrl]);
             }
-
         }
 
-        if ($this->verifySiweMessage($message, $signature, $address)) {
+        if ($this->verifySiweMessage($message, $signature)) {
             $secondary = SocialAccount::where('provider', 'nexus')->where('provider_id', $address)->first();
 
             if ($secondary) {
-                return response()->json(['status' => true, 'is_new_user' => false]);
+                $user = $secondary->user;
+                Auth::login($user);
+                $request->session()->regenerate();
+                $redirectUrl = Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+                Log::info('Secondary wallet login successful', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
+                return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => $redirectUrl]);
             }
 
             $user = User::where('wallet_address', $address)->first();
 
+            $isNewUser = !$user;
             $request->session()->put('siwe', [
                 'address' => $address,
                 'chainId' => 9070,
-                'is_new_user' => $user ? false : true,
+                'is_new_user' => $isNewUser,
             ]);
 
             if ($user) {
-                // User already exists
                 Auth::login($user);
-                return response()->json(['status' => true, 'is_new_user' => false]);
+                $request->session()->regenerate();
+                $redirectUrl = Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+                Log::info('Primary wallet login successful', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
+                return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => $redirectUrl]);
             } else {
-
-
-                // Prompt user to link existing account or create a new one
-                return response()->json(['status' => true, 'is_new_user' => true]);
+                $redirectUrl = route('login.create-account');
+                Log::info('New user detected', ['address' => $address, 'redirect_to' => $redirectUrl]);
+                return response()->json(['status' => true, 'is_new_user' => true, 'redirect_url' => $redirectUrl]);
             }
-
-
         }
 
+        Log::error('Invalid signature for wallet login', ['address' => $address]);
         return response()->json(['status' => false, 'error' => 'Invalid signature'], 401);
     }
 

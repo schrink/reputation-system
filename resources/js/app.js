@@ -93,27 +93,52 @@ const siweConfig = createSIWEConfig({
         return response.ok ? response.json() : null;
     },
     verifyMessage: async ({message, signature}) => {
-        console.log('Verifying message');
+        console.log('Verifying message via backend...');
         const address = getAddressFromMessage(message);
+        try {
+            const response = await axios.post('/login/wallet', {
+                message,
+                signature,
+                address
+            });
 
-        const response = await axios.post('/login/wallet', {
-            message,
-            signature,
-            address
-        });
-        return response.data.status;
-
+            if (response.data.status && response.data.redirect_url) {
+            
+                window.authRedirectUrl = response.data.redirect_url;
+                window.isNewUser = response.data.is_new_user;
+                console.log('Backend verification success, redirect URL stored:', window.authRedirectUrl);
+                return true; // Signal success to AppKit
+            } else {
+                console.error("Backend verification failed or redirect URL missing:", response.data?.message);
+                window.authRedirectUrl = null; // Clear any previous URL
+                window.isNewUser = null;
+                return false; // Signal failure
+            }
+        } catch (error) {
+            console.error("Error during backend verification:", error);
+            window.authRedirectUrl = null; // Clear any previous URL
+            window.isNewUser = null;
+            return false; // Signal failure
+        }
     },
     onSignIn: async (session) => {
-        console.log('Signing in');
-        const response = await axios.get('/login/session');
-        console.log(response.data.is_new_user);
-        if (response.data.is_new_user) {
-            window.location.href = '/login/create-account';
-        } else {
+        console.log('Wallet connect/sign-in process complete.');
+        if (window.authRedirectUrl) {
+            const targetUrl = window.authRedirectUrl;
+            console.log(`Redirecting browser to intended/backend-provided URL: ${targetUrl}`);
 
-            router.visit('/dashboard');
-            //  window.location.href = '/dashboard';
+            // Clean up global variables before redirecting
+            window.authRedirectUrl = null;
+            window.isNewUser = null;
+
+            // Use router.visit for Inertia navigation
+            // preserveState: false ensures a fresh load of the target page state
+            router.visit(targetUrl, { preserveState: false });
+
+        } else {
+            // Fallback if something went wrong during verifyMessage or no URL was stored
+            console.warn('No redirect URL was stored after sign in. Falling back to dashboard.');
+            router.visit('/dashboard'); // Your default fallback route
         }
     },
     signOut: async () => {

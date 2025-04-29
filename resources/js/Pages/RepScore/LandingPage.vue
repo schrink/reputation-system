@@ -3,6 +3,9 @@
 import {onMounted, ref} from "vue"
 // import {Head} from '@inertiajs/vue3';
 
+// Import necessary hooks/functions from AppKit
+import { useAppKit, useAppKitAccount } from "@reown/appkit/vue"; 
+
 import heroImageUrl from '../../../assets/landingpage/hero-image.webp'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
 import macbookDemo from '../../../assets/landingpage/macbook.webp'
@@ -22,12 +25,15 @@ import step5 from '../../../assets/landingpage/steps/step5.png'
 
 import ApplicationMark from "@/Components/ApplicationMark.vue";
 
-import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
+//import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 import RepNavLink from "@/Components/RepNavLink.vue";
 import RepButton from "@/Components/RepButton.vue";
 import Loader from '@/Components/RepScore/Widgets/Loader.vue';
 const {isConnected} = useAppKitAccount()
+
+
+const appKit = useAppKit(); 
 
 const props = defineProps({
     repSysFAQ: {
@@ -110,6 +116,20 @@ onMounted(() => {
     Object.assign(rolesSliderEl, swiperParamsRoles);
     stepsSliderEl.initialize();
     rolesSliderEl.initialize();
+
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const shouldConnect = urlParams.get('connect');
+
+    if (shouldConnect === 'true' && !isConnected) { // Check if not already connected
+        console.log('Opening AppKit connect modal due to query parameter...');
+    
+        appKit?.open(); 
+
+        // Clean up the URL by removing the query parameter without reloading the page
+        const newUrl = window.location.pathname;
+        window.history.replaceState({}, '', newUrl);
+    }
 })
 
 function hexToRgba(hex, opacity) {
@@ -289,7 +309,7 @@ const howItWorksSteps = [
                   Our Reputation Score app is currently available only on desktop.
                   Please visit us from your computer to start building your score.
                   <br><br>
-                  Stay tuned—we’re working on bringing it to mobile soon!
+                  Stay tuned—we're working on bringing it to mobile soon!
                 </p>
               </template>
               <template v-else>
