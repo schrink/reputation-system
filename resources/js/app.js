@@ -125,19 +125,22 @@ const siweConfig = createSIWEConfig({
         console.log('Wallet connect/sign-in process complete.');
         if (window.authRedirectUrl) {
             const targetUrl = window.authRedirectUrl;
-            console.log(`Redirecting browser to intended/backend-provided URL: ${targetUrl}`);
+            console.log(`Redirecting browser via window.location.href to: ${targetUrl}`);
 
             // Clean up global variables before redirecting
             window.authRedirectUrl = null;
             window.isNewUser = null;
 
-            // Use router.visit for Inertia navigation
-            // preserveState: false ensures a fresh load of the target page state
-            router.visit(targetUrl, { preserveState: false });
+            // Use full browser navigation for OAuth redirects or external URLs
+            window.location.href = targetUrl;
+
+            // Don't use router.visit for the OAuth flow:
+            // router.visit(targetUrl, { preserveState: false });
 
         } else {
             // Fallback if something went wrong during verifyMessage or no URL was stored
-            console.warn('No redirect URL was stored after sign in. Falling back to dashboard.');
+            console.warn('No redirect URL was stored after sign in. Falling back to Inertia visit for dashboard.');
+            // For internal fallbacks like dashboard, router.visit is okay
             router.visit('/dashboard'); // Your default fallback route
         }
     },

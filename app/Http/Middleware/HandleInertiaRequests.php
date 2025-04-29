@@ -66,6 +66,7 @@ class HandleInertiaRequests extends Middleware
                     })
                 : [],
             'domain' => 'https://' . env('REP_DOMAIN'),
+            'rep_domain' => env('REP_DOMAIN'),
             'notifications' => fn() => auth()->check()
                 ? auth()->user()->unreadNotifications()->limit(5)->get()->map(function ($notification) {
                     return [

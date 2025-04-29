@@ -8,6 +8,9 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { onMounted, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+
+
 
 // Add a loading state
 const isCheckingDomain = ref(true);
@@ -15,6 +18,7 @@ const isCheckingDomain = ref(true);
 defineProps({
     canResetPassword: Boolean,
     status: String,
+    rep_domain: String,
 });
 
 const form = useForm({
@@ -33,8 +37,9 @@ const submit = () => {
 };
 
 onMounted(() => {
-    const repDomain = 'reputation.apexfusion.org';
-    if (window.location.hostname === repDomain) {
+    const $page = usePage();
+    const props = $page.props;
+    if (props.rep_domain && window.location.hostname === props.rep_domain) {
         router.replace('/?connect=true', {});
     } else {
         isCheckingDomain.value = false;
