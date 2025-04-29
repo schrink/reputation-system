@@ -18,6 +18,10 @@ defineProps({
     type: Object,
     default: () => ({ address: null })
   },
+  reputationScoreCategoryColor:{
+    type: String,
+    required: true
+  }
 });
 
 </script>
@@ -79,7 +83,7 @@ defineProps({
       </h2>
       <div class="flex space-x-2">
         <div class="w-1/2">
-          <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEternl">
+          <RepPrimaryButton :inversed="true" class="w-full justify-center" :color="reputationScoreCategoryColor" @click="connectEternl">
             UTXO
           </RepPrimaryButton>
           <div class="text-gray-400 text-center text-xs mt-1">
@@ -87,7 +91,7 @@ defineProps({
           </div>
         </div>
         <div class="w-1/2">
-          <RepPrimaryButton :inversed="true" class="w-full justify-center" @click="connectEvm">
+          <RepPrimaryButton :inversed="true" class="w-full justify-center" :color="reputationScoreCategoryColor" @click="connectEvm">
             EVM
           </RepPrimaryButton>
           <div class="text-gray-400 text-center text-xs mt-1">
