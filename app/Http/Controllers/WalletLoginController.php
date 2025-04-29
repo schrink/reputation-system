@@ -70,7 +70,7 @@ class WalletLoginController extends Controller
                 Log::info('Primary wallet login successful', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => $redirectUrl]);
             } else {
-                $redirectUrl = route('login.create-account');
+                $redirectUrl = route('rep.dashboard');
                 Log::info('New user detected', ['address' => $address, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => true, 'redirect_url' => $redirectUrl]);
             }
