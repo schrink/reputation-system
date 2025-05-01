@@ -37,19 +37,18 @@ const submitEmail = async () => {
     emailStatus.value = { success: false, error: errorMessage, loading: false };
   }
 }
+
+const setRedirectIntent = () => {
+  // Set flag in localStorage to be picked up by login logic
+  localStorage.setItem('intendedRedirect', '/rep-score/voucher-claim'); // Updated URL based on user's next message expectation
+  console.log('Set intendedRedirect in localStorage');
+  // The AppKit button's own click handler will initiate the connection/login
+};
 </script>
 
 <template>
-  <div class="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#121212]">
-    <!-- Background image -->
-    <div class="absolute inset-0 z-0">
-      <div class="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/95 via-[#0a0a0a]/85 to-[#0a0a0a]/70 z-10"></div>
-      <img 
-        src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-XZ1TE0uOnvNYZvhMqvVR1hVQCPkW33.png" 
-        alt="Futuristic characters" 
-        class="absolute top-0 right-0 h-full w-auto max-w-none object-cover object-right"
-      />
-    </div>
+ 
+    
 
     <!-- Content container -->
     <div class="container mx-auto px-4 z-20 flex flex-col lg:flex-row items-center justify-between gap-10 py-10">
@@ -120,7 +119,12 @@ const submitEmail = async () => {
               You'll need an Ethereum-compatible wallet like MetaMask to sign up for the Reputation System.
             </div>
 
-            <appkit-connect-button label="Connect with MetaMask" class="w-full flex items-center justify-center gap-2  text-white rounded-md font-medium"/>
+            <div @click="setRedirectIntent">
+              <appkit-connect-button 
+                label="Connect with MetaMask" 
+                class="w-full flex items-center justify-center gap-2 text-white rounded-md font-medium"
+              />
+            </div>
           </div>
           
           <!-- Email reminder option -->
@@ -171,7 +175,7 @@ const submitEmail = async () => {
     <!-- Decorative glows -->
     <div class="absolute w-[300px] h-[300px] rounded-full bg-[#ff5722]/10 blur-3xl -top-[100px] -left-[100px] z-0"></div>
     <div class="absolute w-[300px] h-[300px] rounded-full bg-[#00b8a9]/10 blur-3xl -bottom-[150px] right-[20%] z-0"></div>
-  </div>
+
 </template>
 
 <style>

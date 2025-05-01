@@ -28,6 +28,7 @@ class WalletLoginController extends Controller
         $address = strtolower($request->input('address'));
         $signature = $request->input('signature');
         $message = $request->input('message');
+        $intendedRedirect = $request->input('intended_redirect');
 
         if (Auth::check()) {
             if (strtolower(Auth::user()->wallet_address) !== $address) {
@@ -37,7 +38,13 @@ class WalletLoginController extends Controller
                 ], [
                     'provider_id' => $address,
                 ]);
-                $redirectUrl = Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+
+                if ($intendedRedirect) {
+                    session(['post_login_redirect' => $intendedRedirect]);
+                }
+                
+                $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+
                 return response()->json(['status' => true, 'message' => 'Wallet linked', 'redirect_url' => $redirectUrl]);
             }
         }
@@ -49,7 +56,12 @@ class WalletLoginController extends Controller
                 $user = $secondary->user;
                 Auth::login($user);
                 $request->session()->regenerate();
-                $redirectUrl = Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+
+                if ($intendedRedirect) {
+                    session(['post_login_redirect' => $intendedRedirect]);
+                }
+
+                $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
                 Log::info('Secondary wallet login successful', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => $redirectUrl]);
             }
@@ -66,10 +78,18 @@ class WalletLoginController extends Controller
             if ($user) {
                 Auth::login($user);
                 $request->session()->regenerate();
-                $redirectUrl = Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+
+                if ($intendedRedirect) {
+                    session(['post_login_redirect' => $intendedRedirect]);
+                }
+
+                $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
                 Log::info('Primary wallet login successful', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => $redirectUrl]);
             } else {
+                if ($intendedRedirect) {
+                    session(['post_login_redirect' => $intendedRedirect]);
+                }
                 $redirectUrl = route('rep.dashboard');
                 Log::info('New user detected', ['address' => $address, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => true, 'redirect_url' => $redirectUrl]);

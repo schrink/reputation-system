@@ -95,15 +95,25 @@ const siweConfig = createSIWEConfig({
     verifyMessage: async ({message, signature}) => {
         console.log('Verifying message via backend...');
         const address = getAddressFromMessage(message);
+        
+        // Check for intended redirect URL in localStorage
+        const intendedRedirect = localStorage.getItem('intendedRedirect');
+        const requestData = {
+            message,
+            signature,
+            address
+        };
+
+        if (intendedRedirect) {
+            requestData.intended_redirect = intendedRedirect;
+            console.log('Found intendedRedirect in localStorage, adding to request:', intendedRedirect);
+            localStorage.removeItem('intendedRedirect'); // Remove immediately after reading
+        }
+
         try {
-            const response = await axios.post('/login/wallet', {
-                message,
-                signature,
-                address
-            });
+            const response = await axios.post('/login/wallet', requestData); // Use updated requestData
 
             if (response.data.status && response.data.redirect_url) {
-            
                 window.authRedirectUrl = response.data.redirect_url;
                 window.isNewUser = response.data.is_new_user;
                 console.log('Backend verification success, redirect URL stored:', window.authRedirectUrl);
@@ -112,12 +122,16 @@ const siweConfig = createSIWEConfig({
                 console.error("Backend verification failed or redirect URL missing:", response.data?.message);
                 window.authRedirectUrl = null; // Clear any previous URL
                 window.isNewUser = null;
+                // If verification failed and we had an intended redirect, maybe re-add it?
+                // Or assume the user needs to retry the action anyway.
                 return false; // Signal failure
             }
         } catch (error) {
             console.error("Error during backend verification:", error);
             window.authRedirectUrl = null; // Clear any previous URL
             window.isNewUser = null;
+             // If verification failed and we had an intended redirect, maybe re-add it?
+            // Or assume the user needs to retry the action anyway.
             return false; // Signal failure
         }
     },
