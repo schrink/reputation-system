@@ -54,7 +54,8 @@ const executeAction = async () => {
             actionExecuted.value = true;
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            alert('Action was rejected.');
+            // alert('Action was rejected.');
+            router.reload(); // Reload page using Inertia router
         }
     } catch (error) {
         console.error('Error executing action:', error);

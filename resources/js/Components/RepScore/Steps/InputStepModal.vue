@@ -138,7 +138,8 @@ const submitAllData = async () => {
         if (response.data.status === 'completed' || response.data.status === 'pending' || response.data.status === 'autopending') {
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            alert('Step was rejected.');
+            // alert('Step was rejected.');
+            router.reload(); // Reload page using Inertia router
         }
 
     } catch (error) {

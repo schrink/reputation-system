@@ -63,7 +63,7 @@
 <script setup>
 import {ref, computed, inject, onMounted} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
-import {usePage} from '@inertiajs/vue3';
+import {usePage, router} from '@inertiajs/vue3';
 import useCategoryColors from '@/Composables/useCategoryColors';
 
 const {getCategoryColors} = useCategoryColors();
@@ -147,7 +147,8 @@ const submitAllData = async () => {
         if (response.data.status === 'completed' || response.data.status === 'pending' || response.data.status === 'autopending') {
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            alert('Step was rejected.');
+            // alert('Step was rejected.');
+            router.reload(); // Reload page using Inertia router
         }
 
     } catch (error) {

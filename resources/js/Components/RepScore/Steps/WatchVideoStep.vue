@@ -93,7 +93,8 @@ const submitVideoWatched = async () => {
         if (response.data.status === 'completed') {
             emit('stepCompleted');
         } else {
-            alert('Step was rejected.');
+            // alert('Step was rejected.');
+            router.reload(); // Reload page using Inertia router
         }
     } catch (error) {
         console.error('Error submitting video watched status:', error);

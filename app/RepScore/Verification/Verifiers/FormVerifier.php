@@ -66,16 +66,20 @@ class FormVerifier implements Verifier
             $factory = app(FormVerificationHandlerFactory::class);
             $handler = $factory->make($scriptPath);
             $verified = $handler->verifyFormData($formInputs, $stepId, $scriptPath);
+            Log::info('FormVerifier: Verification result', ['verified' => $verified]);
 
-            if (is_bool($verified)) {
+            if (is_bool($verified) && $verified === true) {
+                Log::info('FormVerifier: Verification result is boolean true');
                 $newStatus = 'completed';
                 $message = 'Form verified automatically. Step completed.';
                 $success = true;
             } else if ($verified == "pending"){
+                Log::info('FormVerifier: Verification result is pending');
                 $newStatus = 'autopending';
                 $message = 'Form submitted. Awaiting verification.';
                 $success = false;
             } else {
+                Log::info('FormVerifier: Verification result is not boolean or pending');
                 $newStatus = 'locked';
                 $message = 'Form verification failed. Step locked.';
                 $success = false;
