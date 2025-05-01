@@ -40,7 +40,7 @@ const submitEmail = async () => {
 
 const setRedirectIntent = () => {
   // Set flag in localStorage to be picked up by login logic
-  localStorage.setItem('intendedRedirect', '/rep-score/voucher-claim'); // Updated URL based on user's next message expectation
+  localStorage.setItem('intendedRedirect', '/quests/1?voucher_code=TOKEN2049'); // Updated URL based on user's next message expectation
   console.log('Set intendedRedirect in localStorage');
   // The AppKit button's own click handler will initiate the connection/login
 };

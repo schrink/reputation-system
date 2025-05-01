@@ -10,6 +10,7 @@ use App\RepScore\Verification\Handlers\FaucetVerificationHandler;
 use App\RepScore\Verification\Handlers\PoolMetadataVerificationHandler;
 use App\RepScore\Verification\Handlers\SubmitTweetForVerificationHandler;
 use App\RepScore\Verification\Handlers\UTXOWalletVerificationHandler;
+use App\RepScore\Verification\Handlers\EventCodeVerifierHandler;
 use InvalidArgumentException;
 
 class FormVerificationHandlerFactory
@@ -32,6 +33,7 @@ class FormVerificationHandlerFactory
             'faucet_verification' => FaucetVerificationHandler::class,
             'evm_wallet_verification' => EVMWalletVerificationHandler::class,
             'utxo_wallet_verification' => UTXOWalletVerificationHandler::class,
+            'event_code_verifier' => EventCodeVerifierHandler::class,
 
             // Add new mappings here.
         ];
