@@ -11,6 +11,13 @@ const {
   handleWalletDropdown,
 } = useWalletHandler();
 
+defineProps({
+  reputationScoreCategoryColor:{
+    type: String,
+    required: true
+  }
+});
+
 // Inertia + AppKit references
 const accountData = useAppKitAccount();
 const page = usePage();
@@ -67,6 +74,7 @@ const formattedAddress = computed(() => {
       v-if="showDropdown"
       :user="page.props.auth.user"
       :account-data="accountData"
+      :reputationScoreCategoryColor="reputationScoreCategoryColor"
     />
   </div>
 </template>
