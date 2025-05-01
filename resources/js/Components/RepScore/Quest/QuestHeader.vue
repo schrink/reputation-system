@@ -328,7 +328,7 @@ const totalPoints = computed(() => {
 const spatieMedia = computed(() => {
     // Assuming quest.media contains the Spatie media collection items
     // And that the QuestResource includes mime_type
-    return props.quest?.media?.[0]; // Use the first media item as banner
+    return props.quest?.media?.[1]; // Use the first media item as banner
 });
 
 const spatieVideoUrl = computed(() => {
