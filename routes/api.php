@@ -16,6 +16,7 @@ use App\Http\Controllers\RepScoreController;
 use App\Http\Controllers\SpaceMessageController;
 use App\Http\Controllers\RepScore\QuestViewController;
 use App\Http\Controllers\AI\QuestExamplesController;
+use App\Http\Controllers\RepScore\EventVoucherController;
 use CodeZero\StageFront\Middleware\DisableLaravelDebugbar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -100,4 +101,7 @@ Route::get('/faq', [FAQController::class, 'index']);
 Route::get('documentation/search', [DocumentationController::class, 'search']);
 
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
+
+// Event Voucher Email Subscription
+Route::domain(env('REP_DOMAIN'))->post('/rep-score/event-voucher/subscribe', [EventVoucherController::class, 'storeEmail']);
 

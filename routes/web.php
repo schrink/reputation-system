@@ -30,11 +30,15 @@ use App\Http\Controllers\RepScore\IdentityController;
 use App\Http\Controllers\RepScore\LeaderboardController;
 use App\Http\Controllers\RepScore\ProfileController;
 use App\Http\Controllers\RepScore\RoleController;
+use App\Http\Controllers\RepScore\EventVoucherController;
 use Laravel\Socialite\Facades\Socialite;
 
 Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/', [HomeController::class, 'landing'])->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
+
+
+    Route::get('/events/token-2049', [EventVoucherController::class, 'index'])->name('rep.event-voucher');
 
     // Root route accessible to unauthenticated users
     Route::get('/app', [HomeController::class, 'index'])
