@@ -95,7 +95,7 @@ const siweConfig = createSIWEConfig({
     verifyMessage: async ({message, signature}) => {
         console.log('Verifying message via backend...');
         const address = getAddressFromMessage(message);
-        
+
         // Check for intended redirect URL in localStorage
         const intendedRedirect = localStorage.getItem('intendedRedirect');
         const requestData = {
@@ -130,33 +130,28 @@ const siweConfig = createSIWEConfig({
             console.error("Error during backend verification:", error);
             window.authRedirectUrl = null; // Clear any previous URL
             window.isNewUser = null;
-             // If verification failed and we had an intended redirect, maybe re-add it?
+            // If verification failed and we had an intended redirect, maybe re-add it?
             // Or assume the user needs to retry the action anyway.
             return false; // Signal failure
         }
     },
     onSignIn: async (session) => {
-        console.log('Wallet connect/sign-in process complete.');
-        if (window.authRedirectUrl) {
-            const targetUrl = window.authRedirectUrl;
-            console.log(`Redirecting browser via window.location.href to: ${targetUrl}`);
-
-            // Clean up global variables before redirecting
-            window.authRedirectUrl = null;
+        console.log('Wallet connect/sign-in complete.');
+        // 1) Ako je novi korisnik, preusmeri na create-account:
+        if (window.isNewUser) {
             window.isNewUser = null;
-
-            // Use full browser navigation for OAuth redirects or external URLs
-            window.location.href = targetUrl;
-
-            // Don't use router.visit for the OAuth flow:
-            // router.visit(targetUrl, { preserveState: false });
-
-        } else {
-            // Fallback if something went wrong during verifyMessage or no URL was stored
-            console.warn('No redirect URL was stored after sign in. Falling back to Inertia visit for dashboard.');
-            // For internal fallbacks like dashboard, router.visit is okay
-            router.visit('/dashboard'); // Your default fallback route
+            window.location.href = '/login/create-account';
+            return;
         }
+        // 2) Ako backend vraća custom redirect:
+        if (window.authRedirectUrl) {
+            const target = window.authRedirectUrl;
+            window.authRedirectUrl = null;
+            window.location.href = target;
+            return;
+        }
+        // 3) fallback za postojeće korisnike:
+        router.visit('/dashboard');
     },
     signOut: async () => {
         console.log('Signing out');
@@ -164,7 +159,7 @@ const siweConfig = createSIWEConfig({
         // window.location.href = '/';
     },
 });
-        
+
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],

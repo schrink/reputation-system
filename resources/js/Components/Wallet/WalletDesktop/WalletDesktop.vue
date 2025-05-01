@@ -23,7 +23,7 @@ const accountData = useAppKitAccount();
 const page = usePage();
 
 // passed to avatar component for setting avatar and background color display based on preferredRole
-const preferredRole = computed(() => page.props.auth.user.profile['preferredRole']);
+const preferredRole = computed(() => page.props.auth.user.profile?.['preferredRole'] ?? 1);
 
 // Format the existing user address or name for display
 const formattedAddress = computed(() => {
