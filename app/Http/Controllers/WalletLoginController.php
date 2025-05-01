@@ -42,7 +42,7 @@ class WalletLoginController extends Controller
                 if ($intendedRedirect) {
                     session(['post_login_redirect' => $intendedRedirect]);
                 }
-                
+
                 $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
 
                 return response()->json(['status' => true, 'message' => 'Wallet linked', 'redirect_url' => $redirectUrl]);
