@@ -17,14 +17,14 @@
             ></video>
 
             <!-- Spatie Image Banner -->
-            <!-- <template v-else-if="spatieImageUrl">
+             <template v-else-if="spatieImageUrl">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#1D1D1D] via-[#1D1D1D]/80 to-transparent"></div>
                 <img
                     :src="spatieImageUrl"
                     alt="Quest Banner"
                     class="h-full w-full object-cover"
                 />
-            </template> -->
+            </template>
 
             <!-- Placeholder if no banner -->
             <div v-else class="h-full w-full">
