@@ -31,14 +31,14 @@ const backgroundImage = computed(() => {
 </script>
 
 <template>
-    <div class="bg-[#0a0a0a] rounded-sm relative p-4 sm:p-6 rounded-lg">
+    <div class="bg-[#0a0a0a] rounded-sm relative p-4 sm:p-6 border border-[#353535] rounded-sm overflow-hidden">
         <!-- Background Overlay with Bokeh Effect -->
         <div :style="{
             position: 'absolute',
             inset: '0',
             backgroundImage: `url('${backgroundImage}')`,
             backgroundSize: 'cover',
-            backgroundPosition: 'center center',
+            backgroundPosition: 'center',
             opacity: '0.6'
         }">
         </div>
