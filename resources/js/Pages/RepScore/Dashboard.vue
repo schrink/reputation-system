@@ -236,9 +236,9 @@ onMounted(() => {
             :questsByDay="page.props.questsByDay"
         />
 
-        <!-- Promo Section - DelegationWidget and Referral Widget-->
+        <!-- Promo Section - DelegationWidget and Referral Widget -->
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
-            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-0 md:mx-4 lg:mx-0"
+            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-4 md:mx-4 lg:mx-0"
                 :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
                 <DelegationWidget :preferredCategory="preferredCategory"/>
             </div>
