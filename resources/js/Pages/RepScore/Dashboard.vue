@@ -96,7 +96,6 @@ import Leaderboard from '@/Components/RepScore/Widgets/Leaderboard.vue';
 import TopCharacters from '@/Components/RepScore/Widgets/TopCharacters.vue';
 import RecentActivities from '@/Components/RepScore/Widgets/RecentActivities.vue';
 import CategoriesChart from '@/Components/RepScore/Widgets/CategoriesChart.vue';
-import QuestsSection from '@/Components/RepScore/Widgets/QuestsSection.vue';
 import NewsSection from '@/Components/RepScore/Widgets/NewsSection.vue';
 import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
 import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
@@ -105,6 +104,7 @@ import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
 import CaptainsLog from '@/Components/RepScore/Widgets/CaptainsLog.vue';
 import RadarWidget from '@/Components/RepScore/Widgets/RadarWidget.vue';
 import IntergalacticFeed from '@/Components/RepScore/Widgets/IntergalacticFeed.vue';
+import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
 
 provide('backgroundImage', backgroundImage);
 
@@ -236,6 +236,18 @@ onMounted(() => {
             :questsByDay="page.props.questsByDay"
         />
 
+        <!-- Promo Section - DelegationWidget and Referral Widget -->
+        <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
+            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-4 md:mx-4 lg:mx-0"
+                :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
+                <DelegationWidget :preferredCategory="preferredCategory"/>
+            </div>
+            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-sm mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4"
+                :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
+                <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
+            </div>
+        </div>
+
         <!-- Captain's Log and Radar Row -->
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
             <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-0 md:mx-4 lg:mx-0"
@@ -301,7 +313,6 @@ onMounted(() => {
                 <template v-if="visibleSections.categories">
                     <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
                     <UsersByCountries :countriesData="page.props.formattedCountriesData" :preferredCategory="preferredCategory"/>
-                    <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
                 </template>
                 <template v-else>
                     <div class="col-span-3 flex justify-center p-8">
