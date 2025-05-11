@@ -653,7 +653,7 @@ class QuestController extends Controller
 
         // Get existing proofs or initialize empty array
         $proofs = $completion->proofs ?? [];
-        
+
         // Add appeal data to proofs
         $proofs['appeal'] = [
             'text' => $request->input('proofs.appeal_text'),
@@ -718,7 +718,7 @@ class QuestController extends Controller
                 ->sum('points');
 
             $totalPoints = $previousPoints + $currentPoints;
-            
+
             // Score calculation formula (from checkIfQuestCompleted)
             // Handle potential division by zero if totalPoints is 0, though formula structure makes it less likely for the denominator to be 0 if totalPoints > 0
             $denominator = pow($totalPoints, 4) + (10000 * pow($totalPoints, 3)) + (100 * pow($totalPoints, 2));
@@ -740,6 +740,7 @@ class QuestController extends Controller
                 'total_points' => $totalPoints,
                 'score' => $calculatedScore,
                 'weighted_score' => $weightedScore,
+                'source' => 'universe',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -762,7 +763,7 @@ class QuestController extends Controller
                         'score' => $calculatedScore,
                     ]
                 ];
-            
+
                 $response = Http::withHeaders([
                     'X-API-KEY' => env('MVPW_API_KEY'),
                     'Content-Type' => 'application/json',
@@ -789,7 +790,7 @@ class QuestController extends Controller
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::error('Validation error during external points submission', ['errors' => $e->errors()]);
-            return response()->json(['message' => 'Validation failed.', 'errors' => $e->errors()], 422); 
+            return response()->json(['message' => 'Validation failed.', 'errors' => $e->errors()], 422);
         } catch (\Exception $e) {
             Log::error('Error during external points submission', [
                 'user_id' => $validated['user_identifier'] ?? null,
