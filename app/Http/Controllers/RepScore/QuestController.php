@@ -672,4 +672,132 @@ class QuestController extends Controller
             'status' => 'success'
         ]);
     }
+
+    /**
+     * Handles the submission of points for a specific quest by an external system.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int|string  $questId The ID or unique identifier of the quest.
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function submitExternalPoints(Request $request, $questId)
+    {
+        $validated = $request->validate([
+            'user_identifier' => 'required|integer|exists:users,id', // User ID
+            'activity_identifier' => 'required|string|exists:quest_activities,identifier', // Identifier for QuestActivity
+            'points' => 'required|integer|min:0',
+        ]);
+
+        Log::info('External points submission attempt via route parameter questId: ' . $questId, [
+            'user_id' => $validated['user_identifier'],
+            'activity_identifier' => $validated['activity_identifier'],
+            'points' => $validated['points'],
+            'request_data' => $request->all()
+        ]);
+
+        $user = User::find($validated['user_identifier']);
+        // Validacija `exists:users,id` bi trebalo da osigura da korisnik postoji, ali dupla provera ne škodi.
+        if (!$user) {
+            Log::warning('External points submission: User not found', ['user_id' => $validated['user_identifier']]);
+            return response()->json(['message' => 'User not found.'], 404);
+        }
+
+        $activity = QuestActivity::where('identifier', $validated['activity_identifier'])->first();
+        // Validacija `exists:quest_activities,identifier` bi trebalo da osigura da aktivnost postoji.
+        if (!$activity) {
+            Log::warning('External points submission: Activity not found', ['activity_identifier' => $validated['activity_identifier']]);
+            return response()->json(['message' => 'Activity not found.'], 404);
+        }
+
+        try {
+            $currentPoints = (int)$validated['points'];
+
+            // Sum of previous activity points for this user and activity
+            $previousPoints = QuestActivityLog::where('user_id', $user->id)
+                ->where('activity_id', $activity->id)
+                ->sum('points');
+
+            $totalPoints = $previousPoints + $currentPoints;
+            
+            // Score calculation formula (from checkIfQuestCompleted)
+            // Handle potential division by zero if totalPoints is 0, though formula structure makes it less likely for the denominator to be 0 if totalPoints > 0
+            $denominator = pow($totalPoints, 4) + (10000 * pow($totalPoints, 3)) + (100 * pow($totalPoints, 2));
+            if ($totalPoints == 0 || $denominator == 0) { // Check if totalPoints is 0, or if denominator would be 0 (less likely for positive totalPoints)
+                 $calculatedScore = 0; // Or 1, depending on desired base score for 0 points
+            } else {
+                 $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / $denominator;
+            }
+            $calculatedScore = round($calculatedScore, 8);
+            $weightedScore = round($calculatedScore * $activity->weight, 8);
+
+            $newLogEntry = QuestActivityLog::create([
+                'user_id' => $user->id,
+                'quest_id' => null, // As per requirement
+                'reputation_score_category_id' => $activity->reputation_score_category_id,
+                'activity_id' => $activity->id,
+                'weight' => $activity->weight,
+                'points' => $currentPoints,
+                'total_points' => $totalPoints,
+                'score' => $calculatedScore,
+                'weighted_score' => $weightedScore,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            Log::info('External points processed, QuestActivityLog created', [
+                'log_id' => $newLogEntry->id,
+                'user_id' => $user->id,
+                'activity_id' => $activity->id,
+                'calculated_score' => $calculatedScore
+            ]);
+
+            // Send to MVP API
+            if (empty($user->wallet_address)) {
+                Log::warning('MVP API Send: User wallet_address is missing. Skipping API call.', ['user_id' => $user->id, 'log_id' => $newLogEntry->id]);
+            } else {
+                $apiData = [
+                    [
+                        'walletAddress' => $user->wallet_address,
+                        'activityId' => $activity->identifier,
+                        'score' => $calculatedScore,
+                    ]
+                ];
+            
+                $response = Http::withHeaders([
+                    'X-API-KEY' => env('MVPW_API_KEY'),
+                    'Content-Type' => 'application/json',
+                ])->post(config('services.mvp.base_url') . '/score', ['scores' => $apiData]);
+
+                if ($response->successful()) {
+                    $newLogEntry->sent_to_api_at = now();
+                    $newLogEntry->save();
+                    Log::info('Successfully posted score to MVP API for external submission', ['log_id' => $newLogEntry->id, 'data' => $apiData]);
+                    $user->getReputationScores(true); // Refresh scores from cache
+                } else {
+                    Log::error('Failed to post score to MVP API for external submission', ['log_id' => $newLogEntry->id, 'response_status' => $response->status(), 'response_body' => $response->body()]);
+                }
+            }
+
+            return response()->json([
+                'message' => 'Points processed and activity logged successfully.',
+                'log_id' => $newLogEntry->id,
+                'user_id' => $user->id,
+                'activity_identifier' => $activity->identifier,
+                'points_awarded' => $currentPoints,
+                'calculated_score' => $calculatedScore
+            ], 200);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error('Validation error during external points submission', ['errors' => $e->errors()]);
+            return response()->json(['message' => 'Validation failed.', 'errors' => $e->errors()], 422); 
+        } catch (\Exception $e) {
+            Log::error('Error during external points submission', [
+                'user_id' => $validated['user_identifier'] ?? null,
+                'activity_identifier' => $validated['activity_identifier'] ?? null,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['message' => 'An error occurred while processing points.'], 500);
+        }
+    }
 }

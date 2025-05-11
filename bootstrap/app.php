@@ -5,6 +5,7 @@ use CodeZero\StageFront\StageFrontServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Laravel\Passport\Http\Middleware\CheckClientCredentials;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
@@ -18,26 +19,30 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-     ->withBroadcasting(
-        __DIR__.'/../routes/channels.php',
+    ->withBroadcasting(
+        __DIR__ . '/../routes/channels.php',
         ['prefix' => 'api', 'middleware' => ['api', 'auth']],
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
-       //     \App\Http\Middleware\CheckPostLoginRedirect::class,
+            //     \App\Http\Middleware\CheckPostLoginRedirect::class,
         ]);
 
         $middleware->group('api', [
-         \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-        // 'throttle:api',
-        \Illuminate\Routing\Middleware\SubstituteBindings::class,
-    ]);
+            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            // 'throttle:api',
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ]);
 
         $middleware->alias([
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
+        ]);
+
+        $middleware->alias([
+            'client' => CheckClientCredentials::class, // alias "client"
         ]);
 
         //

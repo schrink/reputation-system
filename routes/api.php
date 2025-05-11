@@ -90,6 +90,19 @@ Route::domain(env('REP_DOMAIN'))->prefix('ai')->middleware(['auth:api', 'ability
     Route::post('/test-quest', [AIQuestController::class, 'testQuest']);
 });
 
+Route::domain(env('REP_DOMAIN'))
+    ->prefix('api')
+    ->middleware('client')
+    ->group(function () {
+        Route::post('/quests/{quest}/points',
+            [QuestController::class, 'submitExternalPoints'])
+            ->name('external.quests.submitPoints');
+
+        Route::post('/verify-tweet',
+            [VerificationController::class, 'verifyTweetExternal'])
+            ->name('external.tweets.verify');
+    });
+
 Route::domain(env('REP_DOMAIN'))->get('/user', function (Request $request) {
     return $request->user();
 })->middleware(['auth:api', DisableLaravelDebugbar::class]);
