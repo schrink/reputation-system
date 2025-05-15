@@ -40,6 +40,7 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         class="col-span-12 grid grid-cols-12 items-center my-1 font-mono border-b border-[#524D4D]"
         :class="{'text-black': isLoggedInUser}"
         :style="{
+            // @todo - backgroundColor is not calculated correctly, always defaults to mason
             backgroundColor: isLoggedInUser ? backgroundColor : '#1B1B1B', // Default dark background
         }"
     >
@@ -48,11 +49,12 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
 
         <!-- Username with Avatar -->
         <div class="col-span-8 py-2 flex items-center space-x-4 pr-3">
+            <!-- @todo potentially something wrong with img as well-->
             <Avatar :size="40" :categoryId="user.preferredRole" />
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
                   :class="isLoggedInUser ? 'text-black' : ''"
-                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}">
+                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}"> <!-- @todo also seems to cause issues-->
                 {{user.afns}}
             </Link>
         </div>
