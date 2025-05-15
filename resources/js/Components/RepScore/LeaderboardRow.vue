@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import FollowButton from "@/Components/RepScore/FollowButton.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 
+const page = usePage()
 const { getCategoryColors } = useCategoryColors();
 
 const props = defineProps({
@@ -27,12 +28,18 @@ const roleName = computed(() => {
 
 // Computed property to get the background color for the user's role
 const backgroundColor = computed(() => {
-    const category = props.repScoreCategories[props.user.preferredRole - 1];
-    return category ? category.color : "#1B1B1B"; // Default to dark background if no color
+    const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+    return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
 });
+
 
 // Check if the current user is the logged-in user
 const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
+
+const loggedInUserId = computed(()=>{
+    const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+    return selectedCategory.id;
+})
 </script>
 
 <template>
@@ -50,7 +57,7 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
         <!-- Username with Avatar -->
         <div class="col-span-8 py-2 flex items-center space-x-4 pr-3">
             <!-- @todo potentially something wrong with img as well-->
-            <Avatar :size="40" :categoryId="user.preferredRole" />
+            <Avatar :size="40" :categoryId="isLoggedInUser ? loggedInUserId : user.preferredRole" />
             <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
                   :class="isLoggedInUser ? 'text-black' : ''"
