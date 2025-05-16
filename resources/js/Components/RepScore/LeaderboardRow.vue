@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import Avatar from "@/Components/RepScore/Avatar.vue";
-import FollowButton from "@/Components/RepScore/FollowButton.vue";
+// import FollowButton from "@/Components/RepScore/FollowButton.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 
 const page = usePage()
@@ -21,25 +21,20 @@ const props = defineProps({
 });
 
 // Computed property to get the user's role name based on the category
-const roleName = computed(() => {
+/* const roleName = computed(() => {
     const category = props.repScoreCategories[props.user.preferredRole - 1];
     return category ? category.name : "Unknown";
-});
+}); */
 
-// Computed property to get the background color for the user's role
-const backgroundColor = computed(() => {
-    const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
-    return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
-});
-
-
-// Check if the current user is the logged-in user
+// Check if the value of user is the logged in user, or another user
 const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
 
-const loggedInUserId = computed(()=>{
+// Get the preferredCategory for the logged in user. We do this for the object keys of 'id' and 'color'
+const loggedInUserCategory = computed(()=>{
     const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
-    return selectedCategory.id;
+    return selectedCategory;
 })
+
 </script>
 
 <template>
@@ -47,8 +42,8 @@ const loggedInUserId = computed(()=>{
         class="col-span-12 grid grid-cols-12 items-center my-1 font-mono border-b border-[#524D4D]"
         :class="{'text-black': isLoggedInUser}"
         :style="{
-            // @todo - backgroundColor is not calculated correctly, always defaults to mason
-            backgroundColor: isLoggedInUser ? backgroundColor : '#1B1B1B', // Default dark background
+            // if logged in user, show the selected color
+            backgroundColor: isLoggedInUser ? loggedInUserCategory.color : '#1B1B1B', // Default dark background
         }"
     >
         <!-- Rank -->
@@ -56,12 +51,12 @@ const loggedInUserId = computed(()=>{
 
         <!-- Username with Avatar -->
         <div class="col-span-8 py-2 flex items-center space-x-4 pr-3">
-            <!-- @todo potentially something wrong with img as well-->
-            <Avatar :size="40" :categoryId="isLoggedInUser ? loggedInUserId : user.preferredRole" />
-            <Link :href="loggedInUserId === user.id ? '/profile' : `/profile/${user.afns}`"
+            <!-- Avatar and Link have different props/styling/classes based on whether this component is showing the logged in user (isLoggedInUser) -->
+            <Avatar :size="40" :categoryId="isLoggedInUser ? loggedInUserCategory.id : user.preferredRole" />
+            <Link :href="isLoggedInUser ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
-                  :class="isLoggedInUser ? 'text-black' : ''"
-                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}"> <!-- @todo also seems to cause issues-->
+                  :class="isLoggedInUser && 'text-black'"
+                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}"> <!-- @todo can be replaced with background color-->
                 {{user.afns}}
             </Link>
         </div>
