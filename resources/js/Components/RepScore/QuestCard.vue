@@ -429,7 +429,7 @@ class="unlockable-card stack-more"
 
 <style scoped>
 .quest-card-wrapper {
-    /* width: 100%; */
+    width: 100%;
     height: 100%;
     transition: all 0.3s ease;
     position: relative;
@@ -488,7 +488,7 @@ class="unlockable-card stack-more"
 .quest-main-card {
     position: relative;
     height: 100%;
-    /* width: 100%; */
+    width: 100%;
     cursor: pointer;
     border-radius: 0.5rem;
     overflow: visible;
@@ -497,13 +497,13 @@ class="unlockable-card stack-more"
 
 .stacked-cards {
     position: relative;
-    /* width: 100%; */
+    width: 100%;
     height: 100%;
 }
 
 .card {
     position: relative;
-    /* width: 100%; */
+    width: 100%;
     height: 100%;
     border-radius: 0.5rem;
     padding: 1rem;
@@ -520,7 +520,7 @@ class="unlockable-card stack-more"
     position: absolute;
     top: 0;
     left: 0;
-    /* width: 100%; */
+    width: 100%;
     height: 100%;
     z-index: 10;
     pointer-events: none;
@@ -536,7 +536,7 @@ class="unlockable-card stack-more"
     position: absolute;
     top: 0;
     left: 0;
-    /* width: 100%; */
+    width: 100%;
     height: 100%;
     border-radius: 0.5rem;
     padding: 1rem;
