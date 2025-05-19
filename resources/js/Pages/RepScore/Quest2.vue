@@ -324,7 +324,7 @@
             <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
 
-                <div class="flex items-center gap-4 mt-12">
+                <div class="flex items-center gap-4 mt-12 mb-8">
                     <!-- Search bar -->
                     <div class="flex-1 relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-2">
@@ -376,11 +376,12 @@
                     </div>
                 </div>
 
-                <h2 class="text-xl font-semibold mt-8 text-white ">Filter by:</h2>
-                <div class="flex gap-8 mt-4">
-
+                <div class="lg:flex gap-8 mt-4">
+                    
                     <!-- Filters Sidebar -->
-                    <div class="w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
+                    <!-- @todo make filters sidebar/component visible and functional on screens below lg: width -->
+                    <div class="hidden lg:block w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
+                        <h2 class="text-xl font-semibold text-white mb-3">Filter by:</h2>
 
 
                         <!-- Categories -->
@@ -489,7 +490,7 @@
                                             @claim="handleDailyStreakClaim" />
 
                                         <!-- Apply transition directly to the TransitionGroup -->
-                                        <Transition name="fade-layout" mode="out-in">
+                                        <Transition name="fade-layout" mode="out-in" class="inline-block">
                                             <TransitionGroup :key="viewType" tag="div"
                                                 :class="{ 'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list' }"
                                                 :css="false" @before-leave="onBeforeLeave" @leave="onLeave"
@@ -499,6 +500,7 @@
                                                         viewType === 'grid' ? 'quest-item' : 'quest-list-item',
                                                         { 'dimmed': shouldDimQuest(quest) }
                                                     ]">
+                                                    <!-- @audit-issue this component causes overflow when quest points are present -->
                                                     <QuestCard :quest="quest" :gridRef="null" :view-type="viewType"
                                                         :index="index"
                                                         @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
