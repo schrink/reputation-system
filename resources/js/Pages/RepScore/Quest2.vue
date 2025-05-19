@@ -1,7 +1,7 @@
     <script setup>
-    import {Head, Link, usePage, router} from '@inertiajs/vue3';
+    import { Head, Link, usePage, router } from '@inertiajs/vue3';
     import RepScoreLayoutFullMenu from '@/Layouts/RepScoreLayoutFullMenu.vue';
-    import {ref, computed, watch, onMounted, onBeforeUnmount, nextTick} from 'vue';
+    import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
     import Avatar from "@/Components/RepScore/Avatar.vue";
     import CollapsibleFilterSection from "@/Components/RepScore/CollapsibleFilterSection.vue";
     import Slider from '@vueform/slider'
@@ -170,9 +170,9 @@
 
     // Sorting
     const sortOptions = [
-    {value: 'newest', label: 'Newest First'},
-    {value: 'points_asc', label: 'Points (Low to High)'},
-    {value: 'points_desc', label: 'Points (High to Low)'},
+        { value: 'newest', label: 'Newest First' },
+        { value: 'points_asc', label: 'Points (Low to High)' },
+        { value: 'points_desc', label: 'Points (High to Low)' },
     ];
     const selectedSort = ref('newest'); // Always default to newest
 
@@ -315,10 +315,11 @@
         links: props.quests.links
     });
 
-    </script>
+</script>
     <template>
         <RepScoreLayoutFullMenu>
-            <Head title="Quests"/>
+
+            <Head title="Quests" />
 
             <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
@@ -327,483 +328,372 @@
                     <!-- Search bar -->
                     <div class="flex-1 relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-2">
-                            <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.5"
-                            stroke="currentColor"
-                            class="w-4 h-4"
-                            >
-                            <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-                            />
-                        </svg>
-                    </span>
-                    <input
-                    type="text"
-                    v-model="search"
-                    placeholder="Search by title, activity, category, or status..."
-                    class="w-full bg-background_rep text-white rounded border p-2 pl-8 placeholder:text-rep_ash"
-                    />
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                            </svg>
+                        </span>
+                        <input type="text" v-model="search"
+                            placeholder="Search by title, activity, category, or status..."
+                            class="w-full bg-background_rep text-white rounded border p-2 pl-8 placeholder:text-rep_ash" />
+                    </div>
+
+                    <!-- Sort by -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-300">Sort by</span>
+                        <select v-model="selectedSort" @change="applyFilters"
+                            class="bg-background_rep text-white rounded p-2">
+                            <option v-for="option in sortOptions" :value="option.value" :key="option.value">
+                                {{ option.label }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- View buttons -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-300">View</span>
+                        <button @click="viewType = 'grid'"
+                            :class="{ 'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list' }"
+                            class="text-white rounded p-2">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M0 7.11111V0H7.11111V7.11111H0ZM0 16V8.88889H7.11111V16H0ZM8.88889 7.11111V0H16V7.11111H8.88889ZM8.88889 16V8.88889H16V16H8.88889Z"
+                                    :fill="viewType === 'grid' ? 'white' : '#5F6368'" />
+                            </svg>
+                        </button>
+                        <button @click="viewType = 'list'"
+                            :class="{ 'bg-[#313131]': viewType === 'list', 'bg-[#1b1b1b]': viewType === 'grid' }"
+                            class="text-white rounded p-2">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M0.999512 17.2001V13.6H4.59958V17.2001H0.999512ZM6.39961 17.2001V13.6H18.9998V17.2001H6.39961ZM0.999512 11.8V8.1999H4.59958V11.8H0.999512ZM6.39961 11.8V8.1999H18.9998V11.8H6.39961ZM0.999512 6.39987V2.7998H4.59958V6.39987H0.999512ZM6.39961 6.39987V2.7998H18.9998V6.39987H6.39961Z"
+                                    :fill="viewType === 'list' ? 'white' : '#5F6368'" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Sort by -->
-                <div class="flex items-center space-x-2">
-                    <span class="text-sm text-gray-300">Sort by</span>
-                    <select
-                    v-model="selectedSort"
-                    @change="applyFilters"
-                    class="bg-background_rep text-white rounded p-2">
-                    <option
-                    v-for="option in sortOptions"
-                    :value="option.value"
-                    :key="option.value"
-                    >
-                    {{ option.label }}
-                </option>
-            </select>
-        </div>
+                <h2 class="text-xl font-semibold mt-8 text-white ">Filter by:</h2>
+                <div class="flex gap-8 mt-4">
 
-        <!-- View buttons -->
-        <div class="flex items-center space-x-2">
-            <span class="text-sm text-gray-300">View</span>
-            <button
-                @click="viewType = 'grid'"
-                :class="{'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list'}"
-                class="text-white rounded p-2"
-            >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M0 7.11111V0H7.11111V7.11111H0ZM0 16V8.88889H7.11111V16H0ZM8.88889 7.11111V0H16V7.11111H8.88889ZM8.88889 16V8.88889H16V16H8.88889Z"
-                        :fill="viewType === 'grid' ? 'white' : '#5F6368'"
-                    />
-                </svg>
-            </button>
-            <button
-                @click="viewType = 'list'"
-                :class="{'bg-[#313131]': viewType === 'list', 'bg-[#1b1b1b]': viewType === 'grid'}"
-                class="text-white rounded p-2"
-            >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M0.999512 17.2001V13.6H4.59958V17.2001H0.999512ZM6.39961 17.2001V13.6H18.9998V17.2001H6.39961ZM0.999512 11.8V8.1999H4.59958V11.8H0.999512ZM6.39961 11.8V8.1999H18.9998V11.8H6.39961ZM0.999512 6.39987V2.7998H4.59958V6.39987H0.999512ZM6.39961 6.39987V2.7998H18.9998V6.39987H6.39961Z"
-                        :fill="viewType === 'list' ? 'white' : '#5F6368'"
-                    />
-                </svg>
-            </button>
-        </div>
-    </div>
-
-    <h2 class="text-xl font-semibold mt-8 text-white ">Filter by:</h2>
-    <div class="flex gap-8 mt-4">
-
-        <!-- Filters Sidebar -->
-        <div class="w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
+                    <!-- Filters Sidebar -->
+                    <div class="w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
 
 
-            <!-- Categories -->
-            <div class="mb-6">
-                <CollapsibleFilterSection title="Categories">
+                        <!-- Categories -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Categories">
 
-                    <div
-                    v-for="(category, index) in filterOptions.categories"
-                    :key="category"
-                    class="text-gray-300 mb-1"
-                    >
-                    <label class="inline-flex items-center gap-2">
-                        <input
-                        type="checkbox"
-                        v-model="selectedCategories"
-                        :value="category"
-                        class=""
-                        >
-                        <Avatar :size="24" :category-id="index"/>
-                        <span>{{ category }}</span>
-                    </label>
-                </div>
-            </CollapsibleFilterSection>
-        </div>
-
-        <!-- Activities (Quest Type) -->
-        <div class="mb-6">
-            <CollapsibleFilterSection title="Activities">
-                <div
-                v-for="activity in filterOptions.activities"
-                :key="activity"
-                class="text-gray-300 mb-1"
-                >
-                <label class="inline-flex items-center gap-2">
-                    <input
-                    type="checkbox"
-                    v-model="selectedActivities"
-                    :value="activity"
-                    class=""
-                    >
-                    <span>{{ activity }}</span>
-                </label>
-            </div>
-        </CollapsibleFilterSection>
-    </div>
-
-    <!-- Statuses -->
-    <div class="mb-6">
-        <CollapsibleFilterSection title="Status">
-            <div
-            v-for="status in filterOptions.statuses"
-            :key="status"
-            class="text-gray-300 mb-1"
-            >
-            <label class="inline-flex items-center gap-2">
-                <input
-                type="checkbox"
-                v-model="selectedStatuses"
-                :value="status"
-                class=""
-                >
-                <span>{{ formatStatusName(status) }}</span>
-            </label>
-        </div>
-    </CollapsibleFilterSection>
-    </div>
-
-    <!-- Points Range -->
-    <div class="mb-6">
-        <CollapsibleFilterSection title="Points Range">
-            <div class="text-gray-300">
-                <Slider v-model="selectedPoints" :min="0" :max="props.filterOptions.max_points || 0" :step="10"
-
-                class="slider-red"/>
-            </div>
-
-        </CollapsibleFilterSection>
-    </div>
-
-    <!-- Labels (Types) -->
-    <div class="mb-6">
-        <CollapsibleFilterSection title="Types">
-            <div
-            v-for="label in filterOptions.labels"
-            :key="label"
-            class="text-gray-300 mb-1"
-            >
-            <label class="inline-flex items-center gap-2">
-                <input
-                type="checkbox"
-                v-model="selectedLabels"
-                :value="label"
-                class=""
-                >
-                <span>{{ label }}</span>
-            </label>
-        </div>
-    </CollapsibleFilterSection>
-    </div>
-
-    <!-- Step Count -->
-    <div class="mb-6">
-        <CollapsibleFilterSection title="Step Count">
-            <div
-            v-for="step_count in filterOptions.step_counts"
-            :key="step_count"
-            class="text-gray-300 mb-1 text-[var(--current-category-color)]"
-            >
-            <label class="inline-flex items-center gap-2">
-                <input
-                type="checkbox"
-                v-model="selectedStepCount"
-                :value="step_count"
-                class=""
-                >
-                <span>{{ step_count }}</span>
-            </label>
-        </div>
-    </CollapsibleFilterSection>
-    </div>
-
-    <!--                    <button-->
-    <!--                        @click="applyFilters"-->
-    <!--                        class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2 rounded transition-colors"-->
-    <!--                    >-->
-    <!--                        Apply Filters-->
-    <!--                    </button>-->
-    </div>
-
-    <!-- Main Content -->
-    <div class="flex-1">
-        <!-- Quest Grid/List -->
-        <div :class="{'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list'}">
-            <Transition name="fade-view" mode="out-in">
-                <template v-if="hasNoQuests">
-                    <NoQuestsState
-                        @create="handleCreateQuest"
-                        @refresh="handleRefreshQuests"
-                    />
-                </template>
-                <template v-else>
-                    <div> <!-- Wrapper div for the v-else content -->
-                        <!-- Daily Streak Widget -->
-                        <DailyStreakWidget
-                            class="mb-8"
-                            :current-streak="props.streakData.currentStreak"
-                            :longest-streak="props.streakData.longestStreak"
-                            :current-points="props.streakData.currentPoints"
-                            :progress-days="props.streakData.progressDays"
-                            :target-days="props.streakData.targetDays"
-                            :can-claim="props.streakData.canClaim"
-                            :is-claiming="isClaimingStreak"
-                            :widget-milestones="props.streakData.widgetMilestones"
-                            @claim="handleDailyStreakClaim"
-                        />
-
-                        <!-- Apply transition directly to the TransitionGroup -->
-                        <Transition name="fade-layout" mode="out-in">
-                            <TransitionGroup
-                                :key="viewType"
-                                tag="div"
-                                :class="{'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list'}"
-                                :css="false"
-                                @before-leave="onBeforeLeave"
-                                @leave="onLeave"
-                                @enter="onEnter"
-                            >
-                                <div
-                                    v-for="(quest, index) in displayedQuests.data"
-                                    :key="quest.id"
-                                    :data-parent-id="quest.parentId"
-                                    :data-quest-id="quest.id"
-                                    :class="[
-                                        viewType === 'grid' ? 'quest-item' : 'quest-list-item',
-                                        { 'dimmed': shouldDimQuest(quest) }
-                                    ]"
-                                >
-                                    <QuestCard
-                                        :quest="quest"
-                                        :gridRef="null"
-                                        :view-type="viewType"
-                                        :index="index"
-                                        @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
-                                        @hover="(isHovering) => handleQuestHover(quest, isHovering)"
-                                    />
+                                <div v-for="(category, index) in filterOptions.categories" :key="category"
+                                    class="text-gray-300 mb-1">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox" v-model="selectedCategories" :value="category" class="">
+                                        <Avatar :size="24" :category-id="index" />
+                                        <span>{{ category }}</span>
+                                    </label>
                                 </div>
-                            </TransitionGroup>
-                        </Transition>
+                            </CollapsibleFilterSection>
+                        </div>
 
-                        <!-- Pagination -->
-                        <div v-if="props.quests.meta && props.quests.meta.last_page > 1" class="flex justify-center items-center mt-8 space-x-2">
-                            <Link
-                                v-if="props.quests.links.prev"
-                                :href="props.quests.links.prev"
-                                preserve-scroll
-                                preserve-state
-                                replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
-                            >
-                                Previous
-                            </Link>
+                        <!-- Activities (Quest Type) -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Activities">
+                                <div v-for="activity in filterOptions.activities" :key="activity"
+                                    class="text-gray-300 mb-1">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox" v-model="selectedActivities" :value="activity" class="">
+                                        <span>{{ activity }}</span>
+                                    </label>
+                                </div>
+                            </CollapsibleFilterSection>
+                        </div>
 
-                            <Link
-                                v-if="props.quests.meta.current_page > 2"
-                                :href="props.quests.links.first"
-                                preserve-scroll
-                                preserve-state
-                                replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
-                            >
-                                1
-                            </Link>
+                        <!-- Statuses -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Status">
+                                <div v-for="status in filterOptions.statuses" :key="status" class="text-gray-300 mb-1">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox" v-model="selectedStatuses" :value="status" class="">
+                                        <span>{{ formatStatusName(status) }}</span>
+                                    </label>
+                                </div>
+                            </CollapsibleFilterSection>
+                        </div>
 
-                            <span v-if="props.quests.meta.current_page > 3" class="text-gray-500">...</span>
+                        <!-- Points Range -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Points Range">
+                                <div class="text-gray-300">
+                                    <Slider v-model="selectedPoints" :min="0" :max="props.filterOptions.max_points || 0"
+                                        :step="10" class="slider-red" />
+                                </div>
 
-                            <Link
-                                v-if="props.quests.meta.current_page > 1"
-                                :href="props.quests.links.prev"
-                                preserve-scroll
-                                preserve-state
-                                replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
-                            >
-                                {{ props.quests.meta.current_page - 1 }}
-                            </Link>
+                            </CollapsibleFilterSection>
+                        </div>
 
-                            <span
-                                class="bg-[#313131] text-rep_orange font-semibold rounded-full w-8 h-8 flex items-center justify-center"
-                            >
-                                {{ props.quests.meta.current_page }}
-                            </span>
+                        <!-- Labels (Types) -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Types">
+                                <div v-for="label in filterOptions.labels" :key="label" class="text-gray-300 mb-1">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox" v-model="selectedLabels" :value="label" class="">
+                                        <span>{{ label }}</span>
+                                    </label>
+                                </div>
+                            </CollapsibleFilterSection>
+                        </div>
 
-                            <Link
-                                v-if="props.quests.meta.current_page < props.quests.meta.last_page"
-                                :href="props.quests.links.next"
-                                preserve-scroll
-                                preserve-state
-                                replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
-                            >
-                                {{ props.quests.meta.current_page + 1 }}
-                            </Link>
+                        <!-- Step Count -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Step Count">
+                                <div v-for="step_count in filterOptions.step_counts" :key="step_count"
+                                    class="text-gray-300 mb-1 text-[var(--current-category-color)]">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox" v-model="selectedStepCount" :value="step_count" class="">
+                                        <span>{{ step_count }}</span>
+                                    </label>
+                                </div>
+                            </CollapsibleFilterSection>
+                        </div>
 
-                            <span v-if="props.quests.meta.current_page < props.quests.meta.last_page - 2" class="text-gray-500">...</span>
+                        <!--                    <button-->
+                        <!--                        @click="applyFilters"-->
+                        <!--                        class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2 rounded transition-colors"-->
+                        <!--                    >-->
+                        <!--                        Apply Filters-->
+                        <!--                    </button>-->
+                    </div>
 
-                            <Link
-                                v-if="props.quests.meta.current_page < props.quests.meta.last_page - 1"
-                                :href="props.quests.links.last"
-                                preserve-scroll
-                                preserve-state
-                                replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
-                            >
-                                {{ props.quests.meta.last_page }}
-                            </Link>
+                    <!-- Main Content -->
+                    <div class="flex-1">
+                        <!-- Quest Grid/List -->
+                        <div
+                            :class="{ 'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list' }">
+                            <Transition name="fade-view" mode="out-in">
+                                <template v-if="hasNoQuests">
+                                    <NoQuestsState @create="handleCreateQuest" @refresh="handleRefreshQuests" />
+                                </template>
+                                <template v-else>
+                                    <div> <!-- Wrapper div for the v-else content -->
+                                        <!-- Daily Streak Widget -->
+                                        <DailyStreakWidget class="mb-8" :current-streak="props.streakData.currentStreak"
+                                            :longest-streak="props.streakData.longestStreak"
+                                            :current-points="props.streakData.currentPoints"
+                                            :progress-days="props.streakData.progressDays"
+                                            :target-days="props.streakData.targetDays"
+                                            :can-claim="props.streakData.canClaim" :is-claiming="isClaimingStreak"
+                                            :widget-milestones="props.streakData.widgetMilestones"
+                                            @claim="handleDailyStreakClaim" />
 
-                            <Link
-                                v-if="props.quests.links.next"
-                                :href="props.quests.links.next"
-                                preserve-scroll
-                                preserve-state
-                                replace
-                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]"
-                            >
-                                Next
-                            </Link>
+                                        <!-- Apply transition directly to the TransitionGroup -->
+                                        <Transition name="fade-layout" mode="out-in">
+                                            <TransitionGroup :key="viewType" tag="div"
+                                                :class="{ 'quest-grid': viewType === 'grid', 'quest-list': viewType === 'list' }"
+                                                :css="false" @before-leave="onBeforeLeave" @leave="onLeave"
+                                                @enter="onEnter">
+                                                <div v-for="(quest, index) in displayedQuests.data" :key="quest.id"
+                                                    :data-parent-id="quest.parentId" :data-quest-id="quest.id" :class="[
+                                                        viewType === 'grid' ? 'quest-item' : 'quest-list-item',
+                                                        { 'dimmed': shouldDimQuest(quest) }
+                                                    ]">
+                                                    <QuestCard :quest="quest" :gridRef="null" :view-type="viewType"
+                                                        :index="index"
+                                                        @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
+                                                        @hover="(isHovering) => handleQuestHover(quest, isHovering)" />
+                                                </div>
+                                            </TransitionGroup>
+                                        </Transition>
+
+                                        <!-- Pagination -->
+                                        <div v-if="props.quests.meta && props.quests.meta.last_page > 1"
+                                            class="flex justify-center items-center mt-8 space-x-2">
+                                            <Link v-if="props.quests.links.prev" :href="props.quests.links.prev"
+                                                preserve-scroll preserve-state replace
+                                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]">
+                                            Previous
+                                            </Link>
+
+                                            <Link v-if="props.quests.meta.current_page > 2"
+                                                :href="props.quests.links.first" preserve-scroll preserve-state replace
+                                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]">
+                                            1
+                                            </Link>
+
+                                            <span v-if="props.quests.meta.current_page > 3"
+                                                class="text-gray-500">...</span>
+
+                                            <Link v-if="props.quests.meta.current_page > 1"
+                                                :href="props.quests.links.prev" preserve-scroll preserve-state replace
+                                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]">
+                                            {{ props.quests.meta.current_page - 1 }}
+                                            </Link>
+
+                                            <span
+                                                class="bg-[#313131] text-rep_orange font-semibold rounded-full w-8 h-8 flex items-center justify-center">
+                                                {{ props.quests.meta.current_page }}
+                                            </span>
+
+                                            <Link v-if="props.quests.meta.current_page < props.quests.meta.last_page"
+                                                :href="props.quests.links.next" preserve-scroll preserve-state replace
+                                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]">
+                                            {{ props.quests.meta.current_page + 1 }}
+                                            </Link>
+
+                                            <span
+                                                v-if="props.quests.meta.current_page < props.quests.meta.last_page - 2"
+                                                class="text-gray-500">...</span>
+
+                                            <Link
+                                                v-if="props.quests.meta.current_page < props.quests.meta.last_page - 1"
+                                                :href="props.quests.links.last" preserve-scroll preserve-state replace
+                                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]">
+                                            {{ props.quests.meta.last_page }}
+                                            </Link>
+
+                                            <Link v-if="props.quests.links.next" :href="props.quests.links.next"
+                                                preserve-scroll preserve-state replace
+                                                class="px-3 py-1 rounded text-sm transition-colors duration-150 ease-in-out text-white hover:bg-[#2a2a2a]">
+                                            Next
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </template>
+                            </Transition>
                         </div>
                     </div>
-                </template>
-            </Transition>
-        </div>
-    </div>
-    </div>
-    </div>
-    </RepScoreLayoutFullMenu>
+                </div>
+            </div>
+        </RepScoreLayoutFullMenu>
     </template>
-    <style scoped>
+<style scoped>
+input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 0;
+    outline: none;
+    transition: background-color 0.2s;
+    cursor: pointer;
+    --tw-ring-color: none !important;
+    border: 1px solid #353535;
+    background-color: transparent;
+}
 
-    input[type="checkbox"] {
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        width: 16px;
-        height: 16px;
-        border-radius: 0;
-        outline: none;
-        transition: background-color 0.2s;
-        cursor: pointer;
-        --tw-ring-color: none !important;
-        border: 1px solid #353535;
-        background-color: transparent;
-    }
+input[type="checkbox"]:checked {
+    background-color: #22c55e;
+    border-color: #22c55e;
+}
 
-    input[type="checkbox"]:checked {
-        background-color: #22c55e;
-        border-color: #22c55e;
-    }
+input[type="text"] {
+    --tw-ring-color: none !important;
+}
 
-    input[type="text"] {
-        --tw-ring-color: none !important;
-    }
+input[type="text"]:focus,
+select:focus {
+    --tw-ring-color: none !important;
+    border-color: #f27b50;
+}
 
-    input[type="text"]:focus, select:focus {
-        --tw-ring-color: none !important;
-        border-color: #f27b50;
-    }
+/* Grid styles */
+.quest-grid-container {
+    position: relative;
+    min-height: 400px;
+}
 
-    /* Grid styles */
-    .quest-grid-container {
-        position: relative;
-        min-height: 400px;
-    }
+.quest-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+}
 
+.quest-item {
+    height: 290px;
+    position: relative;
+    transform-origin: center center;
+}
+
+.quest-item.dimmed {
+    filter: brightness(0.5);
+    transition: filter 0.3s ease;
+}
+
+/* Responsive grid */
+@media (max-width: 1024px) {
     .quest-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        width: 100%;
-        margin: 0 auto;
-        align-items: start;
+        grid-template-columns: repeat(2, 1fr);
     }
+}
 
-    .quest-item {
-        height: 290px;
-        position: relative;
-        transform-origin: center center;
+@media (max-width: 640px) {
+    .quest-grid {
+        grid-template-columns: 1fr;
     }
+}
 
-    .quest-item.dimmed {
-        filter: brightness(0.5);
-        transition: filter 0.3s ease;
-    }
+.slider-red {
+    --slider-height: 3px;
+    margin-top: 38px;
+    margin-bottom: 10px;
+    overflow: visible !important;
 
-    /* Responsive grid */
-    @media (max-width: 1024px) {
-        .quest-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
+    --slider-bg: rgba(242, 80, 65, 0.2);
+    --slider-connect-bg: #F25041;
+    --slider-tooltip-bg: #EF4444;
+    --slider-handle-ring-color: #EF444430;
+}
 
-    @media (max-width: 640px) {
-        .quest-grid {
-            grid-template-columns: 1fr;
-        }
-    }
+/* List view styles */
+.quest-list-container {
+    position: relative;
+    min-height: 400px;
+}
 
-    .slider-red {
-        --slider-height: 3px;
-        margin-top: 38px;
-        margin-bottom: 10px;
-        overflow: visible !important;
+.quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin: 0 auto;
+}
 
-        --slider-bg: rgba(242, 80, 65, 0.2);
-        --slider-connect-bg: #F25041;
-        --slider-tooltip-bg: #EF4444;
-        --slider-handle-ring-color: #EF444430;
-    }
+.quest-list-item {
+    position: relative;
+    transform-origin: center center;
+    height: auto;
+}
 
-    /* List view styles */
-    .quest-list-container {
-        position: relative;
-        min-height: 400px;
-    }
+.quest-list-item.dimmed {
+    filter: brightness(0.5);
+    transition: filter 0.3s ease;
+}
 
-    .quest-list {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        width: 100%;
-        margin: 0 auto;
-    }
+/* Fade transition for view switching (no quests vs quests) */
+.fade-view-enter-active,
+.fade-view-leave-active {
+    transition: opacity 0.3s ease;
+}
 
-    .quest-list-item {
-        position: relative;
-        transform-origin: center center;
-        height: auto;
-    }
+.fade-view-enter-from,
+.fade-view-leave-to {
+    opacity: 0;
+}
 
-    .quest-list-item.dimmed {
-        filter: brightness(0.5);
-        transition: filter 0.3s ease;
-    }
+/* Fade transition for layout switching (grid vs list) */
+.fade-layout-enter-active,
+.fade-layout-leave-active {
+    transition: opacity 0.3s ease;
+}
 
-    /* Fade transition for view switching (no quests vs quests) */
-    .fade-view-enter-active,
-    .fade-view-leave-active {
-        transition: opacity 0.3s ease;
-    }
-
-    .fade-view-enter-from,
-    .fade-view-leave-to {
-        opacity: 0;
-    }
-
-    /* Fade transition for layout switching (grid vs list) */
-    .fade-layout-enter-active,
-    .fade-layout-leave-active {
-        transition: opacity 0.3s ease;
-    }
-
-    .fade-layout-enter-from,
-    .fade-layout-leave-to {
-        opacity: 0;
-    }
-    </style>
+.fade-layout-enter-from,
+.fade-layout-leave-to {
+    opacity: 0;
+}
+</style>
