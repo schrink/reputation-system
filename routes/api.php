@@ -91,7 +91,6 @@ Route::domain(env('REP_DOMAIN'))->prefix('ai')->middleware(['auth:api', 'ability
 });
 
 Route::domain(env('REP_DOMAIN'))
-    ->prefix('api')
     ->middleware('client')
     ->group(function () {
         Route::post('/quests/{quest}/points',
