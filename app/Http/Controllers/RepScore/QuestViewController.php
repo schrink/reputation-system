@@ -245,7 +245,7 @@ class QuestViewController extends Controller
         }
 
         // Pagination
-        $quests = $query->paginate(15);
+        $quests = $query->paginate(15)->appends($request->except('page'));
 
         // Get filter options
         $maxPoints = DB::table('quest_activity_quest')->max('weight') ?? 0; // Get max weight, default to 0 if table is empty
