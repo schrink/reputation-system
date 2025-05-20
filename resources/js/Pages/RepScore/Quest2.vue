@@ -482,7 +482,7 @@
     </div>
 
     <!-- Labels (Types) -->
-    <div class="mb-6">
+    <div class="mb-6" v-if="filterOptions.labels.length > 0">
         <CollapsibleFilterSection title="Types">
             <div
             v-for="label in filterOptions.labels"
