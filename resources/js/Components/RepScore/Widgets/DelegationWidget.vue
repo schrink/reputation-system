@@ -39,7 +39,7 @@ const backgroundImage = computed(() => {
             backgroundImage: `url('${backgroundImage}')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            opacity: '0.6'
+            opacity: '0.8'
         }">
         </div>
 
@@ -57,7 +57,7 @@ const backgroundImage = computed(() => {
             </p>
 
             <!-- Feature Boxes -->
-            <div class="mt-8 max-w-[298px]">
+            <div class="mt-8 max-w-[380px] sm:max-w-[310px]">
                 <!-- Consistent Returns Box -->
                 <div
                     class="flex items-center space-x-4 p-2 border-l border-t border-r border-[#353535] rounded-t-sm bg-[#161616]">
