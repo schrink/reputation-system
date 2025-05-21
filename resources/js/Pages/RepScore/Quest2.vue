@@ -384,6 +384,48 @@
                             </svg>
                         </button>
                     </div>
+
+                    <!-- @todo - make each category removable with a button. Add avatar images for each chip. -->
+                    <!-- Applied filters. Visible on screens below tailwind md size -->
+                    <div class="order-3 w-full md:hidden flex justify-start flex-wrap gap-2">
+                        <div v-for="selectedCategory in selectedCategories" class="border border-gray-500 rounded-full px-2 py-1">
+                            {{ selectedCategory }}
+                            <!-- on click, remove this item from selectedCategories array -->
+                            <button @click="()=> selectedCategories = selectedCategories.filter((cat)=> cat !== selectedCategory)">X</button>
+                        </div>
+
+                        <div v-for="selectedActivity in selectedActivities" class="border border-gray-500 rounded-full px-2 py-1">
+                            {{ selectedActivity }}
+                            <!-- on click, remove this item from selectedCategories array -->
+                            <button @click="()=> selectedActivities = selectedActivities.filter((cat)=> cat !== selectedActivity)">X</button>
+                        </div>
+
+                        <div v-for="selectedStatus in selectedStatuses" class="border border-gray-500 rounded-full px-2 py-1">
+                            {{ selectedStatus }}
+                            <!-- on click, remove this item from selectedStatuses array -->
+                            <button @click="()=> selectedStatuses = selectedStatuses.filter((cat)=> cat !== selectedStatus)">X</button>
+                        </div>
+
+                        <!-- @todo test this works -->
+                        <div v-for="selectedLabel in selectedLabels" class="border border-gray-500 rounded-full px-2 py-1">
+                            {{ selectedLabel }}
+                            <!-- on click, remove this item from selectedLabels array -->
+                            <button @click="()=> selectedLabels = selectedLabels.filter((cat)=> cat !== selectedLabel)">X</button>
+                        </div>
+
+                        <div v-for="selectedStep in selectedStepCount" class="border border-gray-500 rounded-full px-2 py-1">
+                            {{ selectedStep }} Step
+                            <!-- on click, remove this item from selectedStepCount array -->
+                            <button @click="()=> selectedStepCount = selectedStepCount.filter((cat)=> cat !== selectedStep)">X</button>
+                        </div>
+                        
+                        <!-- @todo DOES NOT WORK PROPERLY, MORE TO DO -->
+                        <div v-for="selectedPoint in selectedPoints" class="border border-gray-500 rounded-full px-2 py-1">
+                            {{ selectedPoint }}
+                            <!-- on click, remove this item from selectedPoints array -->
+                            <button @click="()=> selectedPoints = selectedPoints.map((cat)=> cat !== selectedPoint ? 0 : selectedPoint)">X</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="lg:flex gap-8 mt-4">
