@@ -11,9 +11,10 @@
     import DailyStreakWidget from "@/Components/RepScore/DailyStreakWidget.vue";
     import NoQuestsState from "@/Components/RepScore/NoQuestsState.vue";
     import useDimension from '@/Composables/useDimension';
+import FilterChip from './Quest2/components/FilterChip.vue';
 
     const { width } = useDimension(100)
-    const mdSize = 768; // tailwind md screen size px
+    const lgTailwindScreenSize = 1024; // tailwind md screen size px
 
     const props = defineProps({
         quests: Object,
@@ -27,10 +28,10 @@
     const hoveredQuestWithDependents = ref(null);
 
     // View type state
-    const viewType = ref(width.value >= mdSize ? 'grid' : 'list'); // 'grid' or 'list'
-    // If screen is resized to below mdSize, and is viewType not already 'list', set it to 'list'.
+    const viewType = ref(width.value >= lgTailwindScreenSize ? 'grid' : 'list'); // 'grid' or 'list'
+    // If screen is resized to below lgTailwindScreenSize, and is viewType not already 'list', set it to 'list'.
     watch(width,()=>{
-        if(width.value < mdSize && viewType.value === 'grid'){
+        if(width.value < lgTailwindScreenSize && viewType.value === 'grid'){
             viewType.value = 'list'
         }
     })
@@ -334,9 +335,9 @@
             <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
 
-                <div class="flex flex-col md:flex-row items-center gap-4 mt-4 md:mt-12 mb-8">
+                <div class="flex flex-col lg:flex-row items-center gap-4 mt-4 md:mt-12 mb-8">
                     <!-- Search bar -->
-                    <div class="flex-1 relative order-3 md:order-[unset] w-full">
+                    <div class="flex-1 relative order-3 lg:order-[unset] w-full">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -350,7 +351,7 @@
                     </div>
 
                     <!-- Sort by -->
-                    <div class="flex items-center justify-end md:justify-[unset] space-x-2 w-full md:w-[unset]">
+                    <div class="flex items-center justify-end lg:justify-[unset] space-x-2 w-full lg:w-[unset]">
                         <span class="text-sm text-gray-300">Sort by</span>
                         <select v-model="selectedSort" @change="applyFilters"
                             class="bg-background_rep text-white rounded p-2">
@@ -361,7 +362,7 @@
                     </div>
 
                     <!-- View buttons -->
-                    <div class="hidden md:flex items-center space-x-2">
+                    <div class="hidden lg:flex items-center space-x-2">
                         <span class="text-sm text-gray-300">View</span>
                         <button @click="viewType = 'grid'"
                             :class="{ 'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list' }"
@@ -385,46 +386,58 @@
                         </button>
                     </div>
 
-                    <!-- @todo - make each category removable with a button. Add avatar images for each chip. -->
                     <!-- Applied filters. Visible on screens below tailwind md size -->
-                    <div class="order-3 w-full md:hidden flex justify-start flex-wrap gap-2">
-                        <div v-for="selectedCategory in selectedCategories" class="border border-gray-500 rounded-full px-2 py-1">
-                            {{ selectedCategory }}
-                            <!-- on click, remove this item from selectedCategories array -->
-                            <button @click="()=> selectedCategories = selectedCategories.filter((cat)=> cat !== selectedCategory)">X</button>
-                        </div>
+                    <div class="order-3 w-full lg:hidden flex justify-start flex-wrap gap-2">
+                        <!-- Selected categories -->
+                        <!-- @todo Add support avatar/category images. -->
+                        <FilterChip
+                            v-for="selectedCategory in selectedCategories"
+                            :textContent="selectedCategory" 
+                            :removeFilterMethod="()=> selectedCategories = selectedCategories.filter((cat)=> cat !== selectedCategory)"
+                        />
 
-                        <div v-for="selectedActivity in selectedActivities" class="border border-gray-500 rounded-full px-2 py-1">
-                            {{ selectedActivity }}
-                            <!-- on click, remove this item from selectedCategories array -->
-                            <button @click="()=> selectedActivities = selectedActivities.filter((cat)=> cat !== selectedActivity)">X</button>
-                        </div>
+                        <!-- selected activity -->
+                        <FilterChip
+                            v-for="selectedActivity in selectedActivities"
+                            :textContent="selectedActivity" 
+                            :removeFilterMethod="()=> selectedActivities = selectedActivities.filter((cat)=> cat !== selectedActivity)"
+                        />
 
-                        <div v-for="selectedStatus in selectedStatuses" class="border border-gray-500 rounded-full px-2 py-1">
-                            {{ selectedStatus }}
-                            <!-- on click, remove this item from selectedStatuses array -->
-                            <button @click="()=> selectedStatuses = selectedStatuses.filter((cat)=> cat !== selectedStatus)">X</button>
-                        </div>
+                        <!-- Selected status -->
+                        <FilterChip
+                            v-for="selectedStatus in selectedStatuses"
+                            :textContent="selectedStatus" 
+                            :removeFilterMethod="()=> selectedStatuses = selectedStatuses.filter((cat)=> cat !== selectedStatus)"
+                        />
 
-                        <!-- @todo test this works -->
-                        <div v-for="selectedLabel in selectedLabels" class="border border-gray-500 rounded-full px-2 py-1">
-                            {{ selectedLabel }}
-                            <!-- on click, remove this item from selectedLabels array -->
-                            <button @click="()=> selectedLabels = selectedLabels.filter((cat)=> cat !== selectedLabel)">X</button>
-                        </div>
+                        <!-- @todo test this works with labels, this is likely related to types-->
+                        <!-- Selected label chip -->
+                        <FilterChip
+                            v-for="selectedLabel in selectedLabels"
+                            :textContent="selectedLabel" 
+                            :removeFilterMethod="()=> selectedLabels = selectedLabels.filter((cat)=> cat !== selectedLabel)"
+                        />
 
-                        <div v-for="selectedStep in selectedStepCount" class="border border-gray-500 rounded-full px-2 py-1">
-                            {{ selectedStep }} Step
-                            <!-- on click, remove this item from selectedStepCount array -->
-                            <button @click="()=> selectedStepCount = selectedStepCount.filter((cat)=> cat !== selectedStep)">X</button>
-                        </div>
+                        <!-- Steps chip -->
+                        <FilterChip
+                            v-for="selectedStep in selectedStepCount"
+                            :textContent="`${selectedStep} ${selectedStep == 1 ? 'step' : 'steps' }`" 
+                            :removeFilterMethod="()=> selectedStepCount = selectedStepCount.filter((cat)=> cat !== selectedStep)"
+                        />
                         
-                        <!-- @todo DOES NOT WORK PROPERLY, MORE TO DO -->
-                        <div v-for="selectedPoint in selectedPoints" class="border border-gray-500 rounded-full px-2 py-1">
-                            {{ selectedPoint }}
-                            <!-- on click, remove this item from selectedPoints array -->
-                            <button @click="()=> selectedPoints = selectedPoints.map((cat)=> cat !== selectedPoint ? 0 : selectedPoint)">X</button>
-                        </div>
+                        <!-- Min points chip -->
+                        <FilterChip 
+                            v-if="selectedPoints[0] > 0"
+                            :textContent="`Min ${selectedPoints[0]}pt`" 
+                            :removeFilterMethod="()=> selectedPoints[0] = 0"
+                        />
+                        <!-- Max points chip -->
+                        <FilterChip 
+                            v-if="selectedPoints[1] < props.filterOptions.max_points" 
+                            :textContent="`Max ${selectedPoints[1]}pt`" 
+                            :removeFilterMethod="()=> selectedPoints[1] = props.filterOptions.max_points || 0"
+                        />
+
                     </div>
                 </div>
 
