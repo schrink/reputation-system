@@ -10,6 +10,10 @@
     import { TransitionGroup } from 'vue';
     import DailyStreakWidget from "@/Components/RepScore/DailyStreakWidget.vue";
     import NoQuestsState from "@/Components/RepScore/NoQuestsState.vue";
+    import useDimension from '@/Composables/useDimension';
+
+    const { width } = useDimension(100)
+    const mdSize = 768; // tailwind md screen size px
 
     const props = defineProps({
         quests: Object,
@@ -23,7 +27,13 @@
     const hoveredQuestWithDependents = ref(null);
 
     // View type state
-    const viewType = ref('grid'); // 'grid' or 'list'
+    const viewType = ref(width.value >= mdSize ? 'grid' : 'list'); // 'grid' or 'list'
+    // If screen is resized to below mdSize, and is viewType not already 'list', set it to 'list'.
+    watch(width,()=>{
+        if(width.value < mdSize && viewType.value === 'grid'){
+            viewType.value = 'list'
+        }
+    })
 
     // Grid configuration
     const layout = ref([]);
@@ -324,9 +334,9 @@
             <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
 
-                <div class="flex items-center gap-4 mt-12 mb-8">
+                <div class="flex flex-col md:flex-row items-center gap-4 mt-4 md:mt-12 mb-8">
                     <!-- Search bar -->
-                    <div class="flex-1 relative">
+                    <div class="flex-1 relative order-3 md:order-[unset] w-full">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -340,7 +350,7 @@
                     </div>
 
                     <!-- Sort by -->
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center justify-end md:justify-[unset] space-x-2 w-full md:w-[unset]">
                         <span class="text-sm text-gray-300">Sort by</span>
                         <select v-model="selectedSort" @change="applyFilters"
                             class="bg-background_rep text-white rounded p-2">
@@ -351,7 +361,7 @@
                     </div>
 
                     <!-- View buttons -->
-                    <div class="flex items-center space-x-2">
+                    <div class="hidden md:flex items-center space-x-2">
                         <span class="text-sm text-gray-300">View</span>
                         <button @click="viewType = 'grid'"
                             :class="{ 'bg-[#313131]': viewType === 'grid', 'bg-[#1b1b1b]': viewType === 'list' }"
