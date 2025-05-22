@@ -11,7 +11,10 @@
     import DailyStreakWidget from "@/Components/RepScore/DailyStreakWidget.vue";
     import NoQuestsState from "@/Components/RepScore/NoQuestsState.vue";
     import useDimension from '@/Composables/useDimension';
-import FilterChip from './Quest2/components/FilterChip.vue';
+    import FilterChip from './Quest2/components/FilterChip.vue';
+    
+    const page = usePage()
+    const categories = page.props.repScoreCategories;
 
     const { width } = useDimension(100)
     const lgTailwindScreenSize = 1024; // tailwind md screen size px
@@ -389,10 +392,11 @@ import FilterChip from './Quest2/components/FilterChip.vue';
                     <!-- Applied filters. Visible on screens below tailwind md size -->
                     <div class="order-3 w-full lg:hidden flex justify-start flex-wrap gap-2">
                         <!-- Selected categories -->
-                        <!-- @todo Add support avatar/category images. -->
                         <FilterChip
                             v-for="selectedCategory in selectedCategories"
-                            :textContent="selectedCategory" 
+                            :textContent="selectedCategory"
+                            :imgSrc="categories.find(category => category.name === selectedCategory).avatar"
+                            :imgBackground="categories.find(category => category.name === selectedCategory).color"
                             :removeFilterMethod="()=> selectedCategories = selectedCategories.filter((cat)=> cat !== selectedCategory)"
                         />
 
