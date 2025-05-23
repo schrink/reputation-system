@@ -529,12 +529,12 @@
                             </CollapsibleFilterSection>
                         </div>
 
-                        <!--                    <button-->
-                        <!--                        @click="applyFilters"-->
-                        <!--                        class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2 rounded transition-colors"-->
-                        <!--                    >-->
-                        <!--                        Apply Filters-->
-                        <!--                    </button>-->
+                        <!-- <button
+                            @click="applyFilters"
+                            class="w-full bg-green-600 hover:bg-green-500 text-white font-semibold py-2 rounded transition-colors"
+                        >
+                            Apply Filters
+                        </button> -->
                     </div>
 
                     <!-- Main Content -->
