@@ -12,12 +12,10 @@
     import NoQuestsState from "@/Components/RepScore/NoQuestsState.vue";
     import useDimension from '@/Composables/useDimension';
     import FilterChip from './Quest2/components/FilterChip.vue';
+    import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
     
     const page = usePage()
     const categories = page.props.repScoreCategories;
-
-    const { width } = useDimension(100)
-    const lgTailwindScreenSize = 1024; // tailwind md screen size px
 
     const props = defineProps({
         quests: Object,
@@ -30,14 +28,29 @@
     const displayedQuests = ref(props.quests);
     const hoveredQuestWithDependents = ref(null);
 
+    const { width } = useDimension(100)
+    const lgTailwindScreenSize = 1024; // tailwind md screen size px
+    const isMobileScreenWidth = computed(()=> width.value < lgTailwindScreenSize)
+
     // View type state
-    const viewType = ref(width.value >= lgTailwindScreenSize ? 'grid' : 'list'); // 'grid' or 'list'
-    // If screen is resized to below lgTailwindScreenSize, and is viewType not already 'list', set it to 'list'.
-    watch(width,()=>{
-        if(width.value < lgTailwindScreenSize && viewType.value === 'grid'){
+    const isMobileFiltersOpen = ref(false)
+    const viewType = ref(!isMobileScreenWidth.value ? 'grid' : 'list'); // 'grid' or 'list'
+
+    // Forcing list view on smaller, mobile screens
+    watch(isMobileScreenWidth, ()=> {
+        if(isMobileScreenWidth && viewType.value === 'grid') {
             viewType.value = 'list'
         }
     })
+    
+    const reputationScoreCategoryColor = computed(() => {
+        const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+        return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
+    });
+    
+    function scrollToTop(){
+        window.scrollTo({top:0, behavior:'instant'})
+    }
 
     // Grid configuration
     const layout = ref([]);
@@ -154,6 +167,20 @@
     const selectedLabels = ref(props.filters.labels || []);
     const selectedStepCount = ref(props.filters.step_count || []);
     const selectedPoints = ref([props.filters.min_points || 0, props.filters.max_points || props.filterOptions.max_points || 0]);
+    
+    // @todo confirm this works
+    // Reset Filters, and close mobile filter sidebar
+    const resetAndCloseFilters = () => {
+        selectedCategories.value=[];
+        selectedActivities.value=[];
+        selectedStatuses.value=[];
+        selectedLabels.value=[];
+        selectedStepCount.value=[];
+        selectedPoints.value=[0, props.filterOptions.max_points || 0];
+        
+        isMobileFiltersOpen.value = false;
+        scrollToTop()
+    }
 
     // Debounce function
     function debounce(func, wait) {
@@ -340,7 +367,11 @@
 
                 <div class="flex flex-col lg:flex-row items-center gap-4 mt-4 md:mt-12 mb-8">
                     <!-- Search bar -->
-                    <div class="flex-1 relative order-3 lg:order-[unset] w-full">
+                     <!-- hide on mobile screens when the mobile filters sidebar is open. Othwerwise will always be shown -->
+                    <div 
+                        v-if="isMobileScreenWidth === false || isMobileFiltersOpen === false" 
+                        class="flex-1 relative order-3 lg:order-[unset] w-full"
+                    >
                         <span class="absolute inset-y-0 left-0 flex items-center pl-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                                 stroke="currentColor" class="w-4 h-4">
@@ -362,6 +393,9 @@
                                 {{ option.label }}
                             </option>
                         </select>
+                        
+                        <!-- @todo style button properly -->
+                        <button v-if="isMobileScreenWidth" @click="()=> isMobileFiltersOpen = true">Open Filters</button>
                     </div>
 
                     <!-- View buttons -->
@@ -389,8 +423,11 @@
                         </button>
                     </div>
 
-                    <!-- Applied filters. Visible on screens below tailwind md size -->
-                    <div class="order-3 w-full lg:hidden flex justify-start flex-wrap gap-2">
+                    <!-- Applied filters. Visible on mobile sized screens, only when the filter sidebar is open -->
+                    <div
+                        v-if="isMobileScreenWidth === true && isMobileFiltersOpen === false" 
+                        class="order-3 w-full flex justify-start flex-wrap gap-2"
+                    >
                         <!-- Selected categories -->
                         <FilterChip
                             v-for="selectedCategory in selectedCategories"
@@ -449,8 +486,32 @@
                     
                     <!-- Filters Sidebar -->
                     <!-- @todo make filters sidebar/component visible and functional on screens below lg: width -->
-                    <div class="hidden lg:block w-64 shrink-0 rounded-lg shadow-lg" style="height: fit-content;">
-                        <h2 class="text-xl font-semibold text-white mb-3">Filter by:</h2>
+                    <!-- <div class="absolute top-0 left-0 w-full lg:w-64 h-full lg:h-[unset] pb-[60px] lg:pb-[unset] lg:static z-[22] lg:z-[unset] bg-[#161616] lg:bg-[unset] shrink-0 rounded-lg shadow-lg" style="height: fit-content;"> -->
+                    <div
+                        class="block"
+                        :class="[
+                            {'w-64 shrink-0 rounded-lg shadow-lg': !isMobileScreenWidth },
+                            {'w-full bg-[#161616] z-[22000]': isMobileScreenWidth },
+                            {'hidden': isMobileScreenWidth && !isMobileFiltersOpen}
+                        ]"
+                        :style="{'height: fit-content': !isMobileScreenWidth }"
+                    >
+                        <div class="flex lg:block w-full justify-between items-center">
+                            <div class="lg:hidden flex-1">
+                                <button @click="()=> isMobileFiltersOpen = false">
+                                    <div class="relative w-[16px] h-[16px]">
+                                        <div class="absolute w-[2px] h-full bg-white transform rotate-45 top-0 left-1/2"></div>
+                                        <div class="absolute w-[2px] h-full bg-white transform -rotate-45 top-0 left-1/2"></div>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <h2 class="text-xl font-semibold text-white mb-3 flex-1 text-center lg:text-left">Filter by</h2>
+
+                            <div class="lg:hidden flex-1 text-right">
+                                <button :style="`color: ${reputationScoreCategoryColor}`" @click="resetAndCloseFilters">Reset</button>
+                            </div>
+                        </div>
 
 
                         <!-- Categories -->
@@ -535,10 +596,21 @@
                         >
                             Apply Filters
                         </button> -->
+                        <RepPrimaryButton
+                            v-if="isMobileScreenWidth"
+                            class="w-full md:w-auto justify-center"
+                            :color="reputationScoreCategoryColor"
+                            @click="() =>{ isMobileFiltersOpen = false; scrollToTop(); }"
+                        >
+                            Show Results
+                        </RepPrimaryButton>
                     </div>
 
                     <!-- Main Content -->
-                    <div class="flex-1">
+                    <!-- Always shown when on desktop screens. For mobile, only shown when filter sidebar is not open.  -->
+                    <div v-if="isMobileScreenWidth === false || isMobileFiltersOpen === false"
+                        class="flex-1"
+                    >
                         <!-- Quest Grid/List -->
                         <div
                             :class="{ 'quest-grid-container': viewType === 'grid', 'quest-list-container': viewType === 'list' }">
@@ -569,7 +641,6 @@
                                                         viewType === 'grid' ? 'quest-item' : 'quest-list-item',
                                                         { 'dimmed': shouldDimQuest(quest) }
                                                     ]">
-                                                    <!-- @audit-issue this component causes overflow when quest points are present -->
                                                     <QuestCard :quest="quest" :gridRef="null" :view-type="viewType"
                                                         :index="index"
                                                         @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
@@ -716,6 +787,7 @@ select:focus {
     overflow: visible !important;
 
     --slider-bg: rgba(242, 80, 65, 0.2);
+    /* @todo update background colors here to match user role */
     --slider-connect-bg: #F25041;
     --slider-tooltip-bg: #EF4444;
     --slider-handle-ring-color: #EF444430;
