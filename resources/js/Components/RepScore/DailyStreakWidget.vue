@@ -5,7 +5,7 @@
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
             <svg class="w-5 h-5 text-[#F25041]" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-                 viewBox="0 0 24 24">
+                 viewBox="0 0 24 24" :style="{color: categoryColor}">
               <path
                 d="M12 2C11.5 2 11 2.19 10.59 2.59L2.59 10.59C1.8 11.37 1.8 12.63 2.59 13.41L10.59 21.41C11.37 22.2 12.63 22.2 13.41 21.41L21.41 13.41C22.2 12.63 22.2 11.37 21.41 10.59L13.41 2.59C13 2.19 12.5 2 12 2Z"/>
             </svg>
@@ -31,7 +31,7 @@
             </svg>
             {{ currentStreak }} Day Streak
           </div>
-          <span class="text-xs bg-[#2D2D2D] text-[#F25041] px-2 py-0.5 rounded-full">{{ currentPoints }} points</span>
+          <span class="text-xs bg-[#2D2D2D] text-[#F25041] px-2 py-0.5 rounded-full" :style="{color: categoryColor}">{{ currentPoints }} points</span>
         </div>
   
         <div class="mb-6">
@@ -42,7 +42,11 @@
           <div class="h-2 bg-[#2D2D2D] rounded-full overflow-hidden">
             <div
               class="h-full bg-[#F25041] rounded-full shadow-[0_0_6px_1px_#f25041]"
-              :style="{ width: progressPercentage + '%' }"
+              :style="{
+                width: progressPercentage + '%' , 
+                backgroundColor: categoryColor,
+                boxShadow: '0 0 6px 1px ' + categoryColor,
+              }"
             ></div>
           </div>
         </div>
@@ -54,7 +58,7 @@
           <div v-for="(reward, index) in widgetMilestones" :key="index"
                class="bg-[#2D2D2D] rounded-md p-2 text-center flex flex-col justify-center items-center">
             <div class="text-white text-sm font-medium">{{ reward.label }}</div>
-            <div class="text-xs text-[#F25041] flex items-center gap-1">
+            <div class="text-xs text-[#F25041] flex items-center gap-1" :style="{color: categoryColor}">
               <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
                 <path
                   d="M21 18V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H19C20.1 3 21 3.9 21 5V6H12C10.9 6 10 6.9 10 8V16C10 17.1 10.9 18 12 18H21ZM12 16H22V8H12V16ZM16 13.5C15.17 13.5 14.5 12.83 14.5 12C14.5 11.17 15.17 10.5 16 10.5C16.83 10.5 17.5 11.17 17.5 12C17.5 12.83 16.83 13.5 16 13.5Z"/>
@@ -72,6 +76,7 @@
             'opacity-50 cursor-not-allowed': !canClaim || isClaiming,
             'hover:bg-[#f03e2f]': canClaim && !isClaiming
           }"
+          :style="{backgroundColor: canClaim && !isClaiming && categoryColor}"
         >
           {{ isClaiming ? 'Claiming...' : (canClaim ? 'Claim Daily Streak' : 'Claimed Today') }}
         </button>
@@ -83,6 +88,7 @@
   import { computed } from 'vue';
   
   const props = defineProps({
+    categoryColor: String,
     currentStreak: { type: Number, default: 3 },
     longestStreak: { type: Number, default: 7 },
     currentPoints: { type: Number, default: 0 },

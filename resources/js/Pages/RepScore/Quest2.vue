@@ -45,10 +45,31 @@
         }
     })
     
+    // Category color of the logged in user
     const reputationScoreCategoryColor = computed(() => {
         const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
         return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
     });
+    
+    // Computing the class to apply for the slider. 
+    // Changes bg color to red, green, orange, blue, depending on selected category of logged in user
+    const sliderClass = computed(()=>{
+        const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+        switch (selectedCategory.id) {
+            case 1:
+                return 'slider-red'
+            case 2:
+                // Code to execute if variable equals value2
+                return 'slider-green'
+            case 3:
+                return 'slider-orange'
+            case 4:
+                return 'slider-orange'
+            // use default red color if something goes wrong
+            default:
+                return 'slider-red'
+        }
+    })
     
     function scrollToTop(){
         window.scrollTo({top:0, behavior:'instant'})
@@ -595,7 +616,7 @@
                             <CollapsibleFilterSection title="Points Range">
                                 <div class="text-gray-300">
                                     <Slider v-model="selectedPoints" :min="0" :max="props.filterOptions.max_points || 0"
-                                        :step="10" class="slider-red" />
+                                        :step="10" class="slider" :class="sliderClass" />
                                 </div>
 
                             </CollapsibleFilterSection>
@@ -658,6 +679,7 @@
                                     <div> <!-- Wrapper div for the v-else content -->
                                         <!-- Daily Streak Widget -->
                                         <DailyStreakWidget class="mb-8" :current-streak="props.streakData.currentStreak"
+                                            :category-color="reputationScoreCategoryColor"
                                             :longest-streak="props.streakData.longestStreak"
                                             :current-points="props.streakData.currentPoints"
                                             :progress-days="props.streakData.progressDays"
@@ -816,17 +838,43 @@ select:focus {
     }
 }
 
-.slider-red {
+.slider {
     --slider-height: 3px;
     margin-top: 38px;
     margin-bottom: 10px;
     overflow: visible !important;
+}
 
+/* Citizen */
+.slider-red {
     --slider-bg: rgba(242, 80, 65, 0.2);
-    /* @todo update background colors here to match user role */
     --slider-connect-bg: #F25041;
-    --slider-tooltip-bg: #EF4444;
+    --slider-tooltip-bg: #F25041;
     --slider-handle-ring-color: #EF444430;
+}
+
+/* Mason */
+.slider-green {
+    --slider-bg: rgba(65, 242, 195, 0.113);
+    --slider-connect-bg: #067368;
+    --slider-tooltip-bg: #067368;
+    --slider-handle-ring-color: #44efc730;
+}
+
+/* Sentinel */
+.slider-orange {
+    --slider-bg: rgba(242, 118, 65, 0.113);
+    --slider-connect-bg: #F5841F;
+    --slider-tooltip-bg: #F5841F;
+    --slider-handle-ring-color: #ef834430;
+}
+
+/* Senator (when ready) */
+.slider-blue {
+    --slider-bg: rgba(65, 159, 242, 0.113);
+    --slider-connect-bg: rgb(16, 135, 201);
+    --slider-tooltip-bg: rgb(16, 135, 201);
+    --slider-handle-ring-color: #449fef30;
 }
 
 /* List view styles */
