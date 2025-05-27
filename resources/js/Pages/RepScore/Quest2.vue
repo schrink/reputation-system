@@ -385,7 +385,7 @@
                     </div>
 
                     <!-- Sort by -->
-                    <div class="flex items-center justify-end lg:justify-[unset] space-x-2 w-full lg:w-[unset]">
+                    <div v-if="isMobileScreenWidth === false || isMobileFiltersOpen === false"  class="flex items-center justify-end lg:justify-[unset] space-x-2 w-full lg:w-[unset]">
                         <span class="text-sm text-gray-300">Sort by</span>
                         <select v-model="selectedSort" @change="applyFilters"
                             class="bg-background_rep text-white rounded p-2">
@@ -394,8 +394,13 @@
                             </option>
                         </select>
                         
-                        <!-- @todo style button properly -->
-                        <button v-if="isMobileScreenWidth" @click="()=> isMobileFiltersOpen = true">Open Filters</button>
+                        <!-- Open filters box on mobile -->
+                        <button v-if="isMobileScreenWidth" @click="()=> isMobileFiltersOpen = true" class="flex items-center justify-between text-[#A1B3A0] gap-[6px]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                              <path d="M7.33333 14V10H8.66667V11.3333H14V12.6667H8.66667V14H7.33333ZM2 12.6667V11.3333H6V12.6667H2ZM4.66667 10V8.66667H2V7.33333H4.66667V6H6V10H4.66667ZM7.33333 8.66667V7.33333H14V8.66667H7.33333ZM10 6V2H11.3333V3.33333H14V4.66667H11.3333V6H10ZM2 4.66667V3.33333H8.66667V4.66667H2Z" fill="currentColor"/>
+                            </svg>
+                            <span>Open Filters</span>
+                        </button>
                     </div>
 
                     <!-- View buttons -->
@@ -423,9 +428,9 @@
                         </button>
                     </div>
 
-                    <!-- Applied filters. Visible on mobile sized screens, only when the filter sidebar is open -->
+                    <!-- Applied filters. Visible on mobile sized screens, only when the filter sidebar is not open -->
                     <div
-                        v-if="isMobileScreenWidth === true && isMobileFiltersOpen === false" 
+                        v-if="isMobileScreenWidth === true && isMobileFiltersOpen === false"
                         class="order-3 w-full flex justify-start flex-wrap gap-2"
                     >
                         <!-- Selected categories -->
@@ -485,8 +490,6 @@
                 <div class="lg:flex gap-8 mt-4">
                     
                     <!-- Filters Sidebar -->
-                    <!-- @todo make filters sidebar/component visible and functional on screens below lg: width -->
-                    <!-- <div class="absolute top-0 left-0 w-full lg:w-64 h-full lg:h-[unset] pb-[60px] lg:pb-[unset] lg:static z-[22] lg:z-[unset] bg-[#161616] lg:bg-[unset] shrink-0 rounded-lg shadow-lg" style="height: fit-content;"> -->
                     <div
                         class="block"
                         :class="[
