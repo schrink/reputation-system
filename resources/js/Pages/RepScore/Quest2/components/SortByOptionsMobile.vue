@@ -56,7 +56,6 @@ onBeforeUnmount(() => {
                         name="sortOptions" 
                         v-model="internalSelectedSort" 
                         @change="()=> emit('updateSelectedSort',option.value)"
-                        class="w-[20px] h-[20px] cursor-pointer"
                     />
                     <label :for="option.value" class="text-[14px] cursor-pointer">{{ option.label }}</label>
                 </div>
@@ -74,3 +73,23 @@ onBeforeUnmount(() => {
         </div>
     </div>
 </template>
+<style scoped>
+input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 100px;
+    outline: none;
+    transition: background-color 0.2s;
+    cursor: pointer;
+    --tw-ring-color: none !important;
+    border: 1px solid #353535;
+    background-color: transparent;
+}
+input[type="radio"]:checked {
+    background-color: #22c55e;
+    border-color: #22c55e;
+}
+</style>
