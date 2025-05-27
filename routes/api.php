@@ -17,6 +17,7 @@ use App\Http\Controllers\SpaceMessageController;
 use App\Http\Controllers\RepScore\QuestViewController;
 use App\Http\Controllers\AI\QuestExamplesController;
 use App\Http\Controllers\RepScore\EventVoucherController;
+use App\Http\Controllers\StatsController;
 use CodeZero\StageFront\Middleware\DisableLaravelDebugbar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -91,7 +92,6 @@ Route::domain(env('REP_DOMAIN'))->prefix('ai')->middleware(['auth:api', 'ability
 });
 
 Route::domain(env('REP_DOMAIN'))
-    ->prefix('api')
     ->middleware('client')
     ->group(function () {
         Route::post('/quests/{quest}/points',
@@ -101,6 +101,10 @@ Route::domain(env('REP_DOMAIN'))
         Route::post('/verify-tweet',
             [VerificationController::class, 'verifyTweetExternal'])
             ->name('external.tweets.verify');
+
+        Route::get('/system-stats',
+            [StatsController::class, 'getSystemStats'])
+            ->name('external.system.stats');
     });
 
 Route::domain(env('REP_DOMAIN'))->get('/user', function (Request $request) {

@@ -170,7 +170,6 @@
     const selectedStepCount = ref(props.filters.step_count || []);
     const selectedPoints = ref([props.filters.min_points || 0, props.filters.max_points || props.filterOptions.max_points || 0]);
     
-    // @todo confirm this works
     // Reset Filters, and close mobile filter sidebar
     const resetAndCloseFilters = () => {
         selectedCategories.value=[];
@@ -380,7 +379,7 @@
 
                 <div class="flex flex-col lg:flex-row items-center gap-4 mt-4 md:mt-12 mb-8">
                     <!-- Search bar -->
-                     <!-- hide on mobile screens when the mobile filters sidebar is open. Othwerwise will always be shown -->
+                    <!-- hide on mobile screens when the mobile filters sidebar is open. Othwerwise will always be shown -->
                     <div 
                         v-if="isMobileScreenWidth === false || isMobileFiltersOpen === false" 
                         class="flex-1 relative order-3 lg:order-[unset] w-full"
@@ -461,7 +460,8 @@
                         v-if="isMobileScreenWidth === true && isMobileFiltersOpen === false"
                         class="order-3 w-full flex justify-start flex-wrap gap-2"
                     >
-                        <!-- Selected categories -->
+                        
+                        <!-- Selected categories -->                        
                         <FilterChip
                             v-for="selectedCategory in selectedCategories"
                             :textContent="selectedCategory"
@@ -484,7 +484,6 @@
                             :removeFilterMethod="()=> selectedStatuses = selectedStatuses.filter((cat)=> cat !== selectedStatus)"
                         />
 
-                        <!-- @todo test this works with labels, this is likely related to types-->
                         <!-- Selected label chip -->
                         <FilterChip
                             v-for="selectedLabel in selectedLabels"
@@ -603,7 +602,7 @@
                         </div>
 
                         <!-- Labels (Types) -->
-                        <div class="mb-6">
+                        <div class="mb-6"  v-if="filterOptions.labels.length > 0">
                             <CollapsibleFilterSection title="Types">
                                 <div v-for="label in filterOptions.labels" :key="label" class="text-gray-300 mb-1">
                                     <label class="inline-flex items-center gap-2">
