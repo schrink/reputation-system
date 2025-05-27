@@ -13,6 +13,7 @@
     import useDimension from '@/Composables/useDimension';
     import FilterChip from './Quest2/components/FilterChip.vue';
     import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
+    import SortByOptionsMobile from './Quest2/components/SortByOptionsMobile.vue';
     
     const page = usePage()
     const categories = page.props.repScoreCategories;
@@ -34,6 +35,7 @@
 
     // View type state
     const isMobileFiltersOpen = ref(false)
+    const isMobileSortBoxOpen = ref(false)
     const viewType = ref(!isMobileScreenWidth.value ? 'grid' : 'list'); // 'grid' or 'list'
 
     // Forcing list view on smaller, mobile screens
@@ -360,7 +362,18 @@
     <template>
         <RepScoreLayoutFullMenu>
 
+            
             <Head title="Quests" />
+            
+            <!-- Mobile sort box. Only visible if on saller screen as overlay. -->
+            <SortByOptionsMobile 
+                v-if="isMobileScreenWidth && isMobileSortBoxOpen" 
+                :sort-options="sortOptions"
+                :selected-sort="selectedSort"
+                :category-color="reputationScoreCategoryColor"
+                @updateSelectedSort="(newValue)=> selectedSort = newValue"
+                @closeSortByOptionsMobile="()=> isMobileSortBoxOpen = false"
+            />
 
             <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
@@ -384,8 +397,8 @@
                             class="w-full bg-background_rep text-white rounded border p-2 pl-8 placeholder:text-rep_ash" />
                     </div>
 
-                    <!-- Sort by -->
-                    <div v-if="isMobileScreenWidth === false || isMobileFiltersOpen === false"  class="flex items-center justify-end lg:justify-[unset] space-x-2 w-full lg:w-[unset]">
+                    <!-- Sort by - Desktop view -->
+                    <div v-if="isMobileScreenWidth === false"  class="flex items-center justify-end lg:justify-[unset] space-x-2 w-full lg:w-[unset]">
                         <span class="text-sm text-gray-300">Sort by</span>
                         <select v-model="selectedSort" @change="applyFilters"
                             class="bg-background_rep text-white rounded p-2">
@@ -393,13 +406,28 @@
                                 {{ option.label }}
                             </option>
                         </select>
-                        
-                        <!-- Open filters box on mobile -->
-                        <button v-if="isMobileScreenWidth" @click="()=> isMobileFiltersOpen = true" class="flex items-center justify-between text-[#A1B3A0] gap-[6px]">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    </div>
+                    
+                    <!-- Sort by - Mobile view -->
+                    <div v-if="isMobileScreenWidth && isMobileFiltersOpen === false" class="flex items-center justify-end lg:justify-[unset] space-x-[16px] w-full lg:w-[unset]">
+                        <!-- Open Sort Box -->
+                        <button 
+                            @click="()=> isMobileSortBoxOpen = true" 
+                            class="flex items-center justify-between text-[#A1B3A0] gap-[6px]"
+                            :style="isMobileSortBoxOpen && `color: ${reputationScoreCategoryColor}`"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                                <path d="M2 12V10.6667H6V12H2ZM2 8.66667V7.33333H10V8.66667H2ZM2 5.33333V4H14V5.33333H2Z" fill="currentCOlor"/>
+                            </svg>
+                            <span>Sort</span>
+                        </button>
+
+                        <!-- Open filters box -->
+                        <button @click="()=> isMobileFiltersOpen = true" class="flex items-center justify-between text-[#A1B3A0] gap-[6px]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
                               <path d="M7.33333 14V10H8.66667V11.3333H14V12.6667H8.66667V14H7.33333ZM2 12.6667V11.3333H6V12.6667H2ZM4.66667 10V8.66667H2V7.33333H4.66667V6H6V10H4.66667ZM7.33333 8.66667V7.33333H14V8.66667H7.33333ZM10 6V2H11.3333V3.33333H14V4.66667H11.3333V6H10ZM2 4.66667V3.33333H8.66667V4.66667H2Z" fill="currentColor"/>
                             </svg>
-                            <span>Open Filters</span>
+                            <span>Filter</span>
                         </button>
                     </div>
 
@@ -512,7 +540,13 @@
                             <h2 class="text-xl font-semibold text-white mb-3 flex-1 text-center lg:text-left">Filter by</h2>
 
                             <div class="lg:hidden flex-1 text-right">
-                                <button :style="`color: ${reputationScoreCategoryColor}`" @click="resetAndCloseFilters">Reset</button>
+                                <button 
+                                    @click="resetAndCloseFilters"
+                                    @mouseenter="(e)=>e.target.style.color= reputationScoreCategoryColor" 
+                                    @mouseleave="(e)=>e.target.style.color=''" 
+                                >
+                                    Reset
+                                </button>
                             </div>
                         </div>
 
