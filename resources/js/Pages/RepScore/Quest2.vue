@@ -395,7 +395,7 @@
                 @closeSortByOptionsMobile="()=> isMobileSortBoxOpen = false"
             />
 
-            <div class="min-h-screen max-w-7xl mx-auto p-6 font-secondary">
+            <div class="min-h-screen max-w-7xl mx-auto font-secondary">
                 <h1 class="text-4xl">Your Quests</h1>
 
                 <div class="flex flex-col lg:flex-row items-center gap-4 mt-4 md:mt-12 mb-8">
