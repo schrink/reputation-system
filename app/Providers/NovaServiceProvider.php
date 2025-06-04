@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
 use App\Nova\Feedback;
+use App\Nova\Partner;
 use App\Nova\PendingQuestStepCompletion;
 use App\Nova\RepSysFAQ;
 use App\Nova\TVItem;
@@ -110,6 +111,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestActivityLog::class),
                     MenuItem::resource(ReputationUser::class),
                     MenuItem::resource(RepSysFAQ::class),
+                    MenuItem::resource(Partner::class),
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),

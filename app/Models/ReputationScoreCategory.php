@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReputationScoreCategory extends Model implements HasMedia
 {
@@ -15,20 +18,47 @@ class ReputationScoreCategory extends Model implements HasMedia
 
     public $appends = ['avatar', 'color_rgb'];
 
-    protected $fillable = ['name', 'identifier', 'description', 'color', 'metadata'];
+    protected $fillable = ['name', 'description', 'color', 'metadata', 'apex_user_id', 'partner_id', 'identifier'];
 
     protected $casts = [
         'metadata' => 'json',
+        'apex_user_id' => 'string',
     ];
 
     protected static function booted()
     {
-        static::saved(function () {
+        static::saving(function ($category) {
+            // If partner_id is set, fetch the partner's apex_user_id
+            if ($category->partner_id) {
+                $partner = Partner::find($category->partner_id);
+                if ($partner) {
+                    $category->apex_user_id = $partner->apex_user_id;
+                }
+            }
+
+            // If partner_id is removed, clear the apex_user_id
+            if ($category->isDirty('partner_id') && is_null($category->partner_id)) {
+                $category->apex_user_id = null;
+            }
+        });
+
+        static::saved(function ($category) {
             Cache::forget('rep_score_categories');
+
+            // Run the Artisan command to generate category colors
+           // Artisan::call('generate:category-colors');
+
+            // Sync with MVP API if this is a Partner category
+            if ($category->apex_user_id) {
+                app(\App\Services\IdentityService::class)->syncReputationScoreCategory($category);
+            }
         });
 
         static::deleted(function () {
             Cache::forget('rep_score_categories');
+
+            // Run the Artisan command to generate category colors
+         //   Artisan::call('generate:category-colors');
         });
     }
 
@@ -149,5 +179,25 @@ class ReputationScoreCategory extends Model implements HasMedia
     {
         $media = $this->getFirstMedia('avatar');
         return $media ? $media->getUrl() : null;
+    }
+
+    /**
+     * Get the partner that owns the category.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
+
+    /**
+     * Check if this category is associated with a partner.
+     *
+     * @return bool
+     */
+    public function isPartnerCategory(): bool
+    {
+        return $this->apex_user_id !== null && $this->partner_id !== null;
     }
 }

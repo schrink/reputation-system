@@ -225,4 +225,61 @@ class IdentityService
             'expirationDate' => now()->utc()->format('Y-m-d\TH:i:s.v\Z'),
         ];
     }
+
+    /**
+     * Sync a ReputationScoreCategory with the MVP API when it's associated with a Partner
+     *
+     * @param \App\Models\ReputationScoreCategory $category
+     * @return array|\Illuminate\Http\JsonResponse
+     */
+    public function syncReputationScoreCategory($category)
+    {
+        return DB::transaction(function () use ($category) {
+            $data = [
+                'name' => $category->name,
+                'description' => $category->description ?? '',
+                'partnerId' => $category->apex_user_id,
+            ];
+
+            // Only include identifier if it's already set
+            if (!empty($category->identifier)) {
+                $data['identifier'] = $category->identifier;
+            }
+
+            // Try to update or create the category in the MVP API
+            $response = Http::withHeaders([
+                'X-API-KEY' => $this->apiKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ])->post("{$this->apiBaseUrl}/category", $data);
+
+            if (!$response->successful()) {
+                Log::error("API category sync failed: " . $response->body(), [
+                    'category_id' => $category->id,
+                    'partner_id' => $category->partner_id,
+                    'apex_user_id' => $category->apex_user_id
+                ]);
+
+                // Don't throw exception as it would break Nova form submission
+                // Just log the error and continue
+                return ['error' => $response->body()];
+            }
+
+            // Save the identifier from the response without triggering events
+            $responseData = $response->json();
+            if (isset($responseData['id']) && $responseData['id']) {
+                $category->identifier = $responseData['id'];
+                $category->saveQuietly();
+            }
+
+            Log::info("Partner category synced successfully with MVP API", [
+                'category_id' => $category->id,
+                'partner_id' => $category->partner_id,
+                'apex_user_id' => $category->apex_user_id,
+                'identifier' => $category->identifier
+            ]);
+
+            return $responseData;
+        });
+    }
 }

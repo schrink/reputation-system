@@ -27,14 +27,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-
-        ReputationScoreCategory::saved(function () {
-            Artisan::call('generate:category-colors');
-        });
-
-        ReputationScoreCategory::deleted(function () {
-            Artisan::call('generate:category-colors');
-        });
+        // The Artisan command to generate category colors is now handled in the model boot method
 
         // Add CSRF token to meta tags for broadcasting
         if (request()->hasSession()) {
