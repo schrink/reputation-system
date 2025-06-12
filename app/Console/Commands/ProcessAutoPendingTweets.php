@@ -61,7 +61,7 @@ class ProcessAutoPendingTweets extends Command
             }
 
             // Check if the tweet is invalid
-            if ($tweet->is_valid === false || empty($tweet->content)) {
+            if ($tweet->status === Tweet::STATUS_INVALID || empty($tweet->content)) {
                 Log::warning("Tweet ID: $tweetId is marked as invalid (Completion ID: {$completion->id})");
                 $questStateMachine = new QuestStateMachine(new ReputationCalculator());
                 $questStateMachine->moveToState(
