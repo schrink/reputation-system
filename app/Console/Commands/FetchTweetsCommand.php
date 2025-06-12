@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class FetchTweetsCommand extends Command
 {
-    protected $signature = 'tweets:fetch {--reset-validity : Reset all tweets to be valid}';
+    protected $signature = 'tweets:fetch {tweet_id? : Fetch a specific tweet by tweet_id} {--reset-validity : Reset all tweets to be valid}';
     protected $description = 'Fetch tweets, including media, from the Twitter API';
 
     public function handle()
@@ -21,15 +21,25 @@ class FetchTweetsCommand extends Command
             Tweet::query()->update(['is_valid' => true]);
             $this->info('All tweets have been marked as valid.');
         }
-        
-        // 1. Get tweets needing an update (e.g. missing content)
-        $pendingTweets = Tweet::whereNull('content')
-            ->where(function($query) {
-                $query->where('is_valid', true)
-                      ->orWhereNull('is_valid');
-            })
-            ->limit(100)
-            ->get();
+
+        // Check for specific tweet_id argument
+        $tweetIdArg = $this->argument('tweet_id');
+        if ($tweetIdArg) {
+            $pendingTweets = Tweet::where('tweet_id', $tweetIdArg)->get();
+            if ($pendingTweets->isEmpty()) {
+                $this->error("No tweet found with tweet_id: $tweetIdArg");
+                return 1;
+            }
+        } else {
+            // 1. Get tweets needing an update (e.g. missing content)
+            $pendingTweets = Tweet::whereNull('content')
+                ->where(function($query) {
+                    $query->where('is_valid', true)
+                          ->orWhereNull('is_valid');
+                })
+                ->limit(100)
+                ->get();
+        }
 
         if ($pendingTweets->isEmpty()) {
             Log::info('No tweets to fetch.');
@@ -65,7 +75,7 @@ class FetchTweetsCommand extends Command
 
         // Get the list of tweet IDs that were returned from the API
         $returnedIds = collect($fetchedTweets)->pluck('id')->toArray();
-        
+
         // Mark tweets as invalid if they weren't returned in the API response
         foreach ($pendingTweets as $tweet) {
             if (!in_array($tweet->tweet_id, $returnedIds)) {
