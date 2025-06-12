@@ -33,10 +33,7 @@ class FetchTweetsCommand extends Command
         } else {
             // 1. Get tweets needing an update (e.g. missing content)
             $pendingTweets = Tweet::whereNull('content')
-                ->where(function($query) {
-                    $query->where('is_valid', '!=', 0)
-                          ->orWhereNull('is_valid');
-                })
+                ->where('status', Tweet::STATUS_PENDING)
                 ->limit(100)
                 ->get();
         }
@@ -80,7 +77,7 @@ class FetchTweetsCommand extends Command
         foreach ($pendingTweets as $tweet) {
             if (!in_array($tweet->tweet_id, $returnedIds)) {
                 Log::warning("Tweet ID {$tweet->tweet_id} not found in Twitter API response - marking as invalid");
-                $tweet->is_valid = false;
+                $tweet->status = Tweet::STATUS_INVALID;
                 $tweet->save();
             }
         }
@@ -110,8 +107,8 @@ class FetchTweetsCommand extends Command
             $tweetModel->tweeted_at      = $tweetedAt ?? null;
             $tweetModel->author_id = $tw['author_id'] ?? null;
             $tweetModel->conversation_id = $tw['conversation_id'] ?? null;
-            // Mark tweet as valid since it was returned by the API
-            $tweetModel->is_valid = true;
+            // Mark tweet as finished since it was returned by the API
+            $tweetModel->status = Tweet::STATUS_FINISHED;
 
             // Handle media if present
             $mediaData = [];

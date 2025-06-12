@@ -13,11 +13,15 @@ class Tweet extends Model
         'conversation_id',
         'content',
         'tweeted_at',
-        'media',       // Because we're storing media as JSON
-        'is_valid',
+        'media',
+        'status', // use status instead of is_valid
     ];
 
     protected $casts = [
         'media' => 'array',
     ];
+    // Optionally, add status constants for clarity
+    const STATUS_PENDING = 'pending';
+    const STATUS_FINISHED = 'finished';
+    const STATUS_INVALID = 'invalid';
 }
