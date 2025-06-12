@@ -34,7 +34,7 @@ class FetchTweetsCommand extends Command
             // 1. Get tweets needing an update (e.g. missing content)
             $pendingTweets = Tweet::whereNull('content')
                 ->where(function($query) {
-                    $query->where('is_valid', true)
+                    $query->where('is_valid', '!=', 0)
                           ->orWhereNull('is_valid');
                 })
                 ->limit(100)
