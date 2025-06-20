@@ -19,6 +19,23 @@ class LeaderboardController extends Controller
         $startTime = microtime(true); // Start measuring time
         $currentUserId = Auth::id();
 
+        // Check if this is a partial reload for heavy data
+        $loadHeavyData = request()->header('X-Inertia-Partial-Data') && 
+                        (str_contains(request()->header('X-Inertia-Partial-Data'), 'topUsers') ||
+                         str_contains(request()->header('X-Inertia-Partial-Data'), 'middleUsers') ||
+                         str_contains(request()->header('X-Inertia-Partial-Data'), 'lastUsers'));
+
+        if (!$loadHeavyData) {
+            // Return minimal data for initial load
+            return Inertia::render('RepScore/Leaderboard', [
+                'topUsers' => [],
+                'middleUsers' => [],
+                'lastUsers' => [],
+                'hasMoreBeforeMiddle' => false,
+                'hasMoreAfterMiddle' => false,
+            ]);
+        }
+
         // Fetch the entire sorted and ranked user list from cache or generate it
         $users = Cache::remember(self::CACHE_KEY_LEADERBOARD, self::CACHE_TTL_LEADERBOARD, function () use ($currentUserId) {
             Log::info('Generating leaderboard data...'); // Log cache miss

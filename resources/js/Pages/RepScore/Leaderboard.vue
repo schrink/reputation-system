@@ -1,6 +1,6 @@
 <script setup>
-import { ref, provide, computed } from 'vue';
-import { Head, usePage } from '@inertiajs/vue3';
+import { ref, provide, computed, onMounted } from 'vue';
+import { Head, usePage, router } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import backgroundImage from '../../../assets/rep-score/afns-bg.webp';
@@ -22,6 +22,25 @@ const loggedInUserId = computed(() => page.props.auth.user.id);
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const repScoreCategories = ref(page.props.repScoreCategories);
 const { getCategoryColors } = useCategoryColors();
+
+// Lazy loading
+const isLoaded = ref(false);
+
+const loadLeaderboardData = () => {
+    if (isLoaded.value) return;
+    
+    isLoaded.value = true;
+    router.reload({ 
+        only: ['topUsers', 'middleUsers', 'lastUsers', 'hasMoreBeforeMiddle', 'hasMoreAfterMiddle']
+    });
+};
+
+onMounted(() => {
+    // Load data immediately if not already loaded
+    if (topUsers.value.length === 0) {
+        loadLeaderboardData();
+    }
+});
 </script>
 
 <template>
@@ -68,42 +87,52 @@ const { getCategoryColors } = useCategoryColors();
                     <div class="col-span-2 lg:col-span-3 py-3 text-center">Score</div>
                 </div>
 
-                <!-- Top Users -->
-                <LeaderboardRow
-                    v-for="(user, index) in topUsers"
-                    :key="user.id"
-                    :user="user"
-                    :index="index"
-                    :loggedInUserId="loggedInUserId"
-                    :repScoreCategories="repScoreCategories"
-                />
+                <!-- Loading state -->
+                <template v-if="topUsers.length === 0">
+                    <div class="col-span-12 flex justify-center p-8">
+                        <div class="animate-pulse text-gray-400">Loading leaderboard...</div>
+                    </div>
+                </template>
 
-                
-                <!-- More Indicator Before Middle -->
-                <div v-if="hasMoreBeforeMiddle" class="col-span-12 text-center text-gray-400 dashed-indicator-container"><div class="dashed-indicator"></div></div>
+                <!-- Leaderboard data -->
+                <template v-else>
+                    <!-- Top Users -->
+                    <LeaderboardRow
+                        v-for="(user, index) in topUsers"
+                        :key="user.id"
+                        :user="user"
+                        :index="index"
+                        :loggedInUserId="loggedInUserId"
+                        :repScoreCategories="repScoreCategories"
+                    />
 
-                <!-- Middle Users -->
-                <LeaderboardRow
-                    v-for="(user, index) in middleUsers"
-                    :key="user.id"
-                    :user="user"
-                    :index="index + topUsers.length"
-                    :loggedInUserId="loggedInUserId"
-                    :repScoreCategories="repScoreCategories"
-                />
+                    
+                    <!-- More Indicator Before Middle -->
+                    <div v-if="hasMoreBeforeMiddle" class="col-span-12 text-center text-gray-400 dashed-indicator-container"><div class="dashed-indicator"></div></div>
 
-                <!-- More Indicator After Middle -->
-                <div v-if="hasMoreAfterMiddle" class="col-span-12 text-center text-gray-400 dashed-indicator-container"><div class="dashed-indicator"></div></div>
+                    <!-- Middle Users -->
+                    <LeaderboardRow
+                        v-for="(user, index) in middleUsers"
+                        :key="user.id"
+                        :user="user"
+                        :index="index + topUsers.length"
+                        :loggedInUserId="loggedInUserId"
+                        :repScoreCategories="repScoreCategories"
+                    />
 
-                <!-- Last Users -->
-                <LeaderboardRow
-                    v-for="(user, index) in lastUsers"
-                    :key="user.id"
-                    :user="user"
-                    :index="index + topUsers.length + (middleUsers.length || 0)"
-                    :loggedInUserId="loggedInUserId"
-                    :repScoreCategories="repScoreCategories"
-                />
+                    <!-- More Indicator After Middle -->
+                    <div v-if="hasMoreAfterMiddle" class="col-span-12 text-center text-gray-400 dashed-indicator-container"><div class="dashed-indicator"></div></div>
+
+                    <!-- Last Users -->
+                    <LeaderboardRow
+                        v-for="(user, index) in lastUsers"
+                        :key="user.id"
+                        :user="user"
+                        :index="index + topUsers.length + (middleUsers.length || 0)"
+                        :loggedInUserId="loggedInUserId"
+                        :repScoreCategories="repScoreCategories"
+                    />
+                </template>
             </div>
         </div>
     </rep-score-layout-full-menu>

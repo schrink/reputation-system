@@ -1,13 +1,132 @@
 <script setup>
-import {computed, provide, ref, onMounted, h} from 'vue';
-import {Head, usePage} from '@inertiajs/vue3';
+import {computed, provide, ref, onMounted} from 'vue';
+import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 // import useCategoryColors from '@/Composables/useCategoryColors';
 import 'shepherd.js/dist/css/shepherd.css';
 import Shepherd from 'shepherd.js';
 
+// Import components
+import UserGreeting from '@/Components/RepScore/Widgets/UserGreeting.vue';
+import SocialUserBanner from '@/Components/SocialUserBanner.vue';
+import Leaderboard from '@/Components/RepScore/Widgets/Leaderboard.vue';
+import TopCharacters from '@/Components/RepScore/Widgets/TopCharacters.vue';
+import RecentActivities from '@/Components/RepScore/Widgets/RecentActivities.vue';
+import CategoriesChart from '@/Components/RepScore/Widgets/CategoriesChart.vue';
+import NewsSection from '@/Components/RepScore/Widgets/NewsSection.vue';
+import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
+import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
+import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
+import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
+import CaptainsLog from '@/Components/RepScore/Widgets/CaptainsLog.vue';
+import RadarWidget from '@/Components/RepScore/Widgets/RadarWidget.vue';
+import IntergalacticFeed from '@/Components/RepScore/Widgets/IntergalacticFeed.vue';
+import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
 
+provide('backgroundImage', backgroundImage);
+
+const page = usePage();
+const user = ref(page.props.user);
+// const {getCategoryColors} = useCategoryColors();
+
+const repScoreCategories = ref(page.props.repScoreCategories);
+
+const preferredCategory = computed(() => {
+    const profile = user.value.profile;
+    const preferredRole = parseInt(profile.preferredRole, 10);
+    return repScoreCategories.value.find(category => category.id === preferredRole);
+});
+
+// Level calculation
+const level = computed(() => {
+    const score = page.props.preferredCategoryScore;
+    if (score < 3) return 1;
+    if (score < 5) return 2;
+    if (score < 7) return 3;
+    if (score < 9) return 4;
+    return 5;
+});
+
+// Lazy loading functionality with Inertia partial reloads
+const visibleSections = ref({
+    activities: false,
+    leaderboard: false,
+    categories: false,
+    uncompleted: false,
+    guide: false
+});
+
+const loadedSections = ref({
+    activities: false,
+    leaderboard: false,
+    categories: false,
+    uncompleted: false,
+    guide: false
+});
+
+const loadSectionData = (sectionName) => {
+    if (loadedSections.value[sectionName]) return;
+    
+    loadedSections.value[sectionName] = true;
+    
+    let only = [];
+    switch (sectionName) {
+        case 'activities':
+            only = ['recentActions'];
+            break;
+        case 'leaderboard':
+            only = ['topUsers', 'topCharacters'];
+            break;
+        case 'categories':
+            only = ['chartData', 'formattedCountriesData'];
+            break;
+        case 'uncompleted':
+            only = ['uncompletedQuests'];
+            break;
+        case 'guide':
+            only = ['guideTVItems', 'latestNews'];
+            break;
+    }
+    
+    router.reload({ 
+        only,
+        onSuccess: () => {
+            console.log(`Loaded section: ${sectionName}`, only);
+        },
+        onError: (errors) => {
+            console.error(`Error loading section: ${sectionName}`, errors);
+            loadedSections.value[sectionName] = false; // Reset on error
+        }
+    });
+};
+
+const observeSection = (sectionName) => {
+    return (entries) => {
+        if (entries[0].isIntersecting) {
+            visibleSections.value[sectionName] = true;
+            loadSectionData(sectionName);
+        }
+    };
+};
+
+const setupObservers = () => {
+    const options = {
+        root: null,
+        rootMargin: '50px',
+        threshold: 0.1
+    };
+
+    Object.keys(visibleSections.value).forEach(section => {
+        const element = document.getElementById(`section-${section}`);
+        if (element) {
+            const observer = new IntersectionObserver(observeSection(section), options);
+            observer.observe(element);
+        }
+    });
+};
+
+// Tour setup
 const tour = new Shepherd.Tour({
     useModalOverlay: true,
     defaultStepOptions: {
@@ -90,54 +209,15 @@ tour.addStep({
 //   ]
 // });
 
-
-import UserGreeting from '@/Components/RepScore/Widgets/UserGreeting.vue';
-import SocialUserBanner from '@/Components/SocialUserBanner.vue';
-import Leaderboard from '@/Components/RepScore/Widgets/Leaderboard.vue';
-import TopCharacters from '@/Components/RepScore/Widgets/TopCharacters.vue';
-import RecentActivities from '@/Components/RepScore/Widgets/RecentActivities.vue';
-import CategoriesChart from '@/Components/RepScore/Widgets/CategoriesChart.vue';
-import NewsSection from '@/Components/RepScore/Widgets/NewsSection.vue';
-import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
-import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
-import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
-import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
-import CaptainsLog from '@/Components/RepScore/Widgets/CaptainsLog.vue';
-import RadarWidget from '@/Components/RepScore/Widgets/RadarWidget.vue';
-import IntergalacticFeed from '@/Components/RepScore/Widgets/IntergalacticFeed.vue';
-import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
-
-provide('backgroundImage', backgroundImage);
-
-const page = usePage();
-const user = ref(page.props.user);
-// const {getCategoryColors} = useCategoryColors();
-
-const repScoreCategories = ref(page.props.repScoreCategories);
-
-const preferredCategory = computed(() => {
-    const profile = user.value.profile;
-    const preferredRole = parseInt(profile.preferredRole, 10);
-    return repScoreCategories.value.find(category => category.id === preferredRole);
-});
-
-// Level calculation
-const level = computed(() => {
-    const score = page.props.preferredCategoryScore;
-    if (score < 3) return 1;
-    if (score < 5) return 2;
-    if (score < 7) return 3;
-    if (score < 9) return 4;
-    return 5;
-});
-
 onMounted(() => {
     const hasSeenTour = localStorage.getItem('hasSeenTour');
     if (!hasSeenTour && page.props.averageScore === 1) {
         tour.start();
         localStorage.setItem('hasSeenTour', 'true');
     }
-
+    
+    // Setup intersection observers with a small delay
+    setTimeout(setupObservers, 100);
 });
 
 const captainsLog = ref(null);
@@ -147,76 +227,6 @@ const handleUserSelected = (user) => {
         captainsLog.value.selectedUser = user;
     }
 };
-
-// Lazy loading functionality
-const LazySection = (props, { slots }) => {
-    const visible = ref(false);
-    const sectionRef = ref(null);
-
-    onMounted(() => {
-        const observer = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting) {
-                visible.value = true;
-                observer.disconnect();
-            }
-        }, { threshold: 0.1 });
-
-        if (sectionRef.value) {
-            observer.observe(sectionRef.value);
-        }
-
-        return () => {
-            if (observer) {
-                observer.disconnect();
-            }
-        };
-    });
-
-    return () => {
-        return h('div', { ref: sectionRef }, [
-            visible.value ? slots.default() : h('div', { class: 'min-h-[200px] flex items-center justify-center' }, [
-                h('div', { class: 'animate-pulse text-gray-500' }, 'Loading...')
-            ])
-        ]);
-    };
-};
-
-const visibleSections = ref({
-    guide: false,
-    news: false,
-    uncompleted: false,
-    activities: false,
-    leaderboard: false,
-    categories: false
-});
-
-const observeSection = (sectionName) => {
-    return (entries) => {
-        if (entries[0].isIntersecting) {
-            visibleSections.value[sectionName] = true;
-        }
-    };
-};
-
-const setupObservers = () => {
-    const options = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.1
-    };
-
-    Object.keys(visibleSections.value).forEach(section => {
-        const element = document.getElementById(`section-${section}`);
-        if (element) {
-            const observer = new IntersectionObserver(observeSection(section), options);
-            observer.observe(element);
-        }
-    });
-};
-
-onMounted(() => {
-    setTimeout(setupObservers, 500);
-});
 </script>
 
 <template>
@@ -269,60 +279,70 @@ onMounted(() => {
 
         <!-- Lazy loaded sections below -->
         <div id="section-guide" class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
-            <template v-if="visibleSections.guide">
+            <template v-if="page.props.guideTVItems.length > 0">
                 <GuideSection :items="page.props.guideTVItems"/>
                 <NewsSection :latestNews="page.props.latestNews"/>
             </template>
-            <template v-else>
+            <template v-else-if="visibleSections.guide && loadedSections.guide">
                 <div class="col-span-12 flex justify-center p-8">
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="text-gray-400">Loading guide and news...</div>
+                    </div>
                 </div>
             </template>
         </div>
         
-        <div id="section-uncompleted" class="px-0 lg:px-8" v-if="page.props.uncompletedQuests.length > 0">
+        <div id="section-uncompleted" class="px-0 lg:px-8" v-if="page.props.uncompletedQuests.length > 0 || visibleSections.uncompleted">
             <div class="flex mt-8 font-secondary space-x-4">
-                <template v-if="visibleSections.uncompleted">
+                <template v-if="page.props.uncompletedQuests.length > 0">
                     <UncompletedQuests :quests="page.props.uncompletedQuests"/>
                 </template>
-                <template v-else>
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                <template v-else-if="visibleSections.uncompleted && loadedSections.uncompleted">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="text-gray-400">Loading quests...</div>
+                    </div>
                 </template>
             </div>
         </div>
 
         <div id="section-activities" class="px-4 sm:px-6 lg:px-8">
             <div class="flex font-secondary mt-5 relative">
-                <template v-if="visibleSections.activities">
+                <template v-if="page.props.recentActions.length > 0">
                     <RecentActivities :recentActions="page.props.recentActions"/>
                 </template>
-                <template v-else>
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                <template v-else-if="visibleSections.activities && loadedSections.activities">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="text-gray-400">Loading activities...</div>
+                    </div>
                 </template>
             </div>
         </div>
 
         <div id="section-leaderboard" class="px-4 sm:px-6 lg:px-8">
             <div class="lg:flex font-secondary mt-5 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
-                <template v-if="visibleSections.leaderboard">
+                <template v-if="page.props.topUsers.length > 0">
                     <Leaderboard :topUsers="page.props.topUsers"/>
                     <TopCharacters :topCharacters="page.props.topCharacters"/>
                 </template>
-                <template v-else>
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                <template v-else-if="visibleSections.leaderboard && loadedSections.leaderboard">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="text-gray-400">Loading leaderboard...</div>
+                    </div>
                 </template>
             </div>
         </div>
 
         <div id="section-categories" class="px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 font-secondary mt-5 border-[#353535] relative">
-                <template v-if="visibleSections.categories">
+                <template v-if="page.props.chartData.length > 0">
                     <CategoriesChart :chartData="page.props.chartData" :userCount="page.props.userCount"/>
                     <UsersByCountries :countriesData="page.props.formattedCountriesData" :preferredCategory="preferredCategory"/>
                 </template>
-                <template v-else>
+                <template v-else-if="visibleSections.categories && loadedSections.categories">
                     <div class="col-span-3 flex justify-center p-8">
-                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm"></div>
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                            <div class="text-gray-400">Loading statistics...</div>
+                        </div>
                     </div>
                 </template>
             </div>

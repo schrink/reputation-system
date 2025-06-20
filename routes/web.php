@@ -122,6 +122,18 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/hal8', function() {
             return Inertia::render('Hal8Chat');
         })->name('rep.hal8');
+        
+        // API routes for lazy loading
+        Route::prefix('api')->group(function () {
+            Route::get('/dashboard/recent-activities', [DashboardController::class, 'getRecentActivities'])->name('api.dashboard.recent-activities');
+            Route::get('/dashboard/leaderboard', [DashboardController::class, 'getLeaderboardData'])->name('api.dashboard.leaderboard');
+            Route::get('/dashboard/categories', [DashboardController::class, 'getCategoriesData'])->name('api.dashboard.categories');
+            Route::get('/dashboard/uncompleted-quests', [DashboardController::class, 'getUncompletedQuestsData'])->name('api.dashboard.uncompleted-quests');
+            
+            Route::get('/profile/quests/{userId?}', [ProfileController::class, 'getProfileQuests'])->name('api.profile.quests');
+            Route::get('/profile/achievements/{userId?}', [ProfileController::class, 'getProfileAchievements'])->name('api.profile.achievements');
+            Route::get('/profile/stats/{userId?}', [ProfileController::class, 'getProfileStats'])->name('api.profile.stats');
+        });
     });
 
     Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');

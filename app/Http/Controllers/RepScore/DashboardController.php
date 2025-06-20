@@ -71,35 +71,29 @@ class DashboardController extends Controller
 
     private function gatherDashboardData(User $user): array
     {
-        // Get cached data
+        // Get cached data with improved TTL
         $userCount = $this->getCachedUserCount();
-        $visitorData = $this->getVisitorData();
-        $formattedCountriesData = $this->formatCountriesData($visitorData, $userCount);
-        $relevantUsers = $this->getCachedRelevantUsers();
-
+        
         // Get user specific data
-        $allScores = User::getAllReputationScores();
         $scores = $user->getReputationScores(true);
         $preferredCategory = $user->profile['preferredRole'];
 
-        // Get quests data
+        // Get essential quests data for UserGreeting widget
         [$allQuestsCompleted, $quests, $weeklyQuestsCompleted] = $this->getQuestsData($user);
 
         // Calculate scores
         $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
         $averageScore = $this->calculateAverageScore($scores);
 
-        // Get additional data
+        // Essential data for above the fold
         $questsByDayData = $this->getQuestsByDayData($user->id, Carbon::now()->startOfWeek());
-        $topUsers = $this->getTopUsers($relevantUsers, $allScores);
-        $categories = $this->getCachedCategories();
-        $topCharacters = $this->getTopCharacters($categories, $relevantUsers, $allScores);
-        $recentActions = $this->getRecentActions($allScores);
-        $userCountPerRole = $this->getCachedUserCountPerRole();
-        $chartData = $this->generateChartData($categories, $userCountPerRole);
-        $uncompletedQuests = $this->getUncompletedQuests($user, $preferredCategory);
 
-        return [
+        // Check if this is a partial reload
+        $partialData = request()->header('X-Inertia-Partial-Data');
+        $isPartialReload = $partialData !== null;
+
+        // Base data - always included
+        $data = [
             'title' => 'Reputation System Dashboard',
             'user' => $user,
             'badgesTotal' => $allQuestsCompleted->count(),
@@ -109,17 +103,52 @@ class DashboardController extends Controller
             'preferredCategoryScore' => $preferredCategoryScore,
             'averageScore' => $averageScore,
             'questsByDay' => $questsByDayData,
-            'topUsers' => $topUsers,
-            'topCharacters' => $topCharacters,
-            'recentActions' => $recentActions,
-            'chartData' => $chartData,
             'userCount' => $userCount,
-            'uncompletedQuests' => $uncompletedQuests,
-            'latestNews' => $this->getLatestNews(),
-            'guideTVItems' => $this->getGuideTVItems(),
             'referralLink' => $user->getReferralLink(),
-            'formattedCountriesData' => $formattedCountriesData,
         ];
+
+        // If not partial reload, or specific data requested, add heavy data
+        if (!$isPartialReload || 
+            str_contains($partialData, 'recentActions') ||
+            str_contains($partialData, 'topUsers') ||
+            str_contains($partialData, 'topCharacters') ||
+            str_contains($partialData, 'chartData') ||
+            str_contains($partialData, 'uncompletedQuests') ||
+            str_contains($partialData, 'guideTVItems') ||
+            str_contains($partialData, 'latestNews') ||
+            str_contains($partialData, 'formattedCountriesData')) {
+            
+            // Load heavy data
+            $visitorData = $this->getVisitorData();
+            $formattedCountriesData = $this->formatCountriesData($visitorData, $userCount);
+            $relevantUsers = $this->getCachedRelevantUsers();
+            $allScores = User::getAllReputationScores();
+            
+            $data = array_merge($data, [
+                'topUsers' => $this->getTopUsers($relevantUsers, $allScores),
+                'topCharacters' => $this->getTopCharacters($this->getCachedCategories(), $relevantUsers, $allScores),
+                'recentActions' => $this->getRecentActions($allScores),
+                'chartData' => $this->generateChartData($this->getCachedCategories(), $this->getCachedUserCountPerRole()),
+                'uncompletedQuests' => $this->getUncompletedQuests($user, $preferredCategory),
+                'latestNews' => $this->getLatestNews(),
+                'guideTVItems' => $this->getGuideTVItems(),
+                'formattedCountriesData' => $formattedCountriesData,
+            ]);
+        } else {
+            // Placeholder data for initial load
+            $data = array_merge($data, [
+                'topUsers' => [],
+                'topCharacters' => [],
+                'recentActions' => [],
+                'chartData' => [],
+                'uncompletedQuests' => [],
+                'latestNews' => [],
+                'guideTVItems' => [],
+                'formattedCountriesData' => [],
+            ]);
+        }
+
+        return $data;
     }
 
     private function getCachedUserCount(): int
@@ -213,13 +242,11 @@ class DashboardController extends Controller
         ])->toArray();
     }
 
-    private function logSlowExecution(float $executionTime): void
+    private function logSlowExecution($executionTime): void
     {
-        if ($executionTime >= 2.5) {
-            Log::error('Long page load time', [
-                'route' => '/dashboard',
-                'method' => 'DashboardController@index',
-                'excecution_time_in_seconds' => $executionTime
+        if ($executionTime >= 1.0) {
+            Log::warning('Slow dashboard page execution', [
+                'execution_time_seconds' => $executionTime
             ]);
         }
     }
@@ -472,5 +499,49 @@ class DashboardController extends Controller
             $playlist = TVPlaylist::where('name', 'Guide')->first();
             return $playlist ? $playlist->items()->with(['tvItem'])->take(4)->get() : collect();
         });
+    }
+
+    // API endpoints for lazy loading
+    public function getRecentActivities()
+    {
+        $allScores = User::getAllReputationScores();
+        $recentActions = $this->getRecentActions($allScores);
+        
+        return response()->json([
+            'recentActions' => $recentActions
+        ]);
+    }
+
+    public function getLeaderboardData()
+    {
+        $relevantUsers = $this->getCachedRelevantUsers();
+        $allScores = User::getAllReputationScores();
+        $topUsers = $this->getTopUsers($relevantUsers, $allScores);
+        
+        return response()->json([
+            'topUsers' => $topUsers
+        ]);
+    }
+
+    public function getCategoriesData()
+    {
+        $categories = $this->getCachedCategories();
+        $userCountPerRole = $this->getCachedUserCountPerRole();
+        $chartData = $this->generateChartData($categories, $userCountPerRole);
+        
+        return response()->json([
+            'chartData' => $chartData
+        ]);
+    }
+
+    public function getUncompletedQuestsData()
+    {
+        $user = Auth::user();
+        $preferredCategory = $user->profile['preferredRole'];
+        $uncompletedQuests = $this->getUncompletedQuests($user, $preferredCategory);
+        
+        return response()->json([
+            'uncompletedQuests' => $uncompletedQuests
+        ]);
     }
 }
