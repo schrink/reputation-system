@@ -118,6 +118,52 @@ php artisan reputation:clear-cache
 php artisan reputation:clear-cache --user=123
 ```
 
+### `reputation:user-analysis`
+
+**Command:** `php artisan reputation:user-analysis {user}`
+
+**Description:** Comprehensive reputation score analysis for a specific user, showing all quests, step-by-step calculations, and detailed breakdown of how the final score is computed.
+
+**Arguments:**
+- `user` - User identifier (ID, email, or AFNS username)
+
+**Options:**
+- `--detailed` - Show detailed quest breakdown table with individual activities
+- `--compare` - Compare local calculations with external API results
+- `--export=FORMAT` - Export analysis to file (csv or json format)
+
+**Examples:**
+```bash
+# Basic user analysis
+php artisan reputation:user-analysis 123
+
+# Analysis with detailed quest breakdown
+php artisan reputation:user-analysis john@example.com --detailed
+
+# Full analysis with API comparison
+php artisan reputation:user-analysis john_afns --detailed --compare
+
+# Export analysis to JSON file
+php artisan reputation:user-analysis 123 --export=json
+
+# Complete analysis with CSV export
+php artisan reputation:user-analysis john@example.com --detailed --compare --export=csv
+```
+
+**Output Features:**
+- **User Summary**: Basic information, total activities, membership date
+- **Category Breakdown**: Points and activities grouped by quest categories (Citizen, Mason, Sentinel)
+- **Score Calculations**: Step-by-step reputation score calculation with mathematical formula explanation
+- **Detailed Quest List**: Chronological table of all user's quest activities (with `--detailed`)
+- **API Comparison**: Side-by-side comparison of local vs external API scores (with `--compare`)
+- **Export Capability**: Save complete analysis data to JSON or CSV files (with `--export`)
+
+**Mathematical Formula Displayed:**
+```
+Score = 1 + (9 * P^4) / (P^4 + 10000*P^3 + 100*P^2)
+Where P = Total Points in Category
+```
+
 ## 🐦 Twitter/Social Media Commands
 
 ### `tweets:fetch`
@@ -286,7 +332,8 @@ php artisan reputation:clear-cache
 ### Troubleshooting
 
 ```bash
-# When scores are incorrect
+# When scores are incorrect - comprehensive user analysis
+php artisan reputation:user-analysis 123 --detailed --compare
 php artisan reputation:reconcile --user=123 --detailed
 php artisan reputation:analyze --user=123 --duplicates
 
@@ -297,6 +344,9 @@ php artisan reputation:analyze --unsent
 # When data refresh is needed
 php artisan reputation:clear-cache --user=123
 php artisan tweets:fetch --reset-validity
+
+# Deep-dive analysis for specific user issues
+php artisan reputation:user-analysis john@example.com --detailed --export=json
 ```
 
 ### Development
