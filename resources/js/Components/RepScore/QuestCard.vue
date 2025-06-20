@@ -12,7 +12,8 @@ import {
     Code,
     UnlockIcon,
     LockIcon,
-    Clock
+    Clock,
+    CheckCircle
 } from 'lucide-vue-next';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
@@ -275,6 +276,14 @@ const isExpiringSoon = computed(() => {
                         <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}
                         </h3>
 
+                        <!-- Expiring Soon Notice (moved here from footer) -->
+                        <div v-if="isExpiringSoon" class="mb-2">
+                            <div class="px-2 py-1 text-xs rounded flex items-center gap-1 bg-orange-500/30 text-white w-fit">
+                                <Clock class="w-3 h-3 text-white" />
+                                {{ expiryRelativeTime }}
+                            </div>
+                        </div>
+
                         <!-- Step indicator -->
                         <div class="text-white/60 text-xs mt-auto mb-3">{{ quest.steps_count }} {{ quest.steps_count > 1
                             ? 'Steps' : 'Step' }}</div>
@@ -295,16 +304,19 @@ const isExpiringSoon = computed(() => {
                                     <AlertTriangle class="w-3 h-3" />
                                     Expired
                                 </div>
-                                <div v-else-if="isExpiringSoon"
-                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-orange-500/30 text-white">
-                                    <Clock class="w-3 h-3 text-white" />
-                                    {{ expiryRelativeTime }}
+                                <div v-else-if="quest.status === 'pending'"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize bg-yellow-500/20 text-yellow-400">
+                                    <AlertTriangle class="w-3 h-3" />
+                                    {{ displayStatus }}
                                 </div>
-                                <div v-else-if="quest.status !== 'not_started'"
-                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize"
-                                    :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'">
-                                    <Lock v-if="quest.status === 'locked'" class="w-3 h-3" />
-                                    <AlertTriangle v-else-if="quest.status === 'pending'" class="w-3 h-3" />
+                                <div v-else-if="quest.status === 'locked'"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize bg-red-500/20 text-red-400">
+                                    <Lock class="w-3 h-3" />
+                                    {{ displayStatus }}
+                                </div>
+                                <div v-else-if="quest.status === 'completed'"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize bg-green-500/20 text-green-400">
+                                    <CheckCircle class="w-3 h-3" />
                                     {{ displayStatus }}
                                 </div>
                                 <div v-else class="flex items-center gap-3">
@@ -349,11 +361,19 @@ const isExpiringSoon = computed(() => {
                                         {{ String(props.index + 1).padStart(2, '0') }}
                                     </div>
                                     <!-- Title -->
-                                    <h3 class="text-white font-secondary text-base mb-4">{{ quest.title }}</h3>
+                                    <h3 class="text-white font-secondary text-base mb-2">{{ quest.title }}</h3>
+                                    
+                                    <!-- Expiring Soon Notice (moved here for list view) -->
+                                    <div v-if="isExpiringSoon" class="mb-2">
+                                        <div class="px-2 py-1 text-xs rounded flex items-center gap-1 bg-orange-500/30 text-white w-fit">
+                                            <Clock class="w-3 h-3 text-white" />
+                                            {{ expiryRelativeTime }}
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <!-- Activity Tags, Step Count, and Status -->
-                                <div class="flex flex-wrap items-center gap-4">
+                                <div class="flex flex-wrap items-center gap-4 mt-2">
                                     <div class="flex flex-wrap gap-2">
                                         <div v-for="activity in quest.activities" :key="activity.id"
                                             class="bg-[#313131] text-xs text-white px-3 py-1.5 rounded-sm whitespace-nowrap">
@@ -364,12 +384,6 @@ const isExpiringSoon = computed(() => {
                                             class="px-2 py-1.5 text-xs rounded-sm flex items-center gap-1 bg-red-500/20 text-red-400">
                                             <AlertTriangle class="w-3 h-3" />
                                             Expired
-                                        </div>
-                                        <!-- Expiring Soon Status Badge for List View -->
-                                        <div v-else-if="isExpiringSoon"
-                                            class="px-2 py-1.5 text-xs rounded-sm flex items-center gap-1 bg-orange-500/30 text-white">
-                                            <Clock class="w-3 h-3 text-white" />
-                                            {{ expiryRelativeTime }}
                                         </div>
                                     </div>
                                     <div class="text-rep_ash text-xs">
