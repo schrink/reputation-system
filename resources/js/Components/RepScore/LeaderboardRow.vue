@@ -35,6 +35,13 @@ const loggedInUserCategory = computed(()=>{
     return selectedCategory;
 })
 
+const formattedScore = computed(() => {
+    if (typeof props.user.totalScore === 'number') {
+        return props.user.totalScore.toFixed(1);
+    }
+    return '0.0'; // Or 'N/A' or some other placeholder
+});
+
 </script>
 
 <template>
@@ -65,7 +72,7 @@ const loggedInUserCategory = computed(()=>{
         <!-- <div class="py-2 text-center">{{ roleName }}</div> -->
 
         <!-- Score -->
-        <div class="col-span-2 lg:col-span-3 py-2 text-center">{{ user.totalScore.toFixed(1) }}</div>
+        <div class="col-span-2 lg:col-span-3 py-2 text-center">{{ formattedScore }}</div>
 
         <!-- Follow Button -->
         <!-- <div class="col-span-4 md:col-span-2 py-0 text-center">
