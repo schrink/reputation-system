@@ -34,7 +34,6 @@ class CalculateReputationScores extends Command
 
         // Process users in chunks to manage memory usage
         User::whereNotNull('afns')
-            ->select('id', 'name', 'afns', 'profile') // Select only necessary columns
             ->chunkById(200, function ($users) {
                 foreach ($users as $user) {
                     $scores = $user->getReputationScores();

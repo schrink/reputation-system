@@ -29,6 +29,7 @@ class LeaderboardController extends Controller
         // Fetch the entire sorted and ranked user list
         $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {
             $user->rank = $index + 1; // Assign rank based on order
+            $user->preferredRole = $user->profile['preferredRole'] ?? null;
             return $user;
         });
 
