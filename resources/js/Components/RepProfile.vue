@@ -36,78 +36,8 @@ const props = defineProps({
     profileData: Object
 });
 
-// Lazy loading for profile sections
-const visibleSections = ref({
-    achievements: false,
-    stats: false,
-    quests: false
-});
-
-const loadingStates = ref({
-    achievements: false,
-    stats: false,
-    quests: false
-});
-
-const loadedSections = ref({
-    achievements: false,
-    stats: false,
-    quests: false
-});
-
-const loadSectionData = (sectionName) => {
-    if (loadedSections.value[sectionName] || loadingStates.value[sectionName]) return;
-    
-    console.log(`Loading profile section: ${sectionName}`);
-    loadingStates.value[sectionName] = true;
-    
-    // Define which data to load for each section
-    const sectionDataMap = {
-        achievements: ['profileData', 'quests'],
-        stats: ['profileData', 'totalUsers', 'userRank'],
-        quests: ['profileData', 'last3Completed']
-    };
-    
-    const dataToLoad = sectionDataMap[sectionName] || ['profileData'];
-    
-    router.reload({ 
-        only: dataToLoad,
-        onSuccess: () => {
-            console.log(`Successfully loaded profile section: ${sectionName}`);
-            loadingStates.value[sectionName] = false;
-            loadedSections.value[sectionName] = true;
-        },
-        onError: (errors) => {
-            console.error(`Error loading profile section: ${sectionName}`, errors);
-            loadingStates.value[sectionName] = false;
-        }
-    });
-};
-
-const observeSection = (sectionName) => {
-    return (entries) => {
-        if (entries[0].isIntersecting) {
-            visibleSections.value[sectionName] = true;
-            loadSectionData(sectionName);
-        }
-    };
-};
-
-const setupObservers = () => {
-    const options = {
-        root: null,
-        rootMargin: '50px',
-        threshold: 0.1
-    };
-
-    Object.keys(visibleSections.value).forEach(section => {
-        const element = document.getElementById(`profile-section-${section}`);
-        if (element) {
-            const observer = new IntersectionObserver(observeSection(section), options);
-            observer.observe(element);
-        }
-    });
-};
+// Profile data loading state
+const isLoadingProfileData = ref(false);
 
 const totalScore = computed(() => {
     const scoreValues = Object.values(props.scores);
@@ -303,7 +233,7 @@ function copyWalletAddress() {
     });
 }
 
-onMounted(()=>{
+onMounted(() => {
     const completedQuestsSliderEl = document.querySelector('#completed-quests-swiper-container');
 
     if (completedQuestsSliderEl) {
@@ -330,22 +260,45 @@ onMounted(()=>{
         Object.assign(completedQuestsSliderEl, swiperParams);
         completedQuestsSliderEl.initialize();
     }
-})
 
-provide('backgroundImage', backgroundImage);
-
-register();
-
-onMounted(() => {
-    setTimeout(setupObservers, 100);
+    // Auto-load profile sections after a short delay instead of waiting for intersection
+    setTimeout(() => {
+        // Check if we have minimal data and need to load full profile data
+        if ((!props.profileData.quests || !props.profileData.quests.data || props.profileData.quests.data.length === 0) ||
+            (!props.profileData.last3Completed || props.profileData.last3Completed.length === 0) ||
+            !props.profileData.totalUsers || !props.profileData.userRank) {
+            
+            console.log('Auto-loading profile data...');
+            isLoadingProfileData.value = true;
+            
+            router.reload({ 
+                only: ['profileData'],
+                onSuccess: () => {
+                    console.log('Profile data loaded successfully');
+                    isLoadingProfileData.value = false;
+                },
+                onError: (errors) => {
+                    console.error('Error loading profile data:', errors);
+                    isLoadingProfileData.value = false;
+                }
+            });
+        }
+    }, 500);
     
     // Debug logging
     console.log('RepProfile mounted', {
         profileData: props.profileData,
         questsData: props.profileData?.quests?.data,
-        questsLength: props.profileData?.quests?.data?.length
+        questsLength: props.profileData?.quests?.data?.length,
+        last3Completed: props.profileData?.last3Completed?.length,
+        totalUsers: props.profileData?.totalUsers,
+        userRank: props.profileData?.userRank
     });
 });
+
+provide('backgroundImage', backgroundImage);
+
+register();
 </script>
 
 
@@ -554,7 +507,7 @@ onMounted(() => {
                     <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">
                         <div>
                             <span class="text-[#A1B3A0] mr-2">Rank</span>
-                            <template v-if="loadingStates.stats">
+                            <template v-if="isLoadingProfileData && (!profileData.userRank || !profileData.totalUsers)">
                                 <span class="animate-pulse text-gray-400">#-/-</span>
                             </template>
                             <template v-else>
@@ -658,8 +611,8 @@ onMounted(() => {
                             View All
                         </Link>
                     </div>
-                    <!-- Loading state for achievements -->
-                    <template v-if="loadingStates.achievements">
+                    <!-- Loading state for achievements - only show when actually loading -->
+                    <template v-if="isLoadingProfileData && (!profileData.quests || !profileData.quests.data || profileData.quests.data.length === 0)">
                         <div class="text-center flex flex-col justify-center h-full">
                             <div class="animate-pulse text-gray-400">Loading achievements...</div>
                         </div>
@@ -695,9 +648,9 @@ onMounted(() => {
             </div>
 
             <!-- Completed Quests -->
-            <div id="profile-section-quests" class="mt-8" v-if="profileData.last3Completed && profileData.last3Completed.length > 0 || visibleSections.quests">
+            <div id="profile-section-quests" class="mt-8">
                 <!-- Loading state for quests -->
-                <template v-if="loadingStates.quests">
+                <template v-if="isLoadingProfileData && (!profileData.last3Completed || profileData.last3Completed.length === 0)">
                     <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
                         <div class="text-gray-400">Loading completed quests...</div>
                     </div>
@@ -757,7 +710,7 @@ onMounted(() => {
                                     </div>
                                 </div>
                                 <p class="text-white text-sm">
-                                    {{ quest.steps }} step<span v-if="quest.steps > 1"></span>
+                                    {{ quest.steps }} step<span v-if="quest.steps > 1">s</span>
                                 </p>
                             </div>
                         </swiper-slide>

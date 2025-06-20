@@ -20,10 +20,18 @@ class LeaderboardController extends Controller
         $currentUserId = Auth::id();
 
         // Check if this is a partial reload for heavy data
-        $loadHeavyData = request()->header('X-Inertia-Partial-Data') && 
+        $isPartialReload = request()->header('X-Inertia-Partial-Data') !== null;
+        $loadHeavyData = !$isPartialReload || 
                         (str_contains(request()->header('X-Inertia-Partial-Data'), 'topUsers') ||
                          str_contains(request()->header('X-Inertia-Partial-Data'), 'middleUsers') ||
                          str_contains(request()->header('X-Inertia-Partial-Data'), 'lastUsers'));
+
+        // Log for debugging
+        Log::info('Leaderboard request', [
+            'isPartialReload' => $isPartialReload,
+            'loadHeavyData' => $loadHeavyData,
+            'partialData' => request()->header('X-Inertia-Partial-Data')
+        ]);
 
         if (!$loadHeavyData) {
             // Return minimal data for initial load
