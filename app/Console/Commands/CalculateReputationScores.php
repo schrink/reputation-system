@@ -39,17 +39,6 @@ class CalculateReputationScores extends Command
                     $scores = $user->getReputationScores();
                     $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
 
-                    // Log the first user for debugging
-                    if ($user->id === 1) {
-                        Log::info('Debugging user 1 scores', [
-                            'user_id' => $user->id,
-                            'scores_raw' => $scores,
-                            'total_score_calculated' => $totalScore,
-                            'count' => count($scores),
-                            'sum' => array_sum($scores)
-                        ]);
-                    }
-
                     $user->update([
                         'total_score' => $totalScore,
                         'scores_cached_at' => now(),
