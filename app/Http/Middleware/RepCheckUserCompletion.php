@@ -32,7 +32,9 @@ class RepCheckUserCompletion
             return $next($request);
         } else {
             // For wallet users: afns + profile_address + preferredRole
-            if (!empty($user->getRawOriginal('afns')) && !empty($user->getRawOriginal('profile_address')) && !empty($user->profile['preferredRole'])) {
+            $profileData = $user->getRawOriginal('profile');
+            $profileArray = $profileData ? json_decode($profileData, true) : [];
+            if (!empty($user->getRawOriginal('afns')) && !empty($profileArray['profile_address']) && !empty($user->profile['preferredRole'])) {
                 return redirect('/dashboard');
             }
         }
@@ -43,33 +45,37 @@ class RepCheckUserCompletion
                 return redirect('/name-service');
             }
             // Allow access to /name-service
-        } elseif (empty($user->getRawOriginal('profile_address'))) {
-            // Only wallet users need to go through generate-identity
-            if (!$request->is('generate-identity') && !$request->is('generate-identity/*')) {
-                return redirect('/generate-identity');
-            }
-            // Allow access to /generate-identity
-            if ($request->is('name-service') || $request->is('name-service/*')) {
-                // Prevent access to /name-service if afns is set
-                return redirect('/generate-identity');
-            }
-        } elseif (empty($user->profile['preferredRole'])) {
-            if (!$request->is('select-role') && !$request->is('select-role/*')) {
-                return redirect('/select-role');
-            }
-            // Allow access to /select-role
-            if ($request->is('name-service') || $request->is('name-service/*') || 
-                ($request->is('generate-identity') || $request->is('generate-identity/*'))) {
-                // Prevent access to previous steps
-                return redirect('/select-role');
-            }
         } else {
-            // All steps completed, prevent access to onboarding routes
-            $onboardingRoutes = ['name-service', 'name-service/*', 'select-role', 'select-role/*', 'generate-identity', 'generate-identity/*'];
-            
-            foreach ($onboardingRoutes as $route) {
-                if ($request->is($route)) {
-                    return redirect('/dashboard');
+            $profileData = $user->getRawOriginal('profile');
+            $profileArray = $profileData ? json_decode($profileData, true) : [];
+            if (empty($profileArray['profile_address'])) {
+                // Only wallet users need to go through generate-identity
+                if (!$request->is('generate-identity') && !$request->is('generate-identity/*')) {
+                    return redirect('/generate-identity');
+                }
+                // Allow access to /generate-identity
+                if ($request->is('name-service') || $request->is('name-service/*')) {
+                    // Prevent access to /name-service if afns is set
+                    return redirect('/generate-identity');
+                }
+            } else if (empty($user->profile['preferredRole'])) {
+                if (!$request->is('select-role') && !$request->is('select-role/*')) {
+                    return redirect('/select-role');
+                }
+                // Allow access to /select-role
+                if ($request->is('name-service') || $request->is('name-service/*') || 
+                    ($request->is('generate-identity') || $request->is('generate-identity/*'))) {
+                    // Prevent access to previous steps
+                    return redirect('/select-role');
+                }
+            } else {
+                // All steps completed, prevent access to onboarding routes
+                $onboardingRoutes = ['name-service', 'name-service/*', 'select-role', 'select-role/*', 'generate-identity', 'generate-identity/*'];
+                
+                foreach ($onboardingRoutes as $route) {
+                    if ($request->is($route)) {
+                        return redirect('/dashboard');
+                    }
                 }
             }
         }

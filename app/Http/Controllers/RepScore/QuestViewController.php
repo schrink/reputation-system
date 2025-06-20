@@ -476,7 +476,7 @@ class QuestViewController extends Controller
 
         // Check if the streak is active (login_streak > 0)
         if ($user->login_streak <= 0) {
-             return redirect()->back()->with('error', 'No active streak to claim.');
+             return redirect()->back()->with('error', 'No active streak to claim. Log in daily to start building your streak!');
         }
 
         // Define streak milestones and rewards (Restored definition)
@@ -567,8 +567,19 @@ class QuestViewController extends Controller
             $this->sendStreakScoreToMvp($user, $logEntryModel);
         }
 
-        // Return success response
-        return redirect()->back()->with('success', 'Daily streak claimed successfully!');
+        // Prepare flash messages
+        $successMessage = "Daily streak claimed successfully!";
+        $milestoneMessage = null;
+
+        if ($achievedMilestoneDay !== null && $pointsAwarded > 0) {
+            $milestoneMessage = "Milestone Achieved! {$achievedMilestoneDay} day streak earned you {$pointsAwarded} points!";
+        }
+
+        // Return with appropriate flash messages
+        return redirect()->back()->with([
+            'success' => $successMessage,
+            'milestone' => $milestoneMessage
+        ]);
     }
 
     /**

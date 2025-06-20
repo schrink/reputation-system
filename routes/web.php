@@ -81,6 +81,8 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         ];
     });
 
+
+
     Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
     Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
 

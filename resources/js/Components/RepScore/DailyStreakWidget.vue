@@ -21,7 +21,9 @@
           </div>
         </div>
   
-        <p class="text-rep_ash text-sm mb-4">Log in daily to earn points and unlock bigger rewards!</p>
+        <p class="text-rep_ash text-sm mb-4">
+          {{ currentStreak === 0 ? 'Start your daily login streak to earn rewards!' : 'Log in daily to earn points and unlock bigger rewards!' }}
+        </p>
   
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-1 text-white text-sm font-medium">
@@ -36,7 +38,9 @@
   
         <div class="mb-6">
           <div class="flex justify-between text-sm mb-2">
-            <span class="text-gray-400">Progress to {{ targetDays }} day reward</span>
+            <span class="text-gray-400">
+              {{ currentStreak === 0 ? 'Start your first streak' : `Progress to ${targetDays} day reward` }}
+            </span>
             <span class="text-white">{{ progressDays }}/{{ targetDays }}</span>
           </div>
           <div class="h-2 bg-[#2D2D2D] rounded-full overflow-hidden">
@@ -70,15 +74,12 @@
   
         <button
           @click="$emit('claim')"
-          :disabled="!canClaim || isClaiming"
-          class="w-full bg-[#F25041] text-white font-semibold py-2.5 rounded-md transition-all"
-          :class="{
-            'opacity-50 cursor-not-allowed': !canClaim || isClaiming,
-            'hover:bg-[#f03e2f]': canClaim && !isClaiming
-          }"
-          :style="{backgroundColor: canClaim && !isClaiming && categoryColor}"
+          :disabled="buttonDisabled"
+          class="w-full font-semibold py-2.5 rounded-md transition-all"
+          :class="buttonClass"
+          :style="buttonStyle"
         >
-          {{ isClaiming ? 'Claiming...' : (canClaim ? 'Claim Daily Streak' : 'Claimed Today') }}
+          {{ buttonText }}
         </button>
       </div>
     </div>
@@ -107,6 +108,34 @@
   const emit = defineEmits(['claim']);
   
   const progressPercentage = computed(() => {
+    if (props.progressDays === 0 || props.targetDays === 0) return 0;
     return (props.progressDays / props.targetDays) * 100;
+  });
+
+  const buttonText = computed(() => {
+    if (props.isClaiming) return 'Claiming...';
+    if (props.currentStreak === 0) return 'Claim Tomorrow';
+    if (props.canClaim) return 'Claim Daily Streak';
+    return 'Claimed Today';
+  });
+
+  const buttonDisabled = computed(() => {
+    return props.currentStreak === 0 || !props.canClaim || props.isClaiming;
+  });
+
+  const buttonClass = computed(() => {
+    const disabled = buttonDisabled.value;
+    return {
+      'bg-gray-600 text-gray-400 cursor-not-allowed': disabled,
+      'bg-[#F25041] text-white hover:bg-[#f03e2f]': !disabled
+    };
+  });
+
+  const buttonStyle = computed(() => {
+    const disabled = buttonDisabled.value;
+    if (disabled) {
+      return { backgroundColor: '#4B5563' }; // Force gray background when disabled
+    }
+    return { backgroundColor: props.categoryColor };
   });
   </script> 

@@ -39,7 +39,9 @@ class RepRedirectIfCompleted
             return redirect('/name-service');
         }
 
-        if (empty($user->getRawOriginal('profile_address'))) {
+        $profileData = $user->getRawOriginal('profile');
+        $profileArray = $profileData ? json_decode($profileData, true) : [];
+        if (empty($profileArray['profile_address'])) {
             Log::info('User missing profile_address, redirecting to generate-identity');
             return redirect('/generate-identity');
         }

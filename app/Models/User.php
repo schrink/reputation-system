@@ -227,12 +227,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
         if ($this->last_login_date) {
             $lastLogin = Carbon::parse($this->last_login_date);
-            if ($lastLogin->isYesterday()) {
+            $daysSinceLastLogin = $lastLogin->diffInDays($today);
+            
+            if ($lastLogin->isToday()) {
+                // Already logged in today, don't change streak
+                return;
+            } elseif ($lastLogin->isYesterday()) {
+                // Consecutive day - increment streak
                 $this->login_streak += 1;
-            } elseif (!$lastLogin->isToday()) {
+            } elseif ($daysSinceLastLogin >= 2) {
+                // Missed 2+ days - reset to 1 (fresh start)
+                $this->login_streak = 1;
+            } else {
+                // Fallback for edge cases - start fresh
                 $this->login_streak = 1;
             }
         } else {
+            // First time login
             $this->login_streak = 1;
         }
 

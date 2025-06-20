@@ -82,6 +82,7 @@ class HandleInertiaRequests extends Middleware
                 'status' => Session::get('status'),
                 'success' => Session::get('success'),
                 'error' => Session::get('error'),
+                'milestone' => Session::get('milestone'),
             ]
         ]);
     }

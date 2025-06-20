@@ -14,6 +14,7 @@
     import FilterChip from './Quest2/components/FilterChip.vue';
     import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
     import SortByOptionsMobile from './Quest2/components/SortByOptionsMobile.vue';
+    import { toast } from 'vue3-toastify';
     
     const page = usePage()
     const categories = page.props.repScoreCategories;
@@ -252,12 +253,59 @@
             preserveScroll: true,
             onSuccess: (page) => {
                 console.log('Claim request successful, page props received:', page.props);
-                if (page.props.jetstream?.flash?.success) {
-                    console.log('Claim success message:', page.props.jetstream.flash.success);
+                console.log('Flash messages:', page.props.flash);
+                
+                // Handle success messages
+                if (page.props.flash?.success) {
+                    console.log('Showing success toast:', page.props.flash.success);
+                    toast.success(page.props.flash.success, {
+                        theme: 'dark',
+                        position: 'top-right',
+                        autoClose: 4000,
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                    });
+                }
+                
+                // Handle milestone reward messages
+                if (page.props.flash?.milestone) {
+                    console.log('Showing milestone toast:', page.props.flash.milestone);
+                    toast.success(`🎉 ${page.props.flash.milestone}`, {
+                        theme: 'dark',
+                        position: 'top-right',
+                        autoClose: 6000,
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                        style: {
+                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                            fontSize: '16px'
+                        }
+                    });
+                } else {
+                    console.log('No milestone flash message found');
+                }
+                
+                // Show error toast if no messages were shown
+                if (!page.props.flash?.success && !page.props.flash?.milestone) {
+                    toast.info('Daily streak claimed successfully!', {
+                        theme: 'dark',
+                        position: 'top-right',
+                        autoClose: 3000,
+                    });
                 }
             },
             onError: (errors) => {
                 console.error('Error claiming daily streak:', errors);
+                toast.error('Failed to claim daily streak. Please try again.', {
+                    theme: 'dark',
+                    position: 'top-right',
+                    autoClose: 4000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                });
             },
             onFinish: () => {
                 isClaimingStreak.value = false;
@@ -381,6 +429,9 @@
 </script>
     <template>
         <RepScoreLayoutFullMenu>
+        
+        <!-- Toast Container (ensure it's present) -->
+        <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
 
             
             <Head title="Quests" />

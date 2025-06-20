@@ -22,3 +22,6 @@ Schedule::command('tweets:process-autopending')->hourly();
 // Schedule the MVP API retry command
 Schedule::command('app:retry-mvp-sync')->twiceDaily(1, 13);
 // Or use ->cron('0 */12 * * *'); for every 12 hours starting at midnight
+
+// Schedule login streak updates - runs daily at 00:30 to reset streaks for users inactive 7+ days
+Schedule::command('users:update-login-streaks --days=7')->daily()->at('00:30');
