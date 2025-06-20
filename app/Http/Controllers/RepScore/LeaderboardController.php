@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class LeaderboardController extends Controller
 {
@@ -48,12 +49,15 @@ class LeaderboardController extends Controller
         $users = Cache::remember(self::CACHE_KEY_LEADERBOARD, self::CACHE_TTL_LEADERBOARD, function () use ($currentUserId) {
             Log::info('Generating leaderboard data...'); // Log cache miss
             
-            // Fetch users that should be on the leaderboard
-            $leaderboardUsers = User::with('socialAccounts:user_id,provider,provider_id') // Select only necessary columns
+            // Fetch users that should be on the leaderboard - limit to improve performance
+            $leaderboardUsers = User::with(['socialAccounts' => function($query) {
+                    $query->select('user_id', 'provider', 'provider_id');
+                }])
                 ->whereNotNull('afns')
                 ->whereNotNull('profile->preferredRole')
                 ->whereNotNull('profile->profile_address')
                 ->select('id', 'name', 'afns', 'profile') // Select only necessary columns
+                ->limit(1000) // Limit to top 1000 users for performance
                 ->get();
 
             // Fetch IDs of users followed by the current user in one go
@@ -61,9 +65,10 @@ class LeaderboardController extends Controller
             if ($currentUserId) {
                 $currentUser = User::find($currentUserId);
                 if ($currentUser) {
-                    // Fetch the collection of followed users first, then pluck IDs
-                    $followingUsers = $currentUser->followings;
-                    $followingIds = $followingUsers->pluck('id');
+                    // Use a more efficient query to get following IDs directly
+                    $followingIds = DB::table('follows')
+                        ->where('follower_id', $currentUserId)
+                        ->pluck('followed_id');
                 }
             }
 
@@ -77,14 +82,8 @@ class LeaderboardController extends Controller
                     'name' => $user->name,
                     'afns' => $user->afns,
                     'totalScore' => $totalScore,
-                    // 'scores' => $scores, // Avoid sending all scores unless needed by frontend
                     'preferredRole' => $user->profile['preferredRole'] ?? null,
                     'isFollowed' => $followingIds->contains($user->id), // Efficient check
-                    // 'socialAccounts' => $user->socialAccounts->map(function ($socialAccount) { // Simplified social accounts if needed
-                    //     return [
-                    //         'provider' => $socialAccount->provider,
-                    //     ];
-                    // }),
                     'rank' => null, // Rank will be assigned after sorting
                 ];
             })
