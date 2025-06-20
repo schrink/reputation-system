@@ -2,8 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
-use App\Models\QuestCategory;
+use App\Models\ReputationScoreCategory;
 use App\Models\User;
 use App\Services\LocalReputationScoreService;
 use Illuminate\Console\Command;
@@ -55,7 +56,7 @@ class ReputationUserAnalysisCommand extends Command
 
         // Get user's quest activity logs
         $questLogs = QuestActivityLog::where('user_id', $user->id)
-            ->with(['questCategory', 'quest'])
+            ->with(['category', 'quest'])
             ->orderBy('created_at')
             ->get();
 
@@ -122,8 +123,8 @@ class ReputationUserAnalysisCommand extends Command
     {
         $this->info("CATEGORY BREAKDOWN:");
         
-        $categories = QuestCategory::all()->keyBy('id');
-        $categoryStats = $questLogs->groupBy('quest_category_id')->map(function ($logs, $categoryId) use ($categories) {
+        $categories = ReputationScoreCategory::all()->keyBy('id');
+        $categoryStats = $questLogs->groupBy('reputation_score_category_id')->map(function ($logs, $categoryId) use ($categories) {
             $category = $categories->get($categoryId);
             $totalPoints = $logs->sum('weighted_score');
             $count = $logs->count();
@@ -156,33 +157,52 @@ class ReputationUserAnalysisCommand extends Command
         $this->info("SCORE CALCULATIONS:");
         
         $scores = $this->scoreService->calculateUserScores($user->id);
-        $categories = QuestCategory::all()->keyBy('id');
+        $categories = ReputationScoreCategory::all()->keyBy('id');
 
         foreach ($scores as $categoryId => $score) {
             $category = $categories->get($categoryId);
             $categoryName = $category ? $category->name : "Unknown Category (ID: $categoryId)";
             
             $this->line("📊 {$categoryName}:");
-            $this->line("   - Final Score: " . number_format($score, 4));
+            $this->line("   - Final Score: " . number_format($score, 6));
             
-            // Show the calculation steps
-            $totalPoints = QuestActivityLog::where('user_id', $user->id)
-                ->where('quest_category_id', $categoryId)
-                ->sum('weighted_score');
+            // Show the actual calculation method used by LocalReputationScoreService
+            $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
             
-            $this->line("   - Total Points: " . number_format($totalPoints, 2));
-            $this->line("   - Formula: 1 + (9 * P^4) / (P^4 + 10000*P^3 + 100*P^2)");
-            $this->line("   - Where P = " . number_format($totalPoints, 2));
-            
-            if ($totalPoints > 0) {
-                $p4 = pow($totalPoints, 4);
-                $p3 = pow($totalPoints, 3);
-                $p2 = pow($totalPoints, 2);
-                $denominator = $p4 + 10000 * $p3 + 100 * $p2;
-                $fraction = (9 * $p4) / $denominator;
+            if ($activities->isEmpty()) {
+                $this->line("   - No activities found for this category (default score: 1.0)");
+            } else {
+                $this->line("   - Calculation Method: Average of latest activity scores");
+                $this->line("   - Number of Activities: " . $activities->count());
                 
-                $this->line("   - Calculation: 1 + (9 * " . number_format($p4, 2) . ") / " . number_format($denominator, 2));
-                $this->line("   - Calculation: 1 + " . number_format($fraction, 4) . " = " . number_format(1 + $fraction, 4));
+                $totalScore = 0;
+                $activityDetails = [];
+                
+                foreach ($activities as $activity) {
+                    $latestLog = QuestActivityLog::where('user_id', $user->id)
+                        ->where('activity_id', $activity->id)
+                        ->orderBy('created_at', 'desc')
+                        ->first();
+                    
+                    $activityScore = $latestLog ? $latestLog->weighted_score : 1;
+                    $totalScore += $activityScore;
+                    
+                    $activityDetails[] = [
+                        'id' => $activity->id,
+                        'name' => $activity->name ?? 'Activity ' . $activity->id,
+                        'score' => $activityScore,
+                        'has_log' => $latestLog ? 'Yes' : 'No (default: 1.0)'
+                    ];
+                }
+                
+                $this->line("   - Activity Breakdown:");
+                foreach ($activityDetails as $detail) {
+                    $this->line("     • {$detail['name']}: " . number_format($detail['score'], 4) . " ({$detail['has_log']})");
+                }
+                
+                $averageScore = $totalScore / $activities->count();
+                $this->line("   - Total Score Sum: " . number_format($totalScore, 6));
+                $this->line("   - Average Score: " . number_format($totalScore, 6) . " ÷ " . $activities->count() . " = " . number_format($averageScore, 6));
             }
             $this->newLine();
         }
@@ -207,9 +227,9 @@ class ReputationUserAnalysisCommand extends Command
             $table[] = [
                 'Date' => $log->created_at->format('Y-m-d H:i'),
                 'Quest' => $log->quest ? $log->quest->title : 'N/A',
-                'Category' => $log->questCategory ? $log->questCategory->name : 'Unknown',
+                'Category' => $log->category ? $log->category->name : 'Unknown',
                 'Points' => number_format($log->weighted_score, 2),
-                'API Sent' => $log->api_sent_at ? 'Yes' : 'No',
+                'API Sent' => $log->sent_to_api_at ? 'Yes' : 'No',
                 'Status' => $log->status ?? 'N/A'
             ];
         }
@@ -225,14 +245,20 @@ class ReputationUserAnalysisCommand extends Command
         
         try {
             $localScores = $this->scoreService->getUserScores($user->id);
-            $apiScores = $user->fetchScoresForSingleUser();
+            
+            if (!$user->wallet_address || $user->wallet_address === 'Not connected') {
+                $this->warn("User does not have a wallet address. API comparison not possible.");
+                return;
+            }
+            
+            $apiScores = User::fetchScoresForSingleUser($user->wallet_address);
             
             if (empty($apiScores)) {
                 $this->warn("Could not fetch API scores for comparison.");
                 return;
             }
 
-            $categories = QuestCategory::all()->keyBy('id');
+            $categories = ReputationScoreCategory::all()->keyBy('id');
             $table = [];
 
             foreach ($localScores as $categoryId => $localScore) {
@@ -281,11 +307,11 @@ class ReputationUserAnalysisCommand extends Command
                     'date' => $log->created_at,
                     'quest_id' => $log->quest_id,
                     'quest_title' => $log->quest ? $log->quest->title : null,
-                    'category_id' => $log->quest_category_id,
-                    'category_name' => $log->questCategory ? $log->questCategory->name : null,
+                    'category_id' => $log->reputation_score_category_id,
+                    'category_name' => $log->category ? $log->category->name : null,
                     'weighted_score' => $log->weighted_score,
                     'status' => $log->status,
-                    'api_sent_at' => $log->api_sent_at,
+                    'api_sent_at' => $log->sent_to_api_at,
                 ];
             })->toArray()
         ];
