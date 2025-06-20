@@ -218,8 +218,14 @@ const displayStatus = computed(() => {
 
                         <!-- Badge -->
                         <div class="flex items-center gap-2 mb-3 mt-8">
-                            <img :src="quest.badge?.image_urls?.medium" alt="Badge Icon"
+                            <img v-if="quest.badge?.image_urls?.medium" :src="quest.badge.image_urls.medium" alt="Badge Icon"
                                 class="w-16 h-16 rounded-full bg-background" />
+                            <!-- Fallback badge when no image is available -->
+                            <div v-else class="w-16 h-16 rounded-full bg-gray-600 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                                </svg>
+                            </div>
                         </div>
 
                         <!-- Title -->
@@ -240,6 +246,11 @@ const displayStatus = computed(() => {
                                     class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400">
                                     <Lock class="w-3 h-3" />
                                     Locked
+                                </div>
+                                <div v-else-if="quest.is_expired"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-red-500/20 text-red-400">
+                                    <AlertTriangle class="w-3 h-3" />
+                                    Expired
                                 </div>
                                 <div v-else-if="quest.status !== 'not_started'"
                                     class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize"
@@ -294,12 +305,18 @@ const displayStatus = computed(() => {
                                     <h3 class="text-white font-secondary text-base mb-4">{{ quest.title }}</h3>
                                 </div>
 
-                                <!-- Activity Tags and Step Count -->
+                                <!-- Activity Tags, Step Count, and Status -->
                                 <div class="flex flex-wrap items-center gap-4">
                                     <div class="flex flex-wrap gap-2">
                                         <div v-for="activity in quest.activities" :key="activity.id"
                                             class="bg-[#313131] text-xs text-white px-3 py-1.5 rounded-sm whitespace-nowrap">
                                             {{ activity.name }}
+                                        </div>
+                                        <!-- Expired Status Badge for List View -->
+                                        <div v-if="quest.is_expired"
+                                            class="px-2 py-1.5 text-xs rounded-sm flex items-center gap-1 bg-red-500/20 text-red-400">
+                                            <AlertTriangle class="w-3 h-3" />
+                                            Expired
                                         </div>
                                     </div>
                                     <div class="text-rep_ash text-xs">
@@ -374,8 +391,14 @@ const displayStatus = computed(() => {
                 <div class="flex h-full items-center justify-center relative z-[1]"
                     :class="{ 'opacity-50': dependentQuest.status === 'locked' }">
                     <div class="flex flex-col items-center gap-3">
-                        <img :src="dependentQuest.badge?.image_urls?.small" class="w-12 h-12 rounded-full"
+                        <img v-if="dependentQuest.badge?.image_urls?.small" :src="dependentQuest.badge.image_urls.small" class="w-12 h-12 rounded-full"
                             alt="Unlockable badge" />
+                        <!-- Fallback badge for dependent quests -->
+                        <div v-else class="w-12 h-12 rounded-full bg-gray-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                            </svg>
+                        </div>
                         <div class="text-white text-xs flex items-center gap-1">
                             <UnlockIcon class="w-3 h-3" />
                             <span>{{ dependentQuest.title }}</span>

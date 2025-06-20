@@ -166,34 +166,91 @@ class QuestViewController extends Controller
                 foreach ($request->statuses as $status) {
                     switch ($status) {
                         case 'not_started':
-                            $q->orWhereDoesntHave('userCompletions', fn($uc) => $uc->where('user_id', $user->id));
+                            $q->orWhere(function($q_not_started) use ($user, $request) {
+                                $q_not_started->whereDoesntHave('userCompletions', fn($uc) => $uc->where('user_id', $user->id))
+                                    // Exclude expired quests unless 'expired' filter is also selected
+                                    ->where(function($q_not_expired) use ($request) {
+                                        if (!in_array('expired', $request->statuses)) {
+                                            $q_not_expired->whereNull('expiry_date')
+                                                ->orWhere('expiry_date', '>=', now());
+                                        }
+                                    });
+                            });
                             break;
                         case 'pending':
-                            $q->orWhereHas('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
-                                ->where('completed', false)
-                            );
+                            $q->orWhere(function($q_pending) use ($user, $request) {
+                                $q_pending->whereHas('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
+                                    ->where('completed', false)
+                                )
+                                // Exclude expired quests unless 'expired' filter is also selected
+                                ->where(function($q_not_expired) use ($request) {
+                                    if (!in_array('expired', $request->statuses)) {
+                                        $q_not_expired->whereNull('expiry_date')
+                                            ->orWhere('expiry_date', '>=', now());
+                                    }
+                                });
+                            });
                             break;
                         case 'completed':
                             $q->orWhereHas('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
                                 ->where('completed', true)
                             );
                             break;
+                        case 'expired':
+                            $q->orWhere(function($q_expired) {
+                                $q_expired->whereNotNull('expiry_date')
+                                    ->where('expiry_date', '<', now());
+                            });
+                            break;
                         case 'locked':
-                            // TODO: Review and fix 'locked' status filtering logic.
-                            // Original logic `$q->orWhere(fn($q_lock) => !$q_lock->canBeUnlockedBy($user));` is likely incorrect/inefficient.
-                            // Using a placeholder that prevents locked quests from being shown via this filter until fixed.
-                            $q->orWhereRaw('1 = 0'); 
+                            $q->orWhere(function($q_locked) use ($user, $request) {
+                                // TODO: Review and fix 'locked' status filtering logic.
+                                // Original logic `$q->orWhere(fn($q_lock) => !$q_lock->canBeUnlockedBy($user));` is likely incorrect/inefficient.
+                                // Using a placeholder that prevents locked quests from being shown via this filter until fixed.
+                                $q_locked->whereRaw('1 = 0');
+                                
+                                // Exclude expired and completed quests unless their filters are also selected
+                                if (!in_array('expired', $request->statuses)) {
+                                    $q_locked->where(function($q_not_expired) {
+                                        $q_not_expired->whereNull('expiry_date')
+                                            ->orWhere('expiry_date', '>=', now());
+                                    });
+                                }
+                                if (!in_array('completed', $request->statuses)) {
+                                    $q_locked->whereDoesntHave('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
+                                        ->where('completed', true)
+                                    );
+                                }
+                            });
                             break;
                         case 'rejected':
-                             // TODO: Add logic for rejected status
+                            $q->orWhere(function($q_rejected) use ($user, $request) {
+                                // TODO: Add logic for rejected status
+                                
+                                // Exclude expired and completed quests unless their filters are also selected
+                                if (!in_array('expired', $request->statuses)) {
+                                    $q_rejected->where(function($q_not_expired) {
+                                        $q_not_expired->whereNull('expiry_date')
+                                            ->orWhere('expiry_date', '>=', now());
+                                    });
+                                }
+                                if (!in_array('completed', $request->statuses)) {
+                                    $q_rejected->whereDoesntHave('userCompletions', fn($uc) => $uc->where('user_id', $user->id)
+                                        ->where('completed', true)
+                                    );
+                                }
+                            });
                              break;
                     }
                 }
             });
         } else {
-            // NO status filters provided, apply default: exclude completed quests
+            // NO status filters provided, apply default: exclude completed and expired quests
             $query->whereDoesntHave('userCompletions', function ($q_completed) use ($user) {
                 $q_completed->where('user_id', $user->id)->where('completed', true);
+            })->where(function($q_expired) {
+                $q_expired->whereNull('expiry_date')  // Show quests WITHOUT expiry_date
+                    ->orWhere('expiry_date', '>=', now());  // OR quests with future expiry_date
             });
         }
 
@@ -253,7 +310,7 @@ class QuestViewController extends Controller
         $filterOptions = [
             'categories' => ReputationScoreCategory::distinct()->pluck('name', 'id'),
             'activities' => QuestActivity::select('name')->distinct()->pluck('name'),
-            'statuses' => ['not_started', 'pending', 'completed', 'locked', 'rejected'],
+            'statuses' => ['not_started', 'pending', 'completed', 'expired', 'locked', 'rejected'],
             'labels' => QuestLabel::select('name')->distinct()->pluck('name'),
             'max_points' => $maxPoints,
             'step_counts' => ['1', '1-3', '4-5', '5+'],

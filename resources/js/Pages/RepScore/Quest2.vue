@@ -417,6 +417,7 @@
     const formatStatusName = (status) => {
         if (!status) return '';
         if (status === 'not_started') return 'Not Started';
+        if (status === 'expired') return 'Expired';
         // Add other specific cases if needed, e.g., 'rejected' -> 'Rejected'
         return status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ');
     };

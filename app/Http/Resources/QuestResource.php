@@ -54,7 +54,8 @@ class QuestResource extends JsonResource
                 ]);
             }, []),
             'created_at' => $this->created_at,
-            'expires_at' => $this->expiry_date
+            'expires_at' => $this->expiry_date,
+            'is_expired' => $this->expiry_date && $this->expiry_date->isPast(),
         ];
     }
 

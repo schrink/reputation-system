@@ -31,6 +31,8 @@ class Quest2Resource extends JsonResource
             'is_new' => $this->created_at->gt(now()->subDays(7)),
             'is_soulbound' => $this->is_soulbound,
             'is_team_quest' => $this->is_team_quest,
+            'is_expired' => $this->expiry_date && $this->expiry_date->isPast(),
+            'expires_at' => $this->expiry_date,
             'dependencies' => $this->whenLoaded('dependencies', function() {
                 return $this->dependencies->map(fn($dependency) => [
                     'id' => $dependency->id,
