@@ -30,6 +30,7 @@ class LeaderboardController extends Controller
         $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {
             $user->rank = $index + 1; // Assign rank based on order
             $user->preferredRole = $user->profile['preferredRole'] ?? null;
+            $user->afns = $user->afns . '.apex';
             return $user;
         });
 
