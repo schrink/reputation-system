@@ -612,14 +612,6 @@ register();
                         </Link>
                     </div>
                     
-                    <!-- Debug info -->
-                    <div class="text-xs text-gray-500 mb-2" v-if="page.props.auth.user.id == user.id">
-                        Debug: quests={{ profileData.quests ? 'exists' : 'null' }}, 
-                        data={{ profileData.quests?.data ? 'exists' : 'null' }}, 
-                        length={{ profileData.quests?.data?.length || 0 }},
-                        loading={{ isLoadingProfileData }}
-                    </div>
-                    
                     <!-- if there are some achievements -->
                     <template v-if="profileData.quests && profileData.quests.data && profileData.quests.data.length > 0">
                         <div class="grid grid-cols-12 gap-y-4 ">
@@ -658,13 +650,6 @@ register();
 
             <!-- Completed Quests -->
             <div id="profile-section-quests" class="mt-8">
-                <!-- Debug info -->
-                <div class="text-xs text-gray-500 mb-2" v-if="page.props.auth.user.id == user.id">
-                    Debug Quests: last3Completed={{ profileData.last3Completed ? 'exists' : 'null' }}, 
-                    length={{ profileData.last3Completed?.length || 0 }},
-                    loading={{ isLoadingProfileData }}
-                </div>
-                
                 <!-- if there are completed quests -->
                 <template v-if="profileData.last3Completed && profileData.last3Completed.length > 0">
                     <div class="flex justify-between items-center mb-4">

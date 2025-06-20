@@ -65,10 +65,9 @@ class LeaderboardController extends Controller
             if ($currentUserId) {
                 $currentUser = User::find($currentUserId);
                 if ($currentUser) {
-                    // Use a more efficient query to get following IDs directly
-                    $followingIds = DB::table('follows')
-                        ->where('follower_id', $currentUserId)
-                        ->pluck('followed_id');
+                    // Fetch the collection of followed users first, then pluck IDs
+                    $followingUsers = $currentUser->followings;
+                    $followingIds = $followingUsers->pluck('id');
                 }
             }
 

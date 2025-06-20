@@ -44,9 +44,19 @@ class ProfileController extends Controller
 
     private function getUserProfileData($userId)
     {
-        $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId;
+        $partialData = request()->header('X-Inertia-Partial-Data');
+        $isHeavyRequest = !$partialData || ($partialData && str_contains($partialData, 'profileData'));
         
-        return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId) {
+        $cacheSuffix = $isHeavyRequest ? '_heavy' : '_light';
+        $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId . $cacheSuffix;
+        
+        Log::info('getUserProfileData Caching', [
+            'userId' => $userId,
+            'cacheKey' => $cacheKey,
+            'isHeavyRequest' => $isHeavyRequest
+        ]);
+
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId, $isHeavyRequest) {
             $startTime = microtime(true);
             
             $user = User::with(['socialAccounts' => function ($query) {
@@ -56,27 +66,15 @@ class ProfileController extends Controller
                 ->where('id', $userId)
                 ->first();
 
+            if (!$user) {
+                return null;
+            }
+
             $scores = $user->getReputationScores();
 
             // Preferred category score
             $preferredCategory = $user->profile['preferredRole'] ?? null;
             $preferredCategoryScore = $preferredCategory ? ($scores[$preferredCategory] ?? 1) : 1;
-
-            // Check if this is a partial reload requesting heavy data
-            $partialData = request()->header('X-Inertia-Partial-Data');
-            $loadHeavyData = $partialData && 
-                            (str_contains($partialData, 'profileData') ||
-                             str_contains($partialData, 'totalUsers') ||
-                             str_contains($partialData, 'userRank') ||
-                             str_contains($partialData, 'quests') ||
-                             str_contains($partialData, 'last3Completed'));
-            
-            // Debug logging
-            Log::info('getUserProfileData', [
-                'userId' => $userId,
-                'partialData' => $partialData,
-                'loadHeavyData' => $loadHeavyData
-            ]);
 
             $data = [
                 'user' => $user,
@@ -84,7 +82,7 @@ class ProfileController extends Controller
                 'preferredCategoryScore' => $preferredCategoryScore,
             ];
 
-            if ($loadHeavyData) {
+            if ($isHeavyRequest) {
                 $data = array_merge($data, [
                     'totalUsers' => $this->getCachedTotalUsers(),
                     'userRank' => $this->getCachedUserRank($user->id),
