@@ -17,89 +17,41 @@ class LeaderboardController extends Controller
 
     public function index()
     {
-        $startTime = microtime(true); // Start measuring time
+        $startTime = microtime(true);
         $currentUserId = Auth::id();
 
-        // Check if this is a partial reload for heavy data
-        $isPartialReload = request()->header('X-Inertia-Partial-Data') !== null;
-        $loadHeavyData = !$isPartialReload || 
-                        (str_contains(request()->header('X-Inertia-Partial-Data'), 'topUsers') ||
-                         str_contains(request()->header('X-Inertia-Partial-Data'), 'middleUsers') ||
-                         str_contains(request()->header('X-Inertia-Partial-Data'), 'lastUsers'));
+        $usersQuery = User::whereNotNull('afns')
+            ->whereNotNull('profile->preferredRole')
+            ->whereNotNull('profile->profile_address')
+            ->orderBy('total_score', 'desc')
+            ->select('id', 'name', 'afns', 'profile', 'total_score');
 
-        // Log for debugging
-        Log::info('Leaderboard request', [
-            'isPartialReload' => $isPartialReload,
-            'loadHeavyData' => $loadHeavyData,
-            'partialData' => request()->header('X-Inertia-Partial-Data')
-        ]);
-
-        if (!$loadHeavyData) {
-            // Return minimal data for initial load
-            return Inertia::render('RepScore/Leaderboard', [
-                'topUsers' => [],
-                'middleUsers' => [],
-                'lastUsers' => [],
-                'hasMoreBeforeMiddle' => false,
-                'hasMoreAfterMiddle' => false,
-            ]);
-        }
-
-        // Fetch the entire sorted and ranked user list from cache or generate it
-        $users = Cache::remember(self::CACHE_KEY_LEADERBOARD, self::CACHE_TTL_LEADERBOARD, function () use ($currentUserId) {
-            Log::info('Generating leaderboard data...'); // Log cache miss
-            
-            // Fetch users that should be on the leaderboard - limit to improve performance
-            $leaderboardUsers = User::with(['socialAccounts' => function($query) {
-                    $query->select('user_id', 'provider', 'provider_id');
-                }])
-                ->whereNotNull('afns')
-                ->whereNotNull('profile->preferredRole')
-                ->whereNotNull('profile->profile_address')
-                ->select('id', 'name', 'afns', 'profile') // Select only necessary columns
-                ->limit(1000) // Limit to top 1000 users for performance
-                ->get();
-
-            // Fetch IDs of users followed by the current user in one go
-            $followingIds = collect();
-            if ($currentUserId) {
-                $currentUser = User::find($currentUserId);
-                if ($currentUser) {
-                    // Fetch the collection of followed users first, then pluck IDs
-                    $followingUsers = $currentUser->followings;
-                    $followingIds = $followingUsers->pluck('id');
-                }
-            }
-
-            $mappedUsers = $leaderboardUsers->map(function ($user) use ($followingIds) {
-                $scores = $user->getReputationScores();
-                // Avoid division by zero if scores array is empty
-                $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
-
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'afns' => $user->afns,
-                    'totalScore' => $totalScore,
-                    'preferredRole' => $user->profile['preferredRole'] ?? null,
-                    'isFollowed' => $followingIds->contains($user->id), // Efficient check
-                    'rank' => null, // Rank will be assigned after sorting
-                ];
-            })
-            ->sortByDesc('totalScore')
-            ->values();
-
-            // Assign ranks
-            return $mappedUsers->map(function ($user, $index) {
-                $user['rank'] = $index + 1;
-                return $user;
-            });
+        // Fetch the entire sorted and ranked user list
+        $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {
+            $user->rank = $index + 1; // Assign rank based on order
+            return $user;
         });
 
-        // Find the current user's index in the cached list
-        $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);
+        // Fetch current user's specific rank if they exist
+        $currentUserRank = null;
+        if ($currentUserId) {
+             $currentUserData = DB::table('users')
+                ->select('total_score')
+                ->where('id', $currentUserId)
+                ->first();
+
+            if($currentUserData) {
+                $currentUserRank = DB::table('users')
+                    ->where('total_score', '>', $currentUserData->total_score)
+                    ->count() + 1;
+            }
+        }
+        
         $totalUsers = $users->count();
 
+        // Find the current user's index in the fetched list
+        $currentUserIndex = $users->search(fn($user) => $user->id === $currentUserId);
+        
         // Initialize variables for slicing the leaderboard
         $topUsers = collect();
         $middleUsers = collect();
@@ -152,8 +104,7 @@ class LeaderboardController extends Controller
             Log::warning('Slow Leaderboard load time', [
                 'route' => '/hall-of-fame',
                 'method' => 'LeaderboardController@index',
-                'execution_time_seconds' => $executionTime,
-                'cache_hit' => Cache::has(self::CACHE_KEY_LEADERBOARD) // Check if cache was hit
+                'execution_time_seconds' => $executionTime
             ]);
         }
 

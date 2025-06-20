@@ -25,3 +25,5 @@ Schedule::command('app:retry-mvp-sync')->twiceDaily(1, 13);
 
 // Schedule login streak updates - runs daily at 00:30 to reset streaks for users inactive 7+ days
 Schedule::command('users:update-login-streaks --days=7')->daily()->at('00:30');
+
+Schedule::command('reputation:calculate-scores')->everyThirtyMinutes();
