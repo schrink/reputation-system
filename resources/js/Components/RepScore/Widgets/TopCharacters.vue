@@ -20,8 +20,7 @@ const { getCategoryColors } = useCategoryColors();
                 <p v-if="ind < 1" class="absolute left-8 top-9">Top Characters</p>
 
                 <Link :href="`/profile/${topCharacter.afns}`">
-                <Avatar :category-id="topCharacter.categoryId" :score="topCharacter.scoreInCategory" :size="146"
-                    class="mb-4" />
+                    <Avatar :category-id="topCharacter.categoryId" :score="topCharacter.scoreInCategory" :size="146" class="mb-4" />
                 </Link>
 
                 <div
@@ -31,7 +30,9 @@ const { getCategoryColors } = useCategoryColors();
                     {{ ind + 1 }}
                 </div>
 
-                <h2 class="text-xl mt-6">{{ topCharacter.afns }}.apex</h2>
+                <h2 class="text-xl mt-6">
+                    <Link :href="`/profile/${topCharacter.afns}`">{{ topCharacter.afns }}{{ topCharacter.afns.includes('-unreg') ? '' : '.apex' }}</Link>
+                </h2>
                 <div class="flex items-center space-x-2">
                     <p class="ml-7 text-3xl font-bold">{{ topCharacter.totalScore.toFixed(1) }}</p>
                     

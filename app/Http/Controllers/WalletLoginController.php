@@ -19,6 +19,8 @@ use Inertia\Inertia;
 use Jijunair\LaravelReferral\Models\Referral;
 use kornrunner\Keccak;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Validation\Rule;
 
 class WalletLoginController extends Controller
 {
@@ -67,8 +69,9 @@ class WalletLoginController extends Controller
             }
 
             $user = User::where('wallet_address', $address)->first();
-
             $isNewUser = !$user;
+            
+            // Set SIWE session for both existing and new users
             $request->session()->put('siwe', [
                 'address' => $address,
                 'chainId' => 9070,
@@ -87,11 +90,12 @@ class WalletLoginController extends Controller
                 Log::info('Primary wallet login successful', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => $redirectUrl]);
             } else {
+                // New SIWE user - redirect to create account page
                 if ($intendedRedirect) {
                     session(['post_login_redirect' => $intendedRedirect]);
                 }
-                $redirectUrl = route('rep.dashboard');
-                Log::info('New user detected', ['address' => $address, 'redirect_to' => $redirectUrl]);
+                $redirectUrl = '/login/create-account';
+                Log::info('New SIWE user detected', ['address' => $address, 'redirect_to' => $redirectUrl]);
                 return response()->json(['status' => true, 'is_new_user' => true, 'redirect_url' => $redirectUrl]);
             }
         }
@@ -255,5 +259,222 @@ class WalletLoginController extends Controller
 
         Auth::login($user);
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Handle social login (from AppKit Universal Wallet)
+     */
+    public function socialLogin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'social_provider' => 'required|string',
+            'universal_wallet_address' => 'required|string',
+            'auth_method' => 'required|string', // 'social' or 'email'
+        ]);
+
+        $email = $request->input('email');
+        $provider = $request->input('social_provider');
+        $universalWallet = $request->input('universal_wallet_address');
+        $authMethod = $request->input('auth_method');
+
+        // First check if user already exists with this universal wallet address
+        $existingSocialAccount = SocialAccount::where('provider', 'universal_wallet')
+            ->where('provider_id', $universalWallet)
+            ->first();
+            
+        if ($existingSocialAccount) {
+            $user = $existingSocialAccount->user;
+            Log::info('Existing social user found by universal wallet', ['user_id' => $user->id]);
+            
+            Auth::login($user);
+            
+            // For social users, redirect based on their wallet status
+            if ($user->wallet_address) {
+                // User has connected wallet - use normal onboarding flow
+                if ($this->isOnboardingComplete($user)) {
+                    return response()->json(['status' => true, 'redirect_url' => route('rep.dashboard')]);
+                } else {
+                    return response()->json(['status' => true, 'redirect_url' => '/name-service']);
+                }
+            } else {
+                // Social-only user - check if role is selected
+                if (empty($user->profile['preferredRole'])) {
+                    return response()->json(['status' => true, 'redirect_url' => '/select-role']);
+                } else {
+                    return response()->json(['status' => true, 'redirect_url' => route('rep.dashboard')]);
+                }
+            }
+        }
+
+        // Check if user already exists with this email (secondary check)
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            // Existing user - just link Universal Wallet
+            SocialAccount::updateOrCreate([
+                'user_id' => $user->id,
+                'provider' => 'universal_wallet',
+            ], [
+                'provider_id' => $universalWallet,
+                'metadata' => [
+                    'auth_method' => $authMethod,
+                    'social_provider' => $provider
+                ]
+            ]);
+
+            Auth::login($user);
+            
+            // For social users, redirect based on their wallet status
+            if ($user->wallet_address) {
+                // User has connected wallet - use normal onboarding flow
+                if ($this->isOnboardingComplete($user)) {
+                    return response()->json(['status' => true, 'redirect_url' => route('rep.dashboard')]);
+                } else {
+                    return response()->json(['status' => true, 'redirect_url' => '/name-service']);
+                }
+            } else {
+                // Social-only user - check if role is selected
+                if (empty($user->profile['preferredRole'])) {
+                    return response()->json(['status' => true, 'redirect_url' => '/select-role']);
+                } else {
+                    return response()->json(['status' => true, 'redirect_url' => route('rep.dashboard')]);
+                }
+            }
+        }
+
+        // New user - create temporary/incomplete account
+        $faker = Factory::create();
+        $faker->addProvider(new \App\Faker\FantasyNameProvider($faker));
+
+        $user = User::create([
+            'wallet_address' => null, // No wallet_address yet
+            'email' => $email,
+            'name' => $faker->apexName(),
+            'password' => bcrypt(Str::random(16)),
+            'email_verified_at' => now(),
+            'profile' => [
+                'auth_method' => $authMethod,
+                'social_provider' => $provider,
+                'onboarding_status' => 'social_limited'  // Set to limited directly
+            ]
+        ]);
+
+        // Link Universal Wallet
+        SocialAccount::create([
+            'user_id' => $user->id,
+            'provider' => 'universal_wallet',
+            'provider_id' => $universalWallet,
+            'metadata' => [
+                'auth_method' => $authMethod,
+                'social_provider' => $provider
+            ]
+        ]);
+
+        Auth::login($user);
+        
+        return response()->json([
+            'status' => true, 
+            'is_new_user' => true, 
+            'redirect_url' => '/select-role'  // Direct redirect to role selection
+        ]);
+    }
+
+    /**
+     * Social onboarding page for new social users
+     */
+    public function socialOnboardingPage()
+    {
+        $user = Auth::user();
+        
+        if (!$user || $user->wallet_address) {
+            return redirect('/dashboard');
+        }
+
+        return Inertia::render('RepScore/SocialOnboarding');
+    }
+
+    /**
+     * Link wallet to existing social account
+     */
+    public function linkWalletToSocial(Request $request)
+    {
+        $request->validate([
+            'address' => [
+                'required',
+                'string',
+                Rule::unique('users', 'wallet_address')->ignore(Auth::id()),
+            ],
+            'signature' => 'required|string',
+            'message' => 'required|string',
+        ]);
+
+        $address = strtolower($request->input('address'));
+        $signature = $request->input('signature');
+        $message = $request->input('message');
+
+        if (!$this->verifySiweMessage($message, $signature)) {
+            return response()->json(['success' => false, 'error' => 'Invalid signature'], 401);
+        }
+
+        $user = Auth::user();
+
+        // Check if wallet already exists
+        if (User::where('wallet_address', $address)->where('id', '!=', $user->id)->exists()) {
+            return response()->json(['success' => false, 'error' => 'Wallet already used by another account'], 409);
+        }
+
+        // Link wallet with social account
+        $user->wallet_address = $address;
+        $user->profile = array_merge($user->profile ?? [], [
+            'onboarding_status' => 'wallet_linked'
+        ]);
+        $user->save();
+
+        // Synchronize local scores with MVP API
+        try {
+            Artisan::call('quests:sync-social-scores', ['userId' => $user->id]);
+            Log::info('Triggered score synchronization for user', ['user_id' => $user->id]);
+        } catch (\Exception $e) {
+            Log::error('Failed to trigger score synchronization', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'redirect_url' => '/name-service'
+        ]);
+    }
+
+    /**
+     * Update social user status
+     */
+    public function updateSocialStatus(Request $request)
+    {
+        $request->validate([
+            'status' => 'required|string|in:social_limited,social_temporary'
+        ]);
+
+        $user = Auth::user();
+        
+        if (!$user || $user->wallet_address) {
+            return response()->json(['success' => false, 'error' => 'Invalid user'], 400);
+        }
+
+        $user->profile = array_merge($user->profile ?? [], [
+            'onboarding_status' => $request->status
+        ]);
+        $user->save();
+
+        return response()->json(['success' => true]);
+    }
+
+    private function isOnboardingComplete($user)
+    {
+        return !empty($user->afns) && 
+               !empty($user->profile['profile_address']) && 
+               !empty($user->profile['preferredRole']);
     }
 }

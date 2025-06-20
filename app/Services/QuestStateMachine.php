@@ -185,7 +185,20 @@ class QuestStateMachine
         $walletAddress = $user->wallet_address;
 
         if (!$walletAddress) {
-            return; // nothing to do if user doesn't have a wallet
+            // KEY CHANGE: Check if user has wallet
+            Log::info("User {$userId} has no wallet address - storing scores locally only", [
+                'quest_id' => $quest->id,
+                'user_id' => $userId,
+                'scores' => $logEntries
+            ]);
+            
+            // Mark logs as "locally_stored" instead of "sent_to_api_at"
+            QuestActivityLog::where('user_id', $userId)
+                ->where('quest_id', $quest->id)
+                ->whereNull('sent_to_api_at')
+                ->update(['locally_stored_at' => now()]);
+                
+            return; // Stop without sending to MVP API
         }
 
         // Build array for external API

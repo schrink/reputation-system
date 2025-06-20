@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class RepRedirectIfCompleted
 {
@@ -15,24 +16,40 @@ class RepRedirectIfCompleted
             return redirect()->route('rep.index');
         }
 
-        if ($user->wallet_address == null) {
+        $siweData = session('siwe');
+        $isNewSiweUser = $siweData && ($siweData['is_new_user'] ?? false);
+
+        // Let social-only users pass this middleware, they have a different flow.
+        if ($user->isSocialOnlyUser()) {
+            Log::info('Detected social-only user - allowing access.');
+            return $next($request);
+        }
+
+        // For non-social users, if they don't have a wallet and aren't a new SIWE user,
+        // it's an invalid state, so log them out.
+        if (is_null($user->getRawOriginal('wallet_address')) && !$isNewSiweUser) {
+            Log::info('Logging out user with no wallet and no new SIWE session');
             Auth::logout();
             return redirect()->route('rep.index');
         }
 
         // If user hasn't completed their profile, redirect to the next required step
-        if (empty($user->afns)) {
+        if (empty($user->getRawOriginal('afns'))) {
+            Log::info('User missing afns, redirecting to name-service');
             return redirect('/name-service');
         }
 
-        if (empty($user->profile['profile_address'])) {
+        if (empty($user->getRawOriginal('profile_address'))) {
+            Log::info('User missing profile_address, redirecting to generate-identity');
             return redirect('/generate-identity');
         }
 
         if (empty($user->profile['preferredRole'])) {
+            Log::info('User missing preferredRole, redirecting to select-role');
             return redirect('/select-role');
         }
 
+        Log::info('User profile complete, allowing access');
         return $next($request);
     }
 }

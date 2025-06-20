@@ -29,10 +29,20 @@ const preferredRole = computed(() => page.props.auth.user.profile?.['preferredRo
 const formattedAddress = computed(() => {
   const user = page.props.auth.user;
   if (user) {
-    const address = user.afns ?? user.wallet_address;
-    return user.afns ? `${address}.apex` : `${address?.slice(0, 6)}...${address?.slice(-6)}`;
+    // For users with AFNS
+    if (user.afns) {
+      return `${user.afns}.apex`;
+    }
+    // For users with wallet address
+    if (user.wallet_address) {
+      return `${user.wallet_address.slice(0, 6)}...${user.wallet_address.slice(-6)}`;
+    }
+    // For social users without wallet
+    if (user.email) {
+      return user.email.length > 20 ? `${user.email.slice(0, 17)}...` : user.email;
+    }
   }
-  return '';
+  return 'Social User';
 });
 </script>
 

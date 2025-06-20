@@ -79,6 +79,12 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI')
     ],
 
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),
+        'client_secret' => env('APPLE_CLIENT_SECRET'),
+        'redirect' => env('APPLE_REDIRECT_URI')
+    ],
+
     'medium' => [
         'client_id' => env('MEDIUM_CLIENT_ID'),
         'client_secret' => env('MEDIUM_CLIENT_SECRET'),

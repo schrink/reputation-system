@@ -62,8 +62,8 @@ class ProfileController extends Controller
             $userRank = $this->getCachedUserRank($user->id);
 
             // Preferred category score
-            $preferredCategory = $user->profile['preferredRole'];
-            $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
+            $preferredCategory = $user->profile['preferredRole'] ?? null;
+            $preferredCategoryScore = $preferredCategory ? ($scores[$preferredCategory] ?? 1) : 1;
 
             // Get completed quests with caching
             $quests = $this->getCachedCompletedQuests($user->id);
@@ -228,7 +228,17 @@ class ProfileController extends Controller
     public function otherProfile(Request $request)
     {
         $startTime = microtime(true);
-        $user = User::where('afns', $request->id)->first();
+        
+        // Check if this is a social user (contains '-unreg' pattern)
+        if (str_contains($request->id, '-unreg')) {
+            // For social users, extract username and find by username
+            $username = str_replace('-unreg', '', $request->id);
+            $user = User::where('name', 'like', $username . '%')->first();
+        } else {
+            // For wallet users, find by afns
+            $user = User::where('afns', $request->id)->first();
+        }
+        
         if(!$user) return abort('404');
 
         $profileData = $this->getUserProfileData($user->id);
@@ -261,7 +271,16 @@ class ProfileController extends Controller
     // get profile achievements for any account and display them
     public function profileAchievements(Request $request)
     {
-        $user = User::where('afns', $request->id)->first();
+        // Check if this is a social user (contains '-unreg' pattern)
+        if (str_contains($request->id, '-unreg')) {
+            // For social users, extract username and find by username
+            $username = str_replace('-unreg', '', $request->id);
+            $user = User::where('username', $username)->first();
+        } else {
+            // For wallet users, find by afns
+            $user = User::where('afns', $request->id)->first();
+        }
+        
         if(!$user) return abort('404');
         
         $profileData = $this->getUserProfileData($user->id);

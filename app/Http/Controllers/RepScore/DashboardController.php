@@ -94,7 +94,7 @@ class DashboardController extends Controller
         $topUsers = $this->getTopUsers($relevantUsers, $allScores);
         $categories = $this->getCachedCategories();
         $topCharacters = $this->getTopCharacters($categories, $relevantUsers, $allScores);
-        $recentActions = $this->getRecentActions();
+        $recentActions = $this->getRecentActions($allScores);
         $userCountPerRole = $this->getCachedUserCountPerRole();
         $chartData = $this->generateChartData($categories, $userCountPerRole);
         $uncompletedQuests = $this->getUncompletedQuests($user, $preferredCategory);
@@ -332,9 +332,9 @@ class DashboardController extends Controller
         })->filter()->values();
     }
 
-    private function getRecentActions(): Collection
+    private function getRecentActions(array $allScores): Collection
     {
-        return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () {
+        return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () use ($allScores) {
             return QuestUserCompletion::select(
                 'quests.name as quest_name',
                 'users.afns',
@@ -353,18 +353,24 @@ class DashboardController extends Controller
                 ->take(10)
                 ->get()
                 ->groupBy(fn($completion) => $completion->quest_name . '|' . $completion->afns)
-                ->map(function ($groupedItems) {
+                ->map(function ($groupedItems) use ($allScores) {
                     $firstItem = $groupedItems->first();
                     $pointsArray = $groupedItems->map(fn($item) => [
                         'points' => $item->points,
                         'reputation_score_category_id' => $item->reputation_score_category_id,
                     ])->all();
 
+                    // Load full User model to use accessor for afns
+                    $user = User::find($firstItem->userId);
+                    $scores = $allScores[$firstItem->userId] ?? [];
+                    $totalScore = $this->calculateAverageScore($scores);
+
                     return [
                         'userId' => $firstItem->userId,
                         'questName' => $firstItem->quest_name,
-                        'userAfns' => $firstItem->afns,
+                        'userAfns' => $user ? $user->afns : $firstItem->afns, // Use accessor from User model
                         'preferredRole' => $firstItem->preferred_role,
+                        'totalScore' => $totalScore,
                         'points' => $pointsArray,
                         'createdAt' => $firstItem->created_at?->toDateTimeString(),
                     ];

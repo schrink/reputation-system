@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Jobs\RefreshReputationScores;
 use App\Jobs\RefreshSingleUserScore;
+use App\Services\LocalReputationScoreService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,7 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     protected $appends = [
-        'profile_photo_url', 'formatted_address'
+        'profile_photo_url', 'formatted_address', 'account_type'
     ];
 
     protected $casts = [
@@ -92,36 +93,58 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getFormattedAddressAttribute()
     {
+        if (is_null($this->wallet_address)) {
+            return 'Not connected';
+        }
         return substr($this->wallet_address, 0, 6) . '...' . substr($this->wallet_address, -4);
     }
 
+    public function getAfnsAttribute($value)
+    {
+        if ($this->getAccountType() === 'social' && is_null($value)) {
+            $nameParts = explode(' ', $this->name);
+            $firstName = $nameParts[0];
+            return strtolower($firstName) . '-unreg';
+        }
+        return $value;
+    }
+
+    public function getWalletAddressAttribute($value)
+    {
+        if ($this->getAccountType() === 'social' && is_null($value)) {
+            return 'Not connected';
+        }
+        return $value;
+    }
+
+    public function getAccountTypeAttribute()
+    {
+        return $this->getAccountType();
+    }
+
     /**
-     * Fetch and cache reputation scores for all users.
+     * Get reputation scores for all users calculated locally.
      */
     public static function getAllReputationScores()
     {
-        $cacheKey = 'reputation_scores_all_users';
-        $data = Cache::get($cacheKey);
-
-        if ($data) {
-            $scores = $data['scores'];
-            $lastUpdated = $data['last_updated'];
-
-            // If data is older than 1 hour, dispatch a refresh job
-            if (Carbon::now()->subHours(1)->gt($lastUpdated)) {
-                RefreshReputationScores::dispatch()->onQueue('scores');
-            }
-
-            return $scores;
-        }
-
-        // Cache is missing, dispatch a job and return default scores
-        RefreshReputationScores::dispatch()->onQueue('scores');
+        $localScoreService = app(LocalReputationScoreService::class);
+        
+        // Get scores calculated locally from QuestActivityLog data
+        $allScores = $localScoreService->getAllUserScores();
+        
+        // Ensure all users have scores (add default scores for users without activity logs)
         $users = User::whereNotNull('afns')->get();
-        $defaultScores = [1 => 1, 2 => 1, 3 => 1];
-        return $users->mapWithKeys(function ($user) use ($defaultScores) {
-            return [$user->id => $defaultScores];
-        })->toArray();
+        $defaultScores = $localScoreService->getDefaultScores();
+        
+        foreach ($users as $user) {
+            if (!isset($allScores[$user->id])) {
+                $allScores[$user->id] = $defaultScores;
+            }
+        }
+        
+        Log::info('Retrieved reputation scores locally for ' . count($allScores) . ' users');
+        
+        return $allScores;
     }
 
     /**
@@ -158,48 +181,28 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get reputation scores for this user from cache.
-     * If a refresh is needed, dispatch a job but return cached/default scores now.
-     */
-    /**
-     * Get reputation scores for this user from cache.
-     * Updates scores only if missing from cache or outdated compared to QuestUserCompletion.
+     * Get reputation scores for this user calculated locally.
+     * Optionally force refresh from local data.
      */
     public function getReputationScores($refresh = false)
     {
-        $cacheKey = 'reputation_scores_all_users';
-        $allScores = self::getAllReputationScores();
-        $scores = $allScores[$this->id] ?? [1 => 1, 2 => 1, 3 => 1];
-
-        if ($refresh) {
-            // Check if scores exist in cache and when they were last updated
-            $data = Cache::get($cacheKey, ['scores' => [], 'last_updated' => Carbon::now()]);
-            $lastUpdated = $data['last_updated'];
-            $hasScoresInCache = isset($data['scores'][$this->id]);
-
-            // Get the most recent QuestUserCompletion timestamp for this user
-            $latestCompletion = QuestUserCompletion::where('user_id', $this->id)
-                ->latest('completed_at')
-                ->value('completed_at');
-
-            // Update scores if: no scores in cache OR cache is older than latest completion
-            $shouldUpdate = !$hasScoresInCache || ($latestCompletion && $lastUpdated->lt($latestCompletion));
-
-            if ($shouldUpdate) {
-                Log::info('Refreshing reputation score for user ' . $this->id . ' due to missing cache or outdated data');
-                $freshScores = self::fetchScoresForSingleUser($this->wallet_address);
-
-                if ($freshScores !== null) {
-                    $data['scores'][$this->id] = $freshScores;
-                    $data['last_updated'] = Carbon::now();
-                    Cache::put($cacheKey, $data, 60 * 60); // Cache for 1 hour
-                    $scores = $freshScores; // Return the fresh scores
-                }
-            } else {
-                Log::info('No refresh needed for user ' . $this->id . ' - cache is up-to-date');
-            }
+        $localScoreService = app(LocalReputationScoreService::class);
+        
+        // If refresh is requested or scores need updating, force recalculation
+        if ($refresh || $localScoreService->shouldRefreshUserScores($this->id)) {
+            Log::info('Refreshing reputation scores locally for user ' . $this->id);
+            $scores = $localScoreService->getUserScores($this->id, true); // Force refresh
+        } else {
+            // Get cached scores
+            $scores = $localScoreService->getUserScores($this->id, false);
         }
-
+        
+        // Fallback to default scores if user has no activity logs
+        if (empty($scores)) {
+            $scores = $localScoreService->getDefaultScores();
+            Log::info('Using default scores for user ' . $this->id . ' - no activity logs found');
+        }
+        
         return $scores;
     }
 
@@ -248,5 +251,31 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsToMany(Quest::class, 'quest_user_completions', 'user_id', 'quest_id')
             ->whereNotNull('completed_at');
+    }
+
+    /**
+     * Helper methods for distinguishing user types
+     */
+    public function isSocialOnlyUser(): bool
+    {
+        return !empty($this->attributes['email']) && empty($this->attributes['wallet_address']);
+    }
+
+    public function hasFullWalletAccess(): bool
+    {
+        return !empty($this->attributes['wallet_address']);
+    }
+
+    public function getAccountType(): string
+    {
+        if ($this->hasFullWalletAccess()) {
+            return 'wallet';
+        }
+        
+        if ($this->isSocialOnlyUser()) {
+            return 'social';
+        }
+        
+        return 'incomplete';
     }
 }

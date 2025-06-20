@@ -22,6 +22,11 @@ class IdentityController extends Controller
     public function generate()
     {
         $user = Auth::user();
+
+        if (!empty($user->profile['profile_address'])) {
+            return redirect()->route('rep.dashboard')->with('info', 'You have already generated your identity.');
+        }
+        
         $nodeScriptPath = base_path('node-scripts/mvpw-utilities/utility.js');
         $bigintsJson = exec("node {$nodeScriptPath} generateBigints");
         $bigints = json_decode($bigintsJson, true);

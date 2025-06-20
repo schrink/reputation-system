@@ -92,6 +92,7 @@ tour.addStep({
 
 
 import UserGreeting from '@/Components/RepScore/Widgets/UserGreeting.vue';
+import SocialUserBanner from '@/Components/SocialUserBanner.vue';
 import Leaderboard from '@/Components/RepScore/Widgets/Leaderboard.vue';
 import TopCharacters from '@/Components/RepScore/Widgets/TopCharacters.vue';
 import RecentActivities from '@/Components/RepScore/Widgets/RecentActivities.vue';
@@ -235,6 +236,11 @@ onMounted(() => {
             :averageScore="page.props.averageScore"
             :questsByDay="page.props.questsByDay"
         />
+
+        <!-- Social User Banner for wallet connection -->
+        <div class="px-4 sm:px-6 lg:px-8">
+            <SocialUserBanner :user="user" />
+        </div>
 
         <!-- Promo Section - DelegationWidget and Referral Widget -->
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">

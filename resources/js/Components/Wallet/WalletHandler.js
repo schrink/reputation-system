@@ -6,6 +6,7 @@ import { ref, computed } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import { useAppKit, useDisconnect } from "@reown/appkit/vue";
 import { BrowserWallet } from '@meshsdk/core';
+import axios from 'axios';
 
 /**
  * Utility: Convert a string to a hex string for signData()
@@ -20,6 +21,7 @@ const appkit = useAppKit();
 const { disconnect } = useDisconnect();
 const page = usePage();
 
+const { VITE_ETERNL_APPKIT_KEY } = import.meta.env;
 
 // Wallet Store wallet state variables
 const showDropdown = ref(false); // determines if a desktop (or mobile) dropdown will be visible
@@ -93,6 +95,8 @@ const toggleWalletDropdown = async () => {
 
 /** Shortcut to open appkit */
 const openWalletAppKit = () => {
+  console.log('🔘 User clicked AppKit wallet connect button');
+  window.userClickedWallet = true; // Mark that user explicitly clicked wallet
   appkit.open()
 }
 
@@ -131,6 +135,8 @@ const connectEternl = async () => {
 };
 
 const connectEvm = () => {
+  console.log('🔘 User clicked EVM wallet connect button');
+  window.userClickedWallet = true; // Mark that user explicitly clicked wallet
   disconnect();
   setTimeout(() => {
     appkit.open();
@@ -139,7 +145,14 @@ const connectEvm = () => {
 
 const logout = async () => {
   await disconnect();
-  router.visit('/logout', { method: 'post' });
+  try {
+    await axios.post('/logout');
+    window.location.href = "/";
+  } catch (error) {
+    console.error("Logout failed:", error);
+    // still force reload even if logout fails
+    window.location.href = "/";
+  }
 };
 
 // Export the store functions and state

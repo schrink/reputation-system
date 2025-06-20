@@ -57,6 +57,29 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/account-exists', [WalletLoginController::class, 'accountExists']);
     Route::post('/create-account', [WalletLoginController::class, 'createAccount']);
     Route::get('/siwe/nonce', [WalletLoginController::class, 'generateNonce']);
+    
+    // Social login routes
+    Route::post('/login/social', [WalletLoginController::class, 'socialLogin']);
+    Route::get('/social-onboarding', [WalletLoginController::class, 'socialOnboardingPage']);
+    Route::post('/link-wallet-to-social', [WalletLoginController::class, 'linkWalletToSocial']);
+    Route::post('/update-social-status', [WalletLoginController::class, 'updateSocialStatus']);
+    
+    // Test route for social login
+    Route::get('/test-social', function() {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if (!$user) return 'No user logged in';
+        
+        return [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'wallet_address' => $user->wallet_address,
+            'account_type' => $user->getAccountType(),
+            'is_social_only' => $user->isSocialOnlyUser(),
+            'has_wallet_access' => $user->hasFullWalletAccess(),
+            'afns' => $user->afns,
+            'profile' => $user->profile
+        ];
+    });
 
     Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);
     Route::get('auth/{provider}/callback', [SocialAuthController::class, 'handleProviderCallback']);
@@ -264,3 +287,5 @@ Route::fallback(function () {
         ->toResponse(request())
         ->setStatusCode(404);
 });
+
+Route::get('/api/nonce', [WalletLoginController::class, 'generateNonce']);

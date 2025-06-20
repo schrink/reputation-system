@@ -5,6 +5,7 @@ namespace App\RepScore\Verification\Verifiers;
 use App\Models\QuestStep;
 use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\Factories\ActionVerificationHandlerFactory;
+use App\RepScore\Verification\Factories\SocialUserVerificationHandlerFactory;
 use App\RepScore\Verification\VerificationResult;
 use App\Services\QuestStateMachine;
 use Illuminate\Support\Facades\Auth;
@@ -54,8 +55,12 @@ class ActionVerifier implements Verifier
         // Inject the script_path into the parameters so that the handler (if needed) can use it.
         $params['script_path'] = $scriptPath;
 
-        // Obtain the proper handler using the factory.
-        $factory = app(ActionVerificationHandlerFactory::class);
+        // Obtain the proper handler using the factory (social or API based on wallet).
+        if (!$user->wallet_address) {
+            $factory = app(SocialUserVerificationHandlerFactory::class);
+        } else {
+            $factory = app(ActionVerificationHandlerFactory::class);
+        }
         $handler = $factory->make($scriptPath);
 
         // Execute the handler.

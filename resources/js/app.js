@@ -38,8 +38,8 @@ import 'vue3-toastify/dist/index.css';
 const metadata = {
     name: 'Apex Fusion',
     description: 'ApexFusion RepSys',
-    url: 'https://reputation.apexfusion.org',
-    icons: ['https://reputation.apexfusion.org/sample-profile.png'],
+    url: window.location.origin, // Use current domain (local or production)
+    icons: [window.location.origin + '/sample-profile.png'],
 };
 
 const nexusTestnet = defineChain({
@@ -69,7 +69,8 @@ const nexusTestnet = defineChain({
 
 const projectId = '8fc1d5803629addfa1302f5091d63b56';
 
-
+// COMMENTED OUT - Using new event-based approach with AppKit 1.7.x
+/*
 const siweConfig = createSIWEConfig({
     getMessageParams: async () => {
         return {
@@ -81,10 +82,34 @@ const siweConfig = createSIWEConfig({
     },
     createMessage: ({address, ...args}) => formatMessage(args, address),
     getNonce: async () => {
-        console.log('Fetching nonce');
+        const currentPath = window.location.pathname;
+        const userIdMeta = document.querySelector('meta[name="user-id"]');
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        const isLoggedIn = (
+            userIdMeta !== null ||
+            window.Laravel?.user !== undefined ||
+            document.body.classList.contains('logged-in')
+        );
+        
+        console.log('🎯 GET NONCE CALLED');
+        console.log('🔍 Current path:', currentPath);
+        console.log('🔍 User ID meta exists:', userIdMeta !== null, 'value:', userIdMeta?.content);
+        console.log('🔍 CSRF meta exists:', csrfMeta !== null);
+        console.log('🔍 Laravel user:', window.Laravel?.user);
+        console.log('🔍 Body classes:', document.body.className);
+        console.log('🔍 Is logged in (computed):', isLoggedIn);
+        console.log('🔍 Stack trace:', new Error().stack);
+        
+        if (isLoggedIn) {
+            console.log('🚫 BLOCKING NONCE - User already authenticated via regular login');
+            console.log('🚫 Returning fake nonce to prevent SIWE verification');
+            return 'SOCIAL_LOGIN_BYPASS_NONCE'; // Return fake nonce instead of throwing
+        }
+        
+        console.log('✅ Proceeding with nonce generation for regular wallet');
         const response = await fetch('/siwe/nonce', {method: 'GET'});
         const {nonce} = await response.json();
-        console.log('Nonce:', nonce);
+        console.log('✅ Nonce generated:', nonce);
         return nonce;
     },
     getSession: async () => {
@@ -93,7 +118,31 @@ const siweConfig = createSIWEConfig({
         return response.ok ? response.json() : null;
     },
     verifyMessage: async ({message, signature}) => {
-        console.log('Verifying message via backend...');
+        const currentPath = window.location.pathname;
+        const userIdMeta = document.querySelector('meta[name="user-id"]');
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        const isLoggedIn = (
+            userIdMeta !== null ||
+            window.Laravel?.user !== undefined ||
+            document.body.classList.contains('logged-in')
+        );
+        
+        console.log('🔐 VERIFY MESSAGE CALLED');
+        console.log('🔍 Current path:', currentPath);
+        console.log('🔍 User ID meta exists:', userIdMeta !== null, 'value:', userIdMeta?.content);
+        console.log('🔍 CSRF meta exists:', csrfMeta !== null);
+        console.log('🔍 Laravel user:', window.Laravel?.user);
+        console.log('🔍 Body classes:', document.body.className);
+        console.log('🔍 Is logged in (computed):', isLoggedIn);
+        console.log('🔍 Message:', message);
+        console.log('🔍 Stack trace:', new Error().stack);
+        
+        if (isLoggedIn) {
+            console.log('🚫 BLOCKING VERIFY MESSAGE - User already authenticated via regular login');
+            console.log('🚫 Returning true to skip SIWE verification');
+            return true; // Skip SIWE verification but return success
+        }
+        
         const address = getAddressFromMessage(message);
 
         // Check for intended redirect URL in localStorage
@@ -111,7 +160,8 @@ const siweConfig = createSIWEConfig({
         }
 
         try {
-            const response = await axios.post('/login/wallet', requestData); // Use updated requestData
+            await ensureCsrfCookie();
+            const response = await axios.post('/login/wallet', requestData, buildAxiosConfig());
 
             if (response.data.status && response.data.redirect_url) {
                 window.authRedirectUrl = response.data.redirect_url;
@@ -136,21 +186,125 @@ const siweConfig = createSIWEConfig({
         }
     },
     onSignIn: async (session) => {
-        console.log('Wallet connect/sign-in complete.');
-        // 1) Ako je novi korisnik, preusmeri na create-account:
+        console.log('🚀 ONSIGNIN CALLBACK TRIGGERED');
+        window.onSignInWasCalled = true; // Mark that onSignIn was called
+        
+        console.log('📦 Full session object:', JSON.stringify(session, null, 2));
+        console.log('📦 Session keys:', session ? Object.keys(session) : 'session is null');
+        console.log('📦 Session type:', typeof session);
+        
+        // Log all potential social login indicators
+        if (session) {
+            console.log('🔍 Detailed social login indicators:', {
+                email: session.email,
+                socialProvider: session.socialProvider,
+                social_provider: session.social_provider,
+                connector: session.connector,
+                connectorName: session.connector?.name,
+                connectorType: session.connector?.type,
+                connectorId: session.connector?.id,
+                address: session.address,
+                hasWallet: !!session.wallet,
+                walletInfo: session.wallet,
+                // Check all possible social indicators
+                hasAnyEmail: !!session.email,
+                hasAnySocialProvider: !!(session.socialProvider || session.social_provider),
+                connectorNameLower: session.connector?.name?.toLowerCase(),
+                connectorTypeLower: session.connector?.type?.toLowerCase(),
+                // Raw session for debugging
+                rawSession: session
+            });
+        }
+        
+        // Enhanced social login detection (more comprehensive)
+        const isSocialLogin = session && (
+            // Check for email/social provider
+            session.email ||
+            session.socialProvider ||
+            session.social_provider ||
+            // Check connector indicators
+            session.connector?.name?.toLowerCase().includes('auth') ||
+            session.connector?.name?.toLowerCase().includes('social') ||
+            session.connector?.name?.toLowerCase().includes('google') ||
+            session.connector?.name?.toLowerCase().includes('apple') ||
+            session.connector?.type === 'AUTH' ||
+            session.connector?.type === 'SOCIAL' ||
+            session.connector?.id?.includes('google') ||
+            session.connector?.id?.includes('apple')
+        );
+        
+        console.log('🎯 Enhanced social login detection result:', isSocialLogin);
+        
+        // Mark social login detection for the monitoring system IMMEDIATELY
+        if (isSocialLogin) {
+            console.log('🔥 MARKING AS SOCIAL LOGIN - setting global flags');
+            window.socialLoginDetected = true;
+            window.socialLoginEmail = session.email;
+            window.socialLoginAttempted = true; // Additional flag
+        } else {
+            console.log('🔐 MARKING AS WALLET LOGIN - clearing social flags');
+            window.socialLoginDetected = false;
+            window.socialLoginEmail = false;
+            window.socialLoginAttempted = false;
+        }
+        
+        // Regular wallet connection - SIWE was already verified
+        console.log('🔐 Regular wallet connection - SIWE verification completed');
+        window.siweVerificationCompleted = true;
+        
+        // Handle regular wallet login redirect logic
         if (window.isNewUser) {
             window.isNewUser = null;
             window.location.href = '/login/create-account';
             return;
         }
-        // 2) Ako backend vraća custom redirect:
+        
         if (window.authRedirectUrl) {
             const target = window.authRedirectUrl;
             window.authRedirectUrl = null;
             window.location.href = target;
             return;
         }
-        // 3) fallback za postojeće korisnike:
+        
+        if (isSocialLogin) {
+            console.log('🔥 SOCIAL LOGIN DETECTED - handling via social API');
+            
+            try {
+                // Create unique email if not provided
+                const email = session.email || `social-${session.address?.slice(2, 8)}-${Date.now()}@universal.wallet`;
+                const socialProvider = session.socialProvider || session.social_provider || 'universal_wallet';
+                
+                console.log('📤 Sending social login request with:', {
+                    email,
+                    social_provider: socialProvider,
+                    universal_wallet_address: session.address,
+                    auth_method: 'social'
+                });
+                
+                await ensureCsrfCookie();
+                const axiosConfig = { withCredentials: true };
+                const response = await axios.post('/login/social', {
+                    email,
+                    social_provider: socialProvider,
+                    universal_wallet_address: session.address,
+                    auth_method: 'social'
+                }, axiosConfig);
+                
+                console.log('✅ Social login API response:', response.data);
+                
+                if (response.data.status && response.data.redirect_url) {
+                    console.log('🎉 Social login successful! Redirecting to:', response.data.redirect_url);
+                    window.location.href = response.data.redirect_url;
+                    return;
+                }
+            } catch (error) {
+                console.error('❌ Social login API error:', error);
+                console.error('❌ Error response:', error.response?.data);
+                return;
+            }
+        }
+        
+        // Default redirect for existing users
         router.visit('/dashboard');
     },
     signOut: async () => {
@@ -159,6 +313,7 @@ const siweConfig = createSIWEConfig({
         // window.location.href = '/';
     },
 });
+*/
 
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
@@ -166,7 +321,7 @@ const appKit = createAppKit({
     defaultNetwork: nexusTestnet,
     metadata,
     projectId,
-    siweConfig,
+    // siweConfig, // DISABLED - Using SIWX in version 1.7.x, cannot use both
     customWallets: [
         {
             desktop_link: "",
@@ -178,14 +333,15 @@ const appKit = createAppKit({
             app_store: "https://apps.apple.com/us/app/route3-wallet/id6737125674",
         },
     ],
-    debug: false,
+    debug: false, // Enable debug to see more info
     featuredWalletIds: [],
     privacyPolicyUrl: 'https://reputation.apexfusion.org/privacy-policy',
     termsConditionsUrl: 'https://reputation.apexfusion.org/terms-of-service',
+    enableNetworksView: false, // Disable network view which might help
     features: {
-        email: false,
-        socials: [],
-        emailShowWallets: false,
+        email: false, // No email login
+        socials: ['google', 'apple'], // Only Google and Apple social login
+        emailShowWallets: true,
         swaps: false,
         onramp: false,
         legalCheckbox: true,
@@ -196,6 +352,210 @@ const appKit = createAppKit({
     }
 });
 
+// Make AppKit globally accessible
+window.appKit = appKit;
+
+// Listen for AppKit events directly
+console.log('🎧 Setting up AppKit event listeners...');
+
+// global flag
+let walletLoginInProgress = false;
+
+// Listen for connection events
+appKit.subscribeEvents((event) => {
+    try {
+        console.log('🔔 AppKit Event:', JSON.parse(JSON.stringify(event)));
+    } catch (_) {
+        console.log('🔔 AppKit Event (raw):', event);
+    }
+    
+    // Handle SOCIAL_LOGIN_SUCCESS event coming from analytics track
+    if (event?.data?.event === 'SOCIAL_LOGIN_SUCCESS') {
+        const provider = event?.data?.properties?.provider || 'unknown';
+        handleSocialLoginSuccess(provider);
+        return;
+    }
+    
+    // Wait until account is fully connected (SIWE finished) before backend login
+    if (event?.data?.event === 'ACCOUNT_CONNECTED' || event?.type === 'ACCOUNT_CONNECTED') {
+        const address = appKit.getAddress && appKit.getAddress();
+        if (address) {
+            handleRegularWalletLogin(address);
+            walletLoginInProgress = true;
+        }
+        return;
+    }
+    
+    // Fallback: CONNECT_SUCCESS (MetaMask) – start SIWE if not started yet
+    if (!walletLoginInProgress && event?.data?.event === 'CONNECT_SUCCESS' && event?.data?.properties?.method === 'browser') {
+        setTimeout(() => {
+            const addr = appKit.getAddress && appKit.getAddress();
+            if (addr) {
+                walletLoginInProgress = true;
+                handleRegularWalletLogin(addr);
+            }
+        }, 300); // slight delay to ensure provider ready
+        return;
+    }
+    
+    if (event.type === 'CONNECT_SUCCESS' || event.type === 'ACCOUNT_CONNECTED') {
+        console.log('✅ AppKit connection successful');
+        
+        const address = appKit.getAddress();
+        console.log('🔗 Connected address:', address);
+        
+        // Check if user is already logged in
+        const isLoggedIn = document.querySelector('meta[name="user-id"]') !== null;
+        if (isLoggedIn) {
+            console.log('🚫 User already logged in, skipping');
+            return;
+        }
+        
+        // For social login, try the social API first
+        handleSocialOrWalletLogin(address);
+    }
+});
+
+async function handleSocialOrWalletLogin(address) {
+    console.log('🔀 Determining login type for address:', address);
+    
+    // First try social login
+    try {
+        console.log('🌟 Attempting social login...');
+        const uniqueEmail = `social-${address.slice(2, 8)}-${Date.now()}@universal.wallet`;
+        
+        await ensureCsrfCookie();
+        const axiosConfig = { withCredentials: true };
+        const response = await axios.post('/login/social', {
+            email: uniqueEmail,
+            social_provider: 'universal_wallet',
+            universal_wallet_address: address,
+            auth_method: 'social'
+        }, axiosConfig);
+        
+        console.log('✅ Social login response:', response.data);
+        
+        if (response.data.status && response.data.redirect_url) {
+            console.log('🎉 Social login successful! Redirecting to:', response.data.redirect_url);
+            window.location.href = response.data.redirect_url;
+            return;
+        }
+    } catch (error) {
+        console.log('⚠️ Social login failed, trying SIWE...', error.response?.data);
+        
+        // If social login fails, try SIWE
+        try {
+            await handleRegularWalletLogin(address);
+        } catch (siweError) {
+            console.error('❌ Both social and SIWE login failed:', siweError);
+        }
+    }
+}
+
+async function handleRegularWalletLogin(address) {
+    try {
+        console.log('🔐 Attempting SIWE verification for regular wallet');
+        
+        // Get nonce
+        const nonceResponse = await fetch('/siwe/nonce', {method: 'GET'});
+        const {nonce} = await nonceResponse.json();
+        
+        // Create SIWE message
+        const message = `Apex Fusion wants you to sign in with your Ethereum account:\n${address}\n\nSign in to Apex Fusion Reputation System\n\nURI: ${window.location.origin}\nVersion: 1\nChain ID: 9070\nNonce: ${nonce}\nIssued At: ${new Date().toISOString()}`;
+        
+        // Request signature from wallet
+        const provider = appKit.getWalletProvider && appKit.getWalletProvider();
+        if (!provider) {
+            throw new Error('No wallet provider available');
+        }
+        
+        const signature = await provider.request({
+            method: 'personal_sign',
+            params: [message, address]
+        });
+        
+        console.log('📝 Got signature, verifying with backend');
+        
+        // Verify with backend
+        await ensureCsrfCookie();
+        const verifyResponse = await axios.post('/login/wallet', {
+            message,
+            signature,
+            address
+        }, buildAxiosConfig());
+        
+        console.log('✅ SIWE verification response:', verifyResponse.data);
+        
+        if (verifyResponse.data.status && verifyResponse.data.redirect_url) {
+            console.log('🎉 Regular wallet login successful! Redirecting...');
+            window.location.href = verifyResponse.data.redirect_url;
+        }
+        
+    } catch (error) {
+        console.error('❌ Regular wallet login failed:', error);
+        console.log('🔄 User might have cancelled or wallet not available');
+    }
+}
+
+// ---------------------------------------------
+// Handle SOCIAL_LOGIN_SUCCESS event
+// ---------------------------------------------
+async function handleSocialLoginSuccess(provider) {
+    try {
+        const address = appKit.getAddress && appKit.getAddress();
+        if (!address) {
+            console.warn('handleSocialLoginSuccess: no address found');
+            return;
+        }
+
+        console.log('🌟 Processing SOCIAL_LOGIN_SUCCESS for provider:', provider, 'address:', address);
+
+        const uniqueEmail = `social-${provider}-${address.slice(2, 8)}-${Date.now()}@universal.wallet`;
+
+        await ensureCsrfCookie();
+        const axiosConfig = buildAxiosConfig();
+        const response = await axios.post('/login/social', {
+            email: uniqueEmail,
+            social_provider: provider,
+            universal_wallet_address: address,
+            auth_method: 'social'
+        }, axiosConfig);
+
+        console.log('✅ Backend social login response:', response.data);
+
+        if (response.data.status && response.data.redirect_url) {
+            window.location.href = response.data.redirect_url;
+        }
+
+    } catch (error) {
+        console.error('❌ Error processing social login success:', error);
+    }
+}
+
+// helper
+function buildAxiosConfig() {
+    let token = null;
+
+    const cookieMatch = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+    if (cookieMatch) {
+        try {
+            token = decodeURIComponent(cookieMatch[1]);
+        } catch (_) {
+            token = cookieMatch[1];
+        }
+    }
+
+    if (!token) {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        token = meta ? meta.getAttribute('content') : null;
+    }
+
+    const cfg = { withCredentials: true };
+    if (token) {
+        cfg.headers = { 'X-XSRF-TOKEN': token };
+    }
+    return cfg;
+}
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const bugsnagApiKey = import.meta.env.VITE_BUGSNAG_API_KEY;
@@ -211,6 +571,10 @@ if (bugsnagApiKey) {
     BugsnagPerformance.start(bugsnagApiKey)
 }
 
+// Dummy placeholder to prevent ReferenceError after rollback; does nothing.
+function ensureCsrfCookie() {
+    return Promise.resolve();
+}
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

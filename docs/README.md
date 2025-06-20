@@ -1,49 +1,89 @@
-# Apex Fusion Documentation
+# Apex Fusion Documentation Index
 
-This documentation repository contains comprehensive information about the Apex Fusion Reputation System and its components.
+This directory contains all documentation for the Apex Fusion platform. 
 
-## Reputation System Documentation
+## 📚 Available Documentation
 
-### Core Documents
+### 🎯 Reputation System
 
-- [**Reputation System PRD**](reputation-system-prd.md) - Comprehensive Product Requirements Document that combines all aspects of the reputation system
-- [**System Architecture**](reputation-system-architecture.md) - Visual diagrams of system components and their interactions
-- [**Reputation System Overview**](apex-fusion-reputation-system-overview.md) - High-level overview of the reputation system
-- [**Technical Specifications**](reputation-system-specs.md) - Detailed technical specifications and implementation details
+| Document | Description | For |
+|----------|-------------|-----|
+| [Local Reputation System](../LOCAL_REPUTATION_SYSTEM.md) | Overview of the new local reputation system | Developers, Product Managers |
+| [Scoring System - Detailed](SCORING_SYSTEM_DETAILED.md) | In-depth analysis of formulas, database, and processes | Developers, Data Scientists |
 
-### Quest Verification System
+### 🔧 Commands & Tools
 
-The Quest Verification System is a critical component of the reputation system that handles the verification of quest completion:
+| Document | Description | For |
+|----------|-------------|-----|
+| [Custom Artisan Commands](ARTISAN_COMMANDS.md) | All custom artisan commands and their usage | Developers, DevOps, Support |
 
-- [**Quest Verification Overview**](quest-verification/README.md) - Introduction to the quest verification system
-- [**Verification System Diagrams**](quest-verification/diagrams.md) - Visual representations of the verification system
-- [**Verification System PRD**](quest-verification/PRD.md) - Detailed specifications for the verification system
+## 🚀 Quick Start
 
-## Using This Documentation
+### For developers working on reputation system:
+1. First read: [Local Reputation System](../LOCAL_REPUTATION_SYSTEM.md)
+2. For details: [Scoring System - Detailed](SCORING_SYSTEM_DETAILED.md)
+3. For commands: [Custom Artisan Commands](ARTISAN_COMMANDS.md)
 
-### For Developers
+### For troubleshooting:
+1. Use commands from: [Custom Artisan Commands](ARTISAN_COMMANDS.md)
+2. Problem analysis: [Scoring System - Detailed](SCORING_SYSTEM_DETAILED.md)
 
-- Start with the **Reputation System PRD** for a comprehensive understanding
-- Review the **System Architecture** diagrams to understand component relationships
-- Explore the **Quest Verification System** documentation for implementation details
+### For new team members:
+1. Start with: [Local Reputation System](../LOCAL_REPUTATION_SYSTEM.md)
+2. More details: [Scoring System - Detailed](SCORING_SYSTEM_DETAILED.md)
+3. Practical commands: [Custom Artisan Commands](ARTISAN_COMMANDS.md)
 
-### For Product Managers
+## 🎯 Most Common Use Cases
 
-- Begin with the **Reputation System Overview** for the high-level concept
-- Use the **Reputation System PRD** for detailed feature specifications
-- Reference the **System Architecture** for understanding system dependencies
+### Scoring issues
+```bash
+# Analyze logs
+php artisan reputation:analyze --user=123
 
-### For AI Assistants
+# Check discrepancies
+php artisan reputation:reconcile --user=123
 
-- The **Reputation System PRD** contains specific guidance for AI in section 7.2
-- Use the **Quest Verification System PRD** for detailed implementation patterns
-- Reference the class diagrams in the **System Architecture** document for code structure
+# Clear cache
+php artisan reputation:clear-cache
+```
 
-## Maintaining Documentation
+### Performance issues
+```bash
+# Check unsent logs
+php artisan reputation:analyze --unsent
 
-When making changes to the system:
+# Retry API sync
+php artisan reputation:sync
+```
 
-1. Update relevant documents to reflect changes
-2. Ensure diagrams are kept in sync with implementation
-3. Document API changes in the appropriate sections
-4. Add AI considerations for new patterns or components 
+### Development setup
+```bash
+# Generate API token
+php artisan sanctum:generate-token --user=1 --abilities=manage-quests
+
+# Analyze duplicates
+php artisan reputation:analyze --duplicates
+```
+
+## 🔗 External Links
+
+- [Laravel Artisan Console](https://laravel.com/docs/artisan)
+- [Laravel Queues](https://laravel.com/docs/queues)
+- [Laravel Caching](https://laravel.com/docs/cache)
+
+## 📝 Documentation Maintenance
+
+When adding new features or changing existing ones:
+
+1. **New artisan command** → Add to [ARTISAN_COMMANDS.md](ARTISAN_COMMANDS.md)
+2. **Scoring logic change** → Update [SCORING_SYSTEM_DETAILED.md](SCORING_SYSTEM_DETAILED.md)
+3. **Architectural change** → Update [LOCAL_REPUTATION_SYSTEM.md](../LOCAL_REPUTATION_SYSTEM.md)
+
+## 🤝 Contributing
+
+When documenting:
+- Use code examples
+- Explain why, not just how
+- Add troubleshooting sections
+- Link related documentation
+- Use clear headers and structures 

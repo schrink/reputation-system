@@ -206,13 +206,20 @@ function copyReferralLink() {
     });
 }
 
-const walletAddress = ref(props.user.formatted_address);
+const walletAddress = ref(
+    props.user.account_type === 'social' ? 'Social Account' : props.user.formatted_address
+);
 
 function copyWalletAddress() {
+    // Don't copy anything for social users without wallet
+    if (props.user.account_type === 'social' && !props.user.wallet_address) {
+        return;
+    }
+    
     navigator.clipboard.writeText(props.user.wallet_address).then(() => {
         walletAddress.value = 'Copied to clipboard';
         setTimeout(() => {
-            walletAddress.value = props.user.formatted_address;
+            walletAddress.value = props.user.account_type === 'social' ? 'Social Account' : props.user.formatted_address;
         }, 2000);
     });
 }
@@ -315,9 +322,16 @@ onMounted(()=>{
                     <div class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8">
                         <div class="w-full">
                             <div class="flex items-center justify-center md:justify-start space-x-2 mt-2">
-                                <p class="text-white font-mono text-sm">{{ walletAddress }}</p>
-                                <!-- Copy Wallet Address Icon -->
+                                <p 
+                                    class="text-white font-mono text-sm"
+                                    :class="{ 'cursor-pointer hover:text-gray-300 transition-colors': user.wallet_address }"
+                                    @click="user.wallet_address != 'Not connected' ? copyWalletAddress() : null"
+                                >
+                                    {{ walletAddress }}
+                                </p>
+                                <!-- Copy Wallet Address Icon - only show if user has wallet address -->
                                 <svg
+                                    v-if="user.wallet_address != 'Not connected' && user.wallet_address"
                                     @click="copyWalletAddress"
                                     xmlns="http://www.w3.org/2000/svg"
                                     fill="none"

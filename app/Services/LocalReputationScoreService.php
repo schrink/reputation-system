@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\QuestActivity;
+use App\Models\QuestActivityLog;
+use App\Models\ReputationScoreCategory;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
+
+class LocalReputationScoreService
+{
+    /**
+     * Calculate reputation scores locally for a specific user
+     *
+     * @param int $userId
+     * @return array [category_id => score]
+     */
+    public function calculateUserScores(int $userId): array
+    {
+        $scores = [];
+        
+        // Get all reputation score categories
+        $categories = ReputationScoreCategory::all();
+        
+        foreach ($categories as $category) {
+            $scores[$category->id] = $this->calculateCategoryScore($userId, $category->id);
+        }
+        
+        return $scores;
+    }
+
+    /**
+     * Calculate score for a specific category for a user
+     *
+     * @param int $userId
+     * @param int $categoryId
+     * @return float
+     */
+    public function calculateCategoryScore(int $userId, int $categoryId): float
+    {
+        // Get all activities for this category
+        $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
+        
+        if ($activities->isEmpty()) {
+            return 1.0; // Default score
+        }
+        
+        $totalScore = 0;
+        $activityCount = $activities->count();
+        
+        foreach ($activities as $activity) {
+            // Get the latest log for this user and activity
+            $latestLog = QuestActivityLog::where('user_id', $userId)
+                ->where('activity_id', $activity->id)
+                ->orderBy('created_at', 'desc')
+                ->first();
+            
+            // Use weighted_score from log or default to 1
+            $totalScore += $latestLog ? $latestLog->weighted_score : 1;
+        }
+        
+        // Calculate average score
+        $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
+        
+        return round($averageScore, 8);
+    }
+
+    /**
+     * Get scores for all users from cache or calculate locally
+     *
+     * @return array [user_id => [category_id => score]]
+     */
+    public function getAllUserScores(): array
+    {
+        $cacheKey = 'local_reputation_scores_all_users';
+        
+        return Cache::remember($cacheKey, 3600, function () {
+            Log::info('Calculating all user scores locally - cache miss');
+            
+            $allScores = [];
+            
+            // Get all users that have activity logs
+            $userIds = QuestActivityLog::distinct('user_id')->pluck('user_id');
+            
+            foreach ($userIds as $userId) {
+                $allScores[$userId] = $this->calculateUserScores($userId);
+            }
+            
+            return $allScores;
+        });
+    }
+
+    /**
+     * Get scores for a specific user with caching
+     *
+     * @param int $userId
+     * @param bool $forceRefresh
+     * @return array [category_id => score]
+     */
+    public function getUserScores(int $userId, bool $forceRefresh = false): array
+    {
+        $cacheKey = "local_reputation_scores_user_{$userId}";
+        
+        if ($forceRefresh) {
+            Cache::forget($cacheKey);
+        }
+        
+        return Cache::remember($cacheKey, 1800, function () use ($userId) {
+            Log::info("Calculating scores locally for user {$userId}");
+            return $this->calculateUserScores($userId);
+        });
+    }
+
+    /**
+     * Clear all score caches
+     */
+    public function clearCache(): void
+    {
+        Cache::forget('local_reputation_scores_all_users');
+        
+        // Clear individual user caches - this is a simple approach
+        // In production, you might want to use cache tags for better management
+        $userIds = QuestActivityLog::distinct('user_id')->pluck('user_id');
+        foreach ($userIds as $userId) {
+            Cache::forget("local_reputation_scores_user_{$userId}");
+        }
+        
+        Log::info('Cleared all local reputation score caches');
+    }
+
+    /**
+     * Check if user scores need to be refreshed based on recent activity
+     *
+     * @param int $userId
+     * @return bool
+     */
+    public function shouldRefreshUserScores(int $userId): bool
+    {
+        $cacheKey = "local_reputation_scores_user_{$userId}";
+        
+        if (!Cache::has($cacheKey)) {
+            return true; // No cache, needs refresh
+        }
+        
+        // Check if there are new activity logs since cache was created
+        $cacheTimestamp = Cache::get($cacheKey . '_timestamp', Carbon::now()->subHours(2));
+        
+        $hasNewActivity = QuestActivityLog::where('user_id', $userId)
+            ->where('created_at', '>', $cacheTimestamp)
+            ->exists();
+            
+        return $hasNewActivity;
+    }
+
+    /**
+     * Get default scores for a user (when no activity logs exist)
+     *
+     * @return array
+     */
+    public function getDefaultScores(): array
+    {
+        return [1 => 1.0, 2 => 1.0, 3 => 1.0]; // Citizen, Mason, Sentinel
+    }
+
+    /**
+     * Invalidate cache for a specific user
+     *
+     * @param int $userId
+     */
+    public function invalidateUserCache(int $userId): void
+    {
+        $cacheKey = "local_reputation_scores_user_{$userId}";
+        Cache::forget($cacheKey);
+        Cache::forget($cacheKey . '_timestamp');
+        
+        // Also invalidate the all users cache since this user's scores changed
+        Cache::forget('local_reputation_scores_all_users');
+        
+        Log::info("Invalidated reputation score cache for user {$userId}");
+    }
+} 

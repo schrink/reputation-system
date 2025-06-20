@@ -52,7 +52,7 @@ const roles = computed(() => {
        isLastCard ? 'cursor-not-allowed' : ''
     ]"
         :style="{
-          '--box-shadow-rgb': cardData.color_rgb
+          '--box-shadow-rgb': cardData.color_rgb || '255, 255, 255'
         }"
     >
         <!-- Checkmark: Visible when selected -->
@@ -68,7 +68,7 @@ const roles = computed(() => {
         <!-- Card Image -->
         <div class="bg-[#1B1B1B] flex justify-center transition-colors duration-300 ease-in-out"
              :class="isSelected ? 'bg-[#3B3B3B]' : ''">
-            <img :src="cardData.avatar_urls['400px']" :alt="cardData.name" class="h-[300px] p-4 pb-0 object-cover rounded-lg"
+            <img :src="cardData.avatar_urls?.['400px'] || '/placeholder-role.png'" :alt="cardData.name" class="h-[300px] p-4 pb-0 object-cover rounded-lg"
                  :class="isLastCard ? 'grayscale' : ''"/>
             <div v-if="isLastCard" class="absolute top bg-[#063345] w-[90%] rounded m-2 p-2 flex items-center justify-center text-white font-semibold ">
                 Coming Soon
@@ -79,13 +79,13 @@ const roles = computed(() => {
         <div
             :style="{
                       height: '200px',
-                      boxShadow: `0 -34px 54px -2px rgba(${cardData.color_rgb}, 0.49)`,
-                      borderColor: isSelected ? '#ff0000' : cardData.color
+                      boxShadow: `0 -34px 54px -2px rgba(${cardData.color_rgb || '255, 255, 255'}, 0.49)`,
+                      borderColor: isSelected ? '#ff0000' : (cardData.color || '#666666')
                     }"
             class="bg-[#262626E5] p-4 outline-none focus:outline-none focus:ring-0 transition-all duration-300 ease-in-out card-content hover:pulsate-box-shadow"
         >
             <div class="text-lg font-bold z-10 relative mt-[-30px] rounded flex justify-center items-center mb-6"
-                 :style="{ backgroundColor: cardData.color}">{{ cardData.name }}
+                 :style="{ backgroundColor: cardData.color || '#666666'}">{{ cardData.name }}
             </div>
             <p class="text-gray-500 text-sm mb-2">{{ cardData.description }}</p>
             <ul>

@@ -49,7 +49,21 @@ export default defineConfig({
         },
         rollupOptions: {
             external: [], // Avoid marking essential modules like Vue as external
+            output: {
+                manualChunks: (id) => {
+                    if (id.includes('node_modules')) {
+                        if (id.includes('ethers')) return 'ethers';
+                        if (id.includes('viem')) return 'viem';
+                        if (id.includes('@reown/appkit')) return 'appkit';
+                        if (id.includes('@harmoniclabs')) return 'crypto';
+                        if (id.includes('ox')) return 'ox';
+                        return 'vendor';
+                    }
+                }
+            }
         },
+        chunkSizeWarningLimit: 2000,
+        minify: false
     },
     define: {
         'window.LIT_DEV_MODE': false,

@@ -1,12 +1,32 @@
 <?php
 namespace App\Models;
 
+use App\Services\LocalReputationScoreService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class QuestActivityLog extends Model
 {
     use HasFactory;
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Invalidate cache when new activity log is created
+        static::created(function ($log) {
+            $scoreService = app(LocalReputationScoreService::class);
+            $scoreService->invalidateUserCache($log->user_id);
+        });
+
+        // Also invalidate cache when activity log is updated (if points change)
+        static::updated(function ($log) {
+            if ($log->isDirty(['points', 'weighted_score', 'score'])) {
+                $scoreService = app(LocalReputationScoreService::class);
+                $scoreService->invalidateUserCache($log->user_id);
+            }
+        });
+    }
 
     protected $fillable = [
         'user_id',
