@@ -11,11 +11,13 @@ import {
     Database,
     Code,
     UnlockIcon,
-    LockIcon
+    LockIcon,
+    Clock
 } from 'lucide-vue-next';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import { Link } from '@inertiajs/vue3';
+import { formatDistanceToNow, isBefore, parseISO } from 'date-fns';
 
 const props = defineProps({
     quest: {
@@ -182,6 +184,47 @@ const displayStatus = computed(() => {
     return props.quest.status.charAt(0).toUpperCase() + props.quest.status.slice(1).replace('_', ' ');
 });
 
+// Computed property for relative expiry time
+const expiryRelativeTime = computed(() => {
+    if (!props.quest.expires_at) return null;
+    
+    try {
+        const expiryDate = typeof props.quest.expires_at === 'string' 
+            ? parseISO(props.quest.expires_at)
+            : new Date(props.quest.expires_at);
+        
+        // Check if the quest is expired
+        if (isBefore(expiryDate, new Date())) {
+            return 'Expired';
+        }
+        
+        // Format relative time
+        const relativeTime = formatDistanceToNow(expiryDate, { addSuffix: false });
+        return `Expires in ${relativeTime}`;
+    } catch (error) {
+        console.error('Error formatting expiry date:', error);
+        return null;
+    }
+});
+
+// Computed property to check if quest is expiring soon (within 7 days)
+const isExpiringSoon = computed(() => {
+    if (!props.quest.expires_at) return false;
+    
+    try {
+        const expiryDate = typeof props.quest.expires_at === 'string' 
+            ? parseISO(props.quest.expires_at)
+            : new Date(props.quest.expires_at);
+        
+        const now = new Date();
+        const sevenDaysFromNow = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));
+        
+        return expiryDate > now && expiryDate <= sevenDaysFromNow;
+    } catch (error) {
+        return false;
+    }
+});
+
 </script>
 
 <template>
@@ -252,6 +295,11 @@ const displayStatus = computed(() => {
                                     <AlertTriangle class="w-3 h-3" />
                                     Expired
                                 </div>
+                                <div v-else-if="isExpiringSoon"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 bg-orange-500/30 text-white">
+                                    <Clock class="w-3 h-3 text-white" />
+                                    {{ expiryRelativeTime }}
+                                </div>
                                 <div v-else-if="quest.status !== 'not_started'"
                                     class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize"
                                     :class="quest.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' : quest.status === 'locked' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'">
@@ -275,10 +323,9 @@ const displayStatus = computed(() => {
                             </div>
 
                             <!-- Arrow -->
-                            <div v-else class="text-white/70">
+                            <div v-else class="text-white">
                                 <ArrowRight
-                                    class="w-4 h-4 transition-transform duration-200 ease-in-out group-hover:translate-x-1"
-                                    :style="{ color: cardStyles.arrowColor }" />
+                                    class="w-4 h-4 transition-transform duration-200 ease-in-out group-hover:translate-x-1 text-white" />
                             </div>
                         </div>
                     </template>
@@ -318,6 +365,12 @@ const displayStatus = computed(() => {
                                             <AlertTriangle class="w-3 h-3" />
                                             Expired
                                         </div>
+                                        <!-- Expiring Soon Status Badge for List View -->
+                                        <div v-else-if="isExpiringSoon"
+                                            class="px-2 py-1.5 text-xs rounded-sm flex items-center gap-1 bg-orange-500/30 text-white">
+                                            <Clock class="w-3 h-3 text-white" />
+                                            {{ expiryRelativeTime }}
+                                        </div>
                                     </div>
                                     <div class="text-rep_ash text-xs">
                                         {{ quest.steps_count }} {{ quest.steps_count > 1 ? 'Steps' : 'Step' }}
@@ -334,7 +387,7 @@ const displayStatus = computed(() => {
                                         </div>
                                     </div>
                                     <!-- Arrow -->
-                                    <div class="text-white/70">
+                                    <div class="text-white">
                                         <ArrowRight
                                             class="w-6 h-6 transition-transform duration-200 ease-in-out group-hover:translate-x-1" />
                                     </div>
@@ -353,7 +406,7 @@ const displayStatus = computed(() => {
                                 </div>
 
                                 <!-- Arrow -->
-                                <div class="text-white/70">
+                                <div class="text-white">
                                     <ArrowRight
                                         class="w-6 h-6 transition-transform duration-200 ease-in-out group-hover:translate-x-1" />
                                 </div>
