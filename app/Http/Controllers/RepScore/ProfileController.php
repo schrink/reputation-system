@@ -356,40 +356,18 @@ class ProfileController extends Controller
 
     public function calculateUserRank($userId)
     {
-        // Much more efficient approach - return a placeholder rank for now
-        // TODO: Implement proper ranking system with a dedicated table
         return Cache::remember('user_rank_' . $userId, 3600, function () use ($userId) {
-            $startTime = microtime(true);
-            
-            // Get target user's average score
-            $targetUser = User::find($userId);
-            if (!$targetUser) {
-                return null;
+            $user = User::find($userId);
+
+            if (!$user || is_null($user->total_score)) {
+                return null; // or a default rank
             }
-            
-            $targetUserScores = $targetUser->getReputationScores();
-            $targetUserAvgScore = count($targetUserScores) > 0 ? array_sum($targetUserScores) / count($targetUserScores) : 0;
-            
-            // For now, return a simple calculation based on score ranges
-            // This is much faster than calculating exact rank
-            if ($targetUserAvgScore >= 8) {
-                $rank = rand(1, 50); // Top tier
-            } elseif ($targetUserAvgScore >= 6) {
-                $rank = rand(51, 200); // High tier
-            } elseif ($targetUserAvgScore >= 4) {
-                $rank = rand(201, 500); // Mid tier
-            } elseif ($targetUserAvgScore >= 2) {
-                $rank = rand(501, 1000); // Low tier
-            } else {
-                $rank = rand(1001, 2000); // Bottom tier
-            }
-            
-            $executionTime = round(microtime(true) - $startTime, 2);
-            if ($executionTime > 0.1) {
-                Log::info('Rank calculation took', ['time' => $executionTime, 'user_id' => $userId]);
-            }
-            
-            return $rank;
+
+            // Count users with a higher total_score
+            $higherRankedCount = User::where('total_score', '>', $user->total_score)->count();
+
+            // Rank is 1 + the number of users with a higher score
+            return $higherRankedCount + 1;
         });
     }
 
