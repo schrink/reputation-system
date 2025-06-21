@@ -26,12 +26,15 @@ class LeaderboardController extends Controller
             ->orderBy('total_score', 'desc')
             ->select('id', 'name', 'afns', 'profile', 'total_score');
 
-        // Fetch the entire sorted and ranked user list
+        // Fetch the entire sorted and ranked user list and map to the expected format
         $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {
-            $user->rank = $index + 1; // Assign rank based on order
-            $user->preferredRole = $user->profile['preferredRole'] ?? null;
-            $user->afns = $user->afns . '.apex';
-            return $user;
+            return [
+                'id' => $user->id,
+                'rank' => $index + 1,
+                'afns' => $user->afns, // Accessor handles the name logic
+                'preferredRole' => $user->profile['preferredRole'] ?? null,
+                'totalScore' => (float)$user->total_score,
+            ];
         });
 
         // Fetch current user's specific rank if they exist
@@ -52,7 +55,7 @@ class LeaderboardController extends Controller
         $totalUsers = $users->count();
 
         // Find the current user's index in the fetched list
-        $currentUserIndex = $users->search(fn($user) => $user->id === $currentUserId);
+        $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);
         
         // Initialize variables for slicing the leaderboard
         $topUsers = collect();
