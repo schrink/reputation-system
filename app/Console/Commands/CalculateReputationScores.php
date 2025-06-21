@@ -32,8 +32,8 @@ class CalculateReputationScores extends Command
 
         $startTime = microtime(true);
 
-        // Process users in chunks to manage memory usage
-        User::whereNotNull('afns')
+        // Process users with wallet or social accounts only (using indexed account_type column)
+        User::whereIn('account_type', ['wallet', 'social'])
             ->chunkById(200, function ($users) {
                 foreach ($users as $user) {
                     $scores = $user->getReputationScores();

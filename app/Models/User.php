@@ -40,7 +40,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'wallet_address', 'afns', 'email_verified_at', 'password', 'affiliated_entity', 'discord_username',
         'social_media_handles', 'builder', 'spo', 'developer', 'community', 'running_project', 'testnet_ticker', 
         'longest_streak', 'last_streak_claim_date', 'last_milestone_awarded_streak_count',
-        'total_score', 'scores_cached_at',
+        'total_score', 'scores_cached_at', 'account_type',
     ];
 
     protected $hidden = [
@@ -61,6 +61,30 @@ class User extends Authenticatable implements MustVerifyEmail
         'password' => 'hashed',
         'profile' => 'array',
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        // Auto-update account_type when wallet_address or email changes
+        static::saving(function ($user) {
+            $user->updateAccountType();
+        });
+    }
+
+    /**
+     * Update account_type based on current user data
+     */
+    public function updateAccountType()
+    {
+        if ($this->hasFullWalletAccess()) {
+            $this->account_type = 'wallet';
+        } elseif ($this->isSocialOnlyUser()) {
+            $this->account_type = 'social';
+        } else {
+            $this->account_type = 'incomplete';
+        }
+    }
 
     public function isSuperAdmin()
     {
@@ -270,7 +294,18 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isSocialOnlyUser(): bool
     {
-        return !empty($this->attributes['email']) && empty($this->attributes['wallet_address']);
+        if (empty($this->attributes['email']) || !empty($this->attributes['wallet_address'])) {
+            return false;
+        }
+
+        // Check profile auth_method first (most reliable)
+        if ($this->profile && isset($this->profile['auth_method']) && $this->profile['auth_method'] === 'social') {
+            return true;
+        }
+
+        // Fallback: check email pattern for social logins
+        $email = $this->attributes['email'];
+        return str_starts_with($email, 'social-');
     }
 
     public function hasFullWalletAccess(): bool
@@ -280,6 +315,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAccountType(): string
     {
+        // Use cached account_type column if available
+        if (!empty($this->account_type)) {
+            return $this->account_type;
+        }
+        
+        // Fallback to calculation for new records
         if ($this->hasFullWalletAccess()) {
             return 'wallet';
         }
