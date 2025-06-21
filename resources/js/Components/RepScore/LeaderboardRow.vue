@@ -64,7 +64,7 @@ const formattedScore = computed(() => {
                   class="hover:underline font-mono text-sm break-all"
                   :class="isLoggedInUser && 'text-black'"
                   :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}"> <!-- @todo can be replaced with background color-->
-                {{user.afns}}
+                {{user.afns}}{{ user.afns.includes('-unreg') ? '' : '.apex' }}
             </Link>
         </div>
 

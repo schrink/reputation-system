@@ -24,7 +24,7 @@ class LeaderboardController extends Controller
             ->whereNotNull('profile->preferredRole')
             ->whereNotNull('profile->profile_address')
             ->orderBy('total_score', 'desc')
-            ->select('id', 'name', 'afns', 'profile', 'total_score');
+            ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score');
 
         // Fetch the entire sorted and ranked user list and map to the expected format
         $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {

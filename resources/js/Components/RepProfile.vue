@@ -220,6 +220,14 @@ function copyWalletAddress() {
 }
 
 onMounted(() => {
+    // Debug logging
+    console.log('RepProfile mounted', {
+        pageData: props.pageData,
+        authFromPage: page.props.auth,
+        authUser: page.props.auth?.user,
+        pageProps: page.props
+    });
+
     const completedQuestsSliderEl = document.querySelector('#completed-quests-swiper-container');
 
     if (completedQuestsSliderEl) {
@@ -267,11 +275,6 @@ onMounted(() => {
             });
         }
     }, 500);
-    
-    // Debug logging
-    console.log('RepProfile mounted', {
-        pageData: props.pageData
-    });
 });
 
 provide('backgroundImage', backgroundImage);
@@ -290,7 +293,7 @@ register();
         >
             <!-- buttons shown on desktop only for follow/ profile settings -->
             <div v-if="page.props.auth.user && page.props.auth.user.id != user.id" class="absolute right-0 top-0 translate-y-[-115%] w-[119px] hidden md:block">
-                <FollowButton :initialIsFollowed="page.props.isFollowing" :userId="page.props.user.id" classes="px-5 py-2"/>
+                <FollowButton :initialIsFollowed="page.props.isFollowing" :userId="user.id" classes="px-5 py-2"/>
             </div>
             <!-- Edit Icon -->
             <div v-if="page.props.auth.user && page.props.auth.user.id == user.id"
@@ -517,7 +520,7 @@ register();
                 <Link v-if="page.props.auth.user && page.props.auth.user.id == user.id" href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3">
                     Profile Settings
                 </Link>
-                <FollowButton v-else :initialIsFollowed="page.props.isFollowing" :userId="page.props.user.id" />
+                <FollowButton v-else :initialIsFollowed="page.props.isFollowing" :userId="user.id" />
             </div>
 
             <!-- Score and Achievements Sections -->
