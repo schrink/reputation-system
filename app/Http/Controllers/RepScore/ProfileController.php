@@ -45,20 +45,13 @@ class ProfileController extends Controller
     private function getUserProfileData($userId)
     {
         $partialData = request()->header('X-Inertia-Partial-Data');
-        $isHeavyRequest = !$partialData || ($partialData && str_contains($partialData, 'profileData'));
+        // Check if a heavy data reload is needed (initial load or specific request)
+        $isHeavyRequest = !$partialData || ($partialData && str_contains($partialData, 'pageData'));
         
         $cacheSuffix = $isHeavyRequest ? '_heavy' : '_light';
         $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId . $cacheSuffix;
         
-        Log::info('getUserProfileData Caching', [
-            'userId' => $userId,
-            'cacheKey' => $cacheKey,
-            'isHeavyRequest' => $isHeavyRequest
-        ]);
-
         return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId, $isHeavyRequest) {
-            $startTime = microtime(true);
-            
             $user = User::with(['socialAccounts' => function ($query) {
                 $query->where('show_on_profile', 'yes')
                     ->select('provider', 'provider_id', 'user_id');
@@ -70,40 +63,35 @@ class ProfileController extends Controller
                 return null;
             }
 
-            // Use the pre-calculated total score
-            $averageScore = (float)$user->total_score;
-
-            // Get individual scores only when needed for the preferred category
-            $scores = $user->getReputationScores();
-            $preferredCategory = $user->profile['preferredRole'] ?? null;
-            $preferredCategoryScore = $preferredCategory ? ($scores[$preferredCategory] ?? 1) : 1;
-
+            // Base data is always included
             $data = [
                 'user' => $user,
-                'scores' => $scores, // Still needed for the radar chart
-                'preferredCategoryScore' => $preferredCategoryScore,
-                'averageScore' => $averageScore, // Send the pre-calculated score
             ];
 
             if ($isHeavyRequest) {
+                $scores = $user->getReputationScores();
+                $preferredCategory = $user->profile['preferredRole'] ?? null;
+                $preferredCategoryScore = $preferredCategory ? ($scores[$preferredCategory] ?? 1) : 1;
+
                 $data = array_merge($data, [
+                    'scores' => $scores,
+                    'preferredCategoryScore' => $preferredCategoryScore,
                     'totalUsers' => $this->getCachedTotalUsers(),
                     'userRank' => $this->getCachedUserRank($user->id),
                     'quests' => $this->getCachedCompletedQuests($user->id),
                     'last3Completed' => $this->getCachedLastCompletedQuests($user->id),
                 ]);
             } else {
+                // For light request, return placeholders for heavy data
                 $data = array_merge($data, [
+                    'scores' => [],
+                    'preferredCategoryScore' => 1,
                     'totalUsers' => 0,
                     'userRank' => 0,
                     'quests' => ['data' => []],
                     'last3Completed' => [],
                 ]);
             }
-
-            $executionTime = round(microtime(true) - $startTime, 2);
-            $this->logSlowExecution('getUserProfileData', $executionTime);
-
             return $data;
         });
     }
@@ -221,61 +209,22 @@ class ProfileController extends Controller
     public function index()
     {
         $startTime = microtime(true);
-        $profileData = $this->getUserProfileData(Auth::id());
-        
-        // Check if this is a partial reload
-        $partialData = request()->header('X-Inertia-Partial-Data');
-        $isPartialReload = $partialData !== null;
-        
-        // Debug logging
-        Log::info('Profile index request', [
-            'isPartialReload' => $isPartialReload,
-            'partialData' => $partialData,
-            'user_id' => Auth::id()
-        ]);
-        
-        $renderData = [
-            'title' => 'Reputation Score Profile',
-            'scores' => $profileData['scores'],
-            'user' => $profileData['user'],
-            'profileData' => [
-                'preferredCategoryScore' => $profileData['preferredCategoryScore'],
-                'follow' => [
-                    'followers' => $this->getCachedFollowerCount(Auth::id()),
-                    'following' => $this->getCachedFollowingCount(Auth::id()),
-                ],
-                'referralLink' => $profileData['user']->getReferralLink(),
-            ]
-        ];
+        $pageData = $this->getUserProfileData(Auth::id());
 
-        // Add heavy data only if specifically requested or if profileData is being reloaded
-        if (!$isPartialReload || 
-            str_contains($partialData, 'profileData') ||
-            str_contains($partialData, 'totalUsers') ||
-            str_contains($partialData, 'userRank') ||
-            str_contains($partialData, 'quests') ||
-            str_contains($partialData, 'last3Completed')) {
-            
-            $renderData['profileData'] = array_merge($renderData['profileData'], [
-                'totalUsers' => $profileData['totalUsers'],
-                'userRank' => $profileData['userRank'],
-                'quests' => $profileData['quests'],
-                'last3Completed' => $profileData['last3Completed'],
-            ]);
-        } else {
-            // Placeholder data for initial load
-            $renderData['profileData'] = array_merge($renderData['profileData'], [
-                'totalUsers' => 0,
-                'userRank' => 0,
-                'quests' => ['data' => []],
-                'last3Completed' => [],
-            ]);
-        }
+        $pageData['isFollowing'] = false; // Not applicable for own profile
+        $pageData['follow'] = [
+            'followers' => $this->getCachedFollowerCount(Auth::id()),
+            'following' => $this->getCachedFollowingCount(Auth::id()),
+        ];
+        $pageData['referralLink'] = $pageData['user']->getReferralLink();
 
         $executionTime = round(microtime(true) - $startTime, 2);
         $this->logSlowExecution('index', $executionTime);
 
-        return Inertia::render('RepScore/Profile', $renderData);
+        return Inertia::render('RepScore/Profile', [
+            'title' => 'Reputation Score Profile',
+            'pageData' => $pageData,
+        ]);
     }
 
     public function otherProfile(Request $request)
@@ -294,55 +243,22 @@ class ProfileController extends Controller
         
         if(!$user) return abort('404');
 
-        $profileData = $this->getUserProfileData($user->id);
+        $pageData = $this->getUserProfileData($user->id);
 
-        // Check if this is a partial reload
-        $partialData = request()->header('X-Inertia-Partial-Data');
-        $isPartialReload = $partialData !== null;
-
-        $renderData = [
-            'title' => 'Reputation Score Profile',
-            'user' => $profileData['user'],
-            'scores' => $profileData['scores'],
-            'isFollowing'=>Auth::user()->isFollowing($user),
-            'profileData' => [
-                'preferredCategoryScore' => $profileData['preferredCategoryScore'],
-                'follow' => [
-                    'followers' => $this->getCachedFollowerCount($user->id),
-                    'following' => $this->getCachedFollowingCount($user->id),
-                ],
-                'referralLink' => $profileData['user']->getReferralLink(),
-            ]
+        $pageData['isFollowing'] = Auth::user()->isFollowing($user);
+        $pageData['follow'] = [
+            'followers' => $this->getCachedFollowerCount($user->id),
+            'following' => $this->getCachedFollowingCount($user->id),
         ];
-
-        // Add heavy data only if specifically requested or if profileData is being reloaded
-        if (!$isPartialReload || 
-            str_contains($partialData, 'profileData') ||
-            str_contains($partialData, 'totalUsers') ||
-            str_contains($partialData, 'userRank') ||
-            str_contains($partialData, 'quests') ||
-            str_contains($partialData, 'last3Completed')) {
-            
-            $renderData['profileData'] = array_merge($renderData['profileData'], [
-                'totalUsers' => $profileData['totalUsers'],
-                'userRank' => $profileData['userRank'],
-                'quests' => $profileData['quests'],
-                'last3Completed' => $profileData['last3Completed'],
-            ]);
-        } else {
-            // Placeholder data for initial load
-            $renderData['profileData'] = array_merge($renderData['profileData'], [
-                'totalUsers' => 0,
-                'userRank' => 0,
-                'quests' => ['data' => []],
-                'last3Completed' => [],
-            ]);
-        }
+        $pageData['referralLink'] = $pageData['user']->getReferralLink();
 
         $executionTime = round(microtime(true) - $startTime, 2);
         $this->logSlowExecution('otherProfile', $executionTime);
 
-        return Inertia::render('RepScore/Profile', $renderData);
+        return Inertia::render('RepScore/Profile', [
+            'title' => 'Reputation Score Profile',
+            'pageData' => $pageData,
+        ]);
     }
     
     // get profile achievements for any account and display them

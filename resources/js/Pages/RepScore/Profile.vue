@@ -8,10 +8,7 @@ import RepProfile from "@/Components/RepProfile.vue";
 provide('backgroundImage', backgroundImage);
 
 defineProps({
-    user: Object,
-    scores: Object,
-    profileData: Object,
-
+    pageData: Object,
 });
 
 </script>
@@ -19,10 +16,10 @@ defineProps({
 <template>
     <rep-score-layout-full-menu :removeContainerPadding="true">
         <Head>
-            <title>Reputation Score</title>
+            <title>Reputation Score Profile</title>
         </Head>
 
-        <rep-profile :user="user" :scores="scores" :profileData="profileData"/>
+        <rep-profile :pageData="pageData"/>
 
     </rep-score-layout-full-menu>
 </template>

@@ -16,6 +16,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import backgroundImage from '../../assets/rep-score/afns-bg.webp';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
+import { Suspense } from 'vue';
 
 const {width} = useDimension()
 
@@ -25,22 +26,19 @@ const {getCategoryColors} = useCategoryColors();
 
 const hoveredSectionIndex = ref(null);
 
-const handleHoverSection = (index) => {
-    hoveredSectionIndex.value = index;
-};
-
 const props = defineProps({
-    user: Object,
-    default: {},
-    scores: Object,
-    profileData: Object
+    pageData: Object
 });
 
-// Profile data loading state
 const isLoadingProfileData = ref(false);
 
+const user = computed(() => props.pageData.user);
+const profile = computed(() => props.pageData.user.profile || {});
+const scores = computed(() => props.pageData.scores);
+const profileData = computed(() => props.pageData); // For legacy properties like quests, rank etc.
+
 const totalScore = computed(() => {
-    const scoreValues = Object.values(props.scores);
+    const scoreValues = Object.values(scores.value);
 
     // If there are no scores, return 0 to avoid division by zero
     if (scoreValues.length === 0) return 0;
@@ -56,16 +54,6 @@ const handleUnhoverSection = () => {
 
 const editingBio = ref(false);
 const errors = ref({});
-let profile;
-let user;
-if (!props.user) {
-    profile = computed(() => page.props.auth.user.profile || {});
-    user = computed(() => page.props.auth.user || {});
-} else {
-    profile = computed(() => props.user.profile || {});
-    user = computed(() => props.user || {});
-}
-
 
 const bio = ref(profile.value.bio ?? '');
 
@@ -158,7 +146,6 @@ function hslToHex(h, s, l) {
     return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
 }
 
-
 function saveBio() {
     errors.value = {};
     router.post('/profile', {bio: bio.value}, {
@@ -181,7 +168,7 @@ watch(() => profile.value.bio, (newBio) => {
 });
 
 const chartData = computed(() => {
-    return Object.entries(props.scores).map(([categoryId, score]) => {
+    return Object.entries(scores.value).map(([categoryId, score]) => {
         const categoryColor = getCategoryColors(categoryId);
         return {
             value: Number(score.toFixed(1)),
@@ -195,7 +182,7 @@ const chartData = computed(() => {
 
 // Level calculation
 const level = computed(() => {
-    const score = props.profileData.preferredCategoryScore;
+    const score = profileData.value.preferredCategoryScore;
     if (score < 3) return 1;
     if (score < 5) return 2;
     if (score < 7) return 3;
@@ -203,11 +190,10 @@ const level = computed(() => {
     return 5;
 });
 
-
 const referralLinkText = ref("Invite a friend");
 
 function copyReferralLink() {
-    navigator.clipboard.writeText(props.profileData.referralLink).then(() => {
+    navigator.clipboard.writeText(profileData.value.referralLink).then(() => {
         referralLinkText.value = 'Link copied to clipboard';
         setTimeout(() => {
             referralLinkText.value = 'Invite a friend';
@@ -216,19 +202,19 @@ function copyReferralLink() {
 }
 
 const walletAddress = ref(
-    props.user.account_type === 'social' ? 'Social Account' : props.user.formatted_address
+    user.value.account_type === 'social' ? 'Social Account' : user.value.formatted_address
 );
 
 function copyWalletAddress() {
     // Don't copy anything for social users without wallet
-    if (props.user.account_type === 'social' && !props.user.wallet_address) {
+    if (user.value.account_type === 'social' && !user.value.wallet_address) {
         return;
     }
     
-    navigator.clipboard.writeText(props.user.wallet_address).then(() => {
+    navigator.clipboard.writeText(user.value.wallet_address).then(() => {
         walletAddress.value = 'Copied to clipboard';
         setTimeout(() => {
-            walletAddress.value = props.user.account_type === 'social' ? 'Social Account' : props.user.formatted_address;
+            walletAddress.value = user.value.account_type === 'social' ? 'Social Account' : user.value.formatted_address;
         }, 2000);
     });
 }
@@ -261,24 +247,21 @@ onMounted(() => {
         completedQuestsSliderEl.initialize();
     }
 
-    // Auto-load profile sections after a short delay instead of waiting for intersection
+    // Auto-load profile sections after a short delay
     setTimeout(() => {
-        // Check if we have minimal data and need to load full profile data
-        if ((!props.profileData.quests || !props.profileData.quests.data || props.profileData.quests.data.length === 0) ||
-            (!props.profileData.last3Completed || props.profileData.last3Completed.length === 0) ||
-            !props.profileData.totalUsers || !props.profileData.userRank) {
-            
-            console.log('Auto-loading profile data...');
+        // Check if we need to load the full profile data by checking if scores are present
+        if (!scores.value || Object.keys(scores.value).length === 0) {
+            console.log('Auto-loading full profile data...');
             isLoadingProfileData.value = true;
             
             router.reload({ 
-                only: ['profileData'],
+                only: ['pageData'],
                 onSuccess: () => {
-                    console.log('Profile data loaded successfully');
+                    console.log('Full profile data loaded successfully.');
                     isLoadingProfileData.value = false;
                 },
                 onError: (errors) => {
-                    console.error('Error loading profile data:', errors);
+                    console.error('Error loading full profile data:', errors);
                     isLoadingProfileData.value = false;
                 }
             });
@@ -287,12 +270,7 @@ onMounted(() => {
     
     // Debug logging
     console.log('RepProfile mounted', {
-        profileData: props.profileData,
-        questsData: props.profileData?.quests?.data,
-        questsLength: props.profileData?.quests?.data?.length,
-        last3Completed: props.profileData?.last3Completed?.length,
-        totalUsers: props.profileData?.totalUsers,
-        userRank: props.profileData?.userRank
+        pageData: props.pageData
     });
 });
 
@@ -344,7 +322,7 @@ register();
 
             <!-- Avatar -->
             <div class="absolute flex justify-center left-[50%] translate-x-[-50%] md:left-[30px] md:translate-x-0 top-[-90px] rounded-full w-[180px] h-[180px] border border-1 border-[#524D4D]">
-                <Avatar :categoryId="profile['preferredRole']" :size="180" :score="props.profileData.preferredCategoryScore" :gradient="true"/>
+                <Avatar :categoryId="profile['preferredRole']" :size="180" :score="scores[profile['preferredRole']]" :gradient="true"/>
                 <div
                     class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
                     :style="{
@@ -419,7 +397,7 @@ register();
                             </div>
 
                             <!-- social accounts + country -->
-                            <SocialAndCountry class="hidden md:block md:mt-1" :user="props.user"/>
+                            <SocialAndCountry class="hidden md:block md:mt-1" :user="user"/>
                         </div>
 
                         <div class="flex w-full space-x-4 justify-center md:justify-start items-start md:items-end h-full mt-4 md:mt-0">
@@ -501,7 +479,7 @@ register();
                 <!-- Rank Section -->
                 <div class="relative bg-[#1b1b1b] border border-[#353535] rounded-sm w-full col-span-12 md:col-span-4 min-h-60">
                     <div class="absolute bottom-0 z-0">
-                        <Avatar :size="180" :category-id="profile['preferredRole']" :score="props.profileData.preferredCategoryScore" :background="false"/>
+                        <Avatar :size="180" :category-id="profile['preferredRole']" :score="scores[profile['preferredRole']]" :background="false"/>
                     </div>
 
                     <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">
@@ -534,7 +512,7 @@ register();
             <!-- buttons shown on mobile for follow/ profile settings -->
             <div class="block md:hidden mb-10 mt-5">
                 <!-- social accounts + country -->
-                <SocialAndCountry class="mb-4" :user="props.user"/>
+                <SocialAndCountry class="mb-4" :user="user"/>
 
                 <Link v-if="page.props.auth.user.id == user.id" href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3">
                     Profile Settings
@@ -544,56 +522,48 @@ register();
 
             <!-- Score and Achievements Sections -->
             <div class="grid grid-cols-12 gap-5 mt-5 h-auto lg:min-h-[310px]">
-                <!-- Total Score Chart -->
-                <div class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full col-span-12 lg:col-span-4 mt-0 h-full z-0">
-                    <div class="flex justify-start">
-                        <h3 class="mr-1 font-secondary">Average Score</h3>
-                        <!-- Info Icon -->
-                        <!-- <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.5"
-                            stroke="currentColor"
-                            class="size-5 text-[#5F6368] hover:text-white cursor-pointer transition-all relative z-10"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
-                            />
-                        </svg> -->
-                    </div>
-                    <RepChart
-                        :data="chartData"
-                        :totalScore="totalScore"
-                        @hover-section="handleHoverSection"
-                        @unhover-section="handleUnhoverSection"
-                    />
+                <!-- Loading Skeleton for Score sections -->
+                <div v-if="isLoadingProfileData" class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6 rounded-sm w-full col-span-12 lg:col-span-8 mt-0 h-full z-0 animate-pulse">
+                    <h3 class="mr-1 font-secondary">Loading Score Details...</h3>
                 </div>
-
-                <!-- Category Scores -->
-                <div class="hidden lg:grid grid-cols-12 w-full col-span-12 lg:col-span-4 gap-3 h-full" style="height: auto;">
-                    <div
-                        v-for="(category, index) in reputationScoreCategories"
-                        :key="category.id"
-                        class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6 row-span-1 bg-[#1b1b1b] border border-[#353535]"
-                        :style="{
-                            background: hoveredSectionIndex === index? 
-                                darkenAndDesaturateColor(category.color, 10, 40)
-                                : '#1b1b1b',
-                        }"
-                    >
-                        <div class="flex items-center text-white">
-                            <span class="w-2 h-2 rounded-full block mr-2"
-                                :style="{ background: category.color }"
-                            ></span>
-                            <span>{{ category.name }}</span>
+                <!-- This whole block will only render when score data is available -->
+                <div v-else-if="scores && Object.keys(scores).length > 0" class="contents">
+                    <!-- Total Score Chart -->
+                    <div class="bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full col-span-12 lg:col-span-4 mt-0 h-full z-0">
+                        <div class="flex justify-start">
+                            <h3 class="mr-1 font-secondary">Average Score</h3>
                         </div>
+                        <RepChart
+                            :data="chartData"
+                            :totalScore="totalScore"
+                            @hover-section="handleHoverSection"
+                            @unhover-section="handleUnhoverSection"
+                        />
+                    </div>
 
-                        <div class="flex justify-start items-center h-full">
-                            <div class="text-white text-3xl font-mono">
-                                {{ scores[category.id] ? scores[category.id].toFixed(1) : '-' }}
+                    <!-- Category Scores -->
+                    <div class="hidden lg:grid grid-cols-12 w-full col-span-12 lg:col-span-4 gap-3 h-full" style="height: auto;">
+                        <div
+                            v-for="(category, index) in reputationScoreCategories"
+                            :key="category.id"
+                            class="relative bg-[#262626] p-4 sm:p-6  rounded-sm col-span-6 row-span-1 bg-[#1b1b1b] border border-[#353535]"
+                            :style="{
+                                background: hoveredSectionIndex === index? 
+                                    darkenAndDesaturateColor(category.color, 10, 40)
+                                    : '#1b1b1b',
+                            }"
+                        >
+                            <div class="flex items-center text-white">
+                                <span class="w-2 h-2 rounded-full block mr-2"
+                                    :style="{ background: category.color }"
+                                ></span>
+                                <span>{{ category.name }}</span>
+                            </div>
+
+                            <div class="flex justify-start items-center h-full">
+                                <div class="text-white text-3xl font-mono">
+                                    {{ scores[category.id] ? scores[category.id].toFixed(1) : '-' }}
+                                </div>
                             </div>
                         </div>
                     </div>
