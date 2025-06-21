@@ -70,16 +70,19 @@ class ProfileController extends Controller
                 return null;
             }
 
-            $scores = $user->getReputationScores();
+            // Use the pre-calculated total score
+            $averageScore = (float)$user->total_score;
 
-            // Preferred category score
+            // Get individual scores only when needed for the preferred category
+            $scores = $user->getReputationScores();
             $preferredCategory = $user->profile['preferredRole'] ?? null;
             $preferredCategoryScore = $preferredCategory ? ($scores[$preferredCategory] ?? 1) : 1;
 
             $data = [
                 'user' => $user,
-                'scores' => $scores,
+                'scores' => $scores, // Still needed for the radar chart
                 'preferredCategoryScore' => $preferredCategoryScore,
+                'averageScore' => $averageScore, // Send the pre-calculated score
             ];
 
             if ($isHeavyRequest) {
@@ -593,5 +596,11 @@ class ProfileController extends Controller
             'userRank' => $userRank,
             'totalUsers' => $totalUsers
         ]);
+    }
+
+    // This method is now only used in one place, but we'll keep it for now.
+    private function calculateAverageScore(array $scores): float
+    {
+        return count($scores) > 0 ? array_sum(array_values($scores)) / count($scores) : 0;
     }
 }

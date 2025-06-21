@@ -125,8 +125,8 @@ class DashboardController extends Controller
             $allScores = User::getAllReputationScores();
             
             $data = array_merge($data, [
-                'topUsers' => $this->getTopUsers($relevantUsers, $allScores),
-                'topCharacters' => $this->getTopCharacters($this->getCachedCategories(), $relevantUsers, $allScores),
+                'topUsers' => $this->getTopUsers(),
+                'topCharacters' => $this->getTopCharacters($this->getCachedCategories()),
                 'recentActions' => $this->getRecentActions($allScores),
                 'chartData' => $this->generateChartData($this->getCachedCategories(), $this->getCachedUserCountPerRole()),
                 'uncompletedQuests' => $this->getUncompletedQuests($user, $preferredCategory),
@@ -319,44 +319,56 @@ class DashboardController extends Controller
         return $questsByDayData;
     }
 
-    private function getTopUsers(Collection $relevantUsers, array $allScores): Collection
+    private function getTopUsers(): Collection
     {
-        return $relevantUsers->map(function ($user) use ($allScores) {
-            $scores = $allScores[$user->id] ?? [];
-            $averageScore = $this->calculateAverageScore($scores);
-
-            return [
-                'id' => $user->id,
-                'afns' => $user->afns,
-                'totalScore' => $averageScore,
-                'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
-            ];
-        })->sortByDesc('totalScore')
-            ->take(5)
-            ->values();
+        return Cache::remember('dashboard_top_users', self::CACHE_TTL['relevant_users'], function () {
+            return User::whereNotNull('afns')
+                ->whereNotNull('profile->profile_address')
+                ->orderBy('total_score', 'desc')
+                ->select('id', 'afns', 'profile', 'total_score')
+                ->take(5)
+                ->get()
+                ->map(function ($user) {
+                    return [
+                        'id' => $user->id,
+                        'afns' => $user->afns,
+                        'totalScore' => (float)$user->total_score,
+                        'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
+                    ];
+                });
+        });
     }
 
-    private function getTopCharacters(Collection $categories, Collection $relevantUsers, array $allScores): Collection
+    private function getTopCharacters(Collection $categories): Collection
     {
-        return $categories->map(function ($category) use ($relevantUsers, $allScores) {
-            return $relevantUsers->filter(function ($user) use ($category) {
-                return isset($user->profile['preferredRole']) && $user->profile['preferredRole'] == $category->id;
-            })->map(function ($user) use ($category, $allScores) {
-                $scores = $allScores[$user->id] ?? [];
-                $totalScore = $this->calculateAverageScore($scores);
+        return Cache::remember('dashboard_top_characters', self::CACHE_TTL['relevant_users'], function () use ($categories) {
+            return $categories->map(function ($category) {
+                $topUserInCategory = User::whereNotNull('afns')
+                    ->whereNotNull('profile->profile_address')
+                    ->where('profile->preferredRole', $category->id)
+                    ->orderBy('total_score', 'desc')
+                    ->select('id', 'afns', 'profile', 'total_score')
+                    ->first();
+
+                if (!$topUserInCategory) {
+                    return null;
+                }
+                
+                // We need to get the specific score for that category, which is not stored.
+                // For now, we'll just use the total score as a placeholder.
+                // A better solution would involve storing category scores separately.
+                $scores = $topUserInCategory->getReputationScores();
 
                 return [
-                    'id' => $user->id,
-                    'afns' => $user->afns,
+                    'id' => $topUserInCategory->id,
+                    'afns' => $topUserInCategory->afns,
                     'scoreInCategory' => $scores[$category->id] ?? 0,
                     'categoryName' => $category->name,
                     'categoryId' => $category->id,
-                    'totalScore' => $totalScore,
+                    'totalScore' => (float)$topUserInCategory->total_score,
                 ];
-            })->sortByDesc('totalScore')
-                ->values()
-                ->first();
-        })->filter()->values();
+            })->filter()->values();
+        });
     }
 
     private function getRecentActions(array $allScores): Collection
@@ -516,7 +528,7 @@ class DashboardController extends Controller
     {
         $relevantUsers = $this->getCachedRelevantUsers();
         $allScores = User::getAllReputationScores();
-        $topUsers = $this->getTopUsers($relevantUsers, $allScores);
+        $topUsers = $this->getTopUsers();
         
         return response()->json([
             'topUsers' => $topUsers
