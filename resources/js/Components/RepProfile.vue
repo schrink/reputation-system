@@ -289,11 +289,11 @@ register();
             }"
         >
             <!-- buttons shown on desktop only for follow/ profile settings -->
-            <div v-if="page.props.auth.user.id != user.id" class="absolute right-0 top-0 translate-y-[-115%] w-[119px] hidden md:block">
+            <div v-if="page.props.auth.user && page.props.auth.user.id != user.id" class="absolute right-0 top-0 translate-y-[-115%] w-[119px] hidden md:block">
                 <FollowButton :initialIsFollowed="page.props.isFollowing" :userId="page.props.user.id" classes="px-5 py-2"/>
             </div>
             <!-- Edit Icon -->
-            <div v-if="page.props.auth.user.id == user.id"
+            <div v-if="page.props.auth.user && page.props.auth.user.id == user.id"
                 class="hidden md:block text-[#5F6368] hover:text-white cursor-pointer absolute right-[20px] top-[20px] z-10"
             >
                 <Link href="/profile/edit">
@@ -375,7 +375,7 @@ register();
 
                             <div
                                 class="flex items-center justify-center md:justify-start space-x-2 mt-2"
-                                v-if="user.id === page.props.auth.user.id"
+                                v-if="page.props.auth.user && user.id === page.props.auth.user.id"
                             >
                                 <p class="text-white font-secondary text-sm">{{ referralLinkText }}</p>
                                 <!-- Copy Referral Link Icon -->
@@ -424,7 +424,7 @@ register();
                 <div class="relative bg-[#1b1b1b] border border-[#353535] p-4 sm:p-6  rounded-sm w-full col-span-12 md:col-span-8 md:min-h-[260px]">
                     <!-- Edit Icon -->
                     <svg
-                        v-if="user.id === page.props.auth.user.id"
+                        v-if="page.props.auth.user && user.id === page.props.auth.user.id"
                         @click="toggleEditingBio"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
@@ -471,7 +471,7 @@ register();
                     <p v-else class="text-md font-secondary mt-4" style="overflow-wrap: break-word; word-break: break-word;">
                         <span v-if="bio">{{ bio }}</span>
                         <span v-else class="text-[#5F6368]">
-                            {{ page.props.auth.user.id == user.id ?  "No bio? Let's hear your story!" : "This user hasn't added a bio."}}
+                            {{ (page.props.auth.user && page.props.auth.user.id == user.id) ?  "No bio? Let's hear your story!" : "This user hasn't added a bio."}}
                         </span>
                     </p>
                 </div>
@@ -514,7 +514,7 @@ register();
                 <!-- social accounts + country -->
                 <SocialAndCountry class="mb-4" :user="user"/>
 
-                <Link v-if="page.props.auth.user.id == user.id" href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3">
+                <Link v-if="page.props.auth.user && page.props.auth.user.id == user.id" href="/profile/edit" class="mx-auto inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-md w-full text-center text-[15px] p-3">
                     Profile Settings
                 </Link>
                 <FollowButton v-else :initialIsFollowed="page.props.isFollowing" :userId="page.props.user.id" />
@@ -611,8 +611,8 @@ register();
                             </div>
                             
                             <h3 class="text-[20px]">No Achievements Yet</h3>
-                            <p class="mt-3 mx-auto max-w-[313px]" v-if="page.props.auth.user.id == user.id">Start completing quests to earn your first badge and unlock exciting rewards!</p>
-                            <Link href="/quests" class="mx-auto mt-6 inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full max-w-[330px] text-[15px] p-3" v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
+                            <p class="mt-3 mx-auto max-w-[313px]" v-if="page.props.auth.user && page.props.auth.user.id == user.id">Start completing quests to earn your first badge and unlock exciting rewards!</p>
+                            <Link href="/quests" class="mx-auto mt-6 inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full max-w-[330px] text-[15px] p-3" v-if="page.props.auth.user && page.props.auth.user.id == user.id">Explore Quests</Link>
                         </div>
                     </template>
                 </div>
@@ -624,7 +624,7 @@ register();
                 <template v-if="profileData.last3Completed && profileData.last3Completed.length > 0">
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-white text-lg font-bold">Completed Quests</h2>
-                        <Link href="/quests" class="text-sm rep-profile-page-link"  v-if="page.props.auth.user.id == user.id">Explore Quests</Link>
+                        <Link href="/quests" class="text-sm rep-profile-page-link"  v-if="page.props.auth.user && page.props.auth.user.id == user.id">Explore Quests</Link>
                     </div>
                     <swiper-container id="completed-quests-swiper-container" init='false'>
                         <swiper-slide

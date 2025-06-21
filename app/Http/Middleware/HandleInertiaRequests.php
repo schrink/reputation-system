@@ -40,6 +40,9 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
+            'auth' => [
+                'user' => $request->user()
+            ],
             'mainMenu' => nova_get_menu_by_slug('header'),
             'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
                 return ReputationScoreCategory::all()->map(function ($category) {

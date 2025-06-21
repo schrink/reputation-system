@@ -241,7 +241,13 @@ class ProfileController extends Controller
 
         $pageData = $this->getUserProfileData($user->id);
 
-        $pageData['isFollowing'] = Auth::user()->isFollowing($user);
+        // Add null check for Auth::user()
+        $currentUser = Auth::user();
+        if (!$currentUser) {
+            return redirect()->route('rep.index');
+        }
+
+        $pageData['isFollowing'] = $currentUser->isFollowing($user);
         $pageData['follow'] = [
             'followers' => $this->getCachedFollowerCount($user->id),
             'following' => $this->getCachedFollowingCount($user->id),

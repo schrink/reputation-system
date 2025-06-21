@@ -325,7 +325,7 @@ class DashboardController extends Controller
     {
         return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () {
             return QuestUserCompletion::with([
-                'user:id,afns,profile,total_score', 
+                'user:id,name,email,afns,profile,total_score,wallet_address',
                 'quest:id,name'
             ])
                 ->latest('quest_user_completions.created_at')
@@ -339,13 +339,13 @@ class DashboardController extends Controller
                     return [
                         'userId' => $completion->user->id,
                         'questName' => $completion->quest->name,
-                        'userAfns' => $completion->user->afns, 
+                        'userAfns' => $completion->user->afns,
                         'preferredRole' => $completion->user->profile['preferredRole'] ?? null,
                         'totalScore' => (float)$completion->user->total_score,
                         'createdAt' => $completion->created_at?->toDateTimeString(),
                     ];
                 })
-                ->filter() // Remove null entries
+                ->filter()
                 ->values();
         });
     }
