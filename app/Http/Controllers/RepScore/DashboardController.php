@@ -67,6 +67,8 @@ class DashboardController extends Controller
         
         $userCount = $this->getCachedUserCount();
         $scores = $user->getReputationScores(true);
+        [$allQuestsCompleted, $quests, $weeklyQuestsCompleted] = $this->getQuestsData($user);
+        
         $preferredCategory = $user->profile['preferredRole'];
         $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
         $averageScore = $this->calculateAverageScore($scores);
