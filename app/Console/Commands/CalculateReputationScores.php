@@ -33,7 +33,8 @@ class CalculateReputationScores extends Command
         $startTime = microtime(true);
 
         // Process users in chunks to manage memory usage
-        User::chunkById(200, function ($users) {
+        User::whereNotNull('afns')->orWhereJsonContains('profile->auth_method', 'social')
+            ->chunkById(200, function ($users) {
                 foreach ($users as $user) {
                     $scores = $user->getReputationScores();
                     $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
