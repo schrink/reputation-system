@@ -97,19 +97,19 @@ export function useSound() {
     try {
       messageSound.value = new Audio();
       
-      fetch('/audio/message-click.mp3')
-        .then(response => {
-          if (response.ok) return response.blob();
-          throw new Error('Sound file not found');
-        })
-        .then(blob => {
-          messageSound.value.src = URL.createObjectURL(blob);
-          messageSoundLoaded.value = true;
-        })
-        .catch(err => {
-          console.log('Using synthesized sound instead');
-          messageSoundLoaded.value = true; // Mark as loaded even if it failed
-        });
+      // fetch('/audio/message-click.mp3')
+      //   .then(response => {
+      //     if (response.ok) return response.blob();
+      //     throw new Error('Sound file not found');
+      //   })
+      //   .then(blob => {
+      //     messageSound.value.src = URL.createObjectURL(blob);
+      //     messageSoundLoaded.value = true;
+      //   })
+      //   .catch(err => {
+      //     console.log('Using synthesized sound instead');
+      //     messageSoundLoaded.value = true; // Mark as loaded even if it failed
+      //   });
     } catch (e) {
       console.error('Error loading message sound:', e);
       messageSoundLoaded.value = true; // Mark as loaded to prevent repeated attempts
@@ -179,6 +179,11 @@ export function useSound() {
     }
   };
 
+  // Function to fetch and play a sound
+  const playSound = (sound) => {
+    // new Audio(sound).play();
+  };
+
   return {
     soundEnabled,
     toggleSound,
@@ -186,6 +191,7 @@ export function useSound() {
     createMessageReceivedSound,
     loadMessageSound,
     playAlertSound,
-    playButtonSound
+    playButtonSound,
+    playSound
   };
 } 

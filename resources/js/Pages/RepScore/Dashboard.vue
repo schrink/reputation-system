@@ -1,5 +1,5 @@
 <script setup>
-import {computed, provide, ref, onMounted} from 'vue';
+import {computed, provide, ref, onMounted, defineAsyncComponent} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
@@ -19,10 +19,12 @@ import GuideSection from '@/Components/RepScore/Widgets/GuideSection.vue';
 import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue';
 import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
 import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
-import CaptainsLog from '@/Components/RepScore/Widgets/CaptainsLog.vue';
-import RadarWidget from '@/Components/RepScore/Widgets/RadarWidget.vue';
-import IntergalacticFeed from '@/Components/RepScore/Widgets/IntergalacticFeed.vue';
 import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
+
+// Lazy load heavy components
+const CaptainsLog = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/CaptainsLog.vue'));
+const RadarWidget = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/RadarWidget.vue'));
+const IntergalacticFeed = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/IntergalacticFeed.vue'));
 
 provide('backgroundImage', backgroundImage);
 
@@ -268,12 +270,33 @@ const handleUserSelected = (user) => {
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
             <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-0 md:mx-4 lg:mx-0"
                 :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
-                <CaptainsLog ref="captainsLog" />
+                <Suspense>
+                    <CaptainsLog ref="captainsLog" />
+                    <template #fallback>
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                            <div class="text-gray-400">Loading Mission Command...</div>
+                        </div>
+                    </template>
+                </Suspense>
             </div>
             <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-sm mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4"
                 :style="{ boxShadow: `0 -34px 54px -26px rgba(${preferredCategory.color_rgb}, 0.49)` }">
-                <RadarWidget @userSelected="handleUserSelected" />
-                <IntergalacticFeed />
+                 <Suspense>
+                    <RadarWidget @userSelected="handleUserSelected" />
+                     <template #fallback>
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                            <div class="text-gray-400">Loading Radar...</div>
+                        </div>
+                    </template>
+                </Suspense>
+                 <Suspense>
+                    <IntergalacticFeed />
+                     <template #fallback>
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                            <div class="text-gray-400">Loading Feed...</div>
+                        </div>
+                    </template>
+                </Suspense>
             </div>
         </div>
 
