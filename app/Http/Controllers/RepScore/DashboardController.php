@@ -49,51 +49,39 @@ class DashboardController extends Controller
 
     public function index(): Response
     {
-        $startTime = microtime(true);
         $user = Auth::user();
+        $cacheKey = "dashboard_data_user_{$user->id}";
 
-        try {
-            $data = $this->gatherDashboardData($user);
+        $data = Cache::remember($cacheKey, now()->addMinutes(60), function () use ($user) {
+            Log::info("Generating fresh dashboard data for user {$user->id}");
+            return $this->gatherDashboardData($user);
+        });
 
-            $executionTime = round(microtime(true) - $startTime, 2);
-            $this->logSlowExecution($executionTime);
-
-            return Inertia::render('RepScore/Dashboard', $data);
-        } catch (\Exception $e) {
-            Log::error('Dashboard data gathering failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-
-            throw $e;
-        }
+        return Inertia::render('RepScore/Dashboard', $data);
     }
 
     private function gatherDashboardData(User $user): array
     {
-        // Get cached data with improved TTL
-        $userCount = $this->getCachedUserCount();
+        // This method will now be called only when the cache is empty.
+        // All data fetching logic remains here.
         
-        // Get user specific data
+        $userCount = $this->getCachedUserCount();
         $scores = $user->getReputationScores(true);
         $preferredCategory = $user->profile['preferredRole'];
-
-        // Get essential quests data for UserGreeting widget
-        [$allQuestsCompleted, $quests, $weeklyQuestsCompleted] = $this->getQuestsData($user);
-
-        // Calculate scores
         $preferredCategoryScore = $scores[$preferredCategory] ?? 1;
         $averageScore = $this->calculateAverageScore($scores);
-
-        // Essential data for above the fold
         $questsByDayData = $this->getQuestsByDayData($user->id, Carbon::now()->startOfWeek());
+        $visitorData = $this->getVisitorData();
+        $formattedCountriesData = $this->formatCountriesData($visitorData, $userCount);
+        $topUsers = $this->getTopUsers();
+        $categories = $this->getCachedCategories();
+        $topCharacters = $this->getTopCharacters($categories);
+        $recentActions = $this->getRecentActions();
+        $userCountPerRole = $this->getCachedUserCountPerRole();
+        $chartData = $this->generateChartData($categories, $userCountPerRole);
+        $uncompletedQuests = $this->getUncompletedQuests($user, $preferredCategory);
 
-        // Check if this is a partial reload
-        $partialData = request()->header('X-Inertia-Partial-Data');
-        $isPartialReload = $partialData !== null;
-
-        // Base data - always included
-        $data = [
+        return [
             'title' => 'Reputation System Dashboard',
             'user' => $user,
             'badgesTotal' => $allQuestsCompleted->count(),
@@ -105,50 +93,15 @@ class DashboardController extends Controller
             'questsByDay' => $questsByDayData,
             'userCount' => $userCount,
             'referralLink' => $user->getReferralLink(),
+            'topUsers' => $topUsers,
+            'topCharacters' => $topCharacters,
+            'recentActions' => $recentActions,
+            'chartData' => $chartData,
+            'uncompletedQuests' => $uncompletedQuests,
+            'latestNews' => $this->getLatestNews(),
+            'guideTVItems' => $this->getGuideTVItems(),
+            'formattedCountriesData' => $formattedCountriesData,
         ];
-
-        // If not partial reload, or specific data requested, add heavy data
-        if (!$isPartialReload || 
-            str_contains($partialData, 'recentActions') ||
-            str_contains($partialData, 'topUsers') ||
-            str_contains($partialData, 'topCharacters') ||
-            str_contains($partialData, 'chartData') ||
-            str_contains($partialData, 'uncompletedQuests') ||
-            str_contains($partialData, 'guideTVItems') ||
-            str_contains($partialData, 'latestNews') ||
-            str_contains($partialData, 'formattedCountriesData')) {
-            
-            // Load heavy data
-            $visitorData = $this->getVisitorData();
-            $formattedCountriesData = $this->formatCountriesData($visitorData, $userCount);
-            $relevantUsers = $this->getCachedRelevantUsers();
-            $allScores = User::getAllReputationScores();
-            
-            $data = array_merge($data, [
-                'topUsers' => $this->getTopUsers(),
-                'topCharacters' => $this->getTopCharacters($this->getCachedCategories()),
-                'recentActions' => $this->getRecentActions(),
-                'chartData' => $this->generateChartData($this->getCachedCategories(), $this->getCachedUserCountPerRole()),
-                'uncompletedQuests' => $this->getUncompletedQuests($user, $preferredCategory),
-                'latestNews' => $this->getLatestNews(),
-                'guideTVItems' => $this->getGuideTVItems(),
-                'formattedCountriesData' => $formattedCountriesData,
-            ]);
-        } else {
-            // Placeholder data for initial load
-            $data = array_merge($data, [
-                'topUsers' => [],
-                'topCharacters' => [],
-                'recentActions' => [],
-                'chartData' => [],
-                'uncompletedQuests' => [],
-                'latestNews' => [],
-                'guideTVItems' => [],
-                'formattedCountriesData' => [],
-            ]);
-        }
-
-        return $data;
     }
 
     private function getCachedUserCount(): int

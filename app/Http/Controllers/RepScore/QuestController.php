@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 
 class QuestController extends Controller
 {
@@ -607,6 +608,11 @@ class QuestController extends Controller
 
             $userCompletion->scores = json_encode($activityScores);
             $userCompletion->save();
+
+            // Invalidate the dashboard cache for this user
+            $dashboardCacheKey = "dashboard_data_user_{$userId}";
+            Cache::forget($dashboardCacheKey);
+            Log::info("Dashboard cache cleared for user {$userId}", ['key' => $dashboardCacheKey]);
 
             $apiData = array_map(function ($entry) use ($walletAddress) {
                 return [
