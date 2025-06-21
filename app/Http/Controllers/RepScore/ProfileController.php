@@ -45,7 +45,6 @@ class ProfileController extends Controller
     private function getUserProfileData($userId)
     {
         $partialData = request()->header('X-Inertia-Partial-Data');
-        // Check if a heavy data reload is needed (initial load or specific request)
         $isHeavyRequest = !$partialData || ($partialData && str_contains($partialData, 'pageData'));
         
         $cacheSuffix = $isHeavyRequest ? '_heavy' : '_light';
@@ -63,10 +62,7 @@ class ProfileController extends Controller
                 return null;
             }
 
-            // Base data is always included
-            $data = [
-                'user' => $user,
-            ];
+            $data = ['user' => $user];
 
             if ($isHeavyRequest) {
                 $scores = $user->getReputationScores();
@@ -76,18 +72,13 @@ class ProfileController extends Controller
                 $data = array_merge($data, [
                     'scores' => $scores,
                     'preferredCategoryScore' => $preferredCategoryScore,
-                    'totalUsers' => $this->getCachedTotalUsers(),
-                    'userRank' => $this->getCachedUserRank($user->id),
                     'quests' => $this->getCachedCompletedQuests($user->id),
                     'last3Completed' => $this->getCachedLastCompletedQuests($user->id),
                 ]);
             } else {
-                // For light request, return placeholders for heavy data
                 $data = array_merge($data, [
                     'scores' => [],
                     'preferredCategoryScore' => 1,
-                    'totalUsers' => 0,
-                    'userRank' => 0,
                     'quests' => ['data' => []],
                     'last3Completed' => [],
                 ]);
@@ -209,14 +200,19 @@ class ProfileController extends Controller
     public function index()
     {
         $startTime = microtime(true);
-        $pageData = $this->getUserProfileData(Auth::id());
+        $user = Auth::user();
+        $pageData = $this->getUserProfileData($user->id);
 
         $pageData['isFollowing'] = false; // Not applicable for own profile
         $pageData['follow'] = [
-            'followers' => $this->getCachedFollowerCount(Auth::id()),
-            'following' => $this->getCachedFollowingCount(Auth::id()),
+            'followers' => $this->getCachedFollowerCount($user->id),
+            'following' => $this->getCachedFollowingCount($user->id),
         ];
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
+        
+        // Fetch rank and total users separately to ensure they are always correct
+        $pageData['userRank'] = $this->getCachedUserRank($user->id);
+        $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
         $this->logSlowExecution('index', $executionTime);
@@ -251,6 +247,10 @@ class ProfileController extends Controller
             'following' => $this->getCachedFollowingCount($user->id),
         ];
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
+
+        // Fetch rank and total users separately
+        $pageData['userRank'] = $this->getCachedUserRank($user->id);
+        $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
         $this->logSlowExecution('otherProfile', $executionTime);
