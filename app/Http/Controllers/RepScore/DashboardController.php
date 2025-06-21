@@ -127,7 +127,7 @@ class DashboardController extends Controller
             $data = array_merge($data, [
                 'topUsers' => $this->getTopUsers(),
                 'topCharacters' => $this->getTopCharacters($this->getCachedCategories()),
-                'recentActions' => $this->getRecentActions($allScores),
+                'recentActions' => $this->getRecentActions(),
                 'chartData' => $this->generateChartData($this->getCachedCategories(), $this->getCachedUserCountPerRole()),
                 'uncompletedQuests' => $this->getUncompletedQuests($user, $preferredCategory),
                 'latestNews' => $this->getLatestNews(),
@@ -192,18 +192,22 @@ class DashboardController extends Controller
 
     private function getQuestsData(User $user): array
     {
+        // Limit the number of completed quests to fetch initially.
+        // We only need a few for the "UserGreeting" widget.
         $allQuestsCompleted = QuestUserCompletion::with(['quest' => function (BelongsTo $query) {
-            $query->with(['steps', 'media', 'questActivities.reputationScoreCategory'])->select('id', 'name');
+            $query->select('id', 'name'); // Select only needed fields
         }])
             ->where('user_id', $user->id)
             ->whereNotNull('completed_at')
             ->select('id', 'quest_id', 'completed_at', 'user_id')
+            ->orderBy('completed_at', 'desc')
+            ->limit(20) // Limit to the last 20 completed quests
             ->get();
 
         $questIds = $allQuestsCompleted->pluck('quest.id')->unique();
 
         // Get quests with media
-        $quests = Quest::with(['steps', 'media', 'questActivities.reputationScoreCategory'])
+        $quests = Quest::with(['media', 'questActivities.reputationScoreCategory'])
             ->whereIn('id', $questIds)
             ->get();
 
@@ -211,16 +215,7 @@ class DashboardController extends Controller
         $weeklyQuestsCompleted = $allQuestsCompleted
             ->where('completed_at', '>=', $startOfWeek)
             ->count();
-
-        // Add logging to see what's happening
-        // Log::info('Quests data for dashboard', [
-        //     'quest_count' => $quests->count(),
-        //     'has_media' => $quests->map(fn($q) => [
-        //         'id' => $q->id,
-        //         'has_badge_media' => $q->getFirstMedia('badge') ? 'yes' : 'no'
-        //     ])
-        // ]);
-
+            
         return [
             $allQuestsCompleted,
             QuestResource::collection($quests), // Use QuestResource
@@ -371,49 +366,32 @@ class DashboardController extends Controller
         });
     }
 
-    private function getRecentActions(array $allScores): Collection
+    private function getRecentActions(): Collection
     {
-        return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () use ($allScores) {
-            return QuestUserCompletion::select(
-                'quests.name as quest_name',
-                'users.afns',
-                'users.id as userId',
-                'users.profile->preferredRole as preferred_role',
-                'quest_activity_quest.weight as points',
-                'quest_activity_quest.quest_activity_id',
-                'quest_activities.reputation_score_category_id',
-                'quest_user_completions.created_at'
-            )
-                ->join('quests', 'quest_user_completions.quest_id', '=', 'quests.id')
-                ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
-                ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
-                ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
+        return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () {
+            return QuestUserCompletion::with([
+                'user:id,afns,profile,total_score', 
+                'quest:id,name'
+            ])
                 ->latest('quest_user_completions.created_at')
                 ->take(10)
                 ->get()
-                ->groupBy(fn($completion) => $completion->quest_name . '|' . $completion->afns)
-                ->map(function ($groupedItems) use ($allScores) {
-                    $firstItem = $groupedItems->first();
-                    $pointsArray = $groupedItems->map(fn($item) => [
-                        'points' => $item->points,
-                        'reputation_score_category_id' => $item->reputation_score_category_id,
-                    ])->all();
-
-                    // Load full User model to use accessor for afns
-                    $user = User::find($firstItem->userId);
-                    $scores = $allScores[$firstItem->userId] ?? [];
-                    $totalScore = $this->calculateAverageScore($scores);
+                ->map(function ($completion) {
+                    if (!$completion->user || !$completion->quest) {
+                        return null;
+                    }
 
                     return [
-                        'userId' => $firstItem->userId,
-                        'questName' => $firstItem->quest_name,
-                        'userAfns' => $user ? $user->afns : $firstItem->afns, // Use accessor from User model
-                        'preferredRole' => $firstItem->preferred_role,
-                        'totalScore' => $totalScore,
-                        'points' => $pointsArray,
-                        'createdAt' => $firstItem->created_at?->toDateTimeString(),
+                        'userId' => $completion->user->id,
+                        'questName' => $completion->quest->name,
+                        'userAfns' => $completion->user->afns, 
+                        'preferredRole' => $completion->user->profile['preferredRole'] ?? null,
+                        'totalScore' => (float)$completion->user->total_score,
+                        'createdAt' => $completion->created_at?->toDateTimeString(),
                     ];
-                })->values();
+                })
+                ->filter() // Remove null entries
+                ->values();
         });
     }
 
@@ -517,7 +495,7 @@ class DashboardController extends Controller
     public function getRecentActivities()
     {
         $allScores = User::getAllReputationScores();
-        $recentActions = $this->getRecentActions($allScores);
+        $recentActions = $this->getRecentActions();
         
         return response()->json([
             'recentActions' => $recentActions
