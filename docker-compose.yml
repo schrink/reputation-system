@@ -118,7 +118,7 @@ services:
             npx hardhat node --hostname 0.0.0.0 --port 8545
             "
         ports:
-            - "9545:8545"
+            - "3005:8545"
         networks:
             - sail
         environment:
@@ -149,7 +149,7 @@ services:
             npm start
             "
         ports:
-            - "8888:8888"
+            - "3006:8888"
         networks:
             - sail
     repscore-services:
@@ -174,7 +174,7 @@ services:
             npm start
             "
         ports:
-            - "8889:8889"
+            - "3007:8889"
         networks:
             - sail
     verification-service:
@@ -192,7 +192,7 @@ services:
         command: >
             sh -c "npm start"
         ports:
-            - "8890:8890"
+            - "3008:8890"
         networks:
             - sail
 

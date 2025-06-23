@@ -40,9 +40,9 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        Gate::define('viewPulse', function (User $user) {
-            return $user->isSuperAdmin();
-        });
+        // Gate::define('viewPulse', function (User $user) {
+        //     return $user->isSuperAdmin();
+        // });
 
         Bugsnag::registerCallback(function ($report) {
             if (request()) {
