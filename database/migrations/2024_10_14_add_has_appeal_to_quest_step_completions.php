@@ -9,14 +9,18 @@ return new class extends Migration
     public function up()
     {
         Schema::table('quest_step_completions', function (Blueprint $table) {
-            $table->boolean('has_appeal')->default(false)->after('status');
+            if (!Schema::hasColumn('quest_step_completions', 'has_appeal')) {
+                $table->boolean('has_appeal')->default(false)->after('status');
+            }
         });
     }
 
     public function down()
     {
         Schema::table('quest_step_completions', function (Blueprint $table) {
-            $table->dropColumn('has_appeal');
+            if (Schema::hasColumn('quest_step_completions', 'has_appeal')) {
+                $table->dropColumn('has_appeal');
+            }
         });
     }
 }; 
