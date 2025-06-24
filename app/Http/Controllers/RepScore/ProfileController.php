@@ -86,6 +86,42 @@ class ProfileController extends Controller
             return $data;
         });
     }
+    
+    /**
+     * Method used to fetch all achievements (completed quests of a user). Necessary for the /achievements/{id} page
+     * Response includes details of the specific achievement, including points, multipliers, completion date.
+     * @param {userId} the id of the user for which we wish to aggregate this data
+     * @dev pagination is not yet implemented but should be
+     */
+    private function getUserAchievements($userId)
+    {
+        $partialData = request()->header('X-Inertia-Partial-Data');
+        $isHeavyRequest = !$partialData || ($partialData && str_contains($partialData, 'pageData'));
+        
+        $cacheSuffix = $isHeavyRequest ? '_heavy' : '_light';
+        $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId . $cacheSuffix;
+        
+        // @todo - potentially implement cache, give it a different key name
+        // return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId, $isHeavyRequest) {
+            $user = User::with(['socialAccounts' => function ($query) {
+                $query->where('show_on_profile', 'yes')
+                    ->select('provider', 'provider_id', 'user_id');
+            }])
+                ->where('id', $userId)
+                ->first();
+
+            if (!$user) {
+                return null;
+            }
+
+            $data = [];
+            $data = array_merge($data, [
+                'achievements' => $this->getCachedCompletedQuests($user->id),
+            ]);
+            
+            return $data;
+        // });
+    }
 
     private function getCachedTotalUsers()
     {
@@ -268,6 +304,7 @@ class ProfileController extends Controller
     }
     
     // get profile achievements for any account and display them
+    // @todo - include the activities, points, etc
     public function profileAchievements(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
@@ -282,15 +319,35 @@ class ProfileController extends Controller
         
         if(!$user) return abort('404');
         
-        $profileData = $this->getUserProfileData($user->id);
+        $achievementsData = $this->getUserAchievements($user->id);
 
-        return Inertia::render('RepScore/Achievements', [
+        return Inertia::render('RepScore/Achievements/Achievements', [
             'title' => 'Reputation Score Profile',
-            'user' => $profileData['user'],
             'profileData' => [
-                'quests' => $profileData['quests'],
+                'achievements' => $achievementsData['achievements'],
             ]
         ]);
+    }
+    
+    // get profile achievements for any account and display them
+    // @todo currently for debugging, but might be relevant for pagination later
+    public function profileAchievementsAPI(Request $request)
+    {
+        // Check if this is a social user (contains '-unreg' pattern)
+        if (str_contains($request->id, '-unreg')) {
+            // For social users, extract username and find by username
+            $username = str_replace('-unreg', '', $request->id);
+            $user = User::where('username', $username)->first();
+        } else {
+            // For wallet users, find by afns
+            $user = User::where('afns', $request->id)->first();
+        }
+        
+        if(!$user) return abort('404');
+        
+        $profileData = $this->getUserAchievements($user->id);
+
+        return $profileData;
     }
 
     public function edit(Request $request)

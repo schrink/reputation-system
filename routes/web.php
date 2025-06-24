@@ -102,7 +102,10 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/profile', [ProfileController::class, 'index'])->name('rep.profile');
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
+        
         Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements'); // for for own account and other accounts
+        Route::get('/profile/{id}/achievements-api', [ProfileController::class, 'profileAchievementsAPI']); // @todo remove later
+
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
@@ -132,6 +135,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
             
             Route::get('/profile/quests/{userId?}', [ProfileController::class, 'getProfileQuests'])->name('api.profile.quests');
             Route::get('/profile/achievements/{userId?}', [ProfileController::class, 'getProfileAchievements'])->name('api.profile.achievements');
+            
             Route::get('/profile/stats/{userId?}', [ProfileController::class, 'getProfileStats'])->name('api.profile.stats');
         });
     });
