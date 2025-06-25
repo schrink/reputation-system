@@ -380,6 +380,7 @@ class ProfileController extends Controller
 
             // Loop through activities and add them to the quest
             foreach ($activities as $activity) {
+                // @todo sort so you have grouped by activity_id. so an array of activities
                 $questEntry['activities'][] = [
                     'activity_id' => $activity->activity_id,
                     'activity_title' => $activity->activity_name,
