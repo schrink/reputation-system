@@ -334,6 +334,7 @@ class ProfileController extends Controller
     }
     
     // get profile achievements for any account and display them
+    // @todo - method which fetches data, organizes it, and will return the new achievements page
     public function profileAchievementsNew(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
@@ -347,63 +348,61 @@ class ProfileController extends Controller
         }
         
         if(!$user) return abort('404');
-        
-        $achievementsData = $this->getUserAchievements($user->id);
 
-        return $achievementsData;
-
-        return Inertia::render('RepScore/Achievements/Achievements', [
-            'title' => 'Reputation Score Profile',
-            'profileData' => [
-                'achievements' => $achievementsData['achievements'],
-            ]
-        ]);
-    }
-    
-    // get profile achievements for any account and display them
-    // @todo currently for debugging, but might be relevant for pagination later
-    public function profileAchievementsAPI(Request $request)
-    {
-        // Check if this is a social user (contains '-unreg' pattern)
-        if (str_contains($request->id, '-unreg')) {
-            // For social users, extract username and find by username
-            $username = str_replace('-unreg', '', $request->id);
-            $user = User::where('username', $username)->first();
-        } else {
-            // For wallet users, find by afns
-            $user = User::where('afns', $request->id)->first();
-        }
-        
-        if(!$user) return abort('404');
         $userId = 26;
+        // @todo - for debugging - remove this line above, and use one underneath
+        // $userId = $user->id;
 
+        // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
+        // @todo maybe remove the reputation_score_categories join.
         $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
-        ->orderBy('created_at','desc')
-        ->get();
-
-        // unique quest activity logs based on quest_id
-        /* $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
-            ->orderBy('created_at', 'desc')
+            ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
+            ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
+            ->select(
+                'quest_activity_logs.*', // Select all columns from quest_activity_logs
+                'quest_activities.name as activity_name', // Alias the name from quest_activities
+                'reputation_score_categories.name as category_name' // Alias the name from reputation_score_categories
+            )
+            ->orderBy('quest_activity_logs.created_at', 'desc')
             ->get()
-            ->unique('quest_id')
-            ->values(); */
+            ->groupBy('quest_id');
+        
+        // Initialize the organized structure
+        $organizedData = [];
 
+        // Loop through the grouped data
+        foreach ($data as $questId => $activities) {
+            // Create a new quest entry as an object
+            $questEntry = [
+                'quest_id' => $questId,
+                'activities' => []
+            ];
 
-        /* $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
-            ->orderBy('created_at','desc')
-            ->get()
-            ->groupBy(function($item) {
-                return 'quest_' . $item->quest_id;
-            })
-            ->map(function ($questGroup) {
-                return $questGroup->groupBy(function($item) {
-                    return 'activity_' . $item->activity_id;
-                });
-            }); */
+            // Loop through activities and add them to the quest
+            foreach ($activities as $activity) {
+                $questEntry['activities'][] = [
+                    'activity_id' => $activity->activity_id,
+                    'activity_title' => $activity->activity_name,
+                    'weight' => $activity->weight,
+                    'reputation_score_category_id' => $activity->reputation_score_category_id,
+                    'reputation_score_category_name' => $activity->category_name,
+                    'points' => $activity->points,
+                    'created_at' => $activity->created_at,
+                    // 'updated_at' => $activity->updated_at
+                    // 'total_points' => $activity->total_points,
+                    // 'score' => $activity->score,
+                    // 'weighted_score' => $activity->weighted_score,
+                ];
+            }
 
-        return $data;
-        // return $data[0]->user;
-        // return $data[0]->quest;
+            // Append the quest entry to the organized data array
+            $organizedData[] = $questEntry;
+        }
+
+        // Return the organized data
+        return [
+            'completed_quests' => $organizedData
+        ];
     }
 
     public function edit(Request $request)
