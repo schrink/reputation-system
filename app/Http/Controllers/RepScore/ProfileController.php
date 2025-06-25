@@ -10,6 +10,7 @@ use App\Models\QuestUserCompletion;
 use App\Models\ReputationScoreCategory;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Models\QuestActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -115,8 +116,10 @@ class ProfileController extends Controller
             }
 
             $data = [];
+            $achievements = $this->getCachedCompletedQuests($user->id);
+            
             $data = array_merge($data, [
-                'achievements' => $this->getCachedCompletedQuests($user->id),
+                'achievements' => $achievements
             ]);
             
             return $data;
@@ -302,9 +305,9 @@ class ProfileController extends Controller
             'pageData' => $pageData,
         ]);
     }
-    
+
     // get profile achievements for any account and display them
-    // @todo - include the activities, points, etc
+    // this is the old implementation, new one is underneath in profileAchievementsNew
     public function profileAchievements(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
@@ -319,7 +322,35 @@ class ProfileController extends Controller
         
         if(!$user) return abort('404');
         
+        $profileData = $this->getUserProfileData($user->id);
+
+        return Inertia::render('RepScore/Achievements/___AchievementsOld', [
+            'title' => 'Reputation Score Profile',
+            'user' => $profileData['user'],
+            'profileData' => [
+                'quests' => $profileData['quests'],
+            ]
+        ]);
+    }
+    
+    // get profile achievements for any account and display them
+    public function profileAchievementsNew(Request $request)
+    {
+        // Check if this is a social user (contains '-unreg' pattern)
+        if (str_contains($request->id, '-unreg')) {
+            // For social users, extract username and find by username
+            $username = str_replace('-unreg', '', $request->id);
+            $user = User::where('username', $username)->first();
+        } else {
+            // For wallet users, find by afns
+            $user = User::where('afns', $request->id)->first();
+        }
+        
+        if(!$user) return abort('404');
+        
         $achievementsData = $this->getUserAchievements($user->id);
+
+        return $achievementsData;
 
         return Inertia::render('RepScore/Achievements/Achievements', [
             'title' => 'Reputation Score Profile',
@@ -344,10 +375,35 @@ class ProfileController extends Controller
         }
         
         if(!$user) return abort('404');
-        
-        $profileData = $this->getUserAchievements($user->id);
+        $userId = 26;
 
-        return $profileData;
+        $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
+        ->orderBy('created_at','desc')
+        ->get();
+
+        // unique quest activity logs based on quest_id
+        /* $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->unique('quest_id')
+            ->values(); */
+
+
+        /* $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
+            ->orderBy('created_at','desc')
+            ->get()
+            ->groupBy(function($item) {
+                return 'quest_' . $item->quest_id;
+            })
+            ->map(function ($questGroup) {
+                return $questGroup->groupBy(function($item) {
+                    return 'activity_' . $item->activity_id;
+                });
+            }); */
+
+        return $data;
+        // return $data[0]->user;
+        // return $data[0]->quest;
     }
 
     public function edit(Request $request)

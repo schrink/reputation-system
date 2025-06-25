@@ -104,7 +104,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
         
         Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements'); // for for own account and other accounts
-        Route::get('/profile/{id}/achievements-api', [ProfileController::class, 'profileAchievementsAPI']); // @todo remove later
+        Route::get('/profile/{id}/achievements-new', [ProfileController::class, 'profileAchievementsNew'])->name('rep.profile.achievements'); // @todo new implementation - remove this or remove one above
 
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
