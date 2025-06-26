@@ -7,11 +7,6 @@ import TableDesktop from './components/TableDesktop.vue'
 import TableMobile from './components/TableMobile.vue';
 provide('backgroundImage', backgroundImage);
 
-const props = defineProps({
-    profileData: Object,
-
-});
-
 const page = usePage();
 
 const DESKTOP_BREAKPOINT = 1024 // from here and above this point is desktop screen
@@ -30,14 +25,6 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })
 
-// @todo make real api call for this that works in the backend
-const getAllAchievements = (page = 1, rowsPerPage = 10) => {
-  // const startIndex = (page - 1) * rowsPerPage;
-  // const endIndex = startIndex + rowsPerPage;
-  // return data.achievements.slice(startIndex, endIndex);
-  return props.profileData.achievements.data
-};
-
 </script>
 
 <template>
@@ -48,10 +35,16 @@ const getAllAchievements = (page = 1, rowsPerPage = 10) => {
 
         <!-- if there are some achievements -->
         <h1 class="text-xl">Achievements</h1>
-        <div v-if="profileData.achievements.data.length > 0" class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
+        <div v-if="page.props.pageData.completed_quests.length > 0" class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
             <transition name="page-fade" mode="out-in">
-                <TableDesktop v-if="isDesktop" :achievements="getAllAchievements()" />
-                <TableMobile v-else :achievements="getAllAchievements()" />
+                <TableDesktop v-if="isDesktop" 
+                  :completed_quests="page.props.pageData.completed_quests" 
+                  :pagination_data="page.props.pageData.pagination_data"
+                />
+                <TableMobile v-else 
+                  :completed_quests="page.props.pageData.completed_quests" 
+                  :pagination_data="page.props.pageData.pagination_data"
+                />
             </transition>
         </div>
         <!-- if there are no achievements have been made -->

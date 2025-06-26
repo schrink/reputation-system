@@ -295,6 +295,7 @@ class ProfileController extends Controller
         ]);
     }
     
+
     /**
      * Display the achievements page for a specific user.
      *
@@ -336,19 +337,27 @@ class ProfileController extends Controller
         // Initialize the organized structure
         $organizedData = [];
 
-        // return $data;
-
         // Loop through the data which was grouped by quest_id
         foreach ($data as $questId => $activities) {
             // Create a new quest entry as an object
             $questEntry = [
                 'quest_id' => $questId,
                 'latest_activity_created_at'=> $activities[0]['created_at'], // get latest activity timestamp - $activities[0] because of orderBy in query above.
-                'activities_overview' => []
+                'activities_overview' => [],
+                // 'activities_list' => $activities // for debugging if necessary, do not include in response
             ];
 
             // Group activities by their activity_id
             $groupedByActivity = $activities->groupBy('activity_id');
+
+            /** Important note
+             * The grouping that occurs here is done under the following assumptions:
+             * *An activity, even when performed multiple times (or entered multiple times in the the quest_activity_logs table), will always have:
+             * - the same weight
+             * - same number of points
+             * - same quest_activity_name (Social Media, Stake pool operator, etc)
+             * - same reputation_score_category_id
+             */
 
             // Loop through the activities grouped by activity_id to build the overview
             foreach ($groupedByActivity as $activityId => $activityGroup) {
@@ -356,29 +365,31 @@ class ProfileController extends Controller
 
                 foreach($activityGroup as $activity) {
                     $activityDetails[] = [
-                        'activity_title' => $activity->activity_name,
+                        'activity_id' => $activity->activity_id,
+                        'quest_activity_name' => $activity->activity_name,
                         'weight' => $activity->weight,
-                        'reputation_score_category_id' => $activity->reputation_score_category_id,
-                        'reputation_score_category_name' => $activity->reputation_score_category_name,
                         'points' => $activity->points,
                         'created_at' => $activity->created_at,
+                        'reputation_score_category_id' => $activity->reputation_score_category_id,
+                        'reputation_score_category_name' => $activity->reputation_score_category_name,
                         // 'updated_at' => $activity->updated_at
                         // 'total_points' => $activity->total_points,
                         // 'score' => $activity->score,
                         // 'weighted_score' => $activity->weighted_score,
                     ];
                 }
+
                 // Create a summary for this activity group, including total points, weight, times completed
-                $questEntry['activity_overview'][] = [
+                $questEntry['activities_overview'][] = [
                     'activity_id' => $activityId,
-                    'activity_title' => $activityGroup[0]['activity_name'],
+                    'quest_activity_name' => $activityGroup[0]['activity_name'],
                     'reputation_score_category_id' => $activityGroup[0]['reputation_score_category_id'],
                     'reputation_score_category_name' => $activityGroup[0]['reputation_score_category_name'],
-                    'times_completed' => $activityGroup->count(),
                     'weight' => $activityGroup[0]['weight'],
                     'points_per_activity' => $activityGroup[0]['points'],
-                    'points_total' =>  $activityGroup->count() * $activityGroup[0]['points'],
-                    'activities' => $activityDetails,
+                    'times_completed' => $activityGroup->count(),
+                    'total_points' =>  $activityGroup->count() * $activityGroup[0]['points'],
+                    'activities_list' => $activityDetails,
                 ];
             }
 
@@ -387,7 +398,7 @@ class ProfileController extends Controller
         }
 
         /* Pagination */
-        $allowedPerPage = [1, 5, 10, 20];
+        $allowedPerPage = [5, 10, 20, 50];
 
         // Get the perPage value from the query parameter, defaulting to 10
         $perPage = isset($_GET['perPage']) && in_array((int)$_GET['perPage'], $allowedPerPage) ? (int)$_GET['perPage'] : 10;
@@ -403,13 +414,28 @@ class ProfileController extends Controller
         $paginatedData = array_splice($organizedData, $offset, $perPage);
         
         // Return the organized data
-        return [
-            'perPage'=>$perPage,
-            'currentPage' => $currentPage,
-            'totalPages' => $totalPages,
+        $achievementsData = [
+            'pagination_data'=>[
+                'perPage' => $perPage,
+                'currentPage' => $currentPage,
+                'totalPages' => $totalPages,
+            ],
             'completed_quests' => $paginatedData,
         ];
+
+        if (isset($_GET['data']) && $_GET['data'] == 1) {
+            return $achievementsData; // @todo data debug line, remove later
+        }
+
+        $profileData = $this->getUserProfileData($user->id);
+
+        return Inertia::render('RepScore/Achievements/Achievements', [
+            'title' => 'Reputation Score Profile',
+            'user' => $profileData['user'],
+            'pageData' => $achievementsData
+        ]);
     }
+
 
     public function edit(Request $request)
     {

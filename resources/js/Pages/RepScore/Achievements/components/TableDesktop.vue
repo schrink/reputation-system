@@ -6,11 +6,15 @@ import { formatDate } from '@/utils/formatTimestamp';
 import { defineProps } from 'vue';
 
 const props = defineProps({
-  achievements: {
+  completed_quests: {
     type: Array,
     required: true,
     default: () => [],
   },
+  pagination_data:{
+    type: Object,
+    required: true
+  }
 });
 </script>
 
@@ -29,24 +33,13 @@ const props = defineProps({
 
       <div class="w-full h-[10px]"></div>
       
-      <div v-if="achievements.length === 0" class="text-white text-center py-8">
+      <div v-if="completed_quests.length === 0" class="text-white text-center py-8">
         No results found
       </div>
       
       <!-- Achievement Rows -->
       <template v-else>
-        <AchievementRow
-          v-for="achievement in achievements"
-          :key="achievement.id"
-          :imageSrc="achievement.badge?.image_urls['small'] ?? ''"
-          :id="achievement.id"
-          :badgeType="achievement.badge_type"
-          :activityPoints="achievement.activityPoints"
-          :categoryPoints="achievement.categoryPoints"
-          :completedOn="formatDate(achievement.created_at)"
-          :totalPoints="''"
-          :isPartnerQuest="false"
-          :partnerName="undefined"
+        <AchievementRow v-for="quest in completed_quests" :key="quest.quest_id" :quest="quest"
         />
       </template>
     </div>
