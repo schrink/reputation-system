@@ -87,44 +87,6 @@ class ProfileController extends Controller
             return $data;
         });
     }
-    
-    /**
-     * Method used to fetch all achievements (completed quests of a user). Necessary for the /achievements/{id} page
-     * Response includes details of the specific achievement, including points, multipliers, completion date.
-     * @param {userId} the id of the user for which we wish to aggregate this data
-     * @dev pagination is not yet implemented but should be
-     */
-    private function getUserAchievements($userId)
-    {
-        $partialData = request()->header('X-Inertia-Partial-Data');
-        $isHeavyRequest = !$partialData || ($partialData && str_contains($partialData, 'pageData'));
-        
-        $cacheSuffix = $isHeavyRequest ? '_heavy' : '_light';
-        $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId . $cacheSuffix;
-        
-        // @todo - potentially implement cache, give it a different key name
-        // return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId, $isHeavyRequest) {
-            $user = User::with(['socialAccounts' => function ($query) {
-                $query->where('show_on_profile', 'yes')
-                    ->select('provider', 'provider_id', 'user_id');
-            }])
-                ->where('id', $userId)
-                ->first();
-
-            if (!$user) {
-                return null;
-            }
-
-            $data = [];
-            $achievements = $this->getCachedCompletedQuests($user->id);
-            
-            $data = array_merge($data, [
-                'achievements' => $achievements
-            ]);
-            
-            return $data;
-        // });
-    }
 
     private function getCachedTotalUsers()
     {
@@ -333,8 +295,16 @@ class ProfileController extends Controller
         ]);
     }
     
-    // get profile achievements for any account and display them
-    // @todo - method which fetches data, organizes it, and will return the new achievements page
+    /**
+     * Display the achievements page for a specific user.
+     *
+     * This method retrieves a user by their username (for social accounts, identified by a '-unreg' suffix)
+     * or by their AFNS (for wallet users). It then fetches all associated quest activity logs,
+     * groups them by quest, and structures the data for rendering on the achievements page.
+     * Pagination is controlled by the `page` and `perPage` GET parameters.
+     * 
+     * Aborts with a 404 error if the user is not found.
+     */
     public function profileAchievementsNew(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
@@ -349,19 +319,15 @@ class ProfileController extends Controller
         
         if(!$user) return abort('404');
 
-        $userId = 26;
-        // @todo - for debugging - remove this line above, and use one underneath
-        // $userId = $user->id;
-
         // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
         // @todo maybe remove the reputation_score_categories join.
-        $data = QuestActivityLog::where('quest_activity_logs.user_id', $userId)
+        $data = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
             ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
             ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
             ->select(
                 'quest_activity_logs.*', // Select all columns from quest_activity_logs
                 'quest_activities.name as activity_name', // Alias the name from quest_activities
-                'reputation_score_categories.name as category_name' // Alias the name from reputation_score_categories
+                'reputation_score_categories.name as reputation_score_category_name' // Alias the name from reputation_score_categories
             )
             ->orderBy('quest_activity_logs.created_at', 'desc')
             ->get()
@@ -375,6 +341,7 @@ class ProfileController extends Controller
             // Create a new quest entry as an object
             $questEntry = [
                 'quest_id' => $questId,
+                'latest_activity_created_at'=> $activities[0]['created_at'], // get latest activity timestamp - $activities[0] because of orderBy in query above.
                 'activities' => []
             ];
 
@@ -386,7 +353,7 @@ class ProfileController extends Controller
                     'activity_title' => $activity->activity_name,
                     'weight' => $activity->weight,
                     'reputation_score_category_id' => $activity->reputation_score_category_id,
-                    'reputation_score_category_name' => $activity->category_name,
+                    'reputation_score_category_name' => $activity->reputation_score_category_name,
                     'points' => $activity->points,
                     'created_at' => $activity->created_at,
                     // 'updated_at' => $activity->updated_at
@@ -400,9 +367,31 @@ class ProfileController extends Controller
             $organizedData[] = $questEntry;
         }
 
+        /* Pagination */
+        $allowedPerPage = [1, 5, 10, 20];
+
+        // Get the perPage value from the query parameter, defaulting to 10
+        $perPage = isset($_GET['perPage']) && in_array((int)$_GET['perPage'], $allowedPerPage) ? (int)$_GET['perPage'] : 10;
+
+        $numOfQuests = count($organizedData);
+        $totalPages = ceil($numOfQuests / $perPage);
+
+        // Get the current page from the query parameter, defaulting to 1
+        $currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $currentPage = max(1, min($currentPage, $totalPages)); // Ensure it's within range
+
+        // Calculate the offset
+        $offset = ($currentPage - 1) * $perPage;
+
+        $paginatedData = array_splice($organizedData, $offset, $perPage);
+        
         // Return the organized data
         return [
-            'completed_quests' => $organizedData
+            'completed_quests' => $paginatedData,
+            'perPage'=>$perPage,
+            'perPage' => $perPage,
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
         ];
     }
 
