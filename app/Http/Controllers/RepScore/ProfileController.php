@@ -336,30 +336,49 @@ class ProfileController extends Controller
         // Initialize the organized structure
         $organizedData = [];
 
-        // Loop through the grouped data
+        // return $data;
+
+        // Loop through the data which was grouped by quest_id
         foreach ($data as $questId => $activities) {
             // Create a new quest entry as an object
             $questEntry = [
                 'quest_id' => $questId,
                 'latest_activity_created_at'=> $activities[0]['created_at'], // get latest activity timestamp - $activities[0] because of orderBy in query above.
-                'activities' => []
+                'activities_overview' => []
             ];
 
-            // Loop through activities and add them to the quest
-            foreach ($activities as $activity) {
-                // @todo sort so you have grouped by activity_id. so an array of activities
-                $questEntry['activities'][] = [
-                    'activity_id' => $activity->activity_id,
-                    'activity_title' => $activity->activity_name,
-                    'weight' => $activity->weight,
-                    'reputation_score_category_id' => $activity->reputation_score_category_id,
-                    'reputation_score_category_name' => $activity->reputation_score_category_name,
-                    'points' => $activity->points,
-                    'created_at' => $activity->created_at,
-                    // 'updated_at' => $activity->updated_at
-                    // 'total_points' => $activity->total_points,
-                    // 'score' => $activity->score,
-                    // 'weighted_score' => $activity->weighted_score,
+            // Group activities by their activity_id
+            $groupedByActivity = $activities->groupBy('activity_id');
+
+            // Loop through the activities grouped by activity_id to build the overview
+            foreach ($groupedByActivity as $activityId => $activityGroup) {
+                $activityDetails = [];
+
+                foreach($activityGroup as $activity) {
+                    $activityDetails[] = [
+                        'activity_title' => $activity->activity_name,
+                        'weight' => $activity->weight,
+                        'reputation_score_category_id' => $activity->reputation_score_category_id,
+                        'reputation_score_category_name' => $activity->reputation_score_category_name,
+                        'points' => $activity->points,
+                        'created_at' => $activity->created_at,
+                        // 'updated_at' => $activity->updated_at
+                        // 'total_points' => $activity->total_points,
+                        // 'score' => $activity->score,
+                        // 'weighted_score' => $activity->weighted_score,
+                    ];
+                }
+                // Create a summary for this activity group, including total points, weight, times completed
+                $questEntry['activity_overview'][] = [
+                    'activity_id' => $activityId,
+                    'activity_title' => $activityGroup[0]['activity_name'],
+                    'reputation_score_category_id' => $activityGroup[0]['reputation_score_category_id'],
+                    'reputation_score_category_name' => $activityGroup[0]['reputation_score_category_name'],
+                    'times_completed' => $activityGroup->count(),
+                    'weight' => $activityGroup[0]['weight'],
+                    'points_per_activity' => $activityGroup[0]['points'],
+                    'points_total' =>  $activityGroup->count() * $activityGroup[0]['points'],
+                    'activities' => $activityDetails,
                 ];
             }
 
@@ -379,19 +398,16 @@ class ProfileController extends Controller
         // Get the current page from the query parameter, defaulting to 1
         $currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
         $currentPage = max(1, min($currentPage, $totalPages)); // Ensure it's within range
-
-        // Calculate the offset
         $offset = ($currentPage - 1) * $perPage;
 
         $paginatedData = array_splice($organizedData, $offset, $perPage);
         
         // Return the organized data
         return [
-            'completed_quests' => $paginatedData,
             'perPage'=>$perPage,
-            'perPage' => $perPage,
             'currentPage' => $currentPage,
             'totalPages' => $totalPages,
+            'completed_quests' => $paginatedData,
         ];
     }
 
