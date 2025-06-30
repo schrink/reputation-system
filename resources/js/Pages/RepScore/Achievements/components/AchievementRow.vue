@@ -1,4 +1,5 @@
 <script setup ts>
+import Avatar from '@/Components/RepScore/Avatar.vue';
 import { formatDate } from '@/utils/formatTimestamp';
 import { defineProps } from 'vue';
 
@@ -11,12 +12,10 @@ const props = defineProps({
 
 const isPartnerQuest = false; 
 const partnerName = undefined; 
-// @todo handle badgeInfo and image 
-const badgeType = 'todo - add this'
+
+// @todo handle image 
 const imageSrc = ''
 
-
-// const activitiesOverview = []
 </script>
 <template>
     <div>
@@ -36,8 +35,7 @@ const imageSrc = ''
             
             <!-- Badge Type -->
             <div class="col-span-2 px-4 h-full flex items-center border-r border-[#303030]">
-                <!-- @todo handle badge type -->
-                <span class="px-3 py-1 bg-[#313131] rounded-md text-[9px] uppercase">{{ badgeType }}</span>
+                <span class="px-3 py-1 bg-[#313131] rounded-md text-[9px] uppercase">{{ quest.badge_type }}</span>
             </div>
             
             <!-- Activity Points -->
@@ -52,8 +50,8 @@ const imageSrc = ''
             <div class="col-span-2 px-4 h-full flex flex-col justify-center border-r border-[#303030]">
                 <div v-for="(activityOverview, index) in quest.activities_overview" :key="index" class="flex justify-between items-center mb-1">
                     <div class="flex items-center">
-                        <img :src="''" alt="Category Image" class="w-6 h-6 rounded-full mr-2">
-                        <span class="text-[12px] mr-2">{{ activityOverview.reputation_score_category_name }}</span>
+                        <Avatar :categoryId="activityOverview.reputation_score_category_id" :size="24"/>
+                        <span class="ml-1 text-[12px] mr-2">{{ activityOverview.reputation_score_category_name }}</span>
                     </div>
                     <span class="text-[#A1B3A0] text-[12px] font-600">
                         {{ activityOverview.times_completed }} x

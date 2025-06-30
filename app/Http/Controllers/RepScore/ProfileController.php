@@ -323,12 +323,15 @@ class ProfileController extends Controller
         // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
         // @todo maybe remove the reputation_score_categories join.
         $data = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
+            ->join('quests', 'quests.id', '=', 'quest_activity_logs.quest_id')
             ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
             ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
             ->select(
                 'quest_activity_logs.*', // Select all columns from quest_activity_logs
                 'quest_activities.name as activity_name', // Alias the name from quest_activities
-                'reputation_score_categories.name as reputation_score_category_name' // Alias the name from reputation_score_categories
+                'reputation_score_categories.name as reputation_score_category_name', // Alias the name from reputation_score_categories
+                'quests.badge',
+                'quests.badge_type',
             )
             ->orderBy('quest_activity_logs.created_at', 'desc')
             ->get()
@@ -342,6 +345,8 @@ class ProfileController extends Controller
             // Create a new quest entry as an object
             $questEntry = [
                 'quest_id' => $questId,
+                'badge_data'=> json_decode($activities[0]['badge']),
+                'badge_type'=> $activities[0]['badge_type'],
                 'latest_activity_created_at'=> $activities[0]['created_at'], // get latest activity timestamp - $activities[0] because of orderBy in query above.
                 'activities_overview' => [],
                 // 'activities_list' => $activities // for debugging if necessary, do not include in response
@@ -389,7 +394,7 @@ class ProfileController extends Controller
                     'points_per_activity' => $activityGroup[0]['points'],
                     'times_completed' => $activityGroup->count(),
                     'total_points' =>  $activityGroup->count() * $activityGroup[0]['points'],
-                    'activities_list' => $activityDetails,
+                    'activities_list' => $activityDetails
                 ];
             }
 

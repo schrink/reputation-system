@@ -1,4 +1,5 @@
 <script setup>
+import Avatar from '@/Components/RepScore/Avatar.vue';
 import { formatDate } from '@/utils/formatTimestamp';
 import { ref, defineProps } from 'vue';
 
@@ -14,8 +15,7 @@ const props = defineProps({
 const isPartnerQuest = false; 
 const partnerName = undefined; 
 
-// @todo handle badgeInfo and image
-const badgeType = 'todo - add this'
+// @todo handle image
 const imageSrc = ''
 
 </script>
@@ -34,7 +34,7 @@ const imageSrc = ''
                 <div class="flex flex-col justify-center">  
                     <span v-if="isPartnerQuest && partnerName" class="text-[#F25041]">{{ partnerName }}</span>
                     <span class="text-[20px] font-normal">#{{ quest.quest_id }}</span>
-                    <span class="px-3 py-1 bg-[#313131] rounded-md text-[10px] mt-2 w-max uppercase">{{ badgeType }}</span>
+                    <span class="px-3 py-1 bg-[#313131] rounded-md text-[10px] mt-2 w-max uppercase">{{ quest.badge_type }}</span>
                     <div class="mt-1 sm:hidden">
                         <span v-for="(activityOverview, index) in quest.activities_overview" :key="index" class="mr-1 px-3 py-1 bg-[#313131] rounded-md text-[10px] font-600">{{ activityOverview.total_points }} pt</span>
                     </div>
@@ -59,9 +59,8 @@ const imageSrc = ''
                     <div v-for="(activityOverview, index) in quest.activities_overview" :key="'c'+index" class="mb-4 pb-4 last:pb-0 border-b border-[#313131] last:border-none">
                         <div class="flex items-center justify-between w-full mb-1">
                             <div class="flex items-center justify-start">
-                                <!-- @todo add avatar image -->
-                                <img :src="''" alt="Category Image" class="w-8 h-8 rounded-full mr-3">
-                                <span class="text-[13px] mr-2">{{ activityOverview.reputation_score_category_name }}</span>
+                                <Avatar :category-id="activityOverview.reputation_score_category_id" :size="30"/>
+                                <span class="ml-1 text-[13px] mr-2">{{ activityOverview.reputation_score_category_name }}</span>
                             </div>
                             <div class="text-[13px] font-600">
                                 {{ activityOverview.times_completed }} x
