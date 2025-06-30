@@ -8,8 +8,8 @@ provide('backgroundImage', backgroundImage);
 
 defineProps({
     profileData: Object,
-
 });
+
 const page = usePage();
 
 </script>

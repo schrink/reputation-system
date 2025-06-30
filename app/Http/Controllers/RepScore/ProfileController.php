@@ -10,6 +10,7 @@ use App\Models\QuestUserCompletion;
 use App\Models\ReputationScoreCategory;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Models\BadgeElement;
 use App\Models\QuestActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -321,8 +322,7 @@ class ProfileController extends Controller
         if(!$user) return abort('404');
 
         // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
-        // @todo maybe remove the reputation_score_categories join.
-        $data = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
+        $ungroupedData = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
             ->join('quests', 'quests.id', '=', 'quest_activity_logs.quest_id')
             ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
             ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
@@ -334,23 +334,41 @@ class ProfileController extends Controller
                 'quests.badge_type',
             )
             ->orderBy('quest_activity_logs.created_at', 'desc')
-            ->get()
-            ->groupBy('quest_id');
+            ->get();
         
-        // Initialize the organized structure
+        // @audit-issue getting all the quest resources for completed quests
+        /* $questIds = $ungroupedData->pluck('quest_id')->unique()->values();
+        
+        $quests = Quest::whereIn('id', $questIds)
+            ->with(['media']) // Eager load media to avoid N+1 problem
+            ->get();
+        $questResources = QuestResource::collection($quests)->groupBy('id');
+        return $questResources; */
+        
+        // group data by questId first, and creating the data structure to use
+        $data = $ungroupedData->groupBy('quest_id');
         $organizedData = [];
 
-        // Loop through the data which was grouped by quest_id
         foreach ($data as $questId => $activities) {
+            
+            $badge = NULL; // @todo - ADD THE ACTUAL
+
             // Create a new quest entry as an object
             $questEntry = [
                 'quest_id' => $questId,
+                'badge'=> $badge,
                 'badge_data'=> json_decode($activities[0]['badge']),
                 'badge_type'=> $activities[0]['badge_type'],
                 'latest_activity_created_at'=> $activities[0]['created_at'], // get latest activity timestamp - $activities[0] because of orderBy in query above.
                 'activities_overview' => [],
                 // 'activities_list' => $activities // for debugging if necessary, do not include in response
             ];
+
+            // @todo maybe this approach could work
+            /* $badgeElements = BadgeElement::whereIn('id', [
+                $badgeData['background_id'] ?? null,
+                $badgeData['figure_id'] ?? null,
+            ])->get()->keyBy('id'); */
 
             // Group activities by their activity_id
             $groupedByActivity = $activities->groupBy('activity_id');
@@ -417,6 +435,8 @@ class ProfileController extends Controller
         $offset = ($currentPage - 1) * $perPage;
 
         $paginatedData = array_splice($organizedData, $offset, $perPage);
+
+        // return $paginatedData; // @todo remove, debug line
         
         // Return the organized data
         $achievementsData = [
