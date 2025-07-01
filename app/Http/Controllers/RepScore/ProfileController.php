@@ -336,58 +336,24 @@ class ProfileController extends Controller
             ->orderBy('quest_activity_logs.created_at', 'desc')
             ->get();
         
-        // @audit-issue getting all the quest resources for completed quests
-        /* $questIds = $ungroupedData->pluck('quest_id')->unique()->values();
-        
+        // Getting all quests resources, which will contain the badge. Used later in this method.
+        $questIds = $ungroupedData->pluck('quest_id')->unique()->values();
         $quests = Quest::whereIn('id', $questIds)
             ->with(['media']) // Eager load media to avoid N+1 problem
             ->get();
-        $questResources = QuestResource::collection($quests)->groupBy('id');
-        return $questResources; */
+        $questResources = QuestResource::collection($quests);
         
         // group data by questId first, and creating the data structure to use
         $data = $ungroupedData->groupBy('quest_id');
         $organizedData = [];
 
-        foreach ($data as $questId => $activities) {
-            
-            $badge = NULL; // @todo - ADD THE ACTUAL
-
-            // Create a new quest entry as an object
-            $questEntry = [
-                'quest_id' => $questId,
-                'badge'=> $badge,
-                'badge_data'=> json_decode($activities[0]['badge']),
-                'badge_type'=> $activities[0]['badge_type'],
-                'latest_activity_created_at'=> $activities[0]['created_at'], // get latest activity timestamp - $activities[0] because of orderBy in query above.
-                'activities_overview' => [],
-                // 'activities_list' => $activities // for debugging if necessary, do not include in response
-            ];
-
-            // @todo maybe this approach could work
-            /* $badgeElements = BadgeElement::whereIn('id', [
-                $badgeData['background_id'] ?? null,
-                $badgeData['figure_id'] ?? null,
-            ])->get()->keyBy('id'); */
-
-            // Group activities by their activity_id
+        $organizedData = $data->map(function ($activities, $questId) use ($questResources) {
+            // Group activities by their activity_id using map
             $groupedByActivity = $activities->groupBy('activity_id');
 
-            /** Important note
-             * The grouping that occurs here is done under the following assumptions:
-             * *An activity, even when performed multiple times (or entered multiple times in the the quest_activity_logs table), will always have:
-             * - the same weight
-             * - same number of points
-             * - same quest_activity_name (Social Media, Stake pool operator, etc)
-             * - same reputation_score_category_id
-             */
-
-            // Loop through the activities grouped by activity_id to build the overview
-            foreach ($groupedByActivity as $activityId => $activityGroup) {
-                $activityDetails = [];
-
-                foreach($activityGroup as $activity) {
-                    $activityDetails[] = [
+            $activitiesOverview = $groupedByActivity->map(function ($activityGroup, $activityId) {
+                $activityDetails = $activityGroup->map(function ($activity) {
+                    return [
                         'activity_id' => $activity->activity_id,
                         'quest_activity_name' => $activity->activity_name,
                         'weight' => $activity->weight,
@@ -400,10 +366,9 @@ class ProfileController extends Controller
                         // 'score' => $activity->score,
                         // 'weighted_score' => $activity->weighted_score,
                     ];
-                }
+                })->values();
 
-                // Create a summary for this activity group, including total points, weight, times completed
-                $questEntry['activities_overview'][] = [
+                return [
                     'activity_id' => $activityId,
                     'quest_activity_name' => $activityGroup[0]['activity_name'],
                     'reputation_score_category_id' => $activityGroup[0]['reputation_score_category_id'],
@@ -414,11 +379,22 @@ class ProfileController extends Controller
                     'total_points' =>  $activityGroup->count() * $activityGroup[0]['points'],
                     'activities_list' => $activityDetails
                 ];
-            }
+            })->values();
 
-            // Append the quest entry to the organized data array
-            $organizedData[] = $questEntry;
-        }
+            // getting badge for specific quest
+            $questResource = $questResources->where('id', $questId)->first() ?? null;
+            $badge = $questResource ? $questResource->toArray(request())['badge'] ?? NULL : NULL;
+
+            return [
+                'quest_id' => $questId,
+                'badge'=> $badge,
+                // 'badge_data'=> json_decode($activities[0]['badge']),
+                'badge_type'=> $activities[0]['badge_type'],
+                'latest_activity_created_at'=> $activities[0]['created_at'], // since its sorted by created_at, this is the latest activity for a quest
+                'activities_overview' => $activitiesOverview,
+                // 'activities_list' => $activities // for debugging if necessary, do not include in response
+            ];
+        })->values();
 
         /* Pagination */
         $allowedPerPage = [5, 10, 20, 50];
@@ -434,7 +410,11 @@ class ProfileController extends Controller
         $currentPage = max(1, min($currentPage, $totalPages)); // Ensure it's within range
         $offset = ($currentPage - 1) * $perPage;
 
-        $paginatedData = array_splice($organizedData, $offset, $perPage);
+        if ($organizedData instanceof \Illuminate\Support\Collection) {
+            $paginatedData = $organizedData->slice($offset, $perPage)->values();
+        } else {
+            $paginatedData = array_slice($organizedData, $offset, $perPage);
+        }
 
         // return $paginatedData; // @todo remove, debug line
         

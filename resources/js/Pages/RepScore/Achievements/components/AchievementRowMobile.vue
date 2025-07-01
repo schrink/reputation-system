@@ -14,9 +14,7 @@ const props = defineProps({
 
 const isPartnerQuest = false; 
 const partnerName = undefined; 
-
-// @todo handle image
-const imageSrc = ''
+const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
 
 </script>
 <template>
