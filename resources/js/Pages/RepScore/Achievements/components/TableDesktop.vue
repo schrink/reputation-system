@@ -1,7 +1,6 @@
 <script setup>
 import AchievementRow from './AchievementRow.vue';
 import Pagination from './Pagination.vue';
-import { formatDate } from '@/utils/formatTimestamp';
 
 import { defineProps } from 'vue';
 
@@ -43,6 +42,11 @@ const props = defineProps({
         />
       </template>
     </div>
-    <Pagination/>
+
+    <Pagination 
+      :total-pages="props.pagination_data.totalPages"
+      :current-page="props.pagination_data.currentPage"
+      :per-page="props.pagination_data.perPage"
+    />
   </div>
 </template>

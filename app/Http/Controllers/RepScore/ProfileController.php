@@ -397,7 +397,7 @@ class ProfileController extends Controller
         })->values();
 
         /* Pagination */
-        $allowedPerPage = [5, 10, 20, 50];
+        $allowedPerPage = [1, 5, 10, 20, 50];
 
         // Get the perPage value from the query parameter, defaulting to 10
         $perPage = isset($_GET['perPage']) && in_array((int)$_GET['perPage'], $allowedPerPage) ? (int)$_GET['perPage'] : 10;
@@ -417,7 +417,8 @@ class ProfileController extends Controller
         }
 
         // return $paginatedData; // @todo remove, debug line
-        
+        // sleep(1);
+
         // Return the organized data
         $achievementsData = [
             'pagination_data'=>[

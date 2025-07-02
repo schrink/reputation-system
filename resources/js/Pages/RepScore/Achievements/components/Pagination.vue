@@ -1,6 +1,7 @@
 <!-- @todo - implement this properly, also style for mobile. Most code here currently is not even implemented -->
 <script setup>
 import { ref } from 'vue'
+import {Link, router} from '@inertiajs/vue3';
 
 const props = defineProps({
   currentPage: {
@@ -11,38 +12,48 @@ const props = defineProps({
     type: Number,
     default: 12
   },
-  rowsPerPageOptions: {
-    type: Array,
-    default: () => [5, 10, 20, 50]
+  perPage: {
+    type: Number,
+    default: 5
   }
 })
 
-const rowsPerPage = ref(10)
-
-const emit = defineEmits(['page-changed', 'rows-per-page-changed'])
+const rowsPerPage = ref(props.perPage)
 
 const goToFirst = () => {
-  if (props.currentPage !== 1) {
-    emit('page-changed', 1)
-  }
+  router.get(window.location.pathname, { 
+    ...Object.fromEntries(new URLSearchParams(window.location.search)), 
+    perPage: rowsPerPage.value,
+    page: 1
+  }, { preserveState: true, replace: true })
 }
 
 const goToPrevious = () => {
-  if (props.currentPage > 1) {
-    emit('page-changed', props.currentPage - 1)
-  }
+  router.get(window.location.pathname, { 
+    perPage: rowsPerPage.value,
+    page: props.currentPage - 1
+  }, { preserveState: true, replace: true })
 }
 
 const goToNext = () => {
-  if (props.currentPage < props.totalPages) {
-    emit('page-changed', props.currentPage + 1)
-  }
+  router.get(window.location.pathname, { 
+    perPage: rowsPerPage.value,
+    page: props.currentPage + 1
+  }, { preserveState: true, replace: true })
 }
 
 const goToLast = () => {
-  if (props.currentPage !== props.totalPages) {
-    emit('page-changed', props.totalPages)
-  }
+  router.get(window.location.pathname, { 
+    perPage: rowsPerPage.value,
+    page: props.totalPages
+  }, { preserveState: true, replace: true })
+}
+
+const onRowsPerPageChange = () => {
+  router.get(window.location.pathname, { 
+    // ...Object.fromEntries(new URLSearchParams(window.location.search)), // removed this - reset to per page removes all other params
+    perPage: rowsPerPage.value
+  }, { preserveState: true, replace: true })
 }
 </script>
 
@@ -51,22 +62,18 @@ const goToLast = () => {
     <!-- Rows per page selector -->
     <div class="flex items-center space-x-3">
       <span class="text-sm font-400">Rows per page</span>
-      <div class="relative">
+      <div>
         <select 
         v-model="rowsPerPage" 
-        @change="$emit('rows-per-page-changed', rowsPerPage)"
+        @change="onRowsPerPageChange"
         class="bg-transparent border border-red-500 rounded px-3 py-1 text-sm appearance-none pr-8 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer hover:bg-gray-700"
         >
-        <option value="5">5</option>
-        <option value="10">10</option>
-        <option value="20">20</option>
-        <option value="50">50</option>
+          <option value="1">1</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
       </select>
-      <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-        <svg class="w-4 h-4 fill-current text-gray-400" viewBox="0 0 20 20">
-          <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
-        </svg>
-      </div>
     </div>
   </div>
   

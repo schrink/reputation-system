@@ -40,7 +40,7 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
             <div class="col-span-2 px-4 h-full flex flex-col justify-center border-r border-[#303030]">
                 <div v-for="(activityOverview, index) in quest.activities_overview" :key="index" class="flex justify-between items-center mb-1">
                     <span class="text-[12px]">{{ activityOverview.quest_activity_name }}</span>
-                    <span class="text-[#A1B3A0] text-[12px] bg-[#313131] rounded-sm font-600 px-3 py-1">x{{ Number(activityOverview.weight) }}</span>
+                    <span class="text-[#A1B3A0] text-[12px] font-600 py-1">x {{ Number(activityOverview.weight) }}</span>
                 </div>
             </div>
             
@@ -51,12 +51,14 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
                         <Avatar :categoryId="activityOverview.reputation_score_category_id" :size="24"/>
                         <span class="ml-1 text-[12px] mr-2">{{ activityOverview.reputation_score_category_name }}</span>
                     </div>
-                    <span class="text-[#A1B3A0] text-[12px] font-600">
-                        {{ activityOverview.times_completed }} x
-                    </span>
-                    <span class="text-[#A1B3A0] text-[12px] bg-[#313131] rounded-sm font-600 px-3 py-1">
-                        {{ activityOverview.points_per_activity }}
-                    </span>
+                    <div class="flex items-center justify-end space-x-1">
+                        <span class="text-[#A1B3A0] text-[12px] bg-[#313131] rounded-sm font-600 px-3 py-1">
+                            {{ activityOverview.points_per_activity }}
+                        </span>
+                        <span class="text-[#A1B3A0] text-[12px] font-600">
+                            x {{ activityOverview.times_completed }}
+                        </span>
+                    </div>
                 </div>
             </div>
             

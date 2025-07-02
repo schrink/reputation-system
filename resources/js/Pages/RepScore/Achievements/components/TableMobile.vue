@@ -2,7 +2,6 @@
 import Pagination from './Pagination.vue';
 import AchievementRowMobile from './AchievementRowMobile.vue';
 import { defineProps } from 'vue';
-import { formatDate } from '@/utils/formatTimestamp';
 
 const props = defineProps({
   completed_quests: {
@@ -29,6 +28,10 @@ const props = defineProps({
         <AchievementRowMobile v-for="quest in completed_quests" :key="quest.quest_id" :quest="quest"/>
       </template>
     </div>
-    <Pagination/>
+    <Pagination 
+      :total-pages="props.pagination_data.totalPages"
+      :current-page="props.pagination_data.currentPage"
+      :per-page="props.pagination_data.perPage"
+    />
   </div>
 </template>
