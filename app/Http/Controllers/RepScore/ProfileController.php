@@ -321,6 +321,12 @@ class ProfileController extends Controller
         
         if(!$user) return abort('404');
 
+        // determining if we should order by 'desc' (default), or 'asc'.
+        $orderBy = 'desc';
+        if ($request->has('orderBy')) {
+            $orderBy = $request->get('orderBy') === 'asc' ? 'asc' : 'desc';
+        }
+        
         // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
         $ungroupedData = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
             ->join('quests', 'quests.id', '=', 'quest_activity_logs.quest_id')
@@ -333,9 +339,10 @@ class ProfileController extends Controller
                 'quests.badge',
                 'quests.badge_type',
             )
-            ->orderBy('quest_activity_logs.created_at', 'desc')
+            ->orderBy('quest_activity_logs.created_at', $orderBy)
             ->get();
         
+
         // Getting all quests resources, which will contain the badge. Used later in this method.
         $questIds = $ungroupedData->pluck('quest_id')->unique()->values();
         $quests = Quest::whereIn('id', $questIds)
@@ -343,15 +350,16 @@ class ProfileController extends Controller
             ->get();
         $questResources = QuestResource::collection($quests);
         
-        // group data by questId first, and creating the data structure to use
-        $data = $ungroupedData->groupBy('quest_id');
-        $organizedData = [];
 
+        // group data by questId first, and map through it to format the quest completion data structure
+        $data = $ungroupedData->groupBy('quest_id');
         $organizedData = $data->map(function ($activities, $questId) use ($questResources) {
+            
             // Group activities by their activity_id using map
             $groupedByActivity = $activities->groupBy('activity_id');
 
             $activitiesOverview = $groupedByActivity->map(function ($activityGroup, $activityId) {
+                // create activityDetails item to be added to the activities_list item
                 $activityDetails = $activityGroup->map(function ($activity) {
                     return [
                         'activity_id' => $activity->activity_id,
@@ -381,7 +389,7 @@ class ProfileController extends Controller
                 ];
             })->values();
 
-            // getting badge for specific quest
+            // getting badge for specific quest from $questResources defined above
             $questResource = $questResources->where('id', $questId)->first() ?? null;
             $badge = $questResource ? $questResource->toArray(request())['badge'] ?? NULL : NULL;
 
@@ -397,23 +405,33 @@ class ProfileController extends Controller
         })->values();
 
         /* Pagination */
-        $allowedPerPage = [1, 5, 10, 20, 50];
 
         // Get the perPage value from the query parameter, defaulting to 10
-        $perPage = isset($_GET['perPage']) && in_array((int)$_GET['perPage'], $allowedPerPage) ? (int)$_GET['perPage'] : 10;
+        $perPage = 10;
+        if ($request->has('perPage')) {
+            $perPageParam = $request->input('perPage');
+            $allowedPerPageValues = [1, 5, 10, 20, 50];
+            if (in_array((int)$perPageParam, $allowedPerPageValues)) {
+                $perPage = (int)$perPageParam;
+            }
+        }
 
         $numOfQuests = count($organizedData);
         $totalPages = ceil($numOfQuests / $perPage);
 
         // Get the current page from the query parameter, defaulting to 1
         $currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-        $currentPage = max(1, min($currentPage, $totalPages)); // Ensure it's within range
-        $offset = ($currentPage - 1) * $perPage;
 
-        if ($organizedData instanceof \Illuminate\Support\Collection) {
-            $paginatedData = $organizedData->slice($offset, $perPage)->values();
+        // If page is out of range, deliver all data but completed_quests is empty
+        if ($currentPage <= 0 || $currentPage > $totalPages) {
+            $paginatedData = [];
         } else {
-            $paginatedData = array_slice($organizedData, $offset, $perPage);
+            $offset = ($currentPage - 1) * $perPage;
+            if ($organizedData instanceof \Illuminate\Support\Collection) {
+                $paginatedData = $organizedData->slice($offset, $perPage)->values();
+            } else {
+                $paginatedData = array_slice($organizedData, $offset, $perPage);
+            }
         }
 
         // return $paginatedData; // @todo remove, debug line

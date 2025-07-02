@@ -20,39 +20,67 @@ const props = defineProps({
 
 const rowsPerPage = ref(props.perPage)
 
+/** 
+ * Used to get all existing url search parameters
+ * They are passed into the route.get function, where each query parameter can
+ * be overwritten as necessary, as is done in the methods below depending on the usecase.
+ * */
+const getExistingSearchParams = () => {
+  return Object.fromEntries(new URLSearchParams(window.location.search))
+}
+
+/**
+ *  navigate to the first page, maintaining other query parameters 
+ * */
 const goToFirst = () => {
   router.get(window.location.pathname, { 
-    ...Object.fromEntries(new URLSearchParams(window.location.search)), 
+    ...getExistingSearchParams(), 
     perPage: rowsPerPage.value,
     page: 1
   }, { preserveState: true, replace: true })
 }
 
+/**
+ *  navigate to the previous page, maintaining other query parameters 
+ * */
 const goToPrevious = () => {
-  router.get(window.location.pathname, { 
+  router.get(window.location.pathname, {
+    ...getExistingSearchParams(),
     perPage: rowsPerPage.value,
     page: props.currentPage - 1
   }, { preserveState: true, replace: true })
 }
 
+/**
+ *  navigate to the next page, maintaining other query parameters 
+ * */
 const goToNext = () => {
   router.get(window.location.pathname, { 
+    ...getExistingSearchParams(),
     perPage: rowsPerPage.value,
     page: props.currentPage + 1
   }, { preserveState: true, replace: true })
 }
 
+/**
+ * navigate to the last page, maintaining other query parameters 
+ * */
 const goToLast = () => {
   router.get(window.location.pathname, { 
+    ...getExistingSearchParams(),
     perPage: rowsPerPage.value,
     page: props.totalPages
   }, { preserveState: true, replace: true })
 }
 
+/**
+ *  change the number of rows to display. This also displays page 1 of these results, and maintains any other query parameters 
+ * */
 const onRowsPerPageChange = () => {
-  router.get(window.location.pathname, { 
-    // ...Object.fromEntries(new URLSearchParams(window.location.search)), // removed this - reset to per page removes all other params
-    perPage: rowsPerPage.value
+  router.get(window.location.pathname, {
+    ...getExistingSearchParams(),
+    perPage: rowsPerPage.value,
+    page: 1
   }, { preserveState: true, replace: true })
 }
 </script>
