@@ -327,9 +327,31 @@ class ProfileController extends Controller
             $orderBy = $request->get('orderBy') === 'asc' ? 'asc' : 'desc';
         }
         
+        // determining if we should select quests of a specific 
+        $badgeType = NULL;
+        if ($request->has('badgeType')) {
+            // @todo - check if these values are the exact database values
+            $possibleBadgeTypes = [
+                'badge' => ['badge'],
+                'nft' => ['nft','soulbound']
+            ];
+            $userEnteredBadgeType = $request->get('badgeType');
+            if (array_key_exists($userEnteredBadgeType, $possibleBadgeTypes)) {
+                $badgeType = $possibleBadgeTypes[$userEnteredBadgeType];
+            }
+        }
+
+        
         // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
         $ungroupedData = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
             ->join('quests', 'quests.id', '=', 'quest_activity_logs.quest_id')
+            ->when($badgeType !== null, function ($query) use ($badgeType) {
+                if (count($badgeType) > 1) {
+                    $query->whereIn('quests.badge_type', $badgeType);
+                } else {
+                    $query->where('quests.badge_type', $badgeType[0]);
+                }
+            })
             ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
             ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
             ->select(
