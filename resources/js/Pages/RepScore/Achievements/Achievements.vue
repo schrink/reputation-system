@@ -16,8 +16,10 @@ function handleResize() {
   isDesktop.value = window.innerWidth >= DESKTOP_BREAKPOINT
 }
 
-// set orderBy
 const urlParams = new URLSearchParams(window.location.search);
+/**
+ * OrderBy sort handling
+ */
 const initialOrderBy = urlParams.get('orderBy');
 const orderBy = ref((initialOrderBy === 'asc' || initialOrderBy === 'desc') ? initialOrderBy : 'desc');
 
@@ -29,6 +31,29 @@ watch(orderBy, ()=>{
     orderBy: orderBy.value
   }, { preserveState: true, replace: true })
 });
+
+/**
+ * badge filter handling
+ */
+const initialBadgeType = urlParams.get('badgeType')
+const badgeFilterBy = ref(['all','badge','nft'].includes(initialBadgeType) ? initialBadgeType : 'all')
+
+const updateFilterByBadge = (badgeType) => {
+  badgeFilterBy.value = badgeType;
+}
+
+watch(badgeFilterBy, ()=>{
+  router.get(window.location.pathname, {
+    ...Object.fromEntries(new URLSearchParams(window.location.search)),
+    page: 1,
+    badgeType: badgeFilterBy.value === 'all' ? null : badgeFilterBy.value
+  }, { preserveState: true, replace: true })
+})
+
+
+// not implemented yet
+const partnerQuestsShown = false;
+
 
 onMounted(() => {
   window.addEventListener('resize', handleResize)
@@ -47,8 +72,18 @@ onUnmounted(() => {
             <title>Reputation Score</title>
         </Head>
 
+        
         <!-- if there are some achievements -->
         <h1 class="text-xl">Achievements</h1>
+        
+        <!-- Button tab switcher -->
+        <div class="space-x-4">
+          <button :class="badgeFilterBy === 'all' && 'border-b border-red-500'" @click="()=>updateFilterByBadge('all')">All</button>
+          <button :class="badgeFilterBy === 'badge' && 'border-b border-red-500'" @click="()=>updateFilterByBadge('badge')">Badges</button>
+          <button :class="badgeFilterBy === 'nft' && 'border-b border-red-500'" @click="()=>updateFilterByBadge('nft')">NFTs</button>
+          <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>showPartnerQuests()">Partner Quests</button>
+        </div>
+
         <div v-if="page.props.pageData.completed_quests.length > 0" class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
             <transition name="page-fade" mode="out-in">
                 <TableDesktop v-if="isDesktop" 
