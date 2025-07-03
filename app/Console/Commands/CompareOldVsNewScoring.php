@@ -195,6 +195,50 @@ class CompareOldVsNewScoring extends Command
         return min($score, 10.0); // Cap at 10
     }
 
+    /**
+     * Test different formula variations to find the best match
+     */
+    private function testFormulaVariations($totalWeightedPoints): array
+    {
+        $variations = [];
+        
+        // Current formula with different scaling
+        $scalings = [1000, 500, 300, 200, 150, 100];
+        
+        foreach ($scalings as $scale) {
+            $scaledPoints = $totalWeightedPoints / $scale;
+            
+            $score = 1 + (9 * pow($scaledPoints, 4)) / (
+                pow($scaledPoints, 4) + 
+                100 * pow($scaledPoints, 3) + 
+                10 * pow($scaledPoints, 2)
+            );
+            
+            $variations["scale_{$scale}"] = min($score, 10.0);
+        }
+        
+        // Alternative formula with different constants
+        $scaledPoints = $totalWeightedPoints / 1000;
+        
+        // More aggressive formula
+        $aggressive = 1 + (15 * pow($scaledPoints, 3)) / (
+            pow($scaledPoints, 3) + 
+            50 * pow($scaledPoints, 2) + 
+            5 * $scaledPoints
+        );
+        $variations["aggressive"] = min($aggressive, 10.0);
+        
+        // Moderate formula
+        $moderate = 1 + (12 * pow($scaledPoints, 4)) / (
+            pow($scaledPoints, 4) + 
+            60 * pow($scaledPoints, 3) + 
+            8 * pow($scaledPoints, 2)
+        );
+        $variations["moderate"] = min($moderate, 10.0);
+        
+        return $variations;
+    }
+
     private function displaySummary(): void
     {
         $this->info('📊 COMPARISON SUMMARY');
