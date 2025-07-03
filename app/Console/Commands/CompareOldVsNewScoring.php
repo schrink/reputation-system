@@ -121,7 +121,7 @@ class CompareOldVsNewScoring extends Command
 
         foreach ($categories as $category) {
             $oldScore = $this->calculateOldCategoryScore($user->id, $category->id);
-            $newScore = $this->newScoringService->calculateCategoryScore($user->id, $category->id);
+            $newScore = $this->calculateNewCategoryScore($user->id, $category->id);
 
             $userResult['categories'][$category->id] = [
                 'category_name' => $category->name,
@@ -184,6 +184,46 @@ class CompareOldVsNewScoring extends Command
         }
 
         return $activityCount > 0 ? $totalScore / $activityCount : 1.0;
+    }
+
+    /**
+     * Calculate category score using the NEW summation method (independent of service so it works on prod before deploy)
+     */
+    private function calculateNewCategoryScore(int $userId, int $categoryId): float
+    {
+        // Get all activities for this category
+        $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
+
+        if ($activities->isEmpty()) {
+            return 1.0; // Default score
+        }
+
+        $totalWeightedPoints = 0;
+
+        foreach ($activities as $activity) {
+            $totalPoints = QuestActivityLog::where('user_id', $userId)
+                ->where('activity_id', $activity->id)
+                ->sum('total_points');
+
+            // Apply activity weight (default 1 if missing)
+            $activityWeight = $activity->weight ?? 1;
+            $totalWeightedPoints += $totalPoints * $activityWeight;
+        }
+
+        if ($totalWeightedPoints == 0) {
+            return 1.0;
+        }
+
+        // New formula scaling: divide by 100 then formula
+        $scaledPoints = $totalWeightedPoints / 100;
+
+        $score = 1 + (9 * pow($scaledPoints, 4)) / (
+            pow($scaledPoints, 4) +
+            100 * pow($scaledPoints, 3) +
+            10 * pow($scaledPoints, 2)
+        );
+
+        return min(round($score, 8), 10.0);
     }
 
     /**
