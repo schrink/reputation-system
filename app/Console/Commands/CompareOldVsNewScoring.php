@@ -111,6 +111,14 @@ class CompareOldVsNewScoring extends Command
             'total_new' => 0,
         ];
 
+        // Categories that are ACTIVE (exclude Senator)
+        $activeCategories = $categories->filter(function ($cat) {
+            return strtolower($cat->identifier) !== 'senator' && strtolower($cat->name) !== 'senator';
+        });
+        $activeCount = $activeCategories->count();
+        $oldSum = 0;
+        $newSum = 0;
+
         foreach ($categories as $category) {
             $oldScore = $this->calculateOldCategoryScore($user->id, $category->id);
             $newScore = $this->newScoringService->calculateCategoryScore($user->id, $category->id);
@@ -123,8 +131,20 @@ class CompareOldVsNewScoring extends Command
                 'percentage_change' => $oldScore > 0 ? (($newScore - $oldScore) / $oldScore) * 100 : 0,
             ];
 
-            $userResult['total_old'] += $oldScore;
-            $userResult['total_new'] += $newScore;
+            // Only include active categories for total calculation
+            if (strtolower($category->identifier) !== 'senator' && strtolower($category->name) !== 'senator') {
+                $oldSum += $oldScore;
+                $newSum += $newScore;
+            }
+        }
+
+        // Final TOTAL score is average of active categories
+        if ($activeCount > 0) {
+            $userResult['total_old'] = $oldSum / $activeCount;
+            $userResult['total_new'] = $newSum / $activeCount;
+        } else {
+            $userResult['total_old'] = 1.0;
+            $userResult['total_new'] = 1.0;
         }
 
         $userResult['total_difference'] = $userResult['total_new'] - $userResult['total_old'];
@@ -135,67 +155,35 @@ class CompareOldVsNewScoring extends Command
     }
 
     /**
-     * Calculate category score using OLD system (averaging weighted_score)
+     * Calculate category score using OLD system (averaging latest weighted_score per activity)
      */
     private function calculateOldCategoryScore(int $userId, int $categoryId): float
     {
         // Get all activities for this category
         $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
-        
+
         if ($activities->isEmpty()) {
-            return 1.0; // Default score
+            return 1.0; // Default score when no activities exist
         }
 
-        $totalWeightedScore = 0;
+        $totalScore = 0;
         $activityCount = 0;
 
         foreach ($activities as $activity) {
-            // Get the total points for this user and activity
-            $totalPoints = QuestActivityLog::where('user_id', $userId)
+            // Fetch the latest log for this user & activity (old system relied on latest weighted_score)
+            $latestLog = QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $activity->id)
-                ->sum('total_points');
+                ->orderBy('created_at', 'desc')
+                ->first();
 
-            // OLD SYSTEM: Only process activities where user has participation
-            if ($totalPoints > 0) {
-                // Step 1: Apply OLD formula to points to get individual score
-                $individualScore = $this->applyOldFormula($totalPoints);
-                
-                // Step 2: Apply activity weight to get weighted score
-                $activityWeight = $activity->weight ?? 1;
-                $weightedScore = $individualScore * $activityWeight;
-                
-                $totalWeightedScore += $weightedScore;
-                $activityCount++;
-            }
+            // Use weighted_score from latest log or default 1 (baseline score)
+            $weightedScore = $latestLog ? (float) $latestLog->weighted_score : 1.0;
+
+            $totalScore += $weightedScore;
+            $activityCount++;
         }
 
-        // OLD METHOD: Average the weighted scores (not sum!)
-        if ($activityCount > 0) {
-            return $totalWeightedScore / $activityCount;
-        }
-
-        return 1.0; // Default if no activities
-    }
-
-    /**
-     * Apply the original scoring formula (OLD system)
-     */
-    private function applyOldFormula(float $points): float
-    {
-        if ($points <= 0) {
-            return 1.0;
-        }
-
-        // Original formula with scaling by 1000 (old system)
-        $scaledPoints = $points / 1000;
-        
-        $score = 1 + (9 * pow($scaledPoints, 4)) / (
-            pow($scaledPoints, 4) + 
-            100 * pow($scaledPoints, 3) + 
-            10 * pow($scaledPoints, 2)
-        );
-        
-        return min($score, 10.0); // Cap at 10
+        return $activityCount > 0 ? $totalScore / $activityCount : 1.0;
     }
 
     /**
