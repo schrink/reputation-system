@@ -27,7 +27,7 @@ defineEmits(['update-order-by'])
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1120px] rounded-sm min-h-[65vh] flex flex-col justify-between">
+  <div class="mx-auto max-w-[1120px] rounded-sm min-h-[65vh] flex flex-col justify-between w-full">
     
     <div>
       <!-- Sort By box -->

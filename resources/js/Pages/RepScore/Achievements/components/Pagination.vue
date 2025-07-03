@@ -86,9 +86,9 @@ const onRowsPerPageChange = () => {
 </script>
 
 <template>
-  <div class="flex items-center justify-center space-x-[20px] bg-[#1b1b1b] text-white p-4">
+  <div class="flex items-center justify-center space-x-[20px] bg-[#1b1b1b] text-white p-4 w-full">
     <!-- Rows per page selector -->
-    <div class="flex items-center space-x-3">
+    <div class="hidden lg:flex items-center space-x-3">
       <span class="text-sm font-400">Rows per page</span>
       <div>
         <select 
