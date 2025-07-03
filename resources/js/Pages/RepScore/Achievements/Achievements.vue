@@ -1,6 +1,6 @@
 <script setup>
-import {provide, ref, onMounted, onUnmounted } from 'vue';
-import {Head, usePage, Link} from '@inertiajs/vue3';
+import {provide, ref, onMounted, onUnmounted, watch } from 'vue';
+import {Head, usePage, Link, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import backgroundImage from '../../../../assets/rep-score/bg-lines.png';
 import TableDesktop from './components/TableDesktop.vue'
@@ -15,6 +15,20 @@ const isDesktop = ref(window.innerWidth >= DESKTOP_BREAKPOINT)
 function handleResize() {
   isDesktop.value = window.innerWidth >= DESKTOP_BREAKPOINT
 }
+
+// set orderBy
+const urlParams = new URLSearchParams(window.location.search);
+const initialOrderBy = urlParams.get('orderBy');
+const orderBy = ref((initialOrderBy === 'asc' || initialOrderBy === 'desc') ? initialOrderBy : 'desc');
+
+// When orderBy changes, re-navigate to the page with new orderBy get param
+watch(orderBy, ()=>{
+  router.get(window.location.pathname, { 
+    ...Object.fromEntries(new URLSearchParams(window.location.search)), 
+    page: 1,
+    orderBy: orderBy.value
+  }, { preserveState: true, replace: true })
+});
 
 onMounted(() => {
   window.addEventListener('resize', handleResize)
@@ -40,10 +54,14 @@ onUnmounted(() => {
                 <TableDesktop v-if="isDesktop" 
                   :completed_quests="page.props.pageData.completed_quests" 
                   :pagination_data="page.props.pageData.pagination_data"
+                  :order-by="orderBy"
+                  @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
                 />
                 <TableMobile v-else 
                   :completed_quests="page.props.pageData.completed_quests" 
                   :pagination_data="page.props.pageData.pagination_data"
+                  :order-by="orderBy"
+                  @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
                 />
             </transition>
         </div>
