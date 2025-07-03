@@ -155,20 +155,21 @@ class CompareOldVsNewScoring extends Command
                 ->where('activity_id', $activity->id)
                 ->sum('total_points');
 
+            // OLD SYSTEM: Only process activities where user has participation
             if ($totalPoints > 0) {
-                // Apply old formula to get individual score
-                $score = $this->applyOldFormula($totalPoints);
+                // Step 1: Apply OLD formula to points to get individual score
+                $individualScore = $this->applyOldFormula($totalPoints);
                 
-                // Apply activity weight
+                // Step 2: Apply activity weight to get weighted score
                 $activityWeight = $activity->weight ?? 1;
-                $weightedScore = $score * $activityWeight;
+                $weightedScore = $individualScore * $activityWeight;
                 
                 $totalWeightedScore += $weightedScore;
                 $activityCount++;
             }
         }
 
-        // OLD METHOD: Average the weighted scores
+        // OLD METHOD: Average the weighted scores (not sum!)
         if ($activityCount > 0) {
             return $totalWeightedScore / $activityCount;
         }
@@ -177,20 +178,22 @@ class CompareOldVsNewScoring extends Command
     }
 
     /**
-     * Apply the original scoring formula
+     * Apply the original scoring formula (OLD system)
      */
-    private function applyOldFormula(float $x): float
+    private function applyOldFormula(float $points): float
     {
-        if ($x <= 0) {
+        if ($points <= 0) {
             return 1.0;
         }
 
-        // Original formula: 1 + (9 * x^4) / (x^4 + 10000*x^3 + 100*x^2)
-        $x4 = pow($x, 4);
-        $x3 = pow($x, 3);
-        $x2 = pow($x, 2);
+        // Original formula with scaling by 1000 (old system)
+        $scaledPoints = $points / 1000;
         
-        $score = 1 + (9 * $x4) / ($x4 + 10000 * $x3 + 100 * $x2);
+        $score = 1 + (9 * pow($scaledPoints, 4)) / (
+            pow($scaledPoints, 4) + 
+            100 * pow($scaledPoints, 3) + 
+            10 * pow($scaledPoints, 2)
+        );
         
         return min($score, 10.0); // Cap at 10
     }
