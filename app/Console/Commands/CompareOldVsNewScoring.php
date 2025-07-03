@@ -214,8 +214,8 @@ class CompareOldVsNewScoring extends Command
             return 1.0;
         }
 
-        // New formula scaling: divide by 100 then formula
-        $scaledPoints = $totalWeightedPoints / 100;
+        // New formula scaling: divide by 750 then apply formula (aligned with chosen scale)
+        $scaledPoints = $totalWeightedPoints / 750;
 
         $score = 1 + (9 * pow($scaledPoints, 4)) / (
             pow($scaledPoints, 4) +
