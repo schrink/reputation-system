@@ -54,11 +54,13 @@ const partnerQuestsShown = false;
     </div>
 
     <!-- Button tab switcher -->
-    <div class="space-x-4">
+    <div class="space-x-4 mb-2">
         <button :class="badgeFilterBy === 'all' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','all')">All</button>
         <button :class="badgeFilterBy === 'badge' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','badge')">Badges</button>
         <button :class="badgeFilterBy === 'nft' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','nft')">NFTs</button>
-        <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>showPartnerQuests()">Partner Quests</button>
+
+        <!-- @todo implement this below -->
+        <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>console.log('show partner quests')">Partner Quests</button> 
       </div>
 
     <!-- Table -->

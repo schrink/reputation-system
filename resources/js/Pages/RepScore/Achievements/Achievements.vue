@@ -79,7 +79,7 @@ onUnmounted(() => {
                   :order-by="orderBy"
                   :badge-filter-by="badgeFilterBy"
                   @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
-                  @update-filter-by="(newBadgeFilterBy)=> badgeFilterBy = newBadgeFilterBy"
+                  @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
                   />
                   <TableMobile v-else 
                   :completed_quests="page.props.pageData.completed_quests" 
@@ -87,7 +87,7 @@ onUnmounted(() => {
                   :order-by="orderBy"
                   :badge-filter-by="badgeFilterBy"
                   @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
-                  @update-filter-by="(newBadgeFilterBy)=> badgeFilterBy = newBadgeFilterBy"
+                  @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
                 />
             </transition>
         </div>
