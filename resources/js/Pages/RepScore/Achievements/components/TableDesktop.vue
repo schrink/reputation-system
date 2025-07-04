@@ -20,10 +20,20 @@ const props = defineProps({
     validator: (value) => {
       return value === 'asc' || value === 'desc';
     }
+  },
+  badgeFilterBy:{
+    type:String,
+    required: true,
+    validator: (value) => {
+      return value === 'all' || value === 'badge' || value === 'nft';
+    }
   }
 });
 
-defineEmits(['update-order-by'])
+defineEmits(['update-order-by','update-filter-by'])
+
+// not implemented yet // @todo implement when partner quests are implemented
+const partnerQuestsShown = false;
 
 </script>
 
@@ -42,7 +52,17 @@ defineEmits(['update-order-by'])
             </option>
         </select>
     </div>
-    <div class="rounded-sm min-h-[65vh] flex flex-col justify-between w-full">
+
+    <!-- Button tab switcher -->
+    <div class="space-x-4">
+        <button :class="badgeFilterBy === 'all' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','all')">All</button>
+        <button :class="badgeFilterBy === 'badge' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','badge')">Badges</button>
+        <button :class="badgeFilterBy === 'nft' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','nft')">NFTs</button>
+        <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>showPartnerQuests()">Partner Quests</button>
+      </div>
+
+    <!-- Table -->
+    <div v-if="completed_quests.length > 0" class="rounded-sm min-h-[65vh] flex flex-col justify-between w-full">
       <div class="bg-[#1B1B1B] shadow-lg overflow-hidden">
         <!-- Table Header -->
         <div class="grid grid-cols-12 py-4 bg-[#313131] text-white font-600">
