@@ -330,7 +330,7 @@ class ProfileController extends Controller
         // determining if we should select quests of a specific 
         $badgeType = NULL;
         if ($request->has('badgeType')) {
-            // @todo - check if these values are the exact database values
+            // @todo - check if these values are the exact database values.
             $possibleBadgeTypes = [
                 'badge' => ['badge'],
                 'nft' => ['nft','soulbound']
