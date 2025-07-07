@@ -1,16 +1,63 @@
 <script setup>
-import {provide} from 'vue';
-import {Head, usePage, Link} from '@inertiajs/vue3';
+import {provide, ref, onMounted, onUnmounted, watch } from 'vue';
+import {Head, usePage, Link, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-
-import backgroundImage from '../../../assets/rep-score/bg-lines.png';
+import backgroundImage from '../../../../assets/rep-score/bg-lines.png';
+import TableDesktop from './components/TableDesktop.vue'
+import TableMobile from './components/TableMobile.vue';
 provide('backgroundImage', backgroundImage);
 
-defineProps({
-    profileData: Object,
-
-});
 const page = usePage();
+
+const DESKTOP_BREAKPOINT = 1024 // from here and above this point is desktop screen
+const isDesktop = ref(window.innerWidth >= DESKTOP_BREAKPOINT)
+
+function handleResize() {
+  isDesktop.value = window.innerWidth >= DESKTOP_BREAKPOINT
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+/**
+ * OrderBy sort handling
+ */
+const initialOrderBy = urlParams.get('orderBy');
+const orderBy = ref((initialOrderBy === 'asc' || initialOrderBy === 'desc') ? initialOrderBy : 'desc');
+
+// When orderBy changes, re-navigate to the page with new orderBy get param
+watch(orderBy, ()=>{
+  router.get(window.location.pathname, { 
+    ...Object.fromEntries(new URLSearchParams(window.location.search)), 
+    page: 1,
+    orderBy: orderBy.value
+  }, { preserveState: true, replace: true })
+});
+
+/**
+ * badge filter handling
+ */
+const initialBadgeType = urlParams.get('badgeType')
+const badgeFilterBy = ref(['all','badge','nft'].includes(initialBadgeType) ? initialBadgeType : 'all')
+
+const updateFilterByBadge = (badgeType) => {
+  badgeFilterBy.value = badgeType;
+}
+
+watch(badgeFilterBy, ()=>{
+  router.get(window.location.pathname, {
+    ...Object.fromEntries(new URLSearchParams(window.location.search)),
+    page: 1,
+    badgeType: badgeFilterBy.value === 'all' ? null : badgeFilterBy.value
+  }, { preserveState: true, replace: true })
+})
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize)
+  handleResize()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
 
 </script>
 
@@ -20,17 +67,32 @@ const page = usePage();
             <title>Reputation Score</title>
         </Head>
 
+        
         <!-- if there are some achievements -->
         <h1 class="text-xl">Achievements</h1>
-        <div v-if="profileData.quests.data.length > 0" class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
-            <div v-for="(quest, index) in profileData.quests.data" :key="index"
-                class="w-[100px] h-[100px] border border-[#1B1B1B] rounded-full bg-black flex justify-center items-center"
-            >
-                <img :src="quest.badge?.image_urls['small']" alt=""/>
-            </div>
+
+        <div class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
+            <transition name="page-fade" mode="out-in">
+                <TableDesktop v-if="isDesktop" 
+                  :completed_quests="page.props.pageData.completed_quests" 
+                  :pagination_data="page.props.pageData.pagination_data"
+                  :order-by="orderBy"
+                  :badge-filter-by="badgeFilterBy"
+                  @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
+                  @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
+                  />
+                  <TableMobile v-else 
+                  :completed_quests="page.props.pageData.completed_quests" 
+                  :pagination_data="page.props.pageData.pagination_data"
+                  :order-by="orderBy"
+                  :badge-filter-by="badgeFilterBy"
+                  @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
+                  @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
+                />
+            </transition>
         </div>
         <!-- if there are no achievements have been made -->
-        <div v-else class="text-center flex flex-col justify-center h-full" style="margin-top: 20vh;">
+        <div v-if="page.props.pageData.completed_quests.length <= 0" class="text-center flex flex-col justify-center h-full" style="margin-top: 20vh;">
             <div class="flex flex-col items-center">
                 <svg width="116" height="134" viewBox="0 0 58 67" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M1.01543 16.3934C1.03878 15.3929 1.05212 14.9693 1.22221 14.5691C1.3792 14.2045 1.62449 13.8847 1.93594 13.6386C2.26945 13.3718 2.74305 13.2317 3.85699 12.9115C12.0381 10.5402 19.8657 6.6648 26.9729 2.01892C27.4399 1.71542 27.7767 1.4953 28.0535 1.35189C28.261 1.22481 28.4856 1.12821 28.7206 1.06506C29.0722 0.978313 29.4396 0.978313 29.7912 1.06506C30.0261 1.12821 30.2508 1.22481 30.4582 1.35189C30.735 1.50864 31.0719 1.72876 31.5388 2.01892C38.656 6.6648 46.4736 10.5402 54.6547 12.9115C55.7687 13.2451 56.2356 13.3718 56.5758 13.6386C56.8872 13.8847 57.1325 14.2045 57.2895 14.5691C57.4596 14.9693 57.473 15.3862 57.4963 16.3934C57.613 21.7097 57.1828 33.1259 52.2468 43.1614C46.1568 55.5382 35.2608 62.9189 30.9418 65.4803C30.5829 65.7327 30.1836 65.9222 29.7611 66.0406C29.4301 66.0985 29.0916 66.0985 28.7606 66.0406C28.3392 65.922 27.9411 65.7325 27.5833 65.4803C23.2476 62.9189 12.365 55.5382 6.27498 43.1614C1.33228 33.1259 0.898702 21.7097 1.01543 16.3934Z" fill="#353535" stroke="black" stroke-width="0.667032" stroke-linecap="round"/>
@@ -46,3 +108,34 @@ const page = usePage();
 
     </rep-score-layout-full-menu>
 </template>
+<style scoped>
+body {
+  margin: 0;
+}
+.page-fade-enter-active {
+  transition: opacity 0.4s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
+}
+.page-fade-leave-active {
+  transition: opacity 0.3s cubic-bezier(.4,0,.2,1), transform 0.3s cubic-bezier(.4,0,.2,1);
+}
+.page-fade-enter-from {
+  opacity: 0;
+  /* transform: scale(0.992); */
+  transform: translateY(5px);
+}
+.page-fade-enter-to {
+  opacity: 1;
+  /* transform: scale(1); */
+  transform: translateY(0);
+}
+.page-fade-leave-from {
+  opacity: 1;
+  /* transform: scale(1); */
+  transform: translateY(0);
+}
+.page-fade-leave-to {
+  opacity: 0;
+  /* transform: scale(0.992); */
+  /* transform: translateY(10px); */
+}
+</style>

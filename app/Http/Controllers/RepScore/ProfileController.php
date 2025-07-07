@@ -10,6 +10,8 @@ use App\Models\QuestUserCompletion;
 use App\Models\ReputationScoreCategory;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Models\BadgeElement;
+use App\Models\QuestActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -266,8 +268,9 @@ class ProfileController extends Controller
             'pageData' => $pageData,
         ]);
     }
-    
+
     // get profile achievements for any account and display them
+    // this is the old implementation, new one is underneath in profileAchievementsNew
     public function profileAchievements(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
@@ -284,7 +287,7 @@ class ProfileController extends Controller
         
         $profileData = $this->getUserProfileData($user->id);
 
-        return Inertia::render('RepScore/Achievements', [
+        return Inertia::render('RepScore/Achievements/___AchievementsOld', [
             'title' => 'Reputation Score Profile',
             'user' => $profileData['user'],
             'profileData' => [
@@ -292,6 +295,193 @@ class ProfileController extends Controller
             ]
         ]);
     }
+    
+
+    /**
+     * Display the achievements page for a specific user.
+     *
+     * This method retrieves a user by their username (for social accounts, identified by a '-unreg' suffix)
+     * or by their AFNS (for wallet users). It then fetches all associated quest activity logs,
+     * groups them by quest, and structures the data for rendering on the achievements page.
+     * Pagination is controlled by the `page` and `perPage` GET parameters.
+     * 
+     * Aborts with a 404 error if the user is not found.
+     */
+    public function profileAchievementsNew(Request $request)
+    {
+        // Check if this is a social user (contains '-unreg' pattern)
+        if (str_contains($request->id, '-unreg')) {
+            // For social users, extract username and find by username
+            $username = str_replace('-unreg', '', $request->id);
+            $user = User::where('username', $username)->first();
+        } else {
+            // For wallet users, find by afns
+            $user = User::where('afns', $request->id)->first();
+        }
+        
+        if(!$user) return abort('404');
+
+        // determining if we should order by 'desc' (default), or 'asc'.
+        $orderBy = 'desc';
+        if ($request->has('orderBy')) {
+            $orderBy = $request->get('orderBy') === 'asc' ? 'asc' : 'desc';
+        }
+        
+        // determining if we should select quests of a specific 
+        $badgeType = NULL;
+        if ($request->has('badgeType')) {
+            // @todo - check if these values are the exact database values
+            $possibleBadgeTypes = [
+                'badge' => ['badge'],
+                'nft' => ['nft','soulbound']
+            ];
+            $userEnteredBadgeType = $request->get('badgeType');
+            if (array_key_exists($userEnteredBadgeType, $possibleBadgeTypes)) {
+                $badgeType = $possibleBadgeTypes[$userEnteredBadgeType];
+            }
+        }
+
+        
+        // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
+        $ungroupedData = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
+            ->join('quests', 'quests.id', '=', 'quest_activity_logs.quest_id')
+            ->when($badgeType !== null, function ($query) use ($badgeType) {
+                if (count($badgeType) > 1) {
+                    $query->whereIn('quests.badge_type', $badgeType);
+                } else {
+                    $query->where('quests.badge_type', $badgeType[0]);
+                }
+            })
+            ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
+            ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
+            ->select(
+                'quest_activity_logs.*', // Select all columns from quest_activity_logs
+                'quest_activities.name as activity_name', // Alias the name from quest_activities
+                'reputation_score_categories.name as reputation_score_category_name', // Alias the name from reputation_score_categories
+                'quests.badge',
+                'quests.badge_type',
+            )
+            ->orderBy('quest_activity_logs.created_at', $orderBy)
+            ->get();
+        
+
+        // Getting all quests resources, which will contain the badge. Used later in this method.
+        $questIds = $ungroupedData->pluck('quest_id')->unique()->values();
+        $quests = Quest::whereIn('id', $questIds)
+            ->with(['media']) // Eager load media to avoid N+1 problem
+            ->get();
+        $questResources = QuestResource::collection($quests);
+        
+
+        // group data by questId first, and map through it to format the quest completion data structure
+        $data = $ungroupedData->groupBy('quest_id');
+        $organizedData = $data->map(function ($activities, $questId) use ($questResources) {
+            
+            // Group activities by their activity_id using map
+            $groupedByActivity = $activities->groupBy('activity_id');
+
+            $activitiesOverview = $groupedByActivity->map(function ($activityGroup, $activityId) {
+                // create activityDetails item to be added to the activities_list item
+                $activityDetails = $activityGroup->map(function ($activity) {
+                    return [
+                        'activity_id' => $activity->activity_id,
+                        'quest_activity_name' => $activity->activity_name,
+                        'weight' => $activity->weight,
+                        'points' => $activity->points,
+                        'created_at' => $activity->created_at,
+                        'reputation_score_category_id' => $activity->reputation_score_category_id,
+                        'reputation_score_category_name' => $activity->reputation_score_category_name,
+                        // 'updated_at' => $activity->updated_at
+                        // 'total_points' => $activity->total_points,
+                        // 'score' => $activity->score,
+                        // 'weighted_score' => $activity->weighted_score,
+                    ];
+                })->values();
+
+                return [
+                    'activity_id' => $activityId,
+                    'quest_activity_name' => $activityGroup[0]['activity_name'],
+                    'reputation_score_category_id' => $activityGroup[0]['reputation_score_category_id'],
+                    'reputation_score_category_name' => $activityGroup[0]['reputation_score_category_name'],
+                    'weight' => $activityGroup[0]['weight'],
+                    'points_per_activity' => $activityGroup[0]['points'],
+                    'times_completed' => $activityGroup->count(),
+                    'total_points' =>  $activityGroup->count() * $activityGroup[0]['points'],
+                    'activities_list' => $activityDetails
+                ];
+            })->values();
+
+            // getting badge for specific quest from $questResources defined above
+            $questResource = $questResources->where('id', $questId)->first() ?? null;
+            $badge = $questResource ? $questResource->toArray(request())['badge'] ?? NULL : NULL;
+
+            return [
+                'quest_id' => $questId,
+                'badge'=> $badge,
+                // 'badge_data'=> json_decode($activities[0]['badge']),
+                'badge_type'=> $activities[0]['badge_type'],
+                'latest_activity_created_at'=> $activities[0]['created_at'], // since its sorted by created_at, this is the latest activity for a quest
+                'activities_overview' => $activitiesOverview,
+                // 'activities_list' => $activities // for debugging if necessary, do not include in response
+            ];
+        })->values();
+
+        /* Pagination */
+
+        // Get the perPage value from the query parameter, defaulting to 10
+        $perPage = 10;
+        if ($request->has('perPage')) {
+            $perPageParam = $request->input('perPage');
+            $allowedPerPageValues = [1, 5, 10, 20, 50];
+            if (in_array((int)$perPageParam, $allowedPerPageValues)) {
+                $perPage = (int)$perPageParam;
+            }
+        }
+
+        $numOfQuests = count($organizedData);
+        $totalPages = ceil($numOfQuests / $perPage);
+
+        // Get the current page from the query parameter, defaulting to 1
+        $currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+
+        // If page is out of range, deliver all data but completed_quests is empty
+        if ($currentPage <= 0 || $currentPage > $totalPages) {
+            $paginatedData = [];
+        } else {
+            $offset = ($currentPage - 1) * $perPage;
+            if ($organizedData instanceof \Illuminate\Support\Collection) {
+                $paginatedData = $organizedData->slice($offset, $perPage)->values();
+            } else {
+                $paginatedData = array_slice($organizedData, $offset, $perPage);
+            }
+        }
+
+        // return $paginatedData; // @todo remove, debug line
+        // sleep(1);
+
+        // Return the organized data
+        $achievementsData = [
+            'pagination_data'=>[
+                'perPage' => $perPage,
+                'currentPage' => $currentPage,
+                'totalPages' => $totalPages,
+            ],
+            'completed_quests' => $paginatedData,
+        ];
+
+        if (isset($_GET['data']) && $_GET['data'] == 1) {
+            return $achievementsData; // @todo data debug line, remove later
+        }
+
+        $profileData = $this->getUserProfileData($user->id);
+
+        return Inertia::render('RepScore/Achievements/Achievements', [
+            'title' => 'Reputation Score Profile',
+            'user' => $profileData['user'],
+            'pageData' => $achievementsData
+        ]);
+    }
+
 
     public function edit(Request $request)
     {
