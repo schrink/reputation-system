@@ -1,7 +1,7 @@
 <!-- @todo - implement this properly, also style for mobile. Most code here currently is not even implemented -->
 <script setup>
 import { ref } from 'vue'
-import {Link, router} from '@inertiajs/vue3';
+import {router} from '@inertiajs/vue3';
 
 const props = defineProps({
   currentPage: {

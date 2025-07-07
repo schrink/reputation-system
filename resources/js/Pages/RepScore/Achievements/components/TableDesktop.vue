@@ -1,6 +1,6 @@
 <script setup>
 import AchievementRow from './AchievementRow.vue';
-import Pagination from './Pagination.vue';
+import Pagination from './Pagination/PaginationDesktop.vue';
 
 import { defineProps } from 'vue';
 

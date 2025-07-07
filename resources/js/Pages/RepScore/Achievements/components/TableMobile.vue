@@ -1,7 +1,7 @@
 <script setup>
-import Pagination from './Pagination.vue';
 import AchievementRowMobile from './AchievementRowMobile.vue';
 import { defineProps, ref } from 'vue';
+import PaginationMobile from './Pagination/PaginationMobile.vue';
 
 const props = defineProps({
   completed_quests: {
@@ -76,7 +76,7 @@ const partnerQuestsShown = false;
           <AchievementRowMobile v-for="quest in completed_quests" :key="quest.quest_id" :quest="quest"/>
         </template>
       </div>
-      <Pagination
+      <PaginationMobile
         :total-pages="props.pagination_data.totalPages"
         :current-page="props.pagination_data.currentPage"
         :per-page="props.pagination_data.perPage"
