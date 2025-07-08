@@ -14,13 +14,14 @@ const props = defineProps({
 
 const isPartnerQuest = false; 
 const partnerName = undefined; 
-const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
+const imageSrc = props.quest.badge ? props.quest.badge.image_urls.medium : '';
 
 </script>
 <template>
     <div class="border-b border-[#303030]">
         <div
-            class="bg-[#1B1B1B] text-white cursor-pointer select-none relative px-6 py-6 flex items-center justify-between"
+            class="bg-[#1B1B1B] text-white cursor-pointer select-none relative px-6 py-6 flex items-center justify-between bg-color-transition"
+            :class="isOpen && 'bg-[#262626]'"
             @click="isOpen = !isOpen"
         >
             <!-- Left: Badge, ID, Badge Type -->
@@ -52,11 +53,12 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
         </div>
         <!-- Expanded details -->
         <transition name="fade">
-            <div v-if="isOpen" class="bg-[#1B1B1B] px-6 pb-6">
+            <div v-if="isOpen" class="bg-[#262626] p-6">
                 <div class="mt-4">
                     <div v-for="(activityOverview, index) in quest.activities_overview" :key="'c'+index" class="mb-4 pb-4 last:pb-0 border-b border-[#313131] last:border-none">
                         <div class="flex items-center justify-between w-full mb-1">
                             <div class="flex items-center justify-start">
+                                <span class="text-[13px] mr-2 text-[#A1B3A0]">Category</span>
                                 <Avatar :category-id="activityOverview.reputation_score_category_id" :size="30"/>
                                 <span class="ml-1 text-[13px] mr-2">{{ activityOverview.reputation_score_category_name }}</span>
                             </div>
@@ -68,11 +70,14 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
                             </div>
                         </div>
                         <div class="flex items-center justify-between w-full mb-4">
-                            <span class="text-[13px] mr-2">{{ activityOverview.quest_activity_name }}</span>
-                            <div class="text-[#A1B3A0] px-4 py-2 bg-[#313131] rounded-md text-[13px] font-600">x {{ Number(activityOverview.weight) }}</div>
+                            <div>
+                                <span class="text-[13px] mr-2 text-[#A1B3A0]">Activity</span>
+                                <span class="text-[13px] mr-2">{{ activityOverview.quest_activity_name }}</span>
+                            </div>
+                            <div class="text-[#A1B3A0] text-[13px] font-600">x {{ Number(activityOverview.weight) }}</div>
                         </div>
                         <div class="flex items-center justify-between w-full mb-1">
-                            <span class="text-[13px] mr-2">Total Points</span>
+                            <span class="text-[13px] mr-2 text-[#A1B3A0]">Total Points</span>
                             <div class="text-[#A1B3A0] px-4 py-2 bg-[#313131] rounded-md text-[13px] font-600">{{ activityOverview.total_points }}</div>
                         </div>
                     </div>
@@ -92,7 +97,7 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
                     <span class="text-[13px]">Completed on:</span>
                     <span class="text-[13px]">{{ formatDate(quest.latest_activity_created_at) }}</span>
                 </div> -->
-                <a :href="`/questInfo/${quest.quest_id}`" class="w-full block text-center mt-8 border border-[#F25041] text-white py-3 rounded-md text-lg hover:bg-[#F25041] transition-colors">See quest details</a>
+                <a :href="`/quests/${quest.quest_id}`" class="w-full block text-center mt-8 border border-[#F25041] text-white py-3 rounded-md text-lg hover:bg-[#F25041] transition-colors">See quest details</a>
             </div>
         </transition>
     </div>
@@ -105,5 +110,9 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.small : '';
 
 .fade-enter-from, .fade-leave-to {
     opacity: 0;
+}
+
+.bg-color-transition {
+    transition: background-color 0.3s;
 }
 </style> 

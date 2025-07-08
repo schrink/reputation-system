@@ -70,8 +70,8 @@ const partnerQuestsShown = false;
         <div class="grid grid-cols-12 py-4 bg-[#313131] text-white font-600">
           <div class="col-span-2 text-[10px] flex items-center px-4">BADGE ID</div>
           <div class="col-span-2 text-[10px] flex items-center px-4">BADGE TYPE</div>
-          <div class="col-span-2 text-[10px] flex items-center px-4">ACTIVITY POINTS</div>
           <div class="col-span-2 text-[10px] flex items-center px-4">CATEGORY POINTS</div>
+          <div class="col-span-2 text-[10px] flex items-center px-4">ACTIVITY MULTIPLIER</div>
           <div class="col-span-2 text-[10px] flex items-center justify-center px-4">COMPLETED ON</div>
           <div class="col-span-2 text-[10px] flex justify-center items-center px-4">TOTAL</div>
         </div>

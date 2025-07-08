@@ -362,7 +362,7 @@ class ProfileController extends Controller
                 'quests.badge',
                 'quests.badge_type',
             )
-            ->where('quests.status', 'published')
+            ->where('quests.status', 'published') // do not include 'draft' quests, only published
             ->orderBy('quest_activity_logs.created_at', $orderBy)
             ->get();
         
