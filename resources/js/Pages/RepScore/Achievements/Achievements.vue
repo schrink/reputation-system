@@ -9,7 +9,7 @@ provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 
-const DESKTOP_BREAKPOINT = 1024 // from here and above this point is desktop screen
+const DESKTOP_BREAKPOINT = 1190 // from here and above this point is desktop screen
 const isDesktop = ref(window.innerWidth >= DESKTOP_BREAKPOINT)
 
 function handleResize() {
