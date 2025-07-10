@@ -77,6 +77,7 @@ const partnerQuestsShown = false;
         </template>
       </div>
       <PaginationMobile
+        class="mt-4"
         :total-pages="props.pagination_data.totalPages"
         :current-page="props.pagination_data.currentPage"
         :per-page="props.pagination_data.perPage"
