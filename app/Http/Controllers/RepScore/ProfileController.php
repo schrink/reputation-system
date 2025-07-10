@@ -358,9 +358,11 @@ class ProfileController extends Controller
                 'quest_activity_logs.*', // Select all columns from quest_activity_logs
                 'quest_activities.name as activity_name', // Alias the name from quest_activities
                 'reputation_score_categories.name as reputation_score_category_name', // Alias the name from reputation_score_categories
+                'quests.status as quest_status',
                 'quests.badge',
                 'quests.badge_type',
             )
+            ->where('quests.status', 'published') // do not include 'draft' quests, only published
             ->orderBy('quest_activity_logs.created_at', $orderBy)
             ->get();
         
