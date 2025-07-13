@@ -56,35 +56,41 @@ class CheckPostLoginRedirect
                 }
             }
         }
-        // Check for oauth_intended_url (from server-side capture)
-        elseif ($request->session()->has('oauth_intended_url') && auth()->check()) {
-            $oauthUrl = $request->session()->pull('oauth_intended_url');
+        // Check for Laravel's intended URL (OAuth or other)
+        elseif ($request->session()->has('url.intended') && auth()->check()) {
+            $intendedUrl = $request->session()->get('url.intended');
             
-            Log::info('CheckPostLoginRedirect: Found oauth_intended_url (user authenticated)', [
-                'oauth_url' => $oauthUrl,
+            Log::info('CheckPostLoginRedirect: Found intended URL (user authenticated)', [
+                'intended_url' => $intendedUrl,
                 'current_path' => $request->path(),
                 'user_id' => auth()->id()
             ]);
             
-            if ($oauthUrl && (Str::startsWith($oauthUrl, '/') || Str::startsWith($oauthUrl, config('app.url')))) {
-                Log::info('CheckPostLoginRedirect: Redirecting to OAuth URL', ['url' => $oauthUrl]);
-                return Redirect::to($oauthUrl);
+            // Check if it's an OAuth URL or onboarding route
+            $onboardingRoutes = ['/name-service', '/generate-identity', '/select-role', '/social-onboarding'];
+            $isOnboardingRoute = false;
+            
+            foreach ($onboardingRoutes as $route) {
+                if (Str::startsWith($intendedUrl, $route)) {
+                    $isOnboardingRoute = true;
+                    break;
+                }
+            }
+            
+            // Only redirect if it's NOT an onboarding route (OAuth URLs are fine)
+            if (!$isOnboardingRoute) {
+                Log::info('CheckPostLoginRedirect: Using Laravel intended redirect', ['url' => $intendedUrl]);
+                return Redirect::intended(route('rep.dashboard'));
+            } else {
+                Log::info('CheckPostLoginRedirect: Skipping intended redirect (onboarding route)', ['url' => $intendedUrl]);
+                $request->session()->forget('url.intended'); // Clear it so we don't loop
             }
         } else {
-            // Debug: Check if we have oauth_intended_url but user not authenticated
-            if ($request->session()->has('oauth_intended_url') && !auth()->check()) {
-                Log::info('CheckPostLoginRedirect: OAuth URL in session but user not authenticated yet', [
-                    'oauth_url' => $request->session()->get('oauth_intended_url'),
-                    'current_path' => $request->path(),
-                    'user_id' => auth()->id()
-                ]);
-            } else {
-                Log::info('CheckPostLoginRedirect: No redirect URLs found', [
-                    'current_path' => $request->path(),
-                    'user_id' => auth()->id(),
-                    'has_oauth_url' => $request->session()->has('oauth_intended_url')
-                ]);
-            }
+            Log::info('CheckPostLoginRedirect: No redirect URLs found', [
+                'current_path' => $request->path(),
+                'user_id' => auth()->id(),
+                'has_intended' => $request->session()->has('url.intended')
+            ]);
         }
         
         return $next($request);

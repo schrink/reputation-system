@@ -19,10 +19,10 @@ class RememberOAuthIntent
         if ($request->is('oauth/authorize') && !auth()->check()) {
             $fullUrl = $request->fullUrl();
             
-            // Store the OAuth URL in session for later use
-            session(['oauth_intended_url' => $fullUrl]);
+            // Use Laravel's intended URL mechanism (survives session regeneration)
+            session(['url.intended' => $fullUrl]);
             
-            Log::info('RememberOAuthIntent: Captured OAuth URL before redirect', [
+            Log::info('RememberOAuthIntent: Captured OAuth URL using intended mechanism', [
                 'oauth_url' => $fullUrl,
                 'client_id' => $request->get('client_id'),
                 'redirect_uri' => $request->get('redirect_uri')

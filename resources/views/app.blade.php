@@ -56,11 +56,11 @@
     <script>
         // 1. Check for server-side captured OAuth URL and store in localStorage
         (function() {
-            @if(session('oauth_intended_url'))
-                const serverOAuthUrl = @json(session('oauth_intended_url'));
-                if (!localStorage.getItem('intendedRedirect')) {
-                    localStorage.setItem('intendedRedirect', serverOAuthUrl);
-                    console.log('🔒 OAuth URL remembered from server session:', serverOAuthUrl);
+            @if(session('url.intended'))
+                const serverIntendedUrl = @json(session('url.intended'));
+                if (!localStorage.getItem('intendedRedirect') && serverIntendedUrl.includes('/oauth/authorize')) {
+                    localStorage.setItem('intendedRedirect', serverIntendedUrl);
+                    console.log('🔒 OAuth URL remembered from Laravel intended:', serverIntendedUrl);
                 }
             @endif
             
