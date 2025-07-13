@@ -2,6 +2,11 @@ import './bootstrap';
 import '../css/fonts.css';
 import '../css/app.css';
 
+// Bugsnag imports
+import Bugsnag from '@bugsnag/js';
+import BugsnagPluginVue from '@bugsnag/plugin-vue';
+import BugsnagPerformance from '@bugsnag/browser-performance';
+
 // ==========================================
 // OAUTH + WALLET CONNECT COEXISTENCE SOLUTION
 // ==========================================
