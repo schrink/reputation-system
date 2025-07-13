@@ -271,12 +271,14 @@ class WalletLoginController extends Controller
             'social_provider' => 'required|string',
             'universal_wallet_address' => 'required|string',
             'auth_method' => 'required|string', // 'social' or 'email'
+            'intended_redirect' => 'nullable|string', // OAuth redirect URL
         ]);
 
         $email = $request->input('email');
         $provider = $request->input('social_provider');
         $universalWallet = $request->input('universal_wallet_address');
         $authMethod = $request->input('auth_method');
+        $intendedRedirect = $request->input('intended_redirect');
 
         // First check if user already exists with this universal wallet address
         $existingSocialAccount = SocialAccount::where('provider', 'universal_wallet')
@@ -288,6 +290,14 @@ class WalletLoginController extends Controller
             Log::info('Existing social user found by universal wallet', ['user_id' => $user->id]);
             
             Auth::login($user);
+            
+            // Handle intended OAuth redirect first
+            if ($intendedRedirect) {
+                session(['post_login_redirect' => $intendedRedirect]);
+                $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+                Log::info('Social login with intended redirect', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
+                return response()->json(['status' => true, 'redirect_url' => $redirectUrl]);
+            }
             
             // For social users, redirect based on their wallet status
             if ($user->wallet_address) {
@@ -324,6 +334,14 @@ class WalletLoginController extends Controller
             ]);
 
             Auth::login($user);
+            
+            // Handle intended OAuth redirect first
+            if ($intendedRedirect) {
+                session(['post_login_redirect' => $intendedRedirect]);
+                $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+                Log::info('Social login with intended redirect (email user)', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
+                return response()->json(['status' => true, 'redirect_url' => $redirectUrl]);
+            }
             
             // For social users, redirect based on their wallet status
             if ($user->wallet_address) {
@@ -372,6 +390,14 @@ class WalletLoginController extends Controller
         ]);
 
         Auth::login($user);
+        
+        // Handle intended OAuth redirect first
+        if ($intendedRedirect) {
+            session(['post_login_redirect' => $intendedRedirect]);
+            $redirectUrl = session('post_login_redirect') ?? Redirect::intended(route('rep.dashboard'))->getTargetUrl();
+            Log::info('Social login with intended redirect (new user)', ['user_id' => $user->id, 'redirect_to' => $redirectUrl]);
+            return response()->json(['status' => true, 'is_new_user' => true, 'redirect_url' => $redirectUrl]);
+        }
         
         return response()->json([
             'status' => true, 

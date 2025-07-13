@@ -467,14 +467,23 @@ async function handleSocialOrWalletLogin(address) {
         console.log('🌟 Attempting social login...');
         const uniqueEmail = `social-${address.slice(2, 8)}-${Date.now()}@universal.wallet`;
         
-        await ensureCsrfCookie();
-        const axiosConfig = { withCredentials: true };
-        const response = await axios.post('/login/social', {
+        // Check for intended redirect URL in localStorage
+        const intendedRedirect = localStorage.getItem('intendedRedirect');
+        const requestData = {
             email: uniqueEmail,
             social_provider: 'universal_wallet',
             universal_wallet_address: address,
             auth_method: 'social'
-        }, axiosConfig);
+        };
+
+        if (intendedRedirect) {
+            requestData.intended_redirect = intendedRedirect;
+            console.log('🎯 Adding intended redirect to social login request:', intendedRedirect);
+        }
+        
+        await ensureCsrfCookie();
+        const axiosConfig = { withCredentials: true };
+        const response = await axios.post('/login/social', requestData, axiosConfig);
         
         console.log('✅ Social login response:', response.data);
         
@@ -572,14 +581,23 @@ async function handleSocialLoginSuccess(provider) {
 
         const uniqueEmail = `social-${provider}-${address.slice(2, 8)}-${Date.now()}@universal.wallet`;
 
-        await ensureCsrfCookie();
-        const axiosConfig = buildAxiosConfig();
-        const response = await axios.post('/login/social', {
+        // Check for intended redirect URL in localStorage
+        const intendedRedirect = localStorage.getItem('intendedRedirect');
+        const requestData = {
             email: uniqueEmail,
             social_provider: provider,
             universal_wallet_address: address,
             auth_method: 'social'
-        }, axiosConfig);
+        };
+
+        if (intendedRedirect) {
+            requestData.intended_redirect = intendedRedirect;
+            console.log('🎯 Adding intended redirect to handleSocialLoginSuccess:', intendedRedirect);
+        }
+
+        await ensureCsrfCookie();
+        const axiosConfig = buildAxiosConfig();
+        const response = await axios.post('/login/social', requestData, axiosConfig);
 
         console.log('✅ Backend social login response:', response.data);
 
