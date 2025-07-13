@@ -54,8 +54,17 @@
 
     <!-- OAuth + WalletConnect Coexistence Script - MUST run before any other JS -->
     <script>
-        // 1. Remember OAuth URL immediately when page loads
+        // 1. Check for server-side captured OAuth URL and store in localStorage
         (function() {
+            @if(session('oauth_intended_url'))
+                const serverOAuthUrl = @json(session('oauth_intended_url'));
+                if (!localStorage.getItem('intendedRedirect')) {
+                    localStorage.setItem('intendedRedirect', serverOAuthUrl);
+                    console.log('🔒 OAuth URL remembered from server session:', serverOAuthUrl);
+                }
+            @endif
+            
+            // Also check current URL for OAuth paths
             console.log('🔍 Early OAuth check:', {
                 pathname: location.pathname,
                 href: location.href,

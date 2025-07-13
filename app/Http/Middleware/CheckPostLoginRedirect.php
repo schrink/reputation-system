@@ -18,6 +18,7 @@ class CheckPostLoginRedirect
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Check for post_login_redirect first (from frontend)
         if ($request->session()->has('post_login_redirect')) {
             $redirectUrl = $request->session()->pull('post_login_redirect');
             
@@ -54,8 +55,23 @@ class CheckPostLoginRedirect
                     Log::info('CheckPostLoginRedirect: Skipping redirect (onboarding route)', ['url' => $redirectUrl]);
                 }
             }
+        }
+        // Check for oauth_intended_url (from server-side capture)
+        elseif ($request->session()->has('oauth_intended_url')) {
+            $oauthUrl = $request->session()->pull('oauth_intended_url');
+            
+            Log::info('CheckPostLoginRedirect: Found oauth_intended_url', [
+                'oauth_url' => $oauthUrl,
+                'current_path' => $request->path(),
+                'user_id' => auth()->id()
+            ]);
+            
+            if ($oauthUrl && (Str::startsWith($oauthUrl, '/') || Str::startsWith($oauthUrl, config('app.url')))) {
+                Log::info('CheckPostLoginRedirect: Redirecting to OAuth URL', ['url' => $oauthUrl]);
+                return Redirect::to($oauthUrl);
+            }
         } else {
-            Log::info('CheckPostLoginRedirect: No post_login_redirect found', [
+            Log::info('CheckPostLoginRedirect: No redirect URLs found', [
                 'current_path' => $request->path(),
                 'user_id' => auth()->id()
             ]);
