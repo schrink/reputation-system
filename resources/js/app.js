@@ -5,38 +5,9 @@ import '../css/app.css';
 // ==========================================
 // OAUTH + WALLET CONNECT COEXISTENCE SOLUTION
 // ==========================================
+// Note: OAuth URL remembering is now handled in HTML head for early execution
 
-// 1. Remember original OAuth URL before WC can overwrite it
-(function rememberIntended() {
-  if (!localStorage.getItem('intendedRedirect') && location.pathname.startsWith('/oauth')) {
-    localStorage.setItem('intendedRedirect', location.href);
-    console.log('🔒 OAuth URL remembered:', location.href);
-    console.log('🔒 localStorage now contains:', localStorage.getItem('intendedRedirect'));
-  } else {
-    console.log('🔍 Not remembering URL:', {
-      hasExisting: !!localStorage.getItem('intendedRedirect'),
-      currentPath: location.pathname,
-      isOAuth: location.pathname.startsWith('/oauth'),
-      currentHref: location.href
-    });
-  }
-})();
-
-// 2. If we're back on /?connect=true, restore the original OAuth URL
-(function restoreOnConnect() {
-  const url = new URL(location.href);
-  const intended = localStorage.getItem('intendedRedirect');
-  if (url.searchParams.get('connect') === 'true' && intended) {
-    console.log('🔄 Restoring OAuth URL from:', location.href, 'to:', intended);
-    localStorage.removeItem('intendedRedirect');
-    // Remove connect param to prevent WC from looping
-    url.searchParams.delete('connect');
-    location.replace(intended);
-    return; // Stop execution here
-  }
-})();
-
-// 3. Helper function to check and handle intended redirect after successful login
+// Helper function to check and handle intended redirect after successful login
 function handleIntendedRedirect() {
   const stored = localStorage.getItem('intendedRedirect');
   if (stored) {
