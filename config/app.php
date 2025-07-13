@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_ENV') === 'local' ? '🧪 ' . env('APP_NAME', 'Laravel') : env('APP_NAME', 'Laravel'),
 
     /*
     |--------------------------------------------------------------------------

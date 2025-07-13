@@ -11,6 +11,14 @@ import '../css/app.css';
   if (!localStorage.getItem('intendedRedirect') && location.pathname.startsWith('/oauth')) {
     localStorage.setItem('intendedRedirect', location.href);
     console.log('🔒 OAuth URL remembered:', location.href);
+    console.log('🔒 localStorage now contains:', localStorage.getItem('intendedRedirect'));
+  } else {
+    console.log('🔍 Not remembering URL:', {
+      hasExisting: !!localStorage.getItem('intendedRedirect'),
+      currentPath: location.pathname,
+      isOAuth: location.pathname.startsWith('/oauth'),
+      currentHref: location.href
+    });
   }
 })();
 
@@ -479,6 +487,9 @@ async function handleSocialOrWalletLogin(address) {
         if (intendedRedirect) {
             requestData.intended_redirect = intendedRedirect;
             console.log('🎯 Adding intended redirect to social login request:', intendedRedirect);
+            console.log('🎯 Full request data:', requestData);
+        } else {
+            console.log('⚠️ No intended redirect found in localStorage');
         }
         
         await ensureCsrfCookie();

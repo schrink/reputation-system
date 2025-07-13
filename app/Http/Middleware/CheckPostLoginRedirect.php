@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CheckPostLoginRedirect
@@ -20,6 +21,12 @@ class CheckPostLoginRedirect
         if ($request->session()->has('post_login_redirect')) {
             $redirectUrl = $request->session()->pull('post_login_redirect');
             
+            Log::info('CheckPostLoginRedirect: Found post_login_redirect', [
+                'redirect_url' => $redirectUrl,
+                'current_path' => $request->path(),
+                'user_id' => auth()->id()
+            ]);
+            
             if ($redirectUrl && (Str::startsWith($redirectUrl, '/') || Str::startsWith($redirectUrl, config('app.url')))) {
                 // Only redirect if it's NOT an onboarding route
                 // This prevents conflicts with Rep middleware that also handles onboarding redirects
@@ -33,11 +40,25 @@ class CheckPostLoginRedirect
                     }
                 }
                 
+                Log::info('CheckPostLoginRedirect: Redirect decision', [
+                    'redirect_url' => $redirectUrl,
+                    'is_onboarding_route' => $isOnboardingRoute,
+                    'will_redirect' => !$isOnboardingRoute
+                ]);
+                
                 // Only redirect for OAuth or external URLs, not onboarding routes
                 if (!$isOnboardingRoute) {
+                    Log::info('CheckPostLoginRedirect: Redirecting to', ['url' => $redirectUrl]);
                     return Redirect::to($redirectUrl);
+                } else {
+                    Log::info('CheckPostLoginRedirect: Skipping redirect (onboarding route)', ['url' => $redirectUrl]);
                 }
             }
+        } else {
+            Log::info('CheckPostLoginRedirect: No post_login_redirect found', [
+                'current_path' => $request->path(),
+                'user_id' => auth()->id()
+            ]);
         }
         
         return $next($request);

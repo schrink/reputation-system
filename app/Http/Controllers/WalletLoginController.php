@@ -280,6 +280,14 @@ class WalletLoginController extends Controller
         $authMethod = $request->input('auth_method');
         $intendedRedirect = $request->input('intended_redirect');
 
+        Log::info('Social login request received', [
+            'email' => $email,
+            'provider' => $provider,
+            'auth_method' => $authMethod,
+            'intended_redirect' => $intendedRedirect,
+            'has_intended_redirect' => !empty($intendedRedirect)
+        ]);
+
         // First check if user already exists with this universal wallet address
         $existingSocialAccount = SocialAccount::where('provider', 'universal_wallet')
             ->where('provider_id', $universalWallet)
