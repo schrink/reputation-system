@@ -3,13 +3,13 @@ import {provide} from 'vue';
 import {Head, usePage, Link} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 
-import backgroundImage from '../../../assets/rep-score/bg-lines.png';
+import backgroundImage from '../../../../assets/rep-score/bg-lines.png';
 provide('backgroundImage', backgroundImage);
 
 defineProps({
     profileData: Object,
-
 });
+
 const page = usePage();
 
 </script>
