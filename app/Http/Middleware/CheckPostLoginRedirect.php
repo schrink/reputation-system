@@ -57,10 +57,10 @@ class CheckPostLoginRedirect
             }
         }
         // Check for oauth_intended_url (from server-side capture)
-        elseif ($request->session()->has('oauth_intended_url')) {
+        elseif ($request->session()->has('oauth_intended_url') && auth()->check()) {
             $oauthUrl = $request->session()->pull('oauth_intended_url');
             
-            Log::info('CheckPostLoginRedirect: Found oauth_intended_url', [
+            Log::info('CheckPostLoginRedirect: Found oauth_intended_url (user authenticated)', [
                 'oauth_url' => $oauthUrl,
                 'current_path' => $request->path(),
                 'user_id' => auth()->id()
@@ -71,10 +71,20 @@ class CheckPostLoginRedirect
                 return Redirect::to($oauthUrl);
             }
         } else {
-            Log::info('CheckPostLoginRedirect: No redirect URLs found', [
-                'current_path' => $request->path(),
-                'user_id' => auth()->id()
-            ]);
+            // Debug: Check if we have oauth_intended_url but user not authenticated
+            if ($request->session()->has('oauth_intended_url') && !auth()->check()) {
+                Log::info('CheckPostLoginRedirect: OAuth URL in session but user not authenticated yet', [
+                    'oauth_url' => $request->session()->get('oauth_intended_url'),
+                    'current_path' => $request->path(),
+                    'user_id' => auth()->id()
+                ]);
+            } else {
+                Log::info('CheckPostLoginRedirect: No redirect URLs found', [
+                    'current_path' => $request->path(),
+                    'user_id' => auth()->id(),
+                    'has_oauth_url' => $request->session()->has('oauth_intended_url')
+                ]);
+            }
         }
         
         return $next($request);
