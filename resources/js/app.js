@@ -575,6 +575,9 @@ async function handleSocialLoginSuccess(provider) {
         if (intendedRedirect) {
             requestData.intended_redirect = intendedRedirect;
             console.log('🎯 Adding intended redirect to handleSocialLoginSuccess:', intendedRedirect);
+            console.log('🎯 Full request data:', requestData);
+        } else {
+            console.log('⚠️ No intended redirect found in localStorage for handleSocialLoginSuccess');
         }
 
         await ensureCsrfCookie();
