@@ -52,45 +52,6 @@
     <link href="{{ asset('storage/css/category-colors.css') }}" rel="stylesheet">
     {{--    <link href="{{ asset('storage/css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
 
-    <!-- OAuth + WalletConnect Coexistence Script - MUST run before any other JS -->
-    <script>
-        // 1. Check for server-side captured OAuth URL and store in localStorage
-        (function() {
-            @if(session('url.intended'))
-                const serverIntendedUrl = @json(session('url.intended'));
-                if (!localStorage.getItem('intendedRedirect') && serverIntendedUrl.includes('/oauth/authorize')) {
-                    localStorage.setItem('intendedRedirect', serverIntendedUrl);
-                    console.log('🔒 OAuth URL remembered from Laravel intended:', serverIntendedUrl);
-                }
-            @endif
-            
-            // Also check current URL for OAuth paths
-            console.log('🔍 Early OAuth check:', {
-                pathname: location.pathname,
-                href: location.href,
-                isOAuth: location.pathname.startsWith('/oauth'),
-                hasExisting: !!localStorage.getItem('intendedRedirect')
-            });
-            
-            if (!localStorage.getItem('intendedRedirect') && location.pathname.startsWith('/oauth')) {
-                localStorage.setItem('intendedRedirect', location.href);
-                console.log('🔒 OAuth URL remembered early:', location.href);
-            }
-        })();
-        
-        // 2. Handle WalletConnect /?connect=true override
-        (function() {
-            const url = new URL(location.href);
-            const intended = localStorage.getItem('intendedRedirect');
-            if (url.searchParams.get('connect') === 'true' && intended) {
-                console.log('🔄 WalletConnect override detected, restoring OAuth URL:', intended);
-                localStorage.removeItem('intendedRedirect');
-                url.searchParams.delete('connect');
-                location.replace(intended);
-            }
-        })();
-    </script>
-
     <!-- Scripts -->
     @routes
     @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])

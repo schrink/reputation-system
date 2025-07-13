@@ -28,8 +28,9 @@ import {usePage} from '@inertiajs/vue3';
 
 const props = defineProps({
     categoryId: {
-        type: [Number, String],
-        required: true
+        type: [Number, String, null],
+        required: false,
+        default: null
     },
     size: {
         type: Number,
@@ -60,8 +61,27 @@ const page = usePage();
 const repScoreCategories = ref(page.props.repScoreCategories);
 
 const categoryData = computed(() => {
+    // Handle null/undefined categoryId
+    if (props.categoryId === null || props.categoryId === undefined) {
+        // Return default category (first one or a fallback)
+        return repScoreCategories.value?.[0] || {
+            id: 1,
+            name: 'Default',
+            color: '#6366f1',
+            color_rgb: '99, 102, 241'
+        };
+    }
+    
     const numericCategoryId = Number(props.categoryId);
-    return repScoreCategories.value.find(category => category.id === numericCategoryId);
+    const category = repScoreCategories.value?.find(category => category.id === numericCategoryId);
+    
+    // Return found category or default
+    return category || repScoreCategories.value?.[0] || {
+        id: 1,
+        name: 'Default',
+        color: '#6366f1',
+        color_rgb: '99, 102, 241'
+    };
 });
 
 // Conversion mapping based on avatar sizes
@@ -77,11 +97,9 @@ const conversionSizes = {
 };
 
 const avatarUrl = computed(() => {
-    if (!categoryData.value) return null;
     const {avatarUrls} = categoryData.value;
 
     if (!avatarUrls) return null;
-
 
     // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';

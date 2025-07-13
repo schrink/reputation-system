@@ -39,7 +39,12 @@ const submit = () => {
 onMounted(() => {
     const $page = usePage();
     const props = $page.props;
-    if (props.rep_domain && window.location.hostname === props.rep_domain) {
+    
+    // Check if user came from OAuth authorization URL
+    const referrer = document.referrer;
+    const isFromOAuth = referrer && referrer.includes('/oauth/authorize');
+    
+    if (props.rep_domain && window.location.hostname === props.rep_domain && !isFromOAuth) {
         router.replace('/?connect=true', {});
     } else {
         isCheckingDomain.value = false;

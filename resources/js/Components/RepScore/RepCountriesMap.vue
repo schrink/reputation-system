@@ -97,11 +97,24 @@ watch(
   () => props.countriesData,
   (newData) => {
     if (mapInstance.value) {
-      mapInstance.value.update({
-        data: {
-          values: newData || {},
-        },
-      });
+      try {
+        // Check if update method exists before calling it
+        if (typeof mapInstance.value.update === 'function') {
+          mapInstance.value.update({
+            data: {
+              values: newData || {},
+            },
+          });
+        } else {
+          console.warn('RepCountriesMap: update method not available, reinitializing map');
+          removeMap();
+          initMap();
+        }
+      } catch (error) {
+        console.error('RepCountriesMap: Error updating map:', error);
+        removeMap();
+        initMap();
+      }
     } else {
       removeMap();
       initMap();

@@ -73,14 +73,14 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
             'user_id' => $user->id,
             'email' => $user->email,
             'wallet_address' => $user->wallet_address,
-            'account_type' => $user->getAccountType(),
+            'account_type' => $user->resolveAccountType(),
             'is_social_only' => $user->isSocialOnlyUser(),
             'has_wallet_access' => $user->hasFullWalletAccess(),
             'afns' => $user->afns,
             'profile' => $user->profile
         ];
     });
-
+    
 
 
     Route::get('auth/{provider}', [SocialAuthController::class, 'redirectToProvider']);

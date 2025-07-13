@@ -126,7 +126,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAfnsAttribute($value)
     {
-        if ($this->getAccountType() === 'social' && is_null($value)) {
+        if ($this->resolveAccountType() === 'social' && is_null($value)) {
             $nameParts = explode(' ', $this->name);
             $firstName = $nameParts[0];
             return strtolower($firstName) . '-unreg';
@@ -136,7 +136,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getWalletAddressAttribute($value)
     {
-        if ($this->getAccountType() === 'social' && is_null($value)) {
+        if ($this->resolveAccountType() === 'social' && is_null($value)) {
             return 'Not connected';
         }
         return $value;
@@ -144,7 +144,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAccountTypeAttribute()
     {
-        return $this->getAccountType();
+        return $this->resolveAccountType();
     }
 
     /**
@@ -294,41 +294,23 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isSocialOnlyUser(): bool
     {
-        if (empty($this->attributes['email']) || !empty($this->attributes['wallet_address'])) {
-            return false;
-        }
-
-        // Check profile auth_method first (most reliable)
-        if ($this->profile && isset($this->profile['auth_method']) && $this->profile['auth_method'] === 'social') {
-            return true;
-        }
-
-        // Fallback: check email pattern for social logins
-        $email = $this->attributes['email'];
-        return str_starts_with($email, 'social-');
+        return is_null($this->getRawOriginal('wallet_address')) && !is_null($this->email);
     }
 
     public function hasFullWalletAccess(): bool
     {
-        return !empty($this->attributes['wallet_address']);
+        return !is_null($this->getRawOriginal('wallet_address')) && !is_null($this->email);
     }
 
-    public function getAccountType(): string
+    public function resolveAccountType(): string
     {
-        // Use cached account_type column if available
-        if (!empty($this->account_type)) {
-            return $this->account_type;
-        }
-        
-        // Fallback to calculation for new records
         if ($this->hasFullWalletAccess()) {
             return 'wallet';
         }
-        
         if ($this->isSocialOnlyUser()) {
             return 'social';
         }
-        
+
         return 'incomplete';
     }
 }

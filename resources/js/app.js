@@ -414,6 +414,19 @@ appKit.subscribeEvents((event) => {
 // STANDARDIZED LOGIN FUNCTIONS
 // ==========================================
 
+/**
+ * Checks the current window URL to see if it's an OAuth authorization request.
+ * Laravel's intended URL system will handle session storage automatically.
+ * @returns {string|null} The full OAuth URL if it matches, otherwise null.
+ */
+function getIntendedRedirectUrl() {
+    if (window.location.pathname.startsWith('/oauth/authorize')) {
+        console.log('Found OAuth intent URL directly from window.location:', window.location.href);
+        return window.location.href;
+    }
+    return null;
+}
+
 async function handleSocialLoginSuccess(provider) {
     try {
         const address = appKit.getAddress && appKit.getAddress();
@@ -426,7 +439,7 @@ async function handleSocialLoginSuccess(provider) {
         console.log('🌟 Processing SOCIAL_LOGIN_SUCCESS for provider:', provider, 'address:', address);
 
         const uniqueEmail = `social-${provider}-${address.slice(2, 8)}-${Date.now()}@universal.wallet`;
-        const intendedRedirect = localStorage.getItem('intendedRedirect');
+        const intendedRedirect = getIntendedRedirectUrl();
         
         const requestData = {
             email: uniqueEmail,
@@ -445,7 +458,6 @@ async function handleSocialLoginSuccess(provider) {
 
         if (response.data.status && response.data.redirect_url) {
             console.log('🎉 Social login successful! Redirecting to URL from backend:', response.data.redirect_url);
-            localStorage.removeItem('intendedRedirect'); // Clean up on success
             window.location.href = response.data.redirect_url;
         } else {
             loginInProgress = false;
@@ -470,7 +482,7 @@ async function handleRegularWalletLogin(address) {
         
         const signature = await provider.request({ method: 'personal_sign', params: [message, address] });
         
-        const intendedRedirect = localStorage.getItem('intendedRedirect');
+        const intendedRedirect = getIntendedRedirectUrl();
         const requestData = { message, signature, address };
 
         if (intendedRedirect) {
@@ -483,7 +495,6 @@ async function handleRegularWalletLogin(address) {
         
         if (verifyResponse.data.status && verifyResponse.data.redirect_url) {
             console.log('🎉 Wallet login successful! Redirecting to URL from backend:', verifyResponse.data.redirect_url);
-            localStorage.removeItem('intendedRedirect'); // Clean up on success
             window.location.href = verifyResponse.data.redirect_url;
         } else {
             loginInProgress = false;
@@ -566,6 +577,7 @@ createInertiaApp({
                     // ...
                 }
             )
+            
 
         if (bugsnagVue) {
             bugsnagVue.installVueErrorHandler(app);
