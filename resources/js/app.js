@@ -315,6 +315,14 @@ const siweConfig = createSIWEConfig({
 });
 */
 
+(function stripConnectOnOAuth() {
+    const url = new URL(window.location.href);
+    if (url.pathname.startsWith('/oauth') && url.searchParams.get('connect') === 'true') {
+      url.searchParams.delete('connect');
+      window.history.replaceState({}, '', url.pathname + url.search); // bez reload-a
+    }
+  })();
+  
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],
@@ -557,7 +565,9 @@ function buildAxiosConfig() {
     return cfg;
 }
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_ENV === 'local' 
+    ? '🧪 ' + (import.meta.env.VITE_APP_NAME || 'Laravel')
+    : (import.meta.env.VITE_APP_NAME || 'Laravel');
 const bugsnagApiKey = import.meta.env.VITE_BUGSNAG_API_KEY;
 
 let bugsnagVue = null;
