@@ -1,12 +1,18 @@
 <script setup>
 import {Head, Link} from '@inertiajs/vue3';
+import { computed } from 'vue';
 import Faucet from "@/Components/Faucet.vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
+
+const title = computed(() => {
+    const isLocal = import.meta.env.VITE_APP_ENV === 'local';
+    return isLocal ? '🧪 Apex Fusion - Developer Portal' : 'Apex Fusion - Developer Portal';
+});
 </script>
 
 <template>
     <AppLayout>
-    <Head title="Apex Fusion - Developer Portal"/>
+    <Head :title="title"/>
     <div class="text-white ">
         <div class="hero h-[400px] text-center pt-40">
             <h1 class="font-bold font-brand text-primary text-6xl ">Welcome to apex fusion</h1>

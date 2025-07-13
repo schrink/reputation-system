@@ -13,34 +13,14 @@ class AverageScoreOfCitizenMasonSentinel extends Value
     {
         $userId = $request->resourceId ?? null;
 
-        // Identifiers for Citizen, Mason, and Sentinel categories
-        $categories = [1, 2, 3];
-
-        // Initialize totalScore and category count
-        $totalScore = 0;
-        $categoryCount = 0;
-
-        foreach ($categories as $categoryId) {
-            $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
-            $categoryTotalScore = 0;
-            $activityCount = $activities->count();
-
-            foreach ($activities as $activity) {
-                $latestLog = QuestActivityLog::where('user_id', $userId)
-                    ->where('activity_id', $activity->id)
-                    ->orderBy('created_at', 'desc')
-                    ->first();
-
-                $categoryTotalScore += $latestLog ? $latestLog->weighted_score : 1;
-            }
-
-            $categoryAverageScore = $activityCount > 0 ? $categoryTotalScore / $activityCount : 1;
-            $totalScore += $categoryAverageScore;
-            $categoryCount++;
-        }
-
-        // Calculate the overall average score by dividing the total score by the number of categories
-        $overallAverageScore = $categoryCount > 0 ? $totalScore / $categoryCount : 0;
+        // Use the LocalReputationScoreService for consistent calculation
+        $scoreService = app(\App\Services\LocalReputationScoreService::class);
+        
+        // Get scores for all three categories
+        $scores = $scoreService->calculateUserScores($userId);
+        
+        // Calculate overall average score
+        $overallAverageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
 
         return $this->result(number_format($overallAverageScore, 8));
     }

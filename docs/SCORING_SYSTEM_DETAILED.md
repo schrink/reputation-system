@@ -168,38 +168,115 @@ $logData = [
 
 ## 📈 Category Score Calculation
 
-The final score for a category is calculated as the **average of weighted_score values** of all activities in that category:
+**⚠️ IMPORTANT: As of [DATE], the scoring system has been updated from averaging to summation method.**
+
+### NEW METHOD (Current)
+
+The final score for a category is calculated by **summing weighted points then applying the formula**:
 
 ```php
 public function calculateCategoryScore(int $userId, int $categoryId): float
 {
-    // All activities for category
+    // Get all activities for this category
     $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
     
-    $totalScore = 0;
-    $activityCount = $activities->count();
+    $totalWeightedPoints = 0;
     
     foreach ($activities as $activity) {
-        // Latest log for this activity
-        $latestLog = QuestActivityLog::where('user_id', $userId)
+        // Get the total points for this user and activity
+        $totalPoints = QuestActivityLog::where('user_id', $userId)
             ->where('activity_id', $activity->id)
-            ->orderBy('created_at', 'desc')
-            ->first();
+            ->sum('total_points');
         
-        // Use weighted_score or default 1
-        $totalScore += $latestLog ? $latestLog->weighted_score : 1;
+        // Apply activity weight to the points (no category weight - all categories equal)
+        $activityWeight = $activity->weight ?? 1;
+        $weightedPoints = $totalPoints * $activityWeight;
+        
+        $totalWeightedPoints += $weightedPoints;
     }
     
-    // Average
-    $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
+    // Apply the new formula designed for large numbers
+    if ($totalWeightedPoints == 0) {
+        return 1.0; // Base score when no points
+    }
     
-    return round($averageScore, 8);
+    // Scale down the points then apply the formula  
+    $scaledPoints = $totalWeightedPoints / 100; // Scale down by 100 (optimized from testing)
+    
+    $calculatedScore = 1 + (9 * pow($scaledPoints, 4)) / (
+        pow($scaledPoints, 4) + 
+        100 * pow($scaledPoints, 3) + 
+        10 * pow($scaledPoints, 2)
+    );
+    
+    // Ensure the score doesn't exceed 10
+    $calculatedScore = min($calculatedScore, 10.0);
+    
+    return round($calculatedScore, 8);
 }
 ```
 
+### Key Changes:
+- **Weighted Points Summation**: Instead of averaging weighted_score values, we sum all (total_points × activity_weight) 
+- **No Category Weights**: All categories are treated equally
+- **New Formula**: Designed for large numbers (thousands of points) with scaling
+- **Problem Solved**: Adding new activities no longer reduces existing users' scores
+
+### OLD METHOD (Deprecated)
+
+The previous method calculated the **average of weighted_score values** of all activities in that category:
+
+```php
+// OLD - DO NOT USE
+foreach ($activities as $activity) {
+    $latestLog = QuestActivityLog::where('user_id', $userId)
+        ->where('activity_id', $activity->id)
+        ->orderBy('created_at', 'desc')
+        ->first();
+    
+    $totalScore += $latestLog ? $latestLog->weighted_score : 1;
+}
+
+$averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
+```
+
+**Why this was problematic**: When new activities were added to a category, the denominator increased, causing all users' scores to decrease automatically.
+
 ## 🎯 Calculation Examples
 
-### Example 1: New Activity
+### NEW SYSTEM Examples
+
+#### Example 1: Citizen Category Calculation
+
+**Scenario:** User has completed multiple quests across 3 activities in Citizen category
+
+```
+Activities in Citizen category:
+1. Tweet Activity: 8,000 total_points × 0.8 weight = 6,400 weighted_points
+2. Discord Activity: 12,000 total_points × 0.9 weight = 10,800 weighted_points  
+3. Profile Activity: 5,000 total_points × 0.7 weight = 3,500 weighted_points
+
+Calculation:
+- Total Weighted Points = 6,400 + 10,800 + 3,500 = 20,700
+- Scaled Points = 20,700 ÷ 100 = 207
+- Formula: 1 + (9 × 207⁴) / (207⁴ + 100 × 207³ + 10 × 207²)
+- Formula: 1 + (9 × 1,838,265,201) / (1,838,265,201 + 88,742,100 + 428,490)
+- Formula: 1 + 16,544,386,809 / 1,927,435,791 = 1 + 8.583 = 9.583
+
+Citizen Category Score: 9.583
+```
+
+#### Example 2: Adding New Activity (Problem Solved)
+
+**Before:** User had score of 2.537 with 3 activities
+**After:** New "Forum Post" activity is added to Citizen category
+**Result:** User's score remains 2.537 (unchanged!)
+
+The user will only gain points when they actually complete the new activity.
+
+### OLD SYSTEM Examples (Deprecated)
+
+#### Example 1: New Activity
 
 **Scenario:** User completes quest with "Tweet Quest" activity for the first time
 
@@ -222,7 +299,7 @@ Result:
 - weighted_score: 0.80359
 ```
 
-### Example 2: Repeated Activity
+#### Example 2: Repeated Activity
 
 **Scenario:** Same user does the same activity again
 
@@ -245,7 +322,7 @@ Result:
 - weighted_score: 0.80575
 ```
 
-### Example 3: Category Score
+#### Example 3: Category Score (OLD)
 
 **Scenario:** User has 3 activities in Citizen category
 
