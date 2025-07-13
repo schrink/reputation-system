@@ -2,6 +2,48 @@ import './bootstrap';
 import '../css/fonts.css';
 import '../css/app.css';
 
+// ==========================================
+// OAUTH + WALLET CONNECT COEXISTENCE SOLUTION
+// ==========================================
+
+// 1. Remember original OAuth URL before WC can overwrite it
+(function rememberIntended() {
+  if (!localStorage.getItem('intendedRedirect') && location.pathname.startsWith('/oauth')) {
+    localStorage.setItem('intendedRedirect', location.href);
+    console.log('🔒 OAuth URL remembered:', location.href);
+  }
+})();
+
+// 2. If we're back on /?connect=true, restore the original OAuth URL
+(function restoreOnConnect() {
+  const url = new URL(location.href);
+  const intended = localStorage.getItem('intendedRedirect');
+  if (url.searchParams.get('connect') === 'true' && intended) {
+    console.log('🔄 Restoring OAuth URL from:', location.href, 'to:', intended);
+    localStorage.removeItem('intendedRedirect');
+    // Remove connect param to prevent WC from looping
+    url.searchParams.delete('connect');
+    location.replace(intended);
+    return; // Stop execution here
+  }
+})();
+
+// 3. Helper function to check and handle intended redirect after successful login
+function handleIntendedRedirect() {
+  const stored = localStorage.getItem('intendedRedirect');
+  if (stored) {
+    console.log('🎯 Found intended redirect, redirecting to:', stored);
+    localStorage.removeItem('intendedRedirect');
+    window.location.href = stored;
+    return true; // Signal that redirect was handled
+  }
+  return false; // No intended redirect found
+}
+
+// ==========================================
+// END OAUTH + WALLET CONNECT SOLUTION
+// ==========================================
+
 
 window.LIT_DEV_MODE = false;
 import Bugsnag from '@bugsnag/js';
@@ -315,14 +357,7 @@ const siweConfig = createSIWEConfig({
 });
 */
 
-(function stripConnectOnOAuth() {
-    const url = new URL(window.location.href);
-    if (url.pathname.startsWith('/oauth') && url.searchParams.get('connect') === 'true') {
-      url.searchParams.delete('connect');
-      window.history.replaceState({}, '', url.pathname + url.search); // bez reload-a
-    }
-  })();
-  
+
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],
@@ -445,6 +480,12 @@ async function handleSocialOrWalletLogin(address) {
         
         if (response.data.status && response.data.redirect_url) {
             console.log('🎉 Social login successful! Redirecting to:', response.data.redirect_url);
+            
+            // Check for intended OAuth redirect first
+            if (handleIntendedRedirect()) {
+                return; // OAuth redirect handled, stop here
+            }
+            
             window.location.href = response.data.redirect_url;
             return;
         }
@@ -496,6 +537,12 @@ async function handleRegularWalletLogin(address) {
         
         if (verifyResponse.data.status && verifyResponse.data.redirect_url) {
             console.log('🎉 Regular wallet login successful! Redirecting...');
+            
+            // Check for intended OAuth redirect first
+            if (handleIntendedRedirect()) {
+                return; // OAuth redirect handled, stop here
+            }
+            
             window.location.href = verifyResponse.data.redirect_url;
         }
         
@@ -510,6 +557,11 @@ async function handleRegularWalletLogin(address) {
 // ---------------------------------------------
 async function handleSocialLoginSuccess(provider) {
     try {
+        // Check for intended OAuth redirect first
+        if (handleIntendedRedirect()) {
+            return; // OAuth redirect handled, stop here
+        }
+        
         const address = appKit.getAddress && appKit.getAddress();
         if (!address) {
             console.warn('handleSocialLoginSuccess: no address found');
@@ -532,6 +584,11 @@ async function handleSocialLoginSuccess(provider) {
         console.log('✅ Backend social login response:', response.data);
 
         if (response.data.status && response.data.redirect_url) {
+            // Check for intended OAuth redirect first
+            if (handleIntendedRedirect()) {
+                return; // OAuth redirect handled, stop here
+            }
+            
             window.location.href = response.data.redirect_url;
         }
 
