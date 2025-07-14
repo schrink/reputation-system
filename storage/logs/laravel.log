@@ -1,0 +1,150 @@
+[2025-07-01 14:30:04] local.ERROR: There are no commands defined in the "nexus" namespace. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"nexus\" namespace. at /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php:660)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(709): Symfony\\Component\\Console\\Application->findNamespace()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(284): Symfony\\Component\\Console\\Application->find()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#4 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#5 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#6 {main}
+"} 
+[2025-07-01 14:30:19] local.ERROR: There are no commands defined in the "nexus" namespace. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"nexus\" namespace. at /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php:660)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(709): Symfony\\Component\\Console\\Application->findNamespace()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(284): Symfony\\Component\\Console\\Application->find()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#4 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#5 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#6 {main}
+"} 
+[2025-07-01 14:30:51] local.ERROR: There are no commands defined in the "nexus" namespace. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"nexus\" namespace. at /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php:660)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(709): Symfony\\Component\\Console\\Application->findNamespace()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(284): Symfony\\Component\\Console\\Application->find()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#4 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#5 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#6 {main}
+"} 
+[2025-07-01 14:32:33] local.ERROR: Cannot access offset of type string on string {"exception":"[object] (TypeError(code: 0): Cannot access offset of type string on string at /home/vlelicanin/Projects/apex-faucet/app/Console/Commands/NexusStats.php:42)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App\\Console\\Commands\\NexusStats->handle()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(95): Illuminate\\Container\\Util::unwrapIfClosure()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod()
+#4 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Container.php(696): Illuminate\\Container\\BoundMethod::call()
+#5 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(213): Illuminate\\Container\\Container->call()
+#6 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Command/Command.php(279): Illuminate\\Console\\Command->execute()
+#7 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(182): Symfony\\Component\\Console\\Command\\Command->run()
+#8 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(1094): Illuminate\\Console\\Command->run()
+#9 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(342): Symfony\\Component\\Console\\Application->doRunCommand()
+#10 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#11 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#12 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#13 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#14 {main}
+"} 
+[2025-07-03 08:16:42] local.ERROR: Call to undefined method App\Models\User::questActivityLogs() {"exception":"[object] (BadMethodCallException(code: 0): Call to undefined method App\\Models\\User::questActivityLogs() at /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php:67)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php(36): Illuminate\\Database\\Eloquent\\Model::throwBadMethodCallException()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2368): Illuminate\\Database\\Eloquent\\Model->forwardCallTo()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Concerns/QueriesRelationships.php(1027): Illuminate\\Database\\Eloquent\\Model->__call()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Relations/Relation.php(120): Illuminate\\Database\\Eloquent\\Builder->Illuminate\\Database\\Eloquent\\Concerns\\{closure}()
+#4 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Concerns/QueriesRelationships.php(1026): Illuminate\\Database\\Eloquent\\Relations\\Relation::noConstraints()
+#5 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Concerns/QueriesRelationships.php(45): Illuminate\\Database\\Eloquent\\Builder->getRelationWithoutConstraints()
+#6 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php(23): Illuminate\\Database\\Eloquent\\Builder->has()
+#7 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2368): Illuminate\\Database\\Eloquent\\Model->forwardCallTo()
+#8 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2380): Illuminate\\Database\\Eloquent\\Model->__call()
+#9 /home/vlelicanin/Projects/apex-faucet/app/Console/Commands/TestScoringFormulas.php(53): Illuminate\\Database\\Eloquent\\Model::__callStatic()
+#10 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App\\Console\\Commands\\TestScoringFormulas->handle()
+#11 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#12 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(95): Illuminate\\Container\\Util::unwrapIfClosure()
+#13 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod()
+#14 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Container.php(696): Illuminate\\Container\\BoundMethod::call()
+#15 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(213): Illuminate\\Container\\Container->call()
+#16 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Command/Command.php(279): Illuminate\\Console\\Command->execute()
+#17 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(182): Symfony\\Component\\Console\\Command\\Command->run()
+#18 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(1094): Illuminate\\Console\\Command->run()
+#19 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(342): Symfony\\Component\\Console\\Application->doRunCommand()
+#20 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#21 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#22 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#23 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#24 {main}
+"} 
+[2025-07-03 08:17:24] local.ERROR: could not find driver (Connection: mysql, SQL: select distinct `user_id` from `quest_activity_logs`) {"exception":"[object] (Illuminate\\Database\\QueryException(code: 0): could not find driver (Connection: mysql, SQL: select distinct `user_id` from `quest_activity_logs`) at /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php:825)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(779): Illuminate\\Database\\Connection->runQueryCallback()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(398): Illuminate\\Database\\Connection->run()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3106): Illuminate\\Database\\Connection->select()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3362): Illuminate\\Database\\Query\\Builder->runSelect()
+#4 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3676): Illuminate\\Database\\Query\\Builder->Illuminate\\Database\\Query\\{closure}()
+#5 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3358): Illuminate\\Database\\Query\\Builder->onceWithColumns()
+#6 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php(976): Illuminate\\Database\\Query\\Builder->pluck()
+#7 /home/vlelicanin/Projects/apex-faucet/app/Console/Commands/TestScoringFormulas.php(54): Illuminate\\Database\\Eloquent\\Builder->pluck()
+#8 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App\\Console\\Commands\\TestScoringFormulas->handle()
+#9 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#10 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(95): Illuminate\\Container\\Util::unwrapIfClosure()
+#11 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod()
+#12 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Container.php(696): Illuminate\\Container\\BoundMethod::call()
+#13 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(213): Illuminate\\Container\\Container->call()
+#14 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Command/Command.php(279): Illuminate\\Console\\Command->execute()
+#15 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(182): Symfony\\Component\\Console\\Command\\Command->run()
+#16 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(1094): Illuminate\\Console\\Command->run()
+#17 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(342): Symfony\\Component\\Console\\Application->doRunCommand()
+#18 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#19 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#20 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#21 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#22 {main}
+
+[previous exception] [object] (PDOException(code: 0): could not find driver at /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connectors/Connector.php:66)
+[stacktrace]
+#0 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connectors/Connector.php(66): PDO->__construct()
+#1 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connectors/Connector.php(44): Illuminate\\Database\\Connectors\\Connector->createPdoConnection()
+#2 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connectors/MySqlConnector.php(24): Illuminate\\Database\\Connectors\\Connector->createConnection()
+#3 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connectors/ConnectionFactory.php(185): Illuminate\\Database\\Connectors\\MySqlConnector->connect()
+#4 [internal function]: Illuminate\\Database\\Connectors\\ConnectionFactory->Illuminate\\Database\\Connectors\\{closure}()
+#5 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(1231): call_user_func()
+#6 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(1267): Illuminate\\Database\\Connection->getPdo()
+#7 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(512): Illuminate\\Database\\Connection->getReadPdo()
+#8 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(407): Illuminate\\Database\\Connection->getPdoForSelect()
+#9 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(812): Illuminate\\Database\\Connection->Illuminate\\Database\\{closure}()
+#10 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(779): Illuminate\\Database\\Connection->runQueryCallback()
+#11 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Connection.php(398): Illuminate\\Database\\Connection->run()
+#12 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3106): Illuminate\\Database\\Connection->select()
+#13 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3362): Illuminate\\Database\\Query\\Builder->runSelect()
+#14 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3676): Illuminate\\Database\\Query\\Builder->Illuminate\\Database\\Query\\{closure}()
+#15 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php(3358): Illuminate\\Database\\Query\\Builder->onceWithColumns()
+#16 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php(976): Illuminate\\Database\\Query\\Builder->pluck()
+#17 /home/vlelicanin/Projects/apex-faucet/app/Console/Commands/TestScoringFormulas.php(54): Illuminate\\Database\\Eloquent\\Builder->pluck()
+#18 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): App\\Console\\Commands\\TestScoringFormulas->handle()
+#19 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#20 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(95): Illuminate\\Container\\Util::unwrapIfClosure()
+#21 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod()
+#22 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Container/Container.php(696): Illuminate\\Container\\BoundMethod::call()
+#23 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(213): Illuminate\\Container\\Container->call()
+#24 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Command/Command.php(279): Illuminate\\Console\\Command->execute()
+#25 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Console/Command.php(182): Symfony\\Component\\Console\\Command\\Command->run()
+#26 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(1094): Illuminate\\Console\\Command->run()
+#27 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(342): Symfony\\Component\\Console\\Application->doRunCommand()
+#28 /home/vlelicanin/Projects/apex-faucet/vendor/symfony/console/Application.php(193): Symfony\\Component\\Console\\Application->doRun()
+#29 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony\\Component\\Console\\Application->run()
+#30 /home/vlelicanin/Projects/apex-faucet/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate\\Foundation\\Console\\Kernel->handle()
+#31 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
+#32 {main}
+"} 
+[2025-07-13 11:17:31] local.INFO: Existing social user found by universal wallet {"user_id":59} 
+[2025-07-13 11:17:31] local.INFO: Detected social-only user - allowing access.  
+[2025-07-13 11:17:31] local.INFO: Generating fresh dashboard data for user 59  
+[2025-07-13 11:17:31] local.INFO: Refreshing reputation scores locally for user 59  
+[2025-07-13 11:17:31] local.INFO: Calculating scores locally for user 59  
+[2025-07-13 11:17:31] local.INFO: Refreshing reputation scores locally for user 51  
+[2025-07-13 11:17:31] local.INFO: Calculating scores locally for user 51  
+[2025-07-13 11:17:31] local.INFO: Refreshing reputation scores locally for user 53  
+[2025-07-13 11:17:31] local.INFO: Calculating scores locally for user 53  
+[2025-07-13 11:17:31] local.INFO: Refreshing reputation scores locally for user 26  
+[2025-07-13 11:17:31] local.INFO: Calculating scores locally for user 26  
+[2025-07-13 11:17:33] local.INFO: Detected social-only user - allowing access.  
