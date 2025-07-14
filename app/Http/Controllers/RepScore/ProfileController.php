@@ -12,6 +12,7 @@ use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\BadgeElement;
 use App\Models\QuestActivityLog;
+use App\Models\QuestActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +81,7 @@ class ProfileController extends Controller
                     'last3Completed' => $this->getCachedLastCompletedQuests($user->id),
                     'completedQuestsCount' => $this->getCachedCompletedQuestsCount($user->id),
                     'categoryStats' => $this->getCachedCategoryStats($user->id),
-            'categoryQuests' => $this->getCachedCategoryQuests($user->id),
+            'categoryActivities' => $this->getCachedCategoryActivities($user->id),
                 ]);
             } else {
                 $data = array_merge($data, [
@@ -299,6 +300,56 @@ class ProfileController extends Controller
             }
             
             return $categoryQuests;
+        });
+    }
+
+    private function getCachedCategoryActivities($userId)
+    {
+        $cacheKey = 'user_category_activities_' . $userId;
+        
+        return Cache::remember($cacheKey, 600, function () use ($userId) {
+            $categoryActivities = [];
+            
+            // Get all categories
+            $categories = ReputationScoreCategory::all();
+            
+            foreach ($categories as $category) {
+                // Get all activities for this category
+                $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
+                
+                $categoryActivities[$category->id] = [];
+                
+                foreach ($activities as $activity) {
+                    // Get logs for this user and activity
+                    $logs = QuestActivityLog::where('user_id', $userId)
+                        ->where('activity_id', $activity->id)
+                        ->get();
+                    
+                    if ($logs->count() > 0) {
+                        // Count unique quests for this activity
+                        $uniqueQuests = $logs->whereNotNull('quest_id')->pluck('quest_id')->unique()->count();
+                        
+                        // Calculate total points for this activity
+                        $totalPoints = $logs->sum('points');
+                        
+                        $categoryActivities[$category->id][] = [
+                            'activityId' => $activity->id,
+                            'activityName' => $activity->name,
+                            'questCount' => $uniqueQuests,
+                            'totalPoints' => $totalPoints
+                        ];
+                    }
+                }
+                
+                // Sort by total points descending and limit to top 5
+                usort($categoryActivities[$category->id], function($a, $b) {
+                    return $b['totalPoints'] <=> $a['totalPoints'];
+                });
+                
+                $categoryActivities[$category->id] = array_slice($categoryActivities[$category->id], 0, 5);
+            }
+            
+            return $categoryActivities;
         });
     }
 

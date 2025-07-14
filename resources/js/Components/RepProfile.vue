@@ -784,35 +784,40 @@ register();
                             <h4 class="text-white text-sm font-medium mb-4">Activity Breakdown:</h4>
                             
                             <!-- Header -->
-                            <div class="grid grid-cols-2 gap-4 text-[#A1B3A0] text-xs mb-3">
-                                <div class="text-right">Quests</div>
-                                <div class="text-right">Points</div>
+                            <div class="grid grid-cols-12 gap-2 text-[#A1B3A0] text-xs mb-3">
+                                <div class="col-span-6">Activity</div>
+                                <div class="col-span-3 text-center">Quests</div>
+                                <div class="col-span-3 text-right">Points</div>
                             </div>
 
-                            <!-- Sample Activities (you'll need to implement actual quest breakdown) -->
+                            <!--  Activities Breakdown -->
                             <div class="space-y-2">
-                                <template v-if="profileData.categoryQuests && profileData.categoryQuests[category.id] && profileData.categoryQuests[category.id].length > 0">
+                                <template v-if="profileData.categoryActivities && profileData.categoryActivities[category.id] && profileData.categoryActivities[category.id].length > 0">
                                     <div 
-                                        v-for="quest in profileData.categoryQuests[category.id]" 
-                                        :key="quest.questId"
-                                        class="grid grid-cols-2 gap-4 text-sm py-1"
+                                        v-for="activity in profileData.categoryActivities[category.id]" 
+                                        :key="activity.activityId"
+                                        class="grid grid-cols-12 gap-2 text-xs py-1"
                                     >
-                                        <div class="text-white flex items-center">
+                                        <div class="col-span-6 text-white flex items-center">
                                             <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                            <span class="truncate" :title="quest.questName">{{ quest.questName }}</span>
+                                            <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
                                         </div>
-                                        <div class="text-right text-white">
-                                            {{ quest.totalPoints }}
+                                        <div class="col-span-3 text-center text-white">
+                                            {{ activity.questCount }}
+                                        </div>
+                                        <div class="col-span-3 text-right text-white">
+                                            {{ activity.totalPoints }}
                                         </div>
                                     </div>
                                 </template>
                                 <template v-else>
-                                    <div class="grid grid-cols-2 gap-4 text-sm py-1">
-                                        <div class="text-[#A1B3A0] flex items-center">
+                                    <div class="grid grid-cols-12 gap-2 text-xs py-1">
+                                        <div class="col-span-6 text-[#A1B3A0] flex items-center">
                                             <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
                                             No activities
                                         </div>
-                                        <div class="text-right text-[#A1B3A0]">-</div>
+                                        <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
+                                        <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
                                     </div>
                                 </template>
                             </div>
@@ -900,47 +905,53 @@ register();
                             <h4 class="text-white text-sm font-medium mb-4">Activity Breakdown:</h4>
                             
                             <!-- Header -->
-                            <div class="grid grid-cols-2 gap-4 text-[#A1B3A0] text-xs mb-3">
-                                <div class="text-right">Quests</div>
-                                <div class="text-right">Points</div>
+                            <div class="grid grid-cols-12 gap-2 text-[#A1B3A0] text-xs mb-3">
+                                <div class="col-span-6">Activity</div>
+                                <div class="col-span-3 text-center">Quests</div>
+                                <div class="col-span-3 text-right">Points</div>
                             </div>
 
-                            <!-- Activities -->
-                            <div class="space-y-2">
-                                <template v-if="!scores[category.id] || scores[category.id] === 0">
-                                    <div class="grid grid-cols-2 gap-4 text-sm py-1">
-                                        <div class="text-[#A1B3A0] flex items-center">
-                                            <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
-                                            Not active
-                                        </div>
-                                        <div class="text-right text-[#A1B3A0]">-</div>
+                                                    <!-- Activities -->
+                        <div class="space-y-2">
+                            <template v-if="!scores[category.id] || scores[category.id] === 0">
+                                <div class="grid grid-cols-12 gap-2 text-xs py-1">
+                                    <div class="col-span-6 text-[#A1B3A0] flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
+                                        Not active
                                     </div>
-                                </template>
-                                <template v-else-if="profileData.categoryQuests && profileData.categoryQuests[category.id] && profileData.categoryQuests[category.id].length > 0">
-                                    <div 
-                                        v-for="quest in profileData.categoryQuests[category.id]" 
-                                        :key="quest.questId"
-                                        class="grid grid-cols-2 gap-4 text-sm py-1"
-                                    >
-                                        <div class="text-white flex items-center">
-                                            <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                            <span class="truncate" :title="quest.questName">{{ quest.questName }}</span>
-                                        </div>
-                                        <div class="text-right text-white">
-                                            {{ quest.totalPoints }}
-                                        </div>
+                                    <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
+                                    <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
+                                </div>
+                            </template>
+                            <template v-else-if="profileData.categoryActivities && profileData.categoryActivities[category.id] && profileData.categoryActivities[category.id].length > 0">
+                                <div 
+                                    v-for="activity in profileData.categoryActivities[category.id]" 
+                                    :key="activity.activityId"
+                                    class="grid grid-cols-12 gap-2 text-xs py-1"
+                                >
+                                    <div class="col-span-6 text-white flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
+                                        <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
                                     </div>
-                                </template>
-                                <template v-else>
-                                    <div class="grid grid-cols-2 gap-4 text-sm py-1">
-                                        <div class="text-[#A1B3A0] flex items-center">
-                                            <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
-                                            No activities
-                                        </div>
-                                        <div class="text-right text-[#A1B3A0]">-</div>
+                                    <div class="col-span-3 text-center text-white">
+                                        {{ activity.questCount }}
                                     </div>
-                                </template>
-                            </div>
+                                    <div class="col-span-3 text-right text-white">
+                                        {{ activity.totalPoints }}
+                                    </div>
+                                </div>
+                            </template>
+                            <template v-else>
+                                <div class="grid grid-cols-12 gap-2 text-xs py-1">
+                                    <div class="col-span-6 text-[#A1B3A0] flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
+                                        No activities
+                                    </div>
+                                    <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
+                                    <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
+                                </div>
+                            </template>
+                        </div>
                         </div>
 
                         <!-- Total Score -->
