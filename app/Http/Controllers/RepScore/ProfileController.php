@@ -80,6 +80,7 @@ class ProfileController extends Controller
                     'last3Completed' => $this->getCachedLastCompletedQuests($user->id),
                     'completedQuestsCount' => $this->getCachedCompletedQuestsCount($user->id),
                     'categoryStats' => $this->getCachedCategoryStats($user->id),
+            'categoryQuests' => $this->getCachedCategoryQuests($user->id),
                 ]);
             } else {
                 $data = array_merge($data, [
@@ -245,6 +246,59 @@ class ProfileController extends Controller
             }
             
             return $stats;
+        });
+    }
+
+    private function getCachedCategoryQuests($userId)
+    {
+        $cacheKey = 'user_category_quests_' . $userId;
+        
+        return Cache::remember($cacheKey, 600, function () use ($userId) {
+            $categoryQuests = [];
+            
+            // Get completed quests with their category information
+            $questLogs = QuestActivityLog::where('user_id', $userId)
+                ->with(['quest:id,name'])
+                ->select('quest_id', 'reputation_score_category_id', 'points')
+                ->get();
+            
+            // Group by category and collect quest details
+            foreach ($questLogs as $log) {
+                $categoryId = $log->reputation_score_category_id;
+                
+                if (!isset($categoryQuests[$categoryId])) {
+                    $categoryQuests[$categoryId] = [];
+                }
+                
+                // Add quest details if not already added
+                $questKey = $log->quest_id;
+                if (!isset($categoryQuests[$categoryId][$questKey])) {
+                    $categoryQuests[$categoryId][$questKey] = [
+                        'questId' => $log->quest_id,
+                        'questName' => $log->quest ? $log->quest->name : 'Unknown Quest',
+                        'totalPoints' => 0,
+                        'activityCount' => 0
+                    ];
+                }
+                
+                $categoryQuests[$categoryId][$questKey]['totalPoints'] += $log->points;
+                $categoryQuests[$categoryId][$questKey]['activityCount']++;
+            }
+            
+            // Convert to array and limit to top 3 quests per category
+            foreach ($categoryQuests as $categoryId => $quests) {
+                $categoryQuests[$categoryId] = array_values(
+                    array_slice(
+                        array_map(function($quest) {
+                            return $quest;
+                        }, $quests), 
+                        0, 
+                        3
+                    )
+                );
+            }
+            
+            return $categoryQuests;
         });
     }
 

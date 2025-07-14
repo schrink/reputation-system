@@ -791,14 +791,18 @@ register();
 
                             <!-- Sample Activities (you'll need to implement actual quest breakdown) -->
                             <div class="space-y-2">
-                                <template v-if="profileData.categoryStats && profileData.categoryStats[category.id] && profileData.categoryStats[category.id].questCount > 0">
-                                    <div class="grid grid-cols-2 gap-4 text-sm py-1">
+                                <template v-if="profileData.categoryQuests && profileData.categoryQuests[category.id] && profileData.categoryQuests[category.id].length > 0">
+                                    <div 
+                                        v-for="quest in profileData.categoryQuests[category.id]" 
+                                        :key="quest.questId"
+                                        class="grid grid-cols-2 gap-4 text-sm py-1"
+                                    >
                                         <div class="text-white flex items-center">
                                             <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                            Sample Activity
+                                            <span class="truncate" :title="quest.questName">{{ quest.questName }}</span>
                                         </div>
                                         <div class="text-right text-white">
-                                            {{ Math.floor((profileData.categoryStats[category.id].totalPoints || 0) / Math.max(1, profileData.categoryStats[category.id].questCount)) }}
+                                            {{ quest.totalPoints }}
                                         </div>
                                     </div>
                                 </template>
@@ -912,14 +916,18 @@ register();
                                         <div class="text-right text-[#A1B3A0]">-</div>
                                     </div>
                                 </template>
-                                <template v-else-if="profileData.categoryStats && profileData.categoryStats[category.id] && profileData.categoryStats[category.id].questCount > 0">
-                                    <div class="grid grid-cols-2 gap-4 text-sm py-1">
+                                <template v-else-if="profileData.categoryQuests && profileData.categoryQuests[category.id] && profileData.categoryQuests[category.id].length > 0">
+                                    <div 
+                                        v-for="quest in profileData.categoryQuests[category.id]" 
+                                        :key="quest.questId"
+                                        class="grid grid-cols-2 gap-4 text-sm py-1"
+                                    >
                                         <div class="text-white flex items-center">
                                             <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                            Sample Activity
+                                            <span class="truncate" :title="quest.questName">{{ quest.questName }}</span>
                                         </div>
                                         <div class="text-right text-white">
-                                            {{ Math.floor((profileData.categoryStats[category.id].totalPoints || 0) / Math.max(1, profileData.categoryStats[category.id].questCount)) }}
+                                            {{ quest.totalPoints }}
                                         </div>
                                     </div>
                                 </template>
