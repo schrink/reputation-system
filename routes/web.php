@@ -308,6 +308,41 @@ Route::fallback(function () {
 
 Route::get('/api/nonce', [WalletLoginController::class, 'generateNonce']);
 
+// Debug route for category calculation differences
+Route::get('/debug-category/{userId}', function($userId) {
+    $controller = new \App\Http\Controllers\RepScore\ProfileController();
+    $reflection = new ReflectionClass($controller);
+    
+    $statsMethod = $reflection->getMethod('getCachedCategoryStats');
+    $statsMethod->setAccessible(true);
+    $categoryStats = $statsMethod->invoke($controller, $userId);
+    
+    $activitiesMethod = $reflection->getMethod('getCachedCategoryActivities');
+    $activitiesMethod->setAccessible(true);
+    $categoryActivities = $activitiesMethod->invoke($controller, $userId);
+    
+    // Calculate sum from activities for comparison
+    $activitiesSums = [];
+    foreach ($categoryActivities as $categoryId => $activities) {
+        $activitiesSums[$categoryId] = array_sum(array_column($activities, 'totalPoints'));
+    }
+    
+    return response()->json([
+        'categoryStats' => $categoryStats,
+        'categoryActivities' => $categoryActivities,
+        'activitiesSums' => $activitiesSums,
+        'differences' => array_map(function($categoryId) use ($categoryStats, $activitiesSums) {
+            $statTotal = $categoryStats[$categoryId]['totalPoints'] ?? 0;
+            $activityTotal = $activitiesSums[$categoryId] ?? 0;
+            return [
+                'stat_total' => $statTotal,
+                'activity_total' => $activityTotal,
+                'difference' => $statTotal - $activityTotal
+            ];
+        }, array_keys($categoryStats))
+    ]);
+});
+
 
 
 

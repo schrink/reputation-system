@@ -201,9 +201,13 @@ class CompareOldVsNewScoring extends Command
         $totalWeightedPoints = 0;
 
         foreach ($activities as $activity) {
-            $totalPoints = QuestActivityLog::where('user_id', $userId)
+            // Get the latest log for this activity to get total_points (cumulative sum)
+            $latestLog = QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $activity->id)
-                ->sum('total_points');
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $totalPoints = $latestLog ? $latestLog->total_points : 0;
 
             // Apply activity weight (default 1 if missing)
             $activityWeight = $activity->weight ?? 1;

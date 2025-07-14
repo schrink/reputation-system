@@ -132,7 +132,11 @@ class ReputationUserAnalysisCommand extends Command
             $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
             
             foreach ($activities as $activity) {
-                $totalPoints = $logs->where('activity_id', $activity->id)->sum('total_points');
+                // Get the latest log for this activity to get total_points (cumulative sum)
+                $latestActivityLog = $logs->where('activity_id', $activity->id)
+                    ->sortByDesc('created_at')
+                    ->first();
+                $totalPoints = $latestActivityLog ? $latestActivityLog->total_points : 0;
                 $activityWeight = $activity->weight ?? 1;
                 $totalWeightedPoints += $totalPoints * $activityWeight;
             }
@@ -189,10 +193,13 @@ class ReputationUserAnalysisCommand extends Command
                 $activityDetails = [];
                 
                 foreach ($activities as $activity) {
-                    $totalPoints = QuestActivityLog::where('user_id', $user->id)
+                    // Get the latest log for this activity to get total_points (cumulative sum)
+                    $latestLog = QuestActivityLog::where('user_id', $user->id)
                         ->where('activity_id', $activity->id)
-                        ->sum('total_points');
+                        ->orderBy('created_at', 'desc')
+                        ->first();
                     
+                    $totalPoints = $latestLog ? $latestLog->total_points : 0;
                     $activityWeight = $activity->weight ?? 1;
                     $weightedPoints = $totalPoints * $activityWeight;
                     $totalWeightedPoints += $weightedPoints;
@@ -225,7 +232,13 @@ class ReputationUserAnalysisCommand extends Command
         // Overall summary using new calculation
         $avgScore = collect($scores)->avg();
         $totalActivities = QuestActivityLog::where('user_id', $user->id)->count();
-        $totalRawPoints = QuestActivityLog::where('user_id', $user->id)->sum('total_points');
+        
+        // Calculate total raw points correctly (max total_points per activity, then sum across activities)
+        $totalRawPoints = QuestActivityLog::where('user_id', $user->id)
+            ->selectRaw('activity_id, MAX(total_points) as max_total_points')
+            ->groupBy('activity_id')
+            ->get()
+            ->sum('max_total_points');
         
         $this->info("OVERALL SUMMARY:");
         $this->line("- Average Reputation Score: " . number_format($avgScore, 4));
@@ -313,9 +326,12 @@ class ReputationUserAnalysisCommand extends Command
         foreach ($categories as $category) {
             $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
             foreach ($activities as $activity) {
-                $totalPoints = QuestActivityLog::where('user_id', $user->id)
+                // Get the latest log for this activity to get total_points (cumulative sum)
+                $latestLog = QuestActivityLog::where('user_id', $user->id)
                     ->where('activity_id', $activity->id)
-                    ->sum('total_points');
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+                $totalPoints = $latestLog ? $latestLog->total_points : 0;
                 $activityWeight = $activity->weight ?? 1;
                 $totalWeightedPoints += $totalPoints * $activityWeight;
             }
@@ -331,7 +347,9 @@ class ReputationUserAnalysisCommand extends Command
             ],
             'summary' => [
                 'total_activities' => $questLogs->count(),
-                'total_raw_points' => $questLogs->sum('total_points'),
+                'total_raw_points' => $questLogs->groupBy('activity_id')->map(function ($logs) {
+                    return $logs->max('total_points');
+                })->sum(),
                 'total_weighted_points' => $totalWeightedPoints,
                 'calculation_method' => 'new_weighted_points_summation',
                 'last_activity' => $questLogs->max('created_at'),

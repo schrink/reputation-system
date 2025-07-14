@@ -827,16 +827,9 @@ register();
                         <div class="bg-[#2A2A2A] -mx-6 -mb-6 px-6 pt-4 pb-6 space-y-2">
                             <div class="flex justify-between text-sm">
                                 <span class="text-white">Total Points Sum:</span>
-                                <div class="text-right">
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <span class="text-white text-center">
-                                            {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0' }}
-                                        </span>
-                                        <span class="text-white text-right">
-                                            {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0' }}
-                                        </span>
-                                    </div>
-                                </div>
+                                <span class="text-white">
+                                    {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0' }}
+                                </span>
                             </div>
                             <div class="flex justify-between text-sm">
                                 <span class="text-white">Score:</span>
@@ -960,16 +953,9 @@ register();
                         <div class="bg-[#2A2A2A] -mx-6 -mb-6 px-6 pt-4 pb-6 space-y-2">
                             <div class="flex justify-between text-sm">
                                 <span class="text-white">Total Points Sum:</span>
-                                <div class="text-right">
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <span class="text-white text-center">
-                                            {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0') }}
-                                        </span>
-                                        <span class="text-white text-right">
-                                            {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0') }}
-                                        </span>
-                                    </div>
-                                </div>
+                                <span class="text-white">
+                                    {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0') }}
+                                </span>
                             </div>
                             <div class="flex justify-between text-sm">
                                 <span class="text-white">Score:</span>

@@ -50,15 +50,14 @@ class LocalReputationScoreService
         $totalWeightedPoints = 0;
         
         foreach ($activities as $activity) {
-            // Get the total points for this user and activity
-            $totalPoints = QuestActivityLog::where('user_id', $userId)
+            // Get the latest log for this activity to get total_points (cumulative sum)
+            $latestLog = QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $activity->id)
-                ->sum('total_points');
+                ->orderBy('created_at', 'desc')
+                ->first();
             
             // If no logs exist for this activity, use 0 points
-            if ($totalPoints == 0) {
-                $totalPoints = 0;
-            }
+            $totalPoints = $latestLog ? $latestLog->total_points : 0;
             
             // Apply activity weight to the points (no category weight - all categories equal)
             $activityWeight = $activity->weight ?? 1;

@@ -215,35 +215,47 @@ class ProfileController extends Controller
         return Cache::remember($cacheKey, 600, function () use ($userId) {
             $stats = [];
             
-            // Get quest activity logs directly - no need for questPoint relation
-            $questLogs = QuestActivityLog::where('user_id', $userId)
-                ->select('quest_id', 'reputation_score_category_id', 'points')
-                ->get();
+            // Get all categories
+            $categories = ReputationScoreCategory::all();
             
-            // Group by category and calculate stats
-            foreach ($questLogs as $log) {
-                $categoryId = $log->reputation_score_category_id;
+            foreach ($categories as $category) {
+                // Get all activities for this category
+                $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
                 
-                if (!isset($stats[$categoryId])) {
-                    $stats[$categoryId] = [
-                        'questCount' => 0,
-                        'totalPoints' => 0,
-                        'questIds' => []
+                $categoryStats = [
+                    'questCount' => 0,
+                    'totalPoints' => 0,
+                    'questIds' => []
+                ];
+                
+                foreach ($activities as $activity) {
+                    // Get the latest log for this activity to get total_points
+                    $latestLog = QuestActivityLog::where('user_id', $userId)
+                        ->where('activity_id', $activity->id)
+                        ->orderBy('created_at', 'desc')
+                        ->first();
+                    
+                    if ($latestLog) {
+                        // Use total_points from latest log (contains cumulative sum)
+                        $categoryStats['totalPoints'] += $latestLog->total_points;
+                        
+                        // Count unique quests for this activity
+                        $uniqueQuests = QuestActivityLog::where('user_id', $userId)
+                            ->where('activity_id', $activity->id)
+                            ->whereNotNull('quest_id')
+                            ->distinct('quest_id')
+                            ->count('quest_id');
+                        
+                        $categoryStats['questCount'] += $uniqueQuests;
+                    }
+                }
+                
+                if ($categoryStats['questCount'] > 0 || $categoryStats['totalPoints'] > 0) {
+                    $stats[$category->id] = [
+                        'questCount' => $categoryStats['questCount'],
+                        'totalPoints' => $categoryStats['totalPoints']
                     ];
                 }
-                
-                // Count unique quests per category
-                if (!in_array($log->quest_id, $stats[$categoryId]['questIds'])) {
-                    $stats[$categoryId]['questIds'][] = $log->quest_id;
-                    $stats[$categoryId]['questCount']++;
-                }
-                
-                $stats[$categoryId]['totalPoints'] += $log->points;
-            }
-            
-            // Remove questIds from final result as it's only needed for counting
-            foreach ($stats as $categoryId => $stat) {
-                unset($stats[$categoryId]['questIds']);
             }
             
             return $stats;
@@ -320,17 +332,22 @@ class ProfileController extends Controller
                 $categoryActivities[$category->id] = [];
                 
                 foreach ($activities as $activity) {
-                    // Get logs for this user and activity
-                    $logs = QuestActivityLog::where('user_id', $userId)
+                    // Get the latest log for this activity to get total_points
+                    $latestLog = QuestActivityLog::where('user_id', $userId)
                         ->where('activity_id', $activity->id)
-                        ->get();
+                        ->orderBy('created_at', 'desc')
+                        ->first();
                     
-                    if ($logs->count() > 0) {
+                    if ($latestLog) {
                         // Count unique quests for this activity
-                        $uniqueQuests = $logs->whereNotNull('quest_id')->pluck('quest_id')->unique()->count();
+                        $uniqueQuests = QuestActivityLog::where('user_id', $userId)
+                            ->where('activity_id', $activity->id)
+                            ->whereNotNull('quest_id')
+                            ->distinct('quest_id')
+                            ->count('quest_id');
                         
-                        // Calculate total points for this activity
-                        $totalPoints = $logs->sum('points');
+                        // Use total_points from latest log (contains cumulative sum)
+                        $totalPoints = $latestLog->total_points;
                         
                         // Only include activities with at least 1 quest completed
                         if ($uniqueQuests > 0) {
