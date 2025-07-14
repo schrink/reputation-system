@@ -60,7 +60,7 @@ const partnerQuestsShown = false;
         <button :class="badgeFilterBy === 'nft' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','nft')">NFTs</button>
 
         <!-- @todo implement this below -->
-        <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>console.log('show partner quests')">Partner Quests</button> 
+        <!-- <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>console.log('show partner quests')">Partner Quests</button>  -->
       </div>
 
     <!-- Table -->
@@ -69,7 +69,7 @@ const partnerQuestsShown = false;
         <!-- Table Header -->
         <div class="grid grid-cols-12 py-4 bg-[#313131] text-white font-600">
           <!-- column heading -->
-          <div class="col-span-2 text-[10px] flex items-center px-4">BADGE ID</div>
+          <div class="col-span-2 text-[10px] flex items-center px-4">QUEST ID</div>
 
           <!-- column heading -->
           <div class="col-span-2 text-[10px] flex items-center px-4">BADGE TYPE</div>

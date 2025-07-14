@@ -27,7 +27,7 @@ const imageSrc = props.quest.badge ? props.quest.badge.image_urls.medium : '';
 <template>
     <div>
         <div class="grid grid-cols-12 items-center bg-[#1B1B1B] text-white">
-            <!-- Badge ID -->
+            <!-- Quest ID -->
             <div class="col-span-2 flex items-center px-4 pl-0 py-[12px] border-r border-[#303030]">
                 <!-- @todo handle badge image -->
                 <Link :href="`/quests/${quest.quest_id}`">

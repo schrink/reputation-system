@@ -269,33 +269,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    // get profile achievements for any account and display them
-    // this is the old implementation, new one is underneath in profileAchievementsNew
-    public function profileAchievements(Request $request)
-    {
-        // Check if this is a social user (contains '-unreg' pattern)
-        if (str_contains($request->id, '-unreg')) {
-            // For social users, extract username and find by username
-            $username = str_replace('-unreg', '', $request->id);
-            $user = User::where('username', $username)->first();
-        } else {
-            // For wallet users, find by afns
-            $user = User::where('afns', $request->id)->first();
-        }
-        
-        if(!$user) return abort('404');
-        
-        $profileData = $this->getUserProfileData($user->id);
-
-        return Inertia::render('RepScore/Achievements/___AchievementsOld', [
-            'title' => 'Reputation Score Profile',
-            'user' => $profileData['user'],
-            'profileData' => [
-                'quests' => $profileData['quests'],
-            ]
-        ]);
-    }
-    
 
     /**
      * Display the achievements page for a specific user.
@@ -307,7 +280,7 @@ class ProfileController extends Controller
      * 
      * Aborts with a 404 error if the user is not found.
      */
-    public function profileAchievementsNew(Request $request)
+    public function profileAchievements(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
         if (str_contains($request->id, '-unreg')) {
@@ -429,12 +402,12 @@ class ProfileController extends Controller
         })->values();
 
         /* Pagination */
-
         // Get the perPage value from the query parameter, defaulting to 10
         $perPage = 10;
         if ($request->has('perPage')) {
             $perPageParam = $request->input('perPage');
-            $allowedPerPageValues = [1, 5, 10, 20, 50];
+            // $allowedPerPageValues = [1, 5, 10, 20, 50];
+            $allowedPerPageValues = [5, 10, 20, 50];
             if (in_array((int)$perPageParam, $allowedPerPageValues)) {
                 $perPage = (int)$perPageParam;
             }
@@ -458,9 +431,6 @@ class ProfileController extends Controller
             }
         }
 
-        // return $paginatedData; // @todo remove, debug line
-        // sleep(1);
-
         // Return the organized data
         $achievementsData = [
             'pagination_data'=>[
@@ -471,9 +441,10 @@ class ProfileController extends Controller
             'completed_quests' => $paginatedData,
         ];
 
-        if (isset($_GET['data']) && $_GET['data'] == 1) {
-            return $achievementsData; // @todo data debug line, remove later
-        }
+        // debug line to see sorted data
+        /* if (isset($_GET['data']) && $_GET['data'] == 1) {
+            return $achievementsData;
+        } */
 
         $profileData = $this->getUserProfileData($user->id);
 

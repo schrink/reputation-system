@@ -99,13 +99,12 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     // Protected Routes: Accessible to authenticated users with a complete profile
     Route::middleware([RepAuthenticate::class, RepRedirectIfCompleted::class])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('rep.dashboard');
+        
         Route::get('/profile', [ProfileController::class, 'index'])->name('rep.profile');
         Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('rep.profile.edit');
         Route::get('/profile/{id}', [ProfileController::class, 'otherProfile'])->name('rep.profile.other');
+        Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements');
         
-        Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements'); // for for own account and other accounts
-        Route::get('/profile/{id}/achievements-new', [ProfileController::class, 'profileAchievementsNew'])->name('rep.profile.achievements'); // @todo new implementation - remove this or remove one above
-
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');

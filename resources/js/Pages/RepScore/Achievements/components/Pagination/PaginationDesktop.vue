@@ -96,7 +96,7 @@ const onRowsPerPageChange = () => {
         @change="onRowsPerPageChange"
         class="bg-transparent border border-red-500 rounded px-3 py-1 text-sm appearance-none pr-8 focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer hover:bg-gray-700"
         >
-          <option value="1">1</option>
+          <!-- <option value="1">1</option> -->
           <option value="5">5</option>
           <option value="10">10</option>
           <option value="20">20</option>

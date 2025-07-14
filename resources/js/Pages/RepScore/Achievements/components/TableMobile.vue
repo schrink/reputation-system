@@ -60,7 +60,7 @@ const partnerQuestsShown = false;
       <button :class="badgeFilterBy === 'nft' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','nft')">NFTs</button>
       
       <!-- @todo implement this below -->
-      <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>console.log('show partner quests')">Partner Quests</button> 
+      <!-- <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>console.log('show partner quests')">Partner Quests</button>  -->
     </div>
 
     

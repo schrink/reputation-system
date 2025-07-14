@@ -101,7 +101,7 @@ onUnmounted(() => {
                 </svg>
             </div>
             
-            <h3 class="text-[20px]">No Achievements Yet</h3>
+            <h3 class="text-[20px]">No Achievements</h3>
             <p class="mt-3 mx-auto max-w-[313px]" v-if="page.props.auth.user.id == page.props.user.id">Start completing quests to earn your first badge and unlock exciting rewards!</p>
             <Link href="/quests" class="mx-auto mt-6 inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full max-w-[330px] text-[15px] p-3" v-if="page.props.auth.user.id == page.props.user.id">Explore Quests</Link>
         </div>
