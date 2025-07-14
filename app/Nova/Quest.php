@@ -55,6 +55,15 @@ class Quest extends Resource
                 ->updateRules('sometimes')
                 ->rules('required', 'max:255')
                 ->help('The name of the quest that will be displayed to users'),
+                
+            Select::make('Partner', 'partner_id')
+                ->options(
+                    \App\Models\Partner::pluck('name', 'id')
+                )
+                ->nullable()
+                ->displayUsingLabels()
+                ->searchable()
+                ->help('To make this a partner quest - select the partner. Otherwise, leave this field empty.'),
 
             Textarea::make('Description')
                 ->rules('nullable')
@@ -66,6 +75,7 @@ class Quest extends Resource
                 ->searchable()
                 ->help('The category or type this quest belongs to (optional)')
                 ->showOnIndex(),
+            
 
             Boolean::make('Team Quest', 'is_team_quest')
                 ->default(false)

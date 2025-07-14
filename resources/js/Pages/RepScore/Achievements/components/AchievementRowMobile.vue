@@ -13,9 +13,14 @@ const props = defineProps({
     },
 });
 
-const isPartnerQuest = false; 
-const partnerName = undefined; 
-const imageSrc = props.quest.badge ? props.quest.badge.image_urls.medium : '';
+const isPartnerQuest = props.quest.is_partner_quest;
+const partnerName = isPartnerQuest ? props.quest.partner_data.partner_name : undefined; 
+
+// if partner quest, show the partner_logo_image, otherwise default to the badge image
+const imageSrc = isPartnerQuest ? 
+    '/storage/'+ props.quest.partner_data.partner_logo_image
+    :
+    props.quest.badge ? props.quest.badge.image_urls.medium : '';
 
 </script>
 <template>

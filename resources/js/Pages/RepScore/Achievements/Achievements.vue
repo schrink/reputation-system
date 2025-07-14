@@ -33,20 +33,22 @@ watch(orderBy, ()=>{
 });
 
 /**
- * badge filter handling
+ * filter handling
  */
-const initialBadgeType = urlParams.get('badgeType')
-const badgeFilterBy = ref(['all','badge','nft'].includes(initialBadgeType) ? initialBadgeType : 'all')
+const initialFilterBy = urlParams.get('filter')
+const acceptedFilterByValues = ['all','badge','nft','partner'];
+
+const filterBy = ref(acceptedFilterByValues.includes(initialFilterBy) ? initialFilterBy : 'all')
 
 const updateFilterByBadge = (badgeType) => {
-  badgeFilterBy.value = badgeType;
+  filterBy.value = badgeType;
 }
 
-watch(badgeFilterBy, ()=>{
+watch(filterBy, ()=>{
   router.get(window.location.pathname, {
     ...Object.fromEntries(new URLSearchParams(window.location.search)),
     page: 1,
-    badgeType: badgeFilterBy.value === 'all' ? null : badgeFilterBy.value
+    filter: filterBy.value === 'all' ? null : filterBy.value
   }, { preserveState: true, replace: true })
 })
 
@@ -77,7 +79,7 @@ onUnmounted(() => {
                   :completed_quests="page.props.pageData.completed_quests" 
                   :pagination_data="page.props.pageData.pagination_data"
                   :order-by="orderBy"
-                  :badge-filter-by="badgeFilterBy"
+                  :filter-by="filterBy"
                   @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
                   @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
                   />
@@ -85,7 +87,7 @@ onUnmounted(() => {
                   :completed_quests="page.props.pageData.completed_quests" 
                   :pagination_data="page.props.pageData.pagination_data"
                   :order-by="orderBy"
-                  :badge-filter-by="badgeFilterBy"
+                  :filter-by="filterBy"
                   @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
                   @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
                 />

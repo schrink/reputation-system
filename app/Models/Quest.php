@@ -21,6 +21,7 @@ class Quest extends Model implements HasMedia
 
     protected $fillable = [
         'name', 
+        'partner_id', 
         'description', 
         'score', 
         'media_embed', 

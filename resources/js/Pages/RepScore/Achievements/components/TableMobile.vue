@@ -20,19 +20,14 @@ const props = defineProps({
       return value === 'asc' || value === 'desc';
     }
   },
-  badgeFilterBy:{
+  filterBy:{
     type:String,
     required: true,
     validator: (value) => {
-      return value === 'all' || value === 'badge' || value === 'nft';
+      return value === 'all' || value === 'badge' || value === 'nft' || value === 'partner';
     }
   }
 });
-
-defineEmits(['update-order-by','update-filter-by'])
-
-// not implemented yet // @todo implement when partner quests are implemented
-const partnerQuestsShown = false;
 
 </script>
 
@@ -55,12 +50,10 @@ const partnerQuestsShown = false;
     
     <!-- Button tab switcher -->
     <div class="space-x-4 mb-2">
-      <button :class="badgeFilterBy === 'all' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','all')">All</button>
-      <button :class="badgeFilterBy === 'badge' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','badge')">Badges</button>
-      <button :class="badgeFilterBy === 'nft' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','nft')">NFTs</button>
-      
-      <!-- @todo implement this below -->
-      <!-- <button :class="partnerQuestsShown && 'border-b border-red-500'" @click="()=>console.log('show partner quests')">Partner Quests</button>  -->
+      <button :class="filterBy === 'all' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','all')">All</button>
+      <button :class="filterBy === 'badge' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','badge')">Badges</button>
+      <button :class="filterBy === 'nft' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','nft')">NFTs</button>
+      <button :class="filterBy === 'partner' && 'border-b border-red-500'" @click="()=>$emit('update-filter-by','partner')">Partner Quests</button> 
     </div>
 
     
