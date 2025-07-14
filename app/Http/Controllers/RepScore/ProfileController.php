@@ -332,12 +332,15 @@ class ProfileController extends Controller
                         // Calculate total points for this activity
                         $totalPoints = $logs->sum('points');
                         
-                        $categoryActivities[$category->id][] = [
-                            'activityId' => $activity->id,
-                            'activityName' => $activity->name,
-                            'questCount' => $uniqueQuests,
-                            'totalPoints' => $totalPoints
-                        ];
+                        // Only include activities with at least 1 quest completed
+                        if ($uniqueQuests > 0) {
+                            $categoryActivities[$category->id][] = [
+                                'activityId' => $activity->id,
+                                'activityName' => $activity->name,
+                                'questCount' => $uniqueQuests,
+                                'totalPoints' => $totalPoints
+                            ];
+                        }
                     }
                 }
                 

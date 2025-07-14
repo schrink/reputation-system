@@ -309,3 +309,5 @@ Route::fallback(function () {
 Route::get('/api/nonce', [WalletLoginController::class, 'generateNonce']);
 
 
+
+

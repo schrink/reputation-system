@@ -747,7 +747,7 @@ register();
                     <div 
                         v-for="(category, index) in sortedCategories.slice(0, 2)" 
                         :key="category.id"
-                        class="bg-[#1b1b1b] rounded-md p-6"
+                        class="bg-[#1b1b1b] rounded-md p-6 flex flex-col h-full"
                     >
                         <!-- Category Header -->
                         <div class="flex items-center justify-between mb-6">
@@ -769,10 +769,10 @@ register();
                         <div class="mb-6 space-y-2 pb-4 border-b border-gray-600">
                             <div class="text-[#A1B3A0] text-sm">
                                 <span class="text-[#A1B3A0]">Calculation Method:</span>
-                                <span class="text-white ml-1">Average of latest activity scores</span>
+                                <span class="text-white ml-1">Total Category Points Converted to Score</span>
                             </div>
                             <div class="text-[#A1B3A0] text-sm">
-                                <span class="text-[#A1B3A0]">Number of Activities:</span>
+                                <span class="text-[#A1B3A0]">Number of Quests:</span>
                                 <span class="text-white ml-1">
                                     {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0' }}
                                 </span>
@@ -780,7 +780,7 @@ register();
                         </div>
 
                         <!-- Activity Breakdown -->
-                        <div class="mb-6">
+                        <div class="mb-6 flex-1 flex flex-col">
                             <h4 class="text-white text-sm font-medium mb-4">Activity Breakdown:</h4>
                             
                             <!-- Header -->
@@ -826,14 +826,16 @@ register();
                         <!-- Total Score -->
                         <div class="bg-[#2A2A2A] -mx-6 -mb-6 px-6 pt-4 pb-6 space-y-2">
                             <div class="flex justify-between text-sm">
-                                <span class="text-white">Total Score Sum:</span>
+                                <span class="text-white">Total Points Sum:</span>
                                 <div class="text-right">
-                                    <span class="text-white mr-4">
-                                        {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0' }}
-                                    </span>
-                                    <span class="text-white">
-                                        {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0' }}
-                                    </span>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <span class="text-white text-center">
+                                            {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0' }}
+                                        </span>
+                                        <span class="text-white text-right">
+                                            {{ profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0' }}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="flex justify-between text-sm">
@@ -868,7 +870,7 @@ register();
                     <div 
                         v-for="(category, index) in sortedCategories.slice(2, 4)" 
                         :key="category.id"
-                        class="bg-[#1b1b1b] rounded-md p-6"
+                        class="bg-[#1b1b1b] rounded-md p-6 flex flex-col h-full"
                     >
                         <!-- Category Header -->
                         <div class="flex items-center justify-between mb-6">
@@ -890,10 +892,10 @@ register();
                         <div class="mb-6 space-y-2 pb-4 border-b border-gray-600">
                             <div class="text-[#A1B3A0] text-sm">
                                 <span class="text-[#A1B3A0]">Calculation Method:</span>
-                                <span class="text-white ml-1">{{ (!scores[category.id] || scores[category.id] === 0) ? '-' : 'Average of latest activity scores' }}</span>
+                                <span class="text-white ml-1">{{ (!scores[category.id] || scores[category.id] === 0) ? '-' : 'Total Category Points Converted to Score' }}</span>
                             </div>
                             <div class="text-[#A1B3A0] text-sm">
-                                <span class="text-[#A1B3A0]">Number of Activities:</span>
+                                <span class="text-[#A1B3A0]">Number of Quests:</span>
                                 <span class="text-white ml-1">
                                     {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0') }}
                                 </span>
@@ -901,7 +903,7 @@ register();
                         </div>
 
                         <!-- Activity Breakdown -->
-                        <div class="mb-6">
+                        <div class="mb-6 flex-1 flex flex-col">
                             <h4 class="text-white text-sm font-medium mb-4">Activity Breakdown:</h4>
                             
                             <!-- Header -->
@@ -957,14 +959,16 @@ register();
                         <!-- Total Score -->
                         <div class="bg-[#2A2A2A] -mx-6 -mb-6 px-6 pt-4 pb-6 space-y-2">
                             <div class="flex justify-between text-sm">
-                                <span class="text-white">Total Score Sum:</span>
+                                <span class="text-white">Total Points Sum:</span>
                                 <div class="text-right">
-                                    <span class="text-white mr-4">
-                                        {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0') }}
-                                    </span>
-                                    <span class="text-white">
-                                        {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0') }}
-                                    </span>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <span class="text-white text-center">
+                                            {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0') }}
+                                        </span>
+                                        <span class="text-white text-right">
+                                            {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0') }}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="flex justify-between text-sm">

@@ -830,3 +830,48 @@ Issued At: 2025-07-14T06:35:10.530Z","signature":"0x17c53d34f3d7c5b3e8de79532616
 #28 /home/vlelicanin/Projects/apex-faucet/artisan(13): Illuminate\\Foundation\\Application->handleCommand()
 #29 {main}
 "} 
+[2025-07-14 12:13:29] local.INFO: Wallet login request {"message":"Apex Fusion wants you to sign in with your Ethereum account:
+0xa63e750e85dfa7899f5e10ad30556bcdb7395436
+
+Sign in to Apex Fusion Reputation System
+
+URI: https://reputation.apexfusion.test
+Version: 1
+Chain ID: 9070
+Nonce: URNgZeXGhZeAHUXQ0OPsZ8ZaYxepOjib
+Issued At: 2025-07-14T12:13:27.773Z","signature":"0x9dcd1ca3ea4146a218076acc723f3596112471b34372f9e53ad3241c986d35065f31b869b6f7327aa17d4d6f25a38dba689b48041a73c0e316772dd676714de41c","address":"0xa63e750e85dfa7899f5e10ad30556bcdb7395436"} 
+[2025-07-14 12:13:30] local.INFO: SIWE verification output {"output":["Valid"],"returnVar":0} 
+[2025-07-14 12:13:30] local.INFO: Primary wallet login successful {"user_id":62,"redirect_to":"https://reputation.apexfusion.test/dashboard"} 
+[2025-07-14 12:13:30] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:30] local.INFO: Generating fresh dashboard data for user 62  
+[2025-07-14 12:13:30] local.INFO: Refreshing reputation scores locally for user 62  
+[2025-07-14 12:13:30] local.INFO: Calculating scores locally for user 62  
+[2025-07-14 12:13:30] local.ERROR: Matomo API call failed {"error":"cURL error 77: error setting certificate file: /etc/ssl/certs/ca-certificates.crt (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://apexfusion.matomo.cloud/index.php?module=API&method=UserCountry.getCountry&idSite=1&period=year&date=yesterday&format=JSON"} 
+[2025-07-14 12:13:30] local.INFO: Refreshing reputation scores locally for user 56  
+[2025-07-14 12:13:30] local.INFO: Calculating scores locally for user 56  
+[2025-07-14 12:13:30] local.INFO: Refreshing reputation scores locally for user 53  
+[2025-07-14 12:13:30] local.INFO: Calculating scores locally for user 53  
+[2025-07-14 12:13:30] local.INFO: Refreshing reputation scores locally for user 26  
+[2025-07-14 12:13:30] local.INFO: Calculating scores locally for user 26  
+[2025-07-14 12:13:30] local.ERROR: News API call failed {"error":"cURL error 77: error setting certificate file: /etc/ssl/certs/ca-certificates.crt (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://thefusenews.com/api/public-news?query=Apex%20Fusion&limit=3"} 
+[2025-07-14 12:13:31] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:31] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:31] local.ERROR: Error fetching tip info from Koios: cURL error 77: error setting certificate file: /etc/ssl/certs/ca-certificates.crt (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://beta-explorer-koios.prime.mainnet.apexfusion.org/api/v1/tip  
+[2025-07-14 12:13:31] local.ERROR: Error fetching tip info from Koios: cURL error 77: error setting certificate file: /etc/ssl/certs/ca-certificates.crt (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://beta-explorer-koios.prime.mainnet.apexfusion.org/api/v1/tip  
+[2025-07-14 12:13:31] local.ERROR: Error fetching tip info from Koios: cURL error 77: error setting certificate file: /etc/ssl/certs/ca-certificates.crt (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://beta-explorer-koios.prime.mainnet.apexfusion.org/api/v1/tip  
+[2025-07-14 12:13:32] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:32] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:39] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:46] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:13:46] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:14:17] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:14:19] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:14:22] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:14:23] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:15:25] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:15:25] local.INFO: Refreshing reputation scores locally for user 62  
+[2025-07-14 12:15:25] local.INFO: Calculating scores locally for user 62  
+[2025-07-14 12:15:26] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:15:26] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:15:42] local.INFO: User profile complete, allowing access  
+[2025-07-14 12:15:43] local.INFO: User profile complete, allowing access  
