@@ -35,9 +35,12 @@ const user = ref(page.props.user);
 const repScoreCategories = ref(page.props.repScoreCategories);
 
 const preferredCategory = computed(() => {
-    const profile = user.value.profile;
+    const profile = user.value?.profile;
+    if (!profile || !profile.preferredRole) {
+        return repScoreCategories.value[0]; // Return first category as fallback
+    }
     const preferredRole = parseInt(profile.preferredRole, 10);
-    return repScoreCategories.value.find(category => category.id === preferredRole);
+    return repScoreCategories.value.find(category => category.id === preferredRole) || repScoreCategories.value[0];
 });
 
 // Level calculation

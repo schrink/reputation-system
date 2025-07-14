@@ -12,6 +12,7 @@ use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\BadgeElement;
 use App\Models\QuestActivityLog;
+use App\Models\QuestActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,8 @@ class ProfileController extends Controller
         'last_completed_quests' => 'last_completed_quests_',
         'user_followers' => 'user_followers_',
         'user_following' => 'user_following_',
+        'completed_quests_count' => 'completed_quests_count_',
+        'category_stats' => 'user_category_stats_',
     ];
 
     private const CACHE_TTL = [
@@ -76,6 +79,9 @@ class ProfileController extends Controller
                     'preferredCategoryScore' => $preferredCategoryScore,
                     'quests' => $this->getCachedCompletedQuests($user->id),
                     'last3Completed' => $this->getCachedLastCompletedQuests($user->id),
+                    'completedQuestsCount' => $this->getCachedCompletedQuestsCount($user->id),
+                    'categoryStats' => $this->getCachedCategoryStats($user->id),
+            'categoryActivities' => $this->getCachedCategoryActivities($user->id),
                 ]);
             } else {
                 $data = array_merge($data, [
@@ -83,6 +89,8 @@ class ProfileController extends Controller
                     'preferredCategoryScore' => 1,
                     'quests' => ['data' => []],
                     'last3Completed' => [],
+                    'completedQuestsCount' => $this->getCachedCompletedQuestsCount($user->id),
+                    'categoryStats' => [],
                 ]);
             }
             return $data;
@@ -189,6 +197,184 @@ class ProfileController extends Controller
         });
     }
 
+    private function getCachedCompletedQuestsCount($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['completed_quests_count'] . $userId;
+
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
+            return QuestActivityLog::where('user_id', $userId)
+                ->distinct('quest_id')
+                ->count('quest_id');
+        });
+    }
+
+    private function getCachedCategoryStats($userId)
+    {
+        $cacheKey = 'user_category_stats_' . $userId;
+        
+        return Cache::remember($cacheKey, 600, function () use ($userId) {
+            $stats = [];
+            
+            // Get all categories
+            $categories = ReputationScoreCategory::all();
+            
+            foreach ($categories as $category) {
+                // Get all activities for this category
+                $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
+                
+                $categoryStats = [
+                    'questCount' => 0,
+                    'totalPoints' => 0,
+                    'questIds' => []
+                ];
+                
+                foreach ($activities as $activity) {
+                    // Get the latest log for this activity to get total_points
+                    $latestLog = QuestActivityLog::where('user_id', $userId)
+                        ->where('activity_id', $activity->id)
+                        ->orderBy('created_at', 'desc')
+                        ->first();
+                    
+                    if ($latestLog) {
+                        // Count unique quests for this activity
+                        $uniqueQuests = QuestActivityLog::where('user_id', $userId)
+                            ->where('activity_id', $activity->id)
+                            ->whereNotNull('quest_id')
+                            ->distinct('quest_id')
+                            ->count('quest_id');
+                        
+                        // Only include activities with at least 1 quest completed (same filter as getCachedCategoryActivities)
+                        if ($uniqueQuests > 0) {
+                            // Use total_points from latest log (contains cumulative sum)
+                            $categoryStats['totalPoints'] += $latestLog->total_points;
+                            $categoryStats['questCount'] += $uniqueQuests;
+                        }
+                    }
+                }
+                
+                if ($categoryStats['questCount'] > 0 || $categoryStats['totalPoints'] > 0) {
+                    $stats[$category->id] = [
+                        'questCount' => $categoryStats['questCount'],
+                        'totalPoints' => $categoryStats['totalPoints']
+                    ];
+                }
+            }
+            
+            return $stats;
+        });
+    }
+
+    private function getCachedCategoryQuests($userId)
+    {
+        $cacheKey = 'user_category_quests_' . $userId;
+        
+        return Cache::remember($cacheKey, 600, function () use ($userId) {
+            $categoryQuests = [];
+            
+            // Get completed quests with their category information
+            $questLogs = QuestActivityLog::where('user_id', $userId)
+                ->with(['quest:id,name'])
+                ->select('quest_id', 'reputation_score_category_id', 'points')
+                ->get();
+            
+            // Group by category and collect quest details
+            foreach ($questLogs as $log) {
+                $categoryId = $log->reputation_score_category_id;
+                
+                if (!isset($categoryQuests[$categoryId])) {
+                    $categoryQuests[$categoryId] = [];
+                }
+                
+                // Add quest details if not already added
+                $questKey = $log->quest_id;
+                if (!isset($categoryQuests[$categoryId][$questKey])) {
+                    $categoryQuests[$categoryId][$questKey] = [
+                        'questId' => $log->quest_id,
+                        'questName' => $log->quest ? $log->quest->name : 'Unknown Quest',
+                        'totalPoints' => 0,
+                        'activityCount' => 0
+                    ];
+                }
+                
+                $categoryQuests[$categoryId][$questKey]['totalPoints'] += $log->points;
+                $categoryQuests[$categoryId][$questKey]['activityCount']++;
+            }
+            
+            // Convert to array and limit to top 3 quests per category
+            foreach ($categoryQuests as $categoryId => $quests) {
+                $categoryQuests[$categoryId] = array_values(
+                    array_slice(
+                        array_map(function($quest) {
+                            return $quest;
+                        }, $quests), 
+                        0, 
+                        3
+                    )
+                );
+            }
+            
+            return $categoryQuests;
+        });
+    }
+
+    private function getCachedCategoryActivities($userId)
+    {
+        $cacheKey = 'user_category_activities_' . $userId;
+        
+        return Cache::remember($cacheKey, 600, function () use ($userId) {
+            $categoryActivities = [];
+            
+            // Get all categories
+            $categories = ReputationScoreCategory::all();
+            
+            foreach ($categories as $category) {
+                // Get all activities for this category
+                $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
+                
+                $categoryActivities[$category->id] = [];
+                
+                foreach ($activities as $activity) {
+                    // Get the latest log for this activity to get total_points
+                    $latestLog = QuestActivityLog::where('user_id', $userId)
+                        ->where('activity_id', $activity->id)
+                        ->orderBy('created_at', 'desc')
+                        ->first();
+                    
+                    if ($latestLog) {
+                        // Count unique quests for this activity
+                        $uniqueQuests = QuestActivityLog::where('user_id', $userId)
+                            ->where('activity_id', $activity->id)
+                            ->whereNotNull('quest_id')
+                            ->distinct('quest_id')
+                            ->count('quest_id');
+                        
+                        // Use total_points from latest log (contains cumulative sum)
+                        $totalPoints = $latestLog->total_points;
+                        
+                        // Only include activities with at least 1 quest completed
+                        if ($uniqueQuests > 0) {
+                            $categoryActivities[$category->id][] = [
+                                'activityId' => $activity->id,
+                                'activityName' => $activity->name,
+                                'questCount' => $uniqueQuests,
+                                'totalPoints' => $totalPoints
+                            ];
+                        }
+                    }
+                }
+                
+                // Sort by total points descending and limit to top 5
+                usort($categoryActivities[$category->id], function($a, $b) {
+                    return $b['totalPoints'] <=> $a['totalPoints'];
+                });
+                
+                $categoryActivities[$category->id] = array_slice($categoryActivities[$category->id], 0, 5);
+            }
+            
+            return $categoryActivities;
+        });
+    }
+
     private function logSlowExecution($method, $executionTime): void
     {
         if ($executionTime >= 1.0) {
@@ -284,9 +470,9 @@ class ProfileController extends Controller
     {
         // Check if this is a social user (contains '-unreg' pattern)
         if (str_contains($request->id, '-unreg')) {
-            // For social users, extract username and find by username
+            // For social users, extract username and find by name
             $username = str_replace('-unreg', '', $request->id);
-            $user = User::where('username', $username)->first();
+            $user = User::where('name', 'like', $username . '%')->first();
         } else {
             // For wallet users, find by afns
             $user = User::where('afns', $request->id)->first();
@@ -649,6 +835,8 @@ class ProfileController extends Controller
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_following'] . $userId);
+        Cache::forget(self::CACHE_KEYS['completed_quests_count'] . $userId);
+        Cache::forget(self::CACHE_KEYS['category_stats'] . $userId);
     }
 
     private function clearUserCache($userId): void
@@ -659,6 +847,8 @@ class ProfileController extends Controller
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_following'] . $userId);
+        Cache::forget(self::CACHE_KEYS['completed_quests_count'] . $userId);
+        Cache::forget(self::CACHE_KEYS['category_stats'] . $userId);
     }
 
     // API endpoints for lazy loading

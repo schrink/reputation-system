@@ -13,23 +13,13 @@ class TotalSentinelScore extends Value
     {
         $userId = $request->resourceId ?? null;
 
-        $activities = QuestActivity::where('reputation_score_category_id', 3)
-            ->get();
-        $totalScore = 0;
-        $activityCount = $activities->count();
+        // Use the LocalReputationScoreService for consistent calculation
+        $scoreService = app(\App\Services\LocalReputationScoreService::class);
+        $categoryId = 3; // Sentinel category
+        
+        $score = $scoreService->calculateCategoryScore($userId, $categoryId);
 
-        foreach ($activities as $activity) {
-            $latestLog = QuestActivityLog::where('user_id', $userId)
-                ->where('activity_id', $activity->id)
-                ->orderBy('created_at', 'desc')
-                ->first();
-
-            $totalScore += $latestLog ? $latestLog->weighted_score : 1;
-        }
-
-        $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
-
-        return $this->result($averageScore);
+        return $this->result($score);
     }
 
     public function ranges()

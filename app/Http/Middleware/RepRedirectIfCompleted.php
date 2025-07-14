@@ -46,7 +46,7 @@ class RepRedirectIfCompleted
             return redirect('/generate-identity');
         }
 
-        if (empty($user->profile['preferredRole'])) {
+        if (empty(data_get($user, 'profile.preferredRole'))) {
             Log::info('User missing preferredRole, redirecting to select-role');
             return redirect('/select-role');
         }

@@ -47,24 +47,44 @@ class LocalReputationScoreService
             return 1.0; // Default score
         }
         
-        $totalScore = 0;
-        $activityCount = $activities->count();
+        $totalWeightedPoints = 0;
         
         foreach ($activities as $activity) {
-            // Get the latest log for this user and activity
+            // Get the latest log for this activity to get total_points (cumulative sum)
             $latestLog = QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $activity->id)
                 ->orderBy('created_at', 'desc')
                 ->first();
             
-            // Use weighted_score from log or default to 1
-            $totalScore += $latestLog ? $latestLog->weighted_score : 1;
+            // If no logs exist for this activity, use 0 points
+            $totalPoints = $latestLog ? $latestLog->total_points : 0;
+            
+            // Apply activity weight to the points (no category weight - all categories equal)
+            $activityWeight = $activity->weight ?? 1;
+            $weightedPoints = $totalPoints * $activityWeight;
+            
+            $totalWeightedPoints += $weightedPoints;
         }
         
-        // Calculate average score
-        $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
+        // Apply the new formula to convert total weighted points to score
+        if ($totalWeightedPoints == 0) {
+            return 1.0; // Base score when no points
+        }
         
-        return round($averageScore, 8);
+        // New formula designed for large numbers (thousands of points)
+        // Scale down the points then apply the formula
+        $scaledPoints = $totalWeightedPoints / 750; // Adjusted scale to 750 based on production data analysis
+        
+        $calculatedScore = 1 + (9 * pow($scaledPoints, 4)) / (
+            pow($scaledPoints, 4) + 
+            100 * pow($scaledPoints, 3) + 
+            10 * pow($scaledPoints, 2)
+        );
+        
+        // Ensure the score doesn't exceed 10
+        $calculatedScore = min($calculatedScore, 10.0);
+        
+        return round($calculatedScore, 8);
     }
 
     /**

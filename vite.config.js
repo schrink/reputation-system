@@ -56,4 +56,12 @@ export default defineConfig({
         include: ['color', 'mersenne-twister', 'tslib'],
         allowNodeBuiltins: ['stream'],
     },
+    server: {
+        https: {
+            key: process.env.VITE_DEV_SERVER_KEY,
+            cert: process.env.VITE_DEV_SERVER_CERT,
+        },
+        host: true,
+        port: 5173,
+    },
 });

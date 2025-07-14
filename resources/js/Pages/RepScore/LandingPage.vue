@@ -123,8 +123,35 @@ onMounted(() => {
 
     if (shouldConnect === 'true' && !isConnected) { // Check if not already connected
         console.log('Opening AppKit connect modal due to query parameter...');
-    
-        appKit?.open(); 
+        
+        // Wait for AppKit to be ready before opening
+        const waitForAppKitAndOpen = async () => {
+            let attempts = 0;
+            const maxAttempts = 50; // 5 seconds max
+            
+            while (attempts < maxAttempts) {
+                if (appKit && typeof appKit.open === 'function') {
+                    try {
+                        console.log('✅ AppKit is ready, opening modal');
+                        // Add a small delay to ensure components are fully rendered
+                        await new Promise(resolve => setTimeout(resolve, 300));
+                        appKit.open();
+                        break;
+                    } catch (error) {
+                        console.log('AppKit not ready yet, waiting...', error);
+                    }
+                }
+                
+                attempts++;
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            if (attempts >= maxAttempts) {
+                console.warn('⚠️ AppKit initialization timeout');
+            }
+        };
+        
+        waitForAppKitAndOpen();
 
         // Clean up the URL by removing the query parameter without reloading the page
         const newUrl = window.location.pathname;

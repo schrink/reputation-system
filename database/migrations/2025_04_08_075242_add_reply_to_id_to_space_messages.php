@@ -12,8 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('space_messages', function (Blueprint $table) {
-            $table->unsignedBigInteger('reply_to_id')->nullable();
-            $table->foreign('reply_to_id')->references('id')->on('space_messages')->onDelete('set null');
+            if (!Schema::hasColumn('space_messages', 'reply_to_id')) {
+                $table->unsignedBigInteger('reply_to_id')->nullable();
+                $table->foreign('reply_to_id')->references('id')->on('space_messages')->onDelete('set null');
+            }
         });
     }
 
@@ -23,8 +25,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('space_messages', function (Blueprint $table) {
-            $table->dropForeign(['reply_to_id']);
-            $table->dropColumn('reply_to_id');
+            if (Schema::hasColumn('space_messages', 'reply_to_id')) {
+                $table->dropForeign(['reply_to_id']);
+                $table->dropColumn('reply_to_id');
+            }
         });
     }
 };

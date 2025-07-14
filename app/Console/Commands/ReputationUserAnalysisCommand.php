@@ -126,14 +126,28 @@ class ReputationUserAnalysisCommand extends Command
         $categories = ReputationScoreCategory::all()->keyBy('id');
         $categoryStats = $questLogs->groupBy('reputation_score_category_id')->map(function ($logs, $categoryId) use ($categories) {
             $category = $categories->get($categoryId);
-            $totalPoints = $logs->sum('weighted_score');
+            
+            // Calculate total weighted points for this category using new method
+            $totalWeightedPoints = 0;
+            $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
+            
+            foreach ($activities as $activity) {
+                // Get the latest log for this activity to get total_points (cumulative sum)
+                $latestActivityLog = $logs->where('activity_id', $activity->id)
+                    ->sortByDesc('created_at')
+                    ->first();
+                $totalPoints = $latestActivityLog ? $latestActivityLog->total_points : 0;
+                $activityWeight = $activity->weight ?? 1;
+                $totalWeightedPoints += $totalPoints * $activityWeight;
+            }
+            
             $count = $logs->count();
-            $avgPoints = $count > 0 ? $totalPoints / $count : 0;
+            $avgPoints = $count > 0 ? $totalWeightedPoints / $count : 0;
 
             return [
                 'name' => $category ? $category->name : "Unknown Category (ID: $categoryId)",
                 'count' => $count,
-                'total_points' => $totalPoints,
+                'total_points' => $totalWeightedPoints,
                 'average_points' => $avgPoints,
                 'logs' => $logs
             ];
@@ -144,12 +158,12 @@ class ReputationUserAnalysisCommand extends Command
             $table[] = [
                 'Category' => $stats['name'],
                 'Activities' => $stats['count'],
-                'Total Points' => number_format($stats['total_points'], 2),
-                'Avg Points' => number_format($stats['average_points'], 2),
+                'Total Weighted Points' => number_format($stats['total_points'], 2),
+                'Avg Weighted Points' => number_format($stats['average_points'], 2),
             ];
         }
 
-        $this->table(['Category', 'Activities', 'Total Points', 'Avg Points'], $table);
+        $this->table(['Category', 'Activities', 'Total Weighted Points', 'Avg Weighted Points'], $table);
     }
 
     private function displayScoreCalculations(User $user): void
@@ -166,61 +180,78 @@ class ReputationUserAnalysisCommand extends Command
             $this->line("📊 {$categoryName}:");
             $this->line("   - Final Score: " . number_format($score, 6));
             
-            // Show the actual calculation method used by LocalReputationScoreService
+            // Show the actual calculation method used by LocalReputationScoreService (NEW METHOD)
             $activities = QuestActivity::where('reputation_score_category_id', $categoryId)->get();
             
             if ($activities->isEmpty()) {
                 $this->line("   - No activities found for this category (default score: 1.0)");
             } else {
-                $this->line("   - Calculation Method: Average of latest activity scores");
+                $this->line("   - Calculation Method: Sum weighted points then apply formula");
                 $this->line("   - Number of Activities: " . $activities->count());
                 
-                $totalScore = 0;
+                $totalWeightedPoints = 0;
                 $activityDetails = [];
                 
                 foreach ($activities as $activity) {
+                    // Get the latest log for this activity to get total_points (cumulative sum)
                     $latestLog = QuestActivityLog::where('user_id', $user->id)
                         ->where('activity_id', $activity->id)
                         ->orderBy('created_at', 'desc')
                         ->first();
                     
-                    $activityScore = $latestLog ? $latestLog->weighted_score : 1;
-                    $totalScore += $activityScore;
+                    $totalPoints = $latestLog ? $latestLog->total_points : 0;
+                    $activityWeight = $activity->weight ?? 1;
+                    $weightedPoints = $totalPoints * $activityWeight;
+                    $totalWeightedPoints += $weightedPoints;
                     
                     $activityDetails[] = [
                         'id' => $activity->id,
                         'name' => $activity->name ?? 'Activity ' . $activity->id,
-                        'score' => $activityScore,
-                        'has_log' => $latestLog ? 'Yes' : 'No (default: 1.0)'
+                        'total_points' => $totalPoints,
+                        'weight' => $activityWeight,
+                        'weighted_points' => $weightedPoints,
+                        'has_points' => $totalPoints > 0 ? 'Yes' : 'No (0 points)'
                     ];
                 }
                 
                 $this->line("   - Activity Breakdown:");
                 foreach ($activityDetails as $detail) {
-                    $this->line("     • {$detail['name']}: " . number_format($detail['score'], 4) . " ({$detail['has_log']})");
+                    $this->line("     • {$detail['name']}: {$detail['total_points']} pts × {$detail['weight']} weight = " . 
+                               number_format($detail['weighted_points'], 2) . " ({$detail['has_points']})");
                 }
                 
-                $averageScore = $totalScore / $activities->count();
-                $this->line("   - Total Score Sum: " . number_format($totalScore, 6));
-                $this->line("   - Average Score: " . number_format($totalScore, 6) . " ÷ " . $activities->count() . " = " . number_format($averageScore, 6));
+                $scaledPoints = $totalWeightedPoints / 1000;
+                $this->line("   - Total Weighted Points: " . number_format($totalWeightedPoints, 2));
+                $this->line("   - Scaled Points (÷1000): " . number_format($scaledPoints, 4));
+                $this->line("   - Formula Applied: 1 + (9 × scaled⁴) / (scaled⁴ + 100×scaled³ + 10×scaled²)");
+                $this->line("   - Final Score: " . number_format($score, 6));
             }
             $this->newLine();
         }
 
-        // Overall summary
+        // Overall summary using new calculation
         $avgScore = collect($scores)->avg();
         $totalActivities = QuestActivityLog::where('user_id', $user->id)->count();
-        $totalPoints = QuestActivityLog::where('user_id', $user->id)->sum('weighted_score');
+        
+        // Calculate total raw points correctly (max total_points per activity, then sum across activities)
+        $totalRawPoints = QuestActivityLog::where('user_id', $user->id)
+            ->selectRaw('activity_id, MAX(total_points) as max_total_points')
+            ->groupBy('activity_id')
+            ->get()
+            ->sum('max_total_points');
         
         $this->info("OVERALL SUMMARY:");
         $this->line("- Average Reputation Score: " . number_format($avgScore, 4));
         $this->line("- Total Activities: {$totalActivities}");
-        $this->line("- Total Points Earned: " . number_format($totalPoints, 2));
+        $this->line("- Total Raw Points Earned: " . number_format($totalRawPoints, 2));
     }
 
     private function displayDetailedQuestBreakdown(Collection $questLogs): void
     {
         $this->info("DETAILED QUEST BREAKDOWN:");
+        $this->line("Note: Individual weighted_score values shown below are historical records.");
+        $this->line("Final category scores use the new weighted points summation method.");
+        $this->newLine();
         
         $table = [];
         foreach ($questLogs as $log) {
@@ -228,14 +259,15 @@ class ReputationUserAnalysisCommand extends Command
                 'Date' => $log->created_at->format('Y-m-d H:i'),
                 'Quest' => $log->quest ? $log->quest->title : 'N/A',
                 'Category' => $log->category ? $log->category->name : 'Unknown',
-                'Points' => number_format($log->weighted_score, 2),
+                'Points' => $log->points ?? 0,
+                'Total Points' => $log->total_points ?? 0,
+                'Weighted Score' => number_format($log->weighted_score, 2),
                 'API Sent' => $log->sent_to_api_at ? 'Yes' : 'No',
-                'Status' => $log->status ?? 'N/A'
             ];
         }
 
         $this->table([
-            'Date', 'Quest', 'Category', 'Points', 'API Sent', 'Status'
+            'Date', 'Quest', 'Category', 'Points', 'Total Points', 'Weighted Score', 'API Sent'
         ], $table);
     }
 
@@ -288,6 +320,23 @@ class ReputationUserAnalysisCommand extends Command
 
     private function exportAnalysis(User $user, Collection $questLogs, string $format): void
     {
+        // Calculate total weighted points using new method
+        $totalWeightedPoints = 0;
+        $categories = ReputationScoreCategory::all();
+        foreach ($categories as $category) {
+            $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
+            foreach ($activities as $activity) {
+                // Get the latest log for this activity to get total_points (cumulative sum)
+                $latestLog = QuestActivityLog::where('user_id', $user->id)
+                    ->where('activity_id', $activity->id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+                $totalPoints = $latestLog ? $latestLog->total_points : 0;
+                $activityWeight = $activity->weight ?? 1;
+                $totalWeightedPoints += $totalPoints * $activityWeight;
+            }
+        }
+        
         $data = [
             'user' => [
                 'id' => $user->id,
@@ -298,7 +347,11 @@ class ReputationUserAnalysisCommand extends Command
             ],
             'summary' => [
                 'total_activities' => $questLogs->count(),
-                'total_points' => $questLogs->sum('weighted_score'),
+                'total_raw_points' => $questLogs->groupBy('activity_id')->map(function ($logs) {
+                    return $logs->max('total_points');
+                })->sum(),
+                'total_weighted_points' => $totalWeightedPoints,
+                'calculation_method' => 'new_weighted_points_summation',
                 'last_activity' => $questLogs->max('created_at'),
             ],
             'scores' => $this->scoreService->getUserScores($user->id),
@@ -309,8 +362,9 @@ class ReputationUserAnalysisCommand extends Command
                     'quest_title' => $log->quest ? $log->quest->title : null,
                     'category_id' => $log->reputation_score_category_id,
                     'category_name' => $log->category ? $log->category->name : null,
-                    'weighted_score' => $log->weighted_score,
-                    'status' => $log->status,
+                    'points' => $log->points,
+                    'total_points' => $log->total_points,
+                    'weighted_score' => $log->weighted_score, // Historical record
                     'api_sent_at' => $log->sent_to_api_at,
                 ];
             })->toArray()
@@ -326,7 +380,7 @@ class ReputationUserAnalysisCommand extends Command
             $fp = fopen($filepath, 'w');
             
             // CSV headers
-            fputcsv($fp, ['Date', 'Quest ID', 'Quest Title', 'Category', 'Points', 'Status', 'API Sent']);
+            fputcsv($fp, ['Date', 'Quest ID', 'Quest Title', 'Category', 'Points', 'Total Points', 'Weighted Score (Historical)', 'API Sent']);
             
             // CSV data
             foreach ($data['activities'] as $activity) {
@@ -335,8 +389,9 @@ class ReputationUserAnalysisCommand extends Command
                     $activity['quest_id'],
                     $activity['quest_title'],
                     $activity['category_name'],
+                    $activity['points'],
+                    $activity['total_points'],
                     $activity['weighted_score'],
-                    $activity['status'],
                     $activity['api_sent_at'] ? 'Yes' : 'No'
                 ]);
             }
