@@ -213,14 +213,14 @@ class ProfileController extends Controller
         return Cache::remember($cacheKey, 600, function () use ($userId) {
             $stats = [];
             
-            // Get quest activity logs with quest points
+            // Get quest activity logs directly - no need for questPoint relation
             $questLogs = QuestActivityLog::where('user_id', $userId)
-                ->with(['questPoint.quest'])
+                ->select('quest_id', 'reputation_score_category_id', 'points')
                 ->get();
             
             // Group by category and calculate stats
             foreach ($questLogs as $log) {
-                $categoryId = $log->questPoint->reputation_score_category_id;
+                $categoryId = $log->reputation_score_category_id;
                 
                 if (!isset($stats[$categoryId])) {
                     $stats[$categoryId] = [
@@ -236,7 +236,7 @@ class ProfileController extends Controller
                     $stats[$categoryId]['questCount']++;
                 }
                 
-                $stats[$categoryId]['totalPoints'] += $log->questPoint->points;
+                $stats[$categoryId]['totalPoints'] += $log->points;
             }
             
             // Remove questIds from final result as it's only needed for counting
