@@ -78,8 +78,8 @@ export default defineComponent({
             series: [
                 {
                     type: 'pie',
-                    radius: ['45%', '60%'],
-                    // center: ['50%', '45%'],  
+                    radius: ['60%', '80%'],
+                    center: ['50%', '50%'],  
                     avoidLabelOverlap: true,
 
                     itemStyle: {
@@ -181,14 +181,14 @@ export default defineComponent({
 
 <style scoped>
 .chart-container {
-    margin-top: -30px;
+    margin-top: -15px;
     width: 100%;
-    height: 300px;
+    height: 180px;
     padding: 0;
 }
 
 .v-chart {
     padding: 0;
-    height: auto;
+    height: 180px;
 }
 </style>

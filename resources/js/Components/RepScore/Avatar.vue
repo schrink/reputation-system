@@ -137,7 +137,7 @@ const avatarContainerStyle = computed(() => {
         position: 'relative',
         overflow: 'hidden',
         background: props.gradient
-            ? `linear-gradient(to bottom, rgb(0,0,0), rgba(${categoryData.value.color_rgb}, 1))`
+            ? `linear-gradient(to bottom, rgb(27,27,27) 50%, rgb(${Math.floor(categoryData.value.color_rgb.split(',')[0]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[1]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[2]/3)}) 80%)`
             : defaultColor
     };
 });

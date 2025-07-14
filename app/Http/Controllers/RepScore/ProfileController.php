@@ -32,6 +32,8 @@ class ProfileController extends Controller
         'last_completed_quests' => 'last_completed_quests_',
         'user_followers' => 'user_followers_',
         'user_following' => 'user_following_',
+        'completed_quests_count' => 'completed_quests_count_',
+        'category_stats' => 'user_category_stats_',
     ];
 
     private const CACHE_TTL = [
@@ -76,6 +78,8 @@ class ProfileController extends Controller
                     'preferredCategoryScore' => $preferredCategoryScore,
                     'quests' => $this->getCachedCompletedQuests($user->id),
                     'last3Completed' => $this->getCachedLastCompletedQuests($user->id),
+                    'completedQuestsCount' => $this->getCachedCompletedQuestsCount($user->id),
+                    'categoryStats' => $this->getCachedCategoryStats($user->id),
                 ]);
             } else {
                 $data = array_merge($data, [
@@ -83,6 +87,8 @@ class ProfileController extends Controller
                     'preferredCategoryScore' => 1,
                     'quests' => ['data' => []],
                     'last3Completed' => [],
+                    'completedQuestsCount' => $this->getCachedCompletedQuestsCount($user->id),
+                    'categoryStats' => [],
                 ]);
             }
             return $data;
@@ -189,6 +195,59 @@ class ProfileController extends Controller
         });
     }
 
+    private function getCachedCompletedQuestsCount($userId)
+    {
+        $cacheKey = self::CACHE_KEYS['completed_quests_count'] . $userId;
+
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
+            return QuestActivityLog::where('user_id', $userId)
+                ->distinct('quest_id')
+                ->count('quest_id');
+        });
+    }
+
+    private function getCachedCategoryStats($userId)
+    {
+        $cacheKey = 'user_category_stats_' . $userId;
+        
+        return Cache::remember($cacheKey, 600, function () use ($userId) {
+            $stats = [];
+            
+            // Get quest activity logs with quest points
+            $questLogs = QuestActivityLog::where('user_id', $userId)
+                ->with(['questPoint.quest'])
+                ->get();
+            
+            // Group by category and calculate stats
+            foreach ($questLogs as $log) {
+                $categoryId = $log->questPoint->reputation_score_category_id;
+                
+                if (!isset($stats[$categoryId])) {
+                    $stats[$categoryId] = [
+                        'questCount' => 0,
+                        'totalPoints' => 0,
+                        'questIds' => []
+                    ];
+                }
+                
+                // Count unique quests per category
+                if (!in_array($log->quest_id, $stats[$categoryId]['questIds'])) {
+                    $stats[$categoryId]['questIds'][] = $log->quest_id;
+                    $stats[$categoryId]['questCount']++;
+                }
+                
+                $stats[$categoryId]['totalPoints'] += $log->questPoint->points;
+            }
+            
+            // Remove questIds from final result as it's only needed for counting
+            foreach ($stats as $categoryId => $stat) {
+                unset($stats[$categoryId]['questIds']);
+            }
+            
+            return $stats;
+        });
+    }
+
     private function logSlowExecution($method, $executionTime): void
     {
         if ($executionTime >= 1.0) {
@@ -275,9 +334,9 @@ class ProfileController extends Controller
     {
         // Check if this is a social user (contains '-unreg' pattern)
         if (str_contains($request->id, '-unreg')) {
-            // For social users, extract username and find by username
+            // For social users, extract username and find by name
             $username = str_replace('-unreg', '', $request->id);
-            $user = User::where('username', $username)->first();
+            $user = User::where('name', 'like', $username . '%')->first();
         } else {
             // For wallet users, find by afns
             $user = User::where('afns', $request->id)->first();
@@ -311,9 +370,9 @@ class ProfileController extends Controller
     {
         // Check if this is a social user (contains '-unreg' pattern)
         if (str_contains($request->id, '-unreg')) {
-            // For social users, extract username and find by username
+            // For social users, extract username and find by name
             $username = str_replace('-unreg', '', $request->id);
-            $user = User::where('username', $username)->first();
+            $user = User::where('name', 'like', $username . '%')->first();
         } else {
             // For wallet users, find by afns
             $user = User::where('afns', $request->id)->first();
@@ -645,6 +704,8 @@ class ProfileController extends Controller
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_following'] . $userId);
+        Cache::forget(self::CACHE_KEYS['completed_quests_count'] . $userId);
+        Cache::forget(self::CACHE_KEYS['category_stats'] . $userId);
     }
 
     private function clearUserCache($userId): void
@@ -655,6 +716,8 @@ class ProfileController extends Controller
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_following'] . $userId);
+        Cache::forget(self::CACHE_KEYS['completed_quests_count'] . $userId);
+        Cache::forget(self::CACHE_KEYS['category_stats'] . $userId);
     }
 
     // API endpoints for lazy loading
