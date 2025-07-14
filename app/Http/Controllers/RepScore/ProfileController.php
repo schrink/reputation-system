@@ -455,33 +455,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    // get profile achievements for any account and display them
-    // this is the old implementation, new one is underneath in profileAchievementsNew
-    public function profileAchievements(Request $request)
-    {
-        // Check if this is a social user (contains '-unreg' pattern)
-        if (str_contains($request->id, '-unreg')) {
-            // For social users, extract username and find by name
-            $username = str_replace('-unreg', '', $request->id);
-            $user = User::where('name', 'like', $username . '%')->first();
-        } else {
-            // For wallet users, find by afns
-            $user = User::where('afns', $request->id)->first();
-        }
-        
-        if(!$user) return abort('404');
-        
-        $profileData = $this->getUserProfileData($user->id);
-
-        return Inertia::render('RepScore/Achievements/___AchievementsOld', [
-            'title' => 'Reputation Score Profile',
-            'user' => $profileData['user'],
-            'profileData' => [
-                'quests' => $profileData['quests'],
-            ]
-        ]);
-    }
-    
 
     /**
      * Display the achievements page for a specific user.
@@ -493,7 +466,7 @@ class ProfileController extends Controller
      * 
      * Aborts with a 404 error if the user is not found.
      */
-    public function profileAchievementsNew(Request $request)
+    public function profileAchievements(Request $request)
     {
         // Check if this is a social user (contains '-unreg' pattern)
         if (str_contains($request->id, '-unreg')) {
@@ -513,18 +486,27 @@ class ProfileController extends Controller
             $orderBy = $request->get('orderBy') === 'asc' ? 'asc' : 'desc';
         }
         
-        // determining if we should select quests of a specific 
+        // determining if we should select quests of a specific badge type
         $badgeType = NULL;
-        if ($request->has('badgeType')) {
-            // @todo - check if these values are the exact database values.
-            $possibleBadgeTypes = [
-                'badge' => ['badge'],
-                'nft' => ['nft','soulbound']
-            ];
-            $userEnteredBadgeType = $request->get('badgeType');
-            if (array_key_exists($userEnteredBadgeType, $possibleBadgeTypes)) {
-                $badgeType = $possibleBadgeTypes[$userEnteredBadgeType];
+        $showPartnerQuests = NULL;
+        if ($request->has('filter')) {
+            $userEnteredFilter = $request->get('filter');
+
+            // if user filtered by 'partner', show partner quests. 
+            if($userEnteredFilter === 'partner'){
+                $showPartnerQuests = true;
+            // ...otherwise, filter by badgeType
+            } else {
+                $possibleBadgeTypes = [
+                    'badge' => ['badge'],
+                    'nft' => ['nft','soulbound']
+                ];
+                
+                if (array_key_exists($userEnteredFilter, $possibleBadgeTypes)) {
+                    $badgeType = $possibleBadgeTypes[$userEnteredFilter];
+                }
             }
+            
         }
 
         
@@ -538,6 +520,10 @@ class ProfileController extends Controller
                     $query->where('quests.badge_type', $badgeType[0]);
                 }
             })
+            ->when($showPartnerQuests === true, function ($query) {
+                $query->whereNotNull('quests.partner_id');
+            })
+            ->leftJoin('partners', 'quests.partner_id', '=', 'partners.id')
             ->join('quest_activities', 'quest_activities.id', '=', 'quest_activity_logs.activity_id')
             ->join('reputation_score_categories', 'reputation_score_categories.id', '=', 'quest_activity_logs.reputation_score_category_id')
             ->select(
@@ -545,13 +531,22 @@ class ProfileController extends Controller
                 'quest_activities.name as activity_name', // Alias the name from quest_activities
                 'reputation_score_categories.name as reputation_score_category_name', // Alias the name from reputation_score_categories
                 'quests.status as quest_status',
+                // badge data
                 'quests.badge',
                 'quests.badge_type',
+                // partner data (if available, otherwise will be null due to leftJoin above)
+                'quests.partner_id',
+                'partners.name as partner_name',
+                'partners.website as partner_website',
+                'partners.logo_image as partner_logo_image',
             )
             ->where('quests.status', 'published') // do not include 'draft' quests, only published
             ->orderBy('quest_activity_logs.created_at', $orderBy)
             ->get();
         
+        
+        // return $ungroupedData;
+
 
         // Getting all quests resources, which will contain the badge. Used later in this method.
         $questIds = $ungroupedData->pluck('quest_id')->unique()->values();
@@ -605,6 +600,17 @@ class ProfileController extends Controller
 
             return [
                 'quest_id' => $questId,
+                'is_partner_quest'=> $activities[0]['partner_id'] ? true : false,
+
+                // Only add partner_data if this is a partner quest
+                ...((isset($activities[0]['partner_id']) && !is_null($activities[0]['partner_id'])) ? [
+                    'partner_data' => [
+                        'partner_name'      => $activities[0]['partner_name']      ? $activities[0]['partner_name']      : null,
+                        'partner_website'   => $activities[0]['partner_website']   ? $activities[0]['partner_website']   : null,
+                        'partner_logo_image'=> $activities[0]['partner_logo_image']? $activities[0]['partner_logo_image']: null,
+                    ]
+                ] : []),
+
                 'badge'=> $badge,
                 // 'badge_data'=> json_decode($activities[0]['badge']),
                 'badge_type'=> $activities[0]['badge_type'],
@@ -615,12 +621,12 @@ class ProfileController extends Controller
         })->values();
 
         /* Pagination */
-
         // Get the perPage value from the query parameter, defaulting to 10
         $perPage = 10;
         if ($request->has('perPage')) {
             $perPageParam = $request->input('perPage');
-            $allowedPerPageValues = [1, 5, 10, 20, 50];
+            // $allowedPerPageValues = [1, 5, 10, 20, 50];
+            $allowedPerPageValues = [5, 10, 20, 50];
             if (in_array((int)$perPageParam, $allowedPerPageValues)) {
                 $perPage = (int)$perPageParam;
             }
@@ -644,9 +650,6 @@ class ProfileController extends Controller
             }
         }
 
-        // return $paginatedData; // @todo remove, debug line
-        // sleep(1);
-
         // Return the organized data
         $achievementsData = [
             'pagination_data'=>[
@@ -657,9 +660,10 @@ class ProfileController extends Controller
             'completed_quests' => $paginatedData,
         ];
 
-        if (isset($_GET['data']) && $_GET['data'] == 1) {
-            return $achievementsData; // @todo data debug line, remove later
-        }
+        // debug line to see sorted data
+        /* if (isset($_GET['data']) && $_GET['data'] == 1) {
+            return $achievementsData;
+        } */
 
         $profileData = $this->getUserProfileData($user->id);
 

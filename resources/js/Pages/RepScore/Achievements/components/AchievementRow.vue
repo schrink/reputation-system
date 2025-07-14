@@ -19,28 +19,38 @@ const getCategoryColor = (categoryId) => {
     return repScoreCategories[categoryId].color
 }
 
-const isPartnerQuest = false; 
-const partnerName = undefined; 
-const imageSrc = props.quest.badge ? props.quest.badge.image_urls.medium : '';
+const isPartnerQuest = props.quest.is_partner_quest;
+const partnerName = isPartnerQuest ? props.quest.partner_data.partner_name : undefined; 
+const partnerWebsite = isPartnerQuest ? props.quest.partner_data.partner_website : undefined; 
+
+// if partner quest, show the partner_logo_image, otherwise default to the badge image
+const imageSrc = isPartnerQuest ? 
+    '/storage/'+ props.quest.partner_data.partner_logo_image
+    :
+    props.quest.badge ? props.quest.badge.image_urls.medium : '';
 
 </script>
 <template>
     <div>
         <div class="grid grid-cols-12 items-center bg-[#1B1B1B] text-white">
-            <!-- Badge ID -->
-            <div class="col-span-2 flex items-center px-4 pl-0 py-[12px] border-r border-[#303030]">
-                <!-- @todo handle badge image -->
+            <!-- Quest ID -->
+            <div class="col-span-2 flex items-center px-3 py-[12px] border-r border-[#303030]">
                 <Link :href="`/quests/${quest.quest_id}`">
                     <img 
                         :src="imageSrc" 
                         :class="[
-                            'w-[80px] h-[80px] mr-4',
+                            'object-contain overflow-hidden',
                             isPartnerQuest ? 'rounded-sm' : 'rounded-full'
                         ]"  
+                        style="width: 80px;height: 80px;"
                     >
                 </Link>
-                <div class="flex flex-col">
-                    <span v-if="isPartnerQuest && partnerName" class="text-[#F25041]">{{ partnerName }}</span>
+                <div class="flex flex-1 flex-col pl-2">
+                    <span class="text-[#F25041]">{{ partnerName }}</span>
+                    <!-- <template v-if="isPartnerQuest && partnerName">
+                        <a v-if="partnerWebsite" :href="partnerWebsite" target="_blank" class="text-[#F25041] hover:text-[#ed7468]">{{ partnerName }}</a>
+                        <span v-else class="text-[#F25041]">{{ partnerName }}</span>
+                    </template> -->
                     <Link :href="`/quests/${quest.quest_id}`">#{{ quest.quest_id }}</Link>
                 </div>
             </div>
