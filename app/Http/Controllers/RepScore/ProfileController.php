@@ -236,9 +236,6 @@ class ProfileController extends Controller
                         ->first();
                     
                     if ($latestLog) {
-                        // Use total_points from latest log (contains cumulative sum)
-                        $categoryStats['totalPoints'] += $latestLog->total_points;
-                        
                         // Count unique quests for this activity
                         $uniqueQuests = QuestActivityLog::where('user_id', $userId)
                             ->where('activity_id', $activity->id)
@@ -246,7 +243,12 @@ class ProfileController extends Controller
                             ->distinct('quest_id')
                             ->count('quest_id');
                         
-                        $categoryStats['questCount'] += $uniqueQuests;
+                        // Only include activities with at least 1 quest completed (same filter as getCachedCategoryActivities)
+                        if ($uniqueQuests > 0) {
+                            // Use total_points from latest log (contains cumulative sum)
+                            $categoryStats['totalPoints'] += $latestLog->total_points;
+                            $categoryStats['questCount'] += $uniqueQuests;
+                        }
                     }
                 }
                 
