@@ -622,7 +622,6 @@
                             </div>
                         </div>
 
-
                         <!-- Categories -->
                         <div class="mb-6">
                             <CollapsibleFilterSection title="Categories">
@@ -646,6 +645,19 @@
                                     <label class="inline-flex items-center gap-2">
                                         <input type="checkbox" v-model="selectedActivities" :value="activity" class="">
                                         <span>{{ activity }}</span>
+                                    </label>
+                                </div>
+                            </CollapsibleFilterSection>
+                        </div>
+
+                        <!-- Quest type -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Quest Type">
+                                <div class="text-gray-300 mb-1">
+                                    <label class="inline-flex items-center gap-2">
+                                        <!-- <input type="checkbox" v-model="selectedActivities" :value="activity" class=""> -->
+                                        <input type="checkbox">
+                                        <span>Partner Quests</span>
                                     </label>
                                 </div>
                             </CollapsibleFilterSection>
