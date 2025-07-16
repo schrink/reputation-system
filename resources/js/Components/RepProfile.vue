@@ -35,6 +35,18 @@ const isLoadingProfileData = ref(false);
 
 const user = computed(() => props.pageData.user);
 const profile = computed(() => props.pageData.user.profile || {});
+
+/** Determining preferredRole (1,2,3,4).
+ * @dev If the user.id of this profile page is the id of the user viewing the page, 
+ * use preferredRole from from page.props.auth. Otherwsie, use preferredRole data (might be cached on the server).
+ * */
+const preferredRole = computed(()=>{
+    if(props.pageData.user.id === page.props.auth.user.id){
+        return page.props.auth.user.profile.preferredRole;
+    }
+    return props.pageData.user.profile.preferredRole
+})
+
 const scores = computed(() => props.pageData.scores);
 const profileData = computed(() => props.pageData); // For legacy properties like quests, rank etc.
 
@@ -315,8 +327,8 @@ register();
     <div class="px-0 md:px-8 bg-[#161616]">
         <div class="relative md:border-t border-1 mt-[130px] rounded-md p-4 sm:p-6 pb-24"
             :style="width >= 768 && {
-                boxShadow:  `0 -24px 54px -16px rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.49)`,
-                borderColor: getCategoryColors(profile['preferredRole']).color,
+                boxShadow:  `0 -24px 54px -16px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
+                borderColor: getCategoryColors(preferredRole).color,
             }"
         >
             <!-- buttons shown on desktop only for follow/ profile settings -->
@@ -331,10 +343,10 @@ register();
                     href="/profile/edit"
                     class="inline-flex items-center px-4 py-2 border rounded-md text-sm font-medium text-white hover:bg-opacity-10 transition-all duration-200"
                     :style="{
-                        borderColor: getCategoryColors(profile['preferredRole']).color,
+                        borderColor: getCategoryColors(preferredRole).color,
                         backgroundColor: 'transparent'
                     }"
-                    :onMouseEnter="(e) => e.target.style.backgroundColor = `rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.1)`"
+                    :onMouseEnter="(e) => e.target.style.backgroundColor = `rgba(${getCategoryColors(preferredRole).color_rgb}, 0.1)`"
                     :onMouseLeave="(e) => e.target.style.backgroundColor = 'transparent'"
                 >
                     <svg
@@ -364,14 +376,14 @@ register();
 
             <!-- Avatar -->
             <div class="absolute flex justify-center left-[50%] translate-x-[-50%] md:left-[30px] md:translate-x-0 top-[-90px] rounded-full w-[180px] h-[180px] border border-1 border-[#524D4D]">
-                <Avatar :categoryId="profile['preferredRole']" :size="180" :score="scores[profile['preferredRole']]" :gradient="true"/>
+                <Avatar :categoryId="preferredRole" :size="180" :score="scores[preferredRole]" :gradient="true"/>
                 <div
                     class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
                     :style="{
-                        background: getCategoryColors(profile['preferredRole']).color,
+                        background: getCategoryColors(preferredRole).color,
                     }"
                 >
-                    {{ reputationScoreCategories[profile['preferredRole'] - 1].name }}
+                    {{ reputationScoreCategories[preferredRole - 1].name }}
                 </div>
             </div>
 
@@ -529,7 +541,7 @@ register();
                     <!-- Background gradient effect -->
                     <div class="absolute inset-0" 
                          :style="{
-                             background: `linear-gradient(135deg, rgba(${getCategoryColors(profile['preferredRole']).color_rgb}, 0.25) 0%, transparent 70%)`
+                             background: `linear-gradient(135deg, rgba(${getCategoryColors(preferredRole).color_rgb}, 0.25) 0%, transparent 70%)`
                          }">
                     </div>
                     
@@ -538,7 +550,7 @@ register();
                         
                         <div class="flex-1 flex flex-col justify-center">
                             <div class="text-6xl md:text-6xl font-light font-mono text-white mb-6" 
-                                 :style="{ color: getCategoryColors(profile['preferredRole']).color }">
+                                 :style="{ color: getCategoryColors(preferredRole).color }">
                                 {{ totalScore.toFixed(1) }}
                             </div>
                             
@@ -580,7 +592,7 @@ register();
                         <textarea
                             v-model="bio"
                             class="text-md font-secondary mt-4 w-full bg-transparent border border-gray-500 rounded-md p-2 text-white"
-                            :style="{ borderColor: getCategoryColors(profile['preferredRole']).color }"
+                            :style="{ borderColor: getCategoryColors(preferredRole).color }"
                             rows="4"
                         ></textarea>
                         <div v-if="errors.bio" class="text-red-500 mt-1">
@@ -590,7 +602,7 @@ register();
                             <button
                                 @click="saveBio"
                                 class="px-4 py-2 text-white rounded hover:bg-opacity-80 transition"
-                                :style="{ background: getCategoryColors(profile['preferredRole']).color }"
+                                :style="{ background: getCategoryColors(preferredRole).color }"
                             >
                                 Save
                             </button>
@@ -613,7 +625,7 @@ register();
                 <!-- Rank Section -->
                 <div class="relative bg-[#1b1b1b]  rounded-md w-full col-span-12 md:col-span-4 min-h-60">
                     <div class="absolute bottom-0 z-0">
-                        <Avatar :size="180" :category-id="profile['preferredRole']" :score="scores[profile['preferredRole']]" :background="false"/>
+                        <Avatar :size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
                     </div>
 
                     <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">
@@ -631,13 +643,13 @@ register();
 
                     <div class="z-10 relative bottom-0 mt-[80px] text-base p-4 sm:p-6 ">
                         <div class="flex justify-between mb-2">
-                            <span>{{ reputationScoreCategories[profile['preferredRole'] - 1].name }}</span>
+                            <span>{{ reputationScoreCategories[preferredRole - 1].name }}</span>
                             <span>Level {{ level }}<span class="opacity-50">/5</span></span>
                         </div>
                         <ProgressBar
                             :level="level"
                             :maxLevel="5"
-                            :color="getCategoryColors(profile['preferredRole']).color"
+                            :color="getCategoryColors(preferredRole).color"
                         />
                     </div>
                 </div>
