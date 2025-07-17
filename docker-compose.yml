@@ -200,6 +200,20 @@ services:
         networks:
             - sail
 
+
+    nginx:
+        image: nginx:alpine
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+            - ./docker/ssl:/etc/ssl/certs
+        depends_on:
+            - laravel.test
+        networks:
+            - sail
+
 networks:
     sail:
         driver: bridge

@@ -15,6 +15,12 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
      */
     public function verifyAction(array $params, int $stepId, $user): bool
     {
+        Log::info('PrimeBalanceCheckHandler: START verifyAction', [
+            'user_id' => $user->id,
+            'step_id' => $stepId,
+            'params' => $params
+        ]);
+
         $scriptApiUrl = config('services.verification.base_url');
         $scriptPath = $params['script_path'] ?? 'default';
 
@@ -85,6 +91,12 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
             $koiosUrl = $network === 'mainnet' 
                 ? config('services.koios.mainnet') 
                 : config('services.koios.testnet');
+                
+            Log::info('PrimeBalanceCheckHandler: Koios API config', [
+                'network' => $network,
+                'koios_url' => $koiosUrl,
+                'address' => $address
+            ]);
                 
             if (!$koiosUrl) {
                 Log::error('Koios API URL not configured for network', ['network' => $network]);
