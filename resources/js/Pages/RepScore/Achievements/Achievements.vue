@@ -33,20 +33,22 @@ watch(orderBy, ()=>{
 });
 
 /**
- * badge filter handling
+ * filter handling
  */
-const initialBadgeType = urlParams.get('badgeType')
-const badgeFilterBy = ref(['all','badge','nft'].includes(initialBadgeType) ? initialBadgeType : 'all')
+const initialFilterBy = urlParams.get('filter')
+const acceptedFilterByValues = ['all','badge','nft','partner'];
+
+const filterBy = ref(acceptedFilterByValues.includes(initialFilterBy) ? initialFilterBy : 'all')
 
 const updateFilterByBadge = (badgeType) => {
-  badgeFilterBy.value = badgeType;
+  filterBy.value = badgeType;
 }
 
-watch(badgeFilterBy, ()=>{
+watch(filterBy, ()=>{
   router.get(window.location.pathname, {
     ...Object.fromEntries(new URLSearchParams(window.location.search)),
     page: 1,
-    badgeType: badgeFilterBy.value === 'all' ? null : badgeFilterBy.value
+    filter: filterBy.value === 'all' ? null : filterBy.value
   }, { preserveState: true, replace: true })
 })
 
@@ -77,7 +79,7 @@ onUnmounted(() => {
                   :completed_quests="page.props.pageData.completed_quests" 
                   :pagination_data="page.props.pageData.pagination_data"
                   :order-by="orderBy"
-                  :badge-filter-by="badgeFilterBy"
+                  :filter-by="filterBy"
                   @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
                   @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
                   />
@@ -85,7 +87,7 @@ onUnmounted(() => {
                   :completed_quests="page.props.pageData.completed_quests" 
                   :pagination_data="page.props.pageData.pagination_data"
                   :order-by="orderBy"
-                  :badge-filter-by="badgeFilterBy"
+                  :filter-by="filterBy"
                   @update-order-by="(newOrderByValue)=> orderBy = newOrderByValue"
                   @update-filter-by="(newBadgeFilter) => updateFilterByBadge(newBadgeFilter)"
                 />
@@ -101,7 +103,7 @@ onUnmounted(() => {
                 </svg>
             </div>
             
-            <h3 class="text-[20px]">No Achievements Yet</h3>
+            <h3 class="text-[20px]">No Achievements</h3>
             <p class="mt-3 mx-auto max-w-[313px]" v-if="page.props.auth.user.id == page.props.user.id">Start completing quests to earn your first badge and unlock exciting rewards!</p>
             <Link href="/quests" class="mx-auto mt-6 inline-block border border-[#F25041] hover:bg-[#F25041] transition rounded-sm w-full max-w-[330px] text-[15px] p-3" v-if="page.props.auth.user.id == page.props.user.id">Explore Quests</Link>
         </div>

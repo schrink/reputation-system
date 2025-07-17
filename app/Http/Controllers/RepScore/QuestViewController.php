@@ -155,6 +155,14 @@ class QuestViewController extends Controller
             $query->whereHas('questActivities', fn($q) => $q->whereIn('name', $request->activities));
         }
 
+        // Check for partner quests
+        if ($request->has('questTypes')) {
+            $questTypes = $request->questTypes;
+            if (is_array($questTypes) && in_array('partner_quest', $questTypes)) {
+                $query->whereNotNull('partner_id');
+            }
+        }
+
         if ($request->has('labels')) {
             $query->whereHas('questLabels', fn($q) => $q->whereIn('name', $request->labels));
         }
@@ -310,6 +318,7 @@ class QuestViewController extends Controller
         $filterOptions = [
             'categories' => ReputationScoreCategory::distinct()->pluck('name', 'id'),
             'activities' => QuestActivity::select('name')->distinct()->pluck('name'),
+            'questTypes' => ['partner_quest'],
             'statuses' => ['not_started', 'pending', 'completed', 'expired', 'locked', 'rejected'],
             'labels' => QuestLabel::select('name')->distinct()->pluck('name'),
             'max_points' => $maxPoints,

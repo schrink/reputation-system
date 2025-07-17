@@ -165,6 +165,7 @@
             search: search.value,
             categories: selectedCategories.value,
             activities: selectedActivities.value,
+            questTypes: selectedQuestTypes.value,
             statuses: selectedStatuses.value,
             labels: selectedLabels.value,
             min_points: selectedPoints.value[0],
@@ -187,6 +188,7 @@
     const search = ref(props.filters.search || '');
     const selectedCategories = ref(props.filters.categories || []);
     const selectedActivities = ref(props.filters.activities || []);
+    const selectedQuestTypes = ref(props.filters.questTypes || []);
     const selectedStatuses = ref(props.filters.statuses || []);
     const selectedLabels = ref(props.filters.labels || []);
     const selectedStepCount = ref(props.filters.step_count || []);
@@ -196,6 +198,7 @@
     const resetAndCloseFilters = () => {
         selectedCategories.value=[];
         selectedActivities.value=[];
+        selectedQuestTypes.value = [];
         selectedStatuses.value=[];
         selectedLabels.value=[];
         selectedStepCount.value=[];
@@ -227,10 +230,12 @@
     watch(search, () => debouncedApplyFilters());
     watch(selectedCategories, () => applyFilters(), { deep: true });
     watch(selectedActivities, () => applyFilters(), { deep: true });
+    watch(selectedQuestTypes, () => applyFilters(), { deep: true });
     watch(selectedStatuses, () => applyFilters(), { deep: true });
     watch(selectedLabels, () => applyFilters(), { deep: true });
     watch(selectedStepCount, () => applyFilters(), { deep: true });
     watch(selectedPoints, () => applyFilters(), { deep: true });
+    watch()
 
     // Sorting
     const sortOptions = [
@@ -413,6 +418,13 @@
         });
     };
 
+      // Format questType name
+    const formatQuestTypeName = (questType) => {
+        if (!questType) return '';
+        if (questType === 'partner_quest') return 'Partner Quest';
+        return questType.charAt(0).toUpperCase() + questType.slice(1).replace('_', ' ');
+    };
+
     // Helper function to format status names for display
     const formatStatusName = (status) => {
         if (!status) return '';
@@ -549,11 +561,18 @@
                             :textContent="selectedActivity" 
                             :removeFilterMethod="()=> selectedActivities = selectedActivities.filter((cat)=> cat !== selectedActivity)"
                         />
+                        
+                        <!-- selected activity -->
+                        <FilterChip
+                            v-for="questType in selectedQuestTypes"
+                            :textContent="formatQuestTypeName(questType)" 
+                            :removeFilterMethod="()=> selectedQuestTypes = selectedQuestTypes.filter((cat)=> cat !== questType)"
+                        />
 
                         <!-- Selected status -->
                         <FilterChip
                             v-for="selectedStatus in selectedStatuses"
-                            :textContent="selectedStatus" 
+                            :textContent="formatStatusName(selectedStatus)" 
                             :removeFilterMethod="()=> selectedStatuses = selectedStatuses.filter((cat)=> cat !== selectedStatus)"
                         />
 
@@ -622,7 +641,6 @@
                             </div>
                         </div>
 
-
                         <!-- Categories -->
                         <div class="mb-6">
                             <CollapsibleFilterSection title="Categories">
@@ -646,6 +664,19 @@
                                     <label class="inline-flex items-center gap-2">
                                         <input type="checkbox" v-model="selectedActivities" :value="activity" class="">
                                         <span>{{ activity }}</span>
+                                    </label>
+                                </div>
+                            </CollapsibleFilterSection>
+                        </div>
+
+                        <!-- Quest type -->
+                        <div class="mb-6">
+                            <CollapsibleFilterSection title="Quest Type">
+                                <div v-for="(questType, index) in filterOptions.questTypes" :key="index+'q'" class="text-gray-300 mb-1">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input type="checkbox" v-model="selectedQuestTypes" :value="questType" class="">
+                                        <!-- <input type="checkbox"> -->
+                                        <span>{{ formatQuestTypeName(questType) }}</span>
                                     </label>
                                 </div>
                             </CollapsibleFilterSection>

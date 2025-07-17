@@ -15,6 +15,8 @@ class Partner extends Model
         'name',
         'apex_user_id',
         'description',
+        'website',
+        'logo_image',
         'status',
     ];
 
