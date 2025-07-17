@@ -61,17 +61,43 @@ class PrimeWalletQuestSeeder extends Seeder
                 'script_params' => json_encode([
                     [
                         'layout' => 'execute_action',
-                        'key' => 'execute_action_' . Str::random(8),
+                        'key' => 'execute_action_' . Str::random(12),
                         'attributes' => [
-                            'script_path' => 'WalletVerification',
-                            'title' => 'Verify Prime Wallet',
+                            'action_name' => 'Verify Prime Wallet',
                             'description' => 'Click the button to verify your Prime wallet ownership. You will need to sign a message with your wallet to prove ownership.',
-                            'button_text' => 'Verify Wallet',
-                            'help_text' => 'Make sure you have your Prime wallet (like Eternl, Nami, or Typhon) installed and connected.',
                             'parameters' => [
-                                'network' => 'prime',
-                                'isTestnet' => false,
-                                'isStakingAddress' => false
+                                [
+                                    'key' => 'script_path_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'script_path',
+                                        'value' => 'WalletVerification'
+                                    ]
+                                ],
+                                [
+                                    'key' => 'network_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'network',
+                                        'value' => 'prime'
+                                    ]
+                                ],
+                                [
+                                    'key' => 'testnet_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'isTestnet',
+                                        'value' => 'false'
+                                    ]
+                                ],
+                                [
+                                    'key' => 'staking_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'isStakingAddress',
+                                        'value' => 'false'
+                                    ]
+                                ]
                             ]
                         ]
                     ]
@@ -93,17 +119,43 @@ class PrimeWalletQuestSeeder extends Seeder
                 'script_params' => json_encode([
                     [
                         'layout' => 'execute_action',
-                        'key' => 'execute_action_' . Str::random(8),
+                        'key' => 'execute_action_' . Str::random(12),
                         'attributes' => [
-                            'script_path' => 'PrimeBalanceCheck',
-                            'title' => 'Check Prime Balance',
+                            'action_name' => 'Check Prime Balance',
                             'description' => 'Verify your Prime wallet has at least 1 ADA balance to demonstrate active participation in the Prime ecosystem.',
-                            'button_text' => 'Check Balance',
-                            'help_text' => 'This step checks your wallet balance using the Prime blockchain. A minimum of 1 ADA is required.',
                             'parameters' => [
-                                'network' => 'prime',
-                                'minimumBalance' => 1000000, // 1 ADA in lovelace
-                                'isTestnet' => false
+                                [
+                                    'key' => 'script_path_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'script_path',
+                                        'value' => 'PrimeBalanceCheck'
+                                    ]
+                                ],
+                                [
+                                    'key' => 'network_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'network',
+                                        'value' => 'prime'
+                                    ]
+                                ],
+                                [
+                                    'key' => 'balance_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'minimumBalance',
+                                        'value' => '1000000'
+                                    ]
+                                ],
+                                [
+                                    'key' => 'testnet_' . Str::random(12),
+                                    'layout' => 'field',
+                                    'attributes' => [
+                                        'key' => 'isTestnet',
+                                        'value' => 'false'
+                                    ]
+                                ]
                             ]
                         ]
                     ]
