@@ -21,6 +21,7 @@ import {ref, computed, watch} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
+import { toast } from 'vue3-toastify';
 
 import useCategoryColors from '@/Composables/useCategoryColors';
 
@@ -54,8 +55,11 @@ const executeAction = async () => {
             actionExecuted.value = true;
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            // alert('Action was rejected.');
-            router.reload(); // Reload page using Inertia router
+            console.log('Quest step not completed:', response.data);
+            toast.info('Quest step verification failed. Please try again or check requirements.', {
+                position: 'top-right',
+                autoClose: 5000
+            });
         }
     } catch (error) {
         console.error('Error executing action:', error);

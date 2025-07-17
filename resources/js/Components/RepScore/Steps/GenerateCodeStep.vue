@@ -26,6 +26,7 @@ import {ref, computed, watch, onMounted} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
+import { toast } from 'vue3-toastify';
 import useCategoryColors from '@/Composables/useCategoryColors';
 
 const {getCategoryColors} = useCategoryColors();
@@ -87,8 +88,11 @@ const executeAction = async () => {
             actionExecuted.value = true;
             emit('stepCompleted'); // Notify parent component
         } else {
-            // alert('Action was rejected.');
-            router.reload(); // Reload page using Inertia router
+            console.log('Code generation not completed:', response.data);
+            toast.info('Code verification failed. Please try again.', {
+                position: 'top-right',
+                autoClose: 5000
+            });
         }
     } catch (error) {
         console.error('Error executing action:', error);
