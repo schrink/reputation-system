@@ -31,12 +31,25 @@ class PrimeWalletQuestSeeder extends Seeder
                 ]),
                 'is_team_quest' => false,
                 'legacy_quest' => false,
-                'status' => 'published',
+                'status' => 'draft',
                 'created_at' => now(),
                 'updated_at' => now()
             ]);
             
             $this->command->info("✅ Quest created with ID: {$questId}");
+            
+            // Link quest to activity 7 with score 750 (if activity exists)
+            $activityExists = DB::table('quest_activities')->where('id', 7)->exists();
+            if ($activityExists) {
+                DB::table('quest_activity_quest')->insert([
+                    'quest_id' => $questId,
+                    'quest_activity_id' => 7,
+                    'weight' => 750
+                ]);
+                $this->command->info("✅ Quest linked to activity 7 with score 750");
+            } else {
+                $this->command->warn("⚠️  Activity 7 not found - quest created without activity linkage (add manually in production)");
+            }
             
             // Create Step 1: Verify Prime Wallet Ownership
             $step1Id = DB::table('quest_steps')->insertGetId([
@@ -48,6 +61,7 @@ class PrimeWalletQuestSeeder extends Seeder
                 'script_params' => json_encode([
                     [
                         'layout' => 'execute_action',
+                        'key' => 'execute_action_' . Str::random(8),
                         'attributes' => [
                             'script_path' => 'WalletVerification',
                             'title' => 'Verify Prime Wallet',
@@ -79,6 +93,7 @@ class PrimeWalletQuestSeeder extends Seeder
                 'script_params' => json_encode([
                     [
                         'layout' => 'execute_action',
+                        'key' => 'execute_action_' . Str::random(8),
                         'attributes' => [
                             'script_path' => 'PrimeBalanceCheck',
                             'title' => 'Check Prime Balance',
@@ -115,20 +130,32 @@ class PrimeWalletQuestSeeder extends Seeder
                     $this->command->info("✅ Label '{$label}' created with ID: {$labelId}");
                 }
                 
-                // Link quest to label
-                DB::table('quest_quest_label')->insert([
-                    'quest_id' => $questId,
-                    'quest_label_id' => $labelId
-                ]);
+                // Link quest to label (check if already linked first)
+                $exists = DB::table('quest_quest_label')
+                    ->where('quest_id', $questId)
+                    ->where('quest_label_id', $labelId)
+                    ->exists();
+                    
+                if (!$exists) {
+                    DB::table('quest_quest_label')->insert([
+                        'quest_id' => $questId,
+                        'quest_label_id' => $labelId
+                    ]);
+                }
             }
             
             DB::commit();
             
             $this->command->info('');
             $this->command->info('🎉 Prime Wallet Quest created successfully!');
-            $this->command->info("Quest ID: {$questId}");
+            $this->command->info("Quest ID: {$questId} (STATUS: DRAFT)");
             $this->command->info("Step 1 ID: {$step1Id} (Wallet Verification)");
             $this->command->info("Step 2 ID: {$step2Id} (Balance Check)");
+            if ($activityExists) {
+                $this->command->info("✅ Linked to activity 7 with score 750");
+            } else {
+                $this->command->warn("⚠️  Remember to link to activity 7 manually in production!");
+            }
             
         } catch (\Exception $e) {
             DB::rollback();
