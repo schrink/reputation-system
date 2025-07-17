@@ -25,9 +25,27 @@ class PrimeWalletQuestSeeder extends Seeder
                 'badge_name' => 'Prime Holder',
                 'badge_description' => 'Verified Prime wallet owner with active balance',
                 'badge_benefits' => json_encode([
-                    'Access to Prime-specific quests',
-                    'Increased reputation in Prime ecosystem',
-                    'Eligible for Prime network rewards'
+                    [
+                        'key' => 'benefit_1',
+                        'layout' => 'benefit',
+                        'attributes' => [
+                            'description' => 'Access to Prime-specific quests'
+                        ]
+                    ],
+                    [
+                        'key' => 'benefit_2',
+                        'layout' => 'benefit',
+                        'attributes' => [
+                            'description' => 'Increased reputation in Prime ecosystem'
+                        ]
+                    ],
+                    [
+                        'key' => 'benefit_3',
+                        'layout' => 'benefit',
+                        'attributes' => [
+                            'description' => 'Eligible for Prime network rewards'
+                        ]
+                    ]
                 ]),
                 'is_team_quest' => false,
                 'legacy_quest' => false,

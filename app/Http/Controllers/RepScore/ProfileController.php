@@ -540,7 +540,10 @@ class ProfileController extends Controller
                 'partners.website as partner_website',
                 'partners.logo_image as partner_logo_image',
             )
-            ->where('quests.status', 'published') // do not include 'draft' quests, only published
+            ->when(!(Auth::check() && Auth::user()->isSuperAdmin()), function ($query) {
+                // Only filter draft quests if user is not a superadmin
+                $query->where('quests.status', 'published');
+            })
             ->orderBy('quest_activity_logs.created_at', $orderBy)
             ->get();
         
