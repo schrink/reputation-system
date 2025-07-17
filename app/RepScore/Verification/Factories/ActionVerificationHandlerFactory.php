@@ -11,6 +11,7 @@ use App\RepScore\Verification\Handlers\TelegramGroupVerificationHandler;
 use App\RepScore\Verification\Handlers\TxNumNexusVerificationHandler;
 use App\RepScore\Verification\Handlers\PrimeDelegationCheckHandler;
 use App\RepScore\Verification\Handlers\PrimeBalanceCheckHandler;
+use App\RepScore\Verification\Handlers\WalletVerificationHandler;
 use InvalidArgumentException;
 
 class ActionVerificationHandlerFactory
@@ -32,6 +33,7 @@ class ActionVerificationHandlerFactory
             'PoolTotalBlocksVerification' => PoolPerformanceVerificationHandler::class,
             'PrimeDelegationCheck'        => PrimeDelegationCheckHandler::class,
             'PrimeBalanceCheck'           => PrimeBalanceCheckHandler::class,
+            'WalletVerification'          => WalletVerificationHandler::class,
             // Add additional mappings as needed.
         ];
 
