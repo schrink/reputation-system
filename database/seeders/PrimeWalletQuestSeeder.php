@@ -1,0 +1,139 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class PrimeWalletQuestSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        DB::beginTransaction();
+        
+        try {
+            // Create the quest
+            $questId = DB::table('quests')->insertGetId([
+                'name' => 'Prime Wallet Verification',
+                'description' => 'Verify that you own a Prime wallet and have a minimum balance on the Prime blockchain mainnet. This quest demonstrates your participation in the Prime ecosystem.',
+                'score' => 150,
+                'quest_type_id' => null,
+                'badge_name' => 'Prime Holder',
+                'badge_description' => 'Verified Prime wallet owner with active balance',
+                'badge_benefits' => json_encode([
+                    'Access to Prime-specific quests',
+                    'Increased reputation in Prime ecosystem',
+                    'Eligible for Prime network rewards'
+                ]),
+                'is_team_quest' => false,
+                'legacy_quest' => false,
+                'status' => 'published',
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+            
+            $this->command->info("✅ Quest created with ID: {$questId}");
+            
+            // Create Step 1: Verify Prime Wallet Ownership
+            $step1Id = DB::table('quest_steps')->insertGetId([
+                'quest_id' => $questId,
+                'name' => 'Verify Prime Wallet Ownership',
+                'description' => 'Connect and verify your Prime wallet to prove ownership using cryptographic signature verification.',
+                'validation_type' => 'script',
+                'script_path' => 'WalletVerification',
+                'script_params' => json_encode([
+                    [
+                        'layout' => 'execute_action',
+                        'attributes' => [
+                            'script_path' => 'WalletVerification',
+                            'title' => 'Verify Prime Wallet',
+                            'description' => 'Click the button to verify your Prime wallet ownership. You will need to sign a message with your wallet to prove ownership.',
+                            'button_text' => 'Verify Wallet',
+                            'help_text' => 'Make sure you have your Prime wallet (like Eternl, Nami, or Typhon) installed and connected.',
+                            'parameters' => [
+                                'network' => 'prime',
+                                'isTestnet' => false,
+                                'isStakingAddress' => false
+                            ]
+                        ]
+                    ]
+                ]),
+                'sort_order' => 1,
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+            
+            $this->command->info("✅ Step 1 created with ID: {$step1Id}");
+            
+            // Create Step 2: Check Prime Wallet Balance  
+            $step2Id = DB::table('quest_steps')->insertGetId([
+                'quest_id' => $questId,
+                'name' => 'Check Prime Wallet Balance',
+                'description' => 'Verify that your Prime wallet has a minimum balance to show active participation in the Prime network.',
+                'validation_type' => 'script',
+                'script_path' => 'PrimeBalanceCheck',
+                'script_params' => json_encode([
+                    [
+                        'layout' => 'execute_action',
+                        'attributes' => [
+                            'script_path' => 'PrimeBalanceCheck',
+                            'title' => 'Check Prime Balance',
+                            'description' => 'Verify your Prime wallet has at least 1 ADA balance to demonstrate active participation in the Prime ecosystem.',
+                            'button_text' => 'Check Balance',
+                            'help_text' => 'This step checks your wallet balance using the Prime blockchain. A minimum of 1 ADA is required.',
+                            'parameters' => [
+                                'network' => 'prime',
+                                'minimumBalance' => 1000000, // 1 ADA in lovelace
+                                'isTestnet' => false
+                            ]
+                        ]
+                    ]
+                ]),
+                'sort_order' => 2,
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+            
+            $this->command->info("✅ Step 2 created with ID: {$step2Id}");
+            
+            // Add quest labels for categorization
+            $questLabels = ['prime', 'wallet', 'verification', 'balance', 'mainnet'];
+            foreach ($questLabels as $label) {
+                // First, check if the label exists, if not create it
+                $labelId = DB::table('quest_labels')->where('name', $label)->value('id');
+                if (!$labelId) {
+                    $labelId = DB::table('quest_labels')->insertGetId([
+                        'name' => $label,
+                        'slug' => Str::slug($label),
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]);
+                    $this->command->info("✅ Label '{$label}' created with ID: {$labelId}");
+                }
+                
+                // Link quest to label
+                DB::table('quest_quest_label')->insert([
+                    'quest_id' => $questId,
+                    'quest_label_id' => $labelId
+                ]);
+            }
+            
+            DB::commit();
+            
+            $this->command->info('');
+            $this->command->info('🎉 Prime Wallet Quest created successfully!');
+            $this->command->info("Quest ID: {$questId}");
+            $this->command->info("Step 1 ID: {$step1Id} (Wallet Verification)");
+            $this->command->info("Step 2 ID: {$step2Id} (Balance Check)");
+            
+        } catch (\Exception $e) {
+            DB::rollback();
+            $this->command->error('❌ Error creating quest: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+} 
