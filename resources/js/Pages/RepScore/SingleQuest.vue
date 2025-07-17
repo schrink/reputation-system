@@ -209,6 +209,7 @@ const resetActiveStep = () => {
                         <div class="min-h-48 mt-6">
                             <component
                                 :is="currentStepComponent"
+                                :key="activeStep?.step_id"
                                 :step="activeStep"
                                 :selectedQuest="quest.data"
                                 @stepCompleted="goToNextStep"

@@ -32,6 +32,7 @@
                 <div class="min-h-48">
                     <component
                         :is="currentStepComponent"
+                        :key="selectedQuest.steps[currentStepIndex]?.step_id"
                         :step="selectedQuest.steps[currentStepIndex]"
                         :selectedQuest="selectedQuest"
                         :isPreview="isPreview"

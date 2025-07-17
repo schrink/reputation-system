@@ -494,12 +494,14 @@ const handleSendInvite = () => {
                                 <component
                                     v-if="completedSteps === totalSteps"
                                     :is="currentStepComponent"
+                                    :key="`completed-${activeStep.step_id}`"
                                     :step="activeStep"
                                     :selectedQuest="quest.data"
                                 />
                                 <component
                                     v-else
                                     :is="currentStepComponent"
+                                    :key="`active-${activeStep.step_id}`"
                                     :step="activeStep"
                                     :selectedQuest="quest.data"
                                     @stepCompleted="goToNextStep"
