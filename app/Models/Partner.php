@@ -43,4 +43,15 @@ class Partner extends Model
     {
         return $this->hasMany(ReputationScoreCategory::class);
     }
+    
+    
+    /**
+     * Get the quests associated with this partner.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function quests(): HasMany {
+        return $this->hasMany(Quest::class);
+
+    }
 }

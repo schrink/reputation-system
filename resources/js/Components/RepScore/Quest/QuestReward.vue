@@ -4,8 +4,10 @@
       <div class="flex-shrink-0">
         <div class="relative h-20 w-20 sm:h-24 sm:w-24">
           <div  class="absolute inset-0 flex items-center justify-center">
-            <rep-badge-display :badge-data="quest.badge" size="medium"
-            class="hover:scale-110 transition-transform"/>
+
+            <!-- conditionally display badge, or partenr logo for partner quest -->
+            <img v-if="partner !== null" :src="'/storage/'+ partner.logo_image" alt="" class="w-20 h-20 rounded-sm overflow-hidden hover:scale-110 transition-transform">
+            <rep-badge-display v-else :badge-data="quest.badge" size="medium" class="hover:scale-110 transition-transform"/>
           </div>
         </div>
       </div>
@@ -33,6 +35,20 @@
         </div>
       </div>
     </div>
+
+    <!-- Partner information to be shown for if this is a partner quest -->
+    <div v-if="partner !== null">
+      <div class="p-4">
+        <p class="text-[16px] font-semibold mb-2">{{ partner.name }}</p>
+        <p class="text-[14px] mb-1">{{ partner.description }}</p>
+        <a :href="partner.website" target="_blank" rel="noopener" class="text-[#F5841F] hover:opacity-80 break-all flex space-x-1 items-center justify-start cursor-pointer">
+          <span>Visit website</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+              <path d="M2.91667 12.25C2.59583 12.25 2.32118 12.1358 2.09271 11.9073C1.86424 11.6788 1.75 11.4042 1.75 11.0833V2.91667C1.75 2.59583 1.86424 2.32118 2.09271 2.09271C2.32118 1.86424 2.59583 1.75 2.91667 1.75H7V2.91667H2.91667V11.0833H11.0833V7H12.25V11.0833C12.25 11.4042 12.1358 11.6788 11.9073 11.9073C11.6788 12.1358 11.4042 12.25 11.0833 12.25H2.91667ZM5.65833 9.15833L4.84167 8.34167L10.2667 2.91667H8.16667V1.75H12.25V5.83333H11.0833V3.73333L5.65833 9.15833Z" fill="currentColor"/>
+          </svg>
+        </a>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -51,6 +67,8 @@ const props = defineProps({
     },
 
 });
+
+const partner = props.quest.partner ?? null;
 
 const totalRewardPoints = computed(() => {
     if (!props.quest?.activities || !props.quest.activities.length) {
