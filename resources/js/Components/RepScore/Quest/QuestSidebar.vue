@@ -4,7 +4,7 @@
         <!-- Badge Award Preview -->
         <div v-if="quest?.badge" class="p-4  border-[#333]">
             <h2 class="text-base font-medium mb-3">Badge Reward</h2>
-            <div class="overflow-hidden rounded-md border border-[#F5841F]/30 bg-[#F5841F]/5">
+            <div class="overflow-hidden rounded-md border border-[#3A3A3A] bg-[#262626]">
                 <div class="flex items-center justify-center p-4">
                     <div class="relative h-24 w-24">
                         <div class="absolute inset-0 flex items-center justify-center">
@@ -15,16 +15,16 @@
                         </div>
                     </div>
                 </div>
-                <div class="border-t border-[#F5841F]/20 bg-[#F5841F]/10 p-3 text-center">
+                <div class="border-t border-[#3A3A3A] bg-[#3A3A3A] p-3 text-center">
                     <h3 class="text-sm font-bold text-[#F5841F]">{{ quest.badge_name }}</h3>
-                    <p v-if="quest.badge_type === 'soulbound'" class="mt-1 text-xs text-[#F5841F]/70">Soulbound Token</p>
-                    <p v-else-if="quest.badge_type === 'nft'" class="mt-1 text-xs text-[#F5841F]/70">NFT Token</p>
-                    <p v-else class="mt-1 text-xs text-[#F5841F]/70">Regular Badge</p>
+                    <p v-if="quest.badge_type === 'soulbound'" class="mt-1 text-xs text-white">Soulbound Token</p>
+                    <p v-else-if="quest.badge_type === 'nft'" class="mt-1 text-xs text-white">NFT Token</p>
+                    <p v-else class="mt-1 text-xs text-white">Regular Badge</p>
                 </div>
             </div>
             
             <!-- partner information -->
-            <div v-if="partner !== null" class="mt-2 overflow-hidden rounded-md border border-[#F5841F]/30 bg-[#F5841F]/5">
+            <div v-if="partner !== null" class="mt-2 overflow-hidden rounded-md border border-[#3A3A3A] bg-[#262626]">
                 <div class="p-4">
                     <p class="text-[14px] font-semibold mb-2">{{ partner.name }}</p>
                     <p class="text-[12px] mb-1">{{ partner.description }}</p>
