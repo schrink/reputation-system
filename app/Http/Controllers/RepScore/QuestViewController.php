@@ -520,6 +520,8 @@ class QuestViewController extends Controller
             }])
             ->findOrFail($id);
 
+        // return new QuestResource($quest);
+
         return Inertia::render('RepScore/QuestPage', [
             'quest' => new QuestResource($quest),
         ]);

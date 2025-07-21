@@ -25,6 +25,7 @@ class QuestResource extends JsonResource
             'title' => $this->name,
             'description' => $this->description,
             'completed' => $this->is_completed > 0,
+            'partner' => $this->partner ?? null,
             'badge' => $this->formatBadgeData(),
             'activities' => $this->formatActivities($userId),
             'steps' => $this->formatSteps($userId),
