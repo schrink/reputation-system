@@ -35,9 +35,9 @@ const formatNumber = (num) => num;
             </p>
 
             <!-- formula box -->
-            <div class="lg:flex items-center justify-between mb-8">
+            <div class="flex flex-col lg:flex-row items-center justify-between mb-8">
                 
-                <div class="flex-1 mt-6 lg:mt-0 lg:px-6">
+                <div class="order-2 lg:order-1 flex-1 mt-6 lg:mt-0 lg:px-6">
                     <ul id="formula-list" class="leading-5 font-medium ml-4">
                         <li>
                             Activities: <span class="text-[#A1B3A0]">e.g., Social Media, dApp Development...</span>
@@ -54,20 +54,19 @@ const formatNumber = (num) => num;
                     </ul>
 
                 </div>
-                <!-- @todo add image here -->
-                <div class="flex-1 h-[600px] flex justify-center">
+                <div class="order-1 lg:order-2 flex-1 flex justify-center">
                     <img :src="cardDesktop" class="max-w-[600px] w-full object-contain" alt="">
                 </div>
             </div>
 
-            <h3 class="font-geist text-2xl font-bold leading-normal">How Are Your Quest Points Calculated?</h3>
+            <h3 class="font-geist text-2xl font-bold leading-normal mb-[40px]">How Are Your Quest Points Calculated?</h3>
 
             <!-- step 1 box -->
             <div class="bg-[#262626] rounded-md p-6 mb-10">
                 <div>
-                    <h3 class="mb-[24px]"><span class="step">Step 1:</span> activity scoring</h3>
-                    <p>Each activity you complete earns base points. Every activity also has a multiplier that reflects its difficulty or importance.</p>
-                    <p class="formula">Activity Points = Base Points x Multiplier</p>
+                    <h3 class="mb-[24px] mb-[24px]"><span class="step">Step 1:</span> activity scoring</h3>
+                    <p class="mb-[18px]">Each activity you complete earns base points. Every activity also has a multiplier that reflects its difficulty or importance.</p>
+                    <p class="formula mb-[18px]">Activity Points = Base Points x Multiplier</p>
                 </div>
                 <!-- @todo image -->
                 <div>
@@ -79,8 +78,8 @@ const formatNumber = (num) => num;
             <div class="bg-[#262626] rounded-md p-6 mb-10">
                 <div>
                     <h3 class="mb-[24px]"><span class="step">Step 2:</span> Category Totals</h3>
-                    <p>All activities belonging to a category are summed together.</p>
-                    <p class="formula">Category Total = Sum of all activity totals in category</p>
+                    <p class="mb-[18px]">All activities belonging to a category are summed together.</p>
+                    <p class="formula mb-[20px]">Category Total = Sum of all activity totals in category</p>
                 </div>
                 
                 <!-- @todo image -->
@@ -93,7 +92,7 @@ const formatNumber = (num) => num;
             <div class="bg-[#262626] rounded-md p-6 mb-10">
                 <div>
                     <h3 class="mb-[24px]"><span class="step">Step 3:</span> Final Score</h3>
-                    <p>Now we calculate your reputation score using a custom formula that makes your progress feel fair and steady.</p>
+                    <p class="mb-[18px]">Now we calculate your reputation score using a custom formula that makes your progress feel fair and steady.</p>
                 </div>
                 
                 
