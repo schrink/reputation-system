@@ -428,7 +428,6 @@ class DashboardController extends Controller
     {
         return Inertia::render('RepScore/ScoreCalculation', [
             'title' => 'Reputation System - Apex Fusion',
-            'repSysFAQ' => [],
             'meta' => [
                 'description' => 'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.',
                 'title' => 'Reputation System - Apex Fusion',
