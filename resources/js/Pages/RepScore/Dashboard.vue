@@ -20,6 +20,7 @@ import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue
 import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
 import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
 import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
+import UpdatedScoreCalculationPopup from '@/Components/RepScore/Widgets/UpdatedScoreCalculationPopup.vue';
 
 // Lazy load heavy components
 const CaptainsLog = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/CaptainsLog.vue'));
@@ -33,6 +34,16 @@ const user = ref(page.props.user);
 // const {getCategoryColors} = useCategoryColors();
 
 const repScoreCategories = ref(page.props.repScoreCategories);
+
+localStorage.removeItem('shownUpdatedScorePopup') // @todo remove this later
+
+// Showing popup for new score calculation if not already shown, and it is not september 2025 or later
+const showUpdatedScoreCalc = ref(!localStorage.getItem('shownUpdatedScorePopup') && new Date() < new Date('2025-09-30'));
+
+const closeUpdatedScoreCalcPopup = () =>{
+    localStorage.setItem('shownUpdatedScorePopup',true)
+    showUpdatedScoreCalc.value = false
+}
 
 const preferredCategory = computed(() => {
     const preferredRole = page.props.auth.user.profile.preferredRole;
@@ -369,6 +380,11 @@ const handleUserSelected = (user) => {
                 </template>
             </div>
         </div>
+
+        <UpdatedScoreCalculationPopup 
+            v-if="showUpdatedScoreCalc" 
+            @closePopup="closeUpdatedScoreCalcPopup" 
+        />
 
     </rep-score-layout-full-menu>
 </template>
