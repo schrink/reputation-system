@@ -1,41 +1,155 @@
 <script setup>
-    import { defineEmits } from 'vue';
-    import { Link } from '@inertiajs/vue3';
-    const emit = defineEmits(['closePopup']);
+import { ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import infoCitizen from "../../../../assets/rep-score/updated-score-calculation-popup/info-citizen.png"
+import infoMason from "../../../../assets/rep-score/updated-score-calculation-popup/info-mason.png"
+import infoSentinel from "../../../../assets/rep-score/updated-score-calculation-popup/info-sentinel.png"
 
-    const closePopup = () => emit('closePopup');
+const props = defineProps({
+    preferredCategory: Object
+});
+
+
+const localStorageKey = 'prevent-score-calc-popup-display'
+const dateLimit = '2025-09-01' // September 1st, 2025
+
+// Show the popup if:
+// 1. The user hasn't already acknowledged it (no localStorageKey in localStorage)
+// 2. The current date is before September 1, 2025
+const showUpdatedScoreCalc = ref(
+    !localStorage.getItem(localStorageKey) &&
+    Date.now() < new Date(dateLimit).getTime()
+);
+
+
+// Set a flag in localStorage to indicate the popup has been shown
+const markScorePopupAsShown = () => {
+    localStorage.setItem(localStorageKey, true)
+}
+
+// Close the popup and persist the user's acknowledgment
+const closePopup = () => {
+    markScorePopupAsShown()
+    showUpdatedScoreCalc.value = false
+}
+
+const categoryCustomAssets = computed(()=>{
+    const id = props.preferredCategory && props.preferredCategory.id ? props.preferredCategory.id : 1
+    
+    const categoryStylesById = {
+        citizen: {
+            id: 1,
+            text: 'text-[#F25041]',
+            bg: 'bg-[#F250411A]',
+            imgSrc: infoCitizen,
+            linear_gradient_styles: "background: linear-gradient(180deg, rgba(27, 27, 27, 0.70) 16.92%, rgba(252, 0, 0, 0.70) 80.77%);filter: blur(23px);"
+        },
+        mason: {
+            id: 2,
+            text: 'text-[#A1B3A0]',
+            bg: 'bg-[#07736833]',
+            imgSrc: infoMason,
+            linear_gradient_styles: "background: linear-gradient(180deg, rgba(27, 27, 27, 0.70) 16.92%, rgba(7, 115, 104, 0.70) 80.77%);filter: blur(23px);"
+        },
+        sentinel: {
+            id: 3,
+            text: 'text-[#F5841F]',
+            bg: 'bg-[#F5841F1A]',
+            imgSrc: infoSentinel,
+            linear_gradient_styles: " background: linear-gradient(180deg, rgba(27, 27, 27, 0.70) 16.92%, rgba(245, 132, 31, 0.70) 80.77%);filter: blur(23px);"
+        }
+    }
+
+    return Object.values(categoryStylesById).find(obj => obj.id === id) || categoryStylesById.citizen
+
+})
     
 </script>
 
 <template>
-    <div class="fixed top-0 left-0 w-full h-[100vh] bg-black bg-opacity-40 z-[1000] flex items-center justify-center px-4">
-        <div class="border border-[#2F2F2F] rounded-sm w-[840px] max-w-[840px] h-[520px] bg-[#1B1B1B] p-[48px] flex flex-col justify-between">
-            <!-- First row -->
+    <!-- Overlay -->
+    <div v-if="showUpdatedScoreCalc" class="fixed top-0 left-0 w-full h-[100vh] bg-black bg-opacity-60 z-[1000] flex items-center justify-center px-4">
+
+        <!-- Modal -->
+        <div class="border border-[#2F2F2F] rounded-sm w-[840px] max-w-[840px] min-h-[520px] bg-[#1B1B1B] p-[32px] flex flex-col justify-between" style="max-height: 90vh; overflow-y: scroll;position: relative;">
+            
+            <!-- ---------- Row 1 ----------  -->
             <div class="flex justify-between items-center">
-                <!-- @todo style, color implement based on role-->
-                <div class="inline-block p-[12px]">
-                    NEW & IMPROVED
+                <div class="inline-block p-[12px] rounded-full bg-[#262626] flex items-center gap-1" :class="`${categoryCustomAssets.text} ${categoryCustomAssets.bg}`">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="17" viewBox="0 0 16 17" fill="currentColor">
+                        <path d="M5.33341 15.4974L6.00008 10.8307H2.66675L8.66675 2.16406H10.0001L9.33342 7.4974H13.3334L6.66675 15.4974H5.33341Z"/>
+                    </svg>
+                    <span>NEW & IMPROVED</span>
                 </div>
-                <!-- @todo style -->
-                <button @click="closePopup">Close</button>
+
+                <button @click="closePopup" class="cursor-pointer hover:opacity-80">
+                    <svg width="32" height="33" viewBox="0 0 32 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="16" cy="16.8311" r="16" fill="#262626"/>
+                        <g clip-path="url(#clip0_3372_8720)">
+                        <path d="M11.0218 23.0538L9.77734 21.8094L14.7551 16.8316L9.77734 11.8538L11.0218 10.6094L15.9996 15.5872L20.9773 10.6094L22.2218 11.8538L17.244 16.8316L22.2218 21.8094L20.9773 23.0538L15.9996 18.076L11.0218 23.0538Z" fill="white"/>
+                        </g>
+                        <defs>
+                        <clipPath id="clip0_3372_8720">
+                        <rect width="20" height="20" fill="white" transform="translate(6 6.83105)"/>
+                        </clipPath>
+                        </defs>
+                    </svg>
+                </button>
             </div>
 
-            <!-- Content -->
-            <div>
-                <h3 class="max-w-[440px] text-[36px] font-600">Scoring System Update</h3>
-                <p class="max-w-[407px]">Your existing scores have been recalculated using the new formula. Most users will see an increase in their reputation score, and the system now provides a more accurate representation of your contributions to the community.</p>
+            <!-- ---------- Row 2  ----------  -->
+            <div class="sm:grid grid-cols-12">
+                <div class="col-span-7 flex flex-col justify-center">
+                    <h3 class="sm:max-w-[440px] text-[36px] font-600 leading-[110%] mt-3">Scoring System Update</h3>
+                    <div class="block sm:hidden p-[30px]">
+                        <img class="mx-auto max-w-[180px] relative" :src="categoryCustomAssets.imgSrc" alt="">
+                    </div>
+                    
+                    <p class="sm:max-w-[407px] mt-5">Your existing scores have been recalculated using the new formula. Most users will see an increase in their reputation score, and the system now provides a more accurate representation of your contributions to the community.</p>
+                </div>
+
+                <div class="hidden sm:block col-span-5 p-[30px]">
+                    <img class="relative z-[2]" :src="categoryCustomAssets.imgSrc" alt="">
+                </div>
             </div>
 
-            <!-- Buttons -->
-            <div>
-                <button @click="closePopup">
+            <!-- ---------- Row 3  ----------  -->
+            <div class="flex flex-col sm:flex-row items-center justify-start gap-2 mt-[20px] sm:mt-0">
+                <button
+                    @click="closePopup"
+                    class="inline-block w-full sm:w-auto px-6 py-3 text-white font-medium rounded-md text-center hover:bg-opacity-90 transition-all"
+                    :style="{ backgroundColor: props.preferredCategory.color }"
+                    >
                     Got it, thanks!
                 </button>
-
-                <Link href="/score-calculation">
+                
+                <Link href="/score-calculation" 
+                    @click="markScorePopupAsShown"
+                    @mouseover="$event.target.style.backgroundColor = props.preferredCategory.color"
+                    @mouseleave="$event.target.style.backgroundColor = 'transparent'"
+                    class="inline-block w-full sm:w-auto px-6 py-3 border text-white font-medium rounded-md text-center transition-all"
+                    :style="{ borderColor: props.preferredCategory.color }"
+                    
+                >
                     Learn more
                 </Link>
             </div>
+
+            <!-- Custom blur -->
+            <div class="hidden sm:block w-[574px] h-[574px] custom-blur" :style="categoryCustomAssets.linear_gradient_styles"></div>
         </div>
     </div>
 </template>
+
+<style scoped>
+.custom-blur {
+    border-radius: 574px;
+    opacity: 0.8;
+    filter: blur(23.532020568847656px);
+    position: absolute;
+    bottom: -287px;
+    right: -287px;
+    z-index: 0;
+}
+</style>

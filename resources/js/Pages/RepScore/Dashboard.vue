@@ -35,16 +35,6 @@ const user = ref(page.props.user);
 
 const repScoreCategories = ref(page.props.repScoreCategories);
 
-localStorage.removeItem('shownUpdatedScorePopup') // @todo remove this later
-
-// Showing popup for new score calculation if not already shown, and it is not september 2025 or later
-const showUpdatedScoreCalc = ref(!localStorage.getItem('shownUpdatedScorePopup') && new Date() < new Date('2025-09-30'));
-
-const closeUpdatedScoreCalcPopup = () =>{
-    localStorage.setItem('shownUpdatedScorePopup',true)
-    showUpdatedScoreCalc.value = false
-}
-
 const preferredCategory = computed(() => {
     const preferredRole = page.props.auth.user.profile.preferredRole;
     return repScoreCategories.value.find(category => category.id === preferredRole) || repScoreCategories.value[0];
@@ -381,9 +371,9 @@ const handleUserSelected = (user) => {
             </div>
         </div>
 
+        <!-- @todo remove this component after sept 1st, 2025 -->
         <UpdatedScoreCalculationPopup 
-            v-if="showUpdatedScoreCalc" 
-            @closePopup="closeUpdatedScoreCalcPopup" 
+            :preferredCategory="preferredCategory"
         />
 
     </rep-score-layout-full-menu>
