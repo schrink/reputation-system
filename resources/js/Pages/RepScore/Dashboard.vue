@@ -31,7 +31,6 @@ provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 const user = ref(page.props.user);
-// const {getCategoryColors} = useCategoryColors();
 
 const repScoreCategories = ref(page.props.repScoreCategories);
 
