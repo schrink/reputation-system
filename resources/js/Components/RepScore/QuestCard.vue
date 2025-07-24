@@ -263,15 +263,15 @@ const isExpiringSoon = computed(() => {
 
                         <!-- Badge -->
                         <div class="flex items-center gap-2 mb-3 mt-8">
-                            <template v-if="quest.partner !== null">
-                                <img :src="'/storage/'+ quest.partner.logo_image" alt="Badge Icon"
-                                    class="w-16 h-16 object-contain rounded-sm bg-background" />
-                            </template>
-                            <template v-else>
-                                <img v-if="quest.badge?.image_urls?.medium" :src="quest.badge.image_urls.medium" alt="Badge Icon"
-                                    class="w-16 h-16 rounded-full bg-background" />
-                            </template>
-                            <!-- Fallback badge when no image is available -->
+                            <!-- Display partner badge if partner is populated -->
+                            <img v-if="quest.partner !== null && quest.partner.logo_image":src="'/storage/'+ quest.partner.logo_image" alt="Badge Icon"
+                                class="w-16 h-16 object-contain rounded-sm bg-background" />
+                            
+                            <!-- ...or apply designated badge -->
+                            <img v-else-if="quest.badge?.image_urls?.medium" :src="quest.badge.image_urls.medium" alt="Badge Icon"
+                                class="w-16 h-16 rounded-full bg-background" />
+                            
+                            <!-- ...or use fallback badge when no images are available -->
                             <div v-else class="w-16 h-16 rounded-full bg-gray-600 flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
