@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import infoCitizen from "../../../../assets/rep-score/updated-score-calculation-popup/info-citizen.png"
@@ -22,14 +22,19 @@ const showUpdatedScoreCalc = ref(false);
 // 1. The user hasn't already acknowledged it (no localStorageKey in localStorage)
 // 2. The current date is before September 1, 2025
 onMounted(()=>{
-    setTimeout(()=>{
-        showUpdatedScoreCalc.value = (
-            !localStorage.getItem(localStorageKey) &&
-            Date.now() < new Date(dateLimit).getTime()
-        );
+    if(!localStorage.getItem(localStorageKey) && Date.now() < new Date(dateLimit).getTime()){
+        setTimeout(()=>{
+            showUpdatedScoreCalc.value = true;
+        },400)
+    }
+})
 
-    document.body.style.overflow = 'hidden'
-    },400)
+watch(showUpdatedScoreCalc, ()=>{
+    if(showUpdatedScoreCalc.value === true){
+        document.body.style.overflow = 'hidden'
+    } else {
+        document.body.style.overflow = 'auto'
+    }
 })
 
 // Set a flag in localStorage to indicate the popup has been shown

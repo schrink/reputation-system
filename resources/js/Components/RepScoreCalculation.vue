@@ -124,7 +124,7 @@ import total_mobile from "../../../resources/assets/rep-score/score-calculation/
                             Final Score
                         </span>
                     </h3>
-                    <p class="mb-[18px]">Now we calculate your reputation score using a custom formula that makes your progress feel fair and steady.</p>
+                    <p class="mb-[18px]">Now we calculate your reputation score using a custom formula that makes your progress fair and steady.</p>
                 </div>
                 
                 <div class="grid grid-cols-12 gap-y-[40px] lg:gap-x-[40px] py-20 max-w-[900px] w-full mx-auto">    
