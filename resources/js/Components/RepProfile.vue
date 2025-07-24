@@ -546,7 +546,17 @@ register();
                     </div>
                     
                     <div class="relative z-10 h-full flex flex-col">
-                        <h2 class="text-xl font-medium text-white mb-8">Average Reputation Score</h2>
+                        <div class="flex items-center justify-between mb-8">
+                            <h2 class="text-xl font-medium text-white">Your Score</h2>
+                            <Link :href="route('rep.score-calculation')" class="hover:opacity-80 flex gap-2 items-center" :style="{ color: getCategoryColors(preferredRole).color }">
+                                <span>
+                                    How it's calculated
+                                </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+                                    <path d="M5.50195 9.5L4.45195 8.4125L7.11445 5.75H0.251953V4.25H7.11445L4.45195 1.5875L5.50195 0.5L10.002 5L5.50195 9.5Z"/>
+                                </svg>
+                            </Link>
+                        </div>
                         
                         <div class="flex-1 flex flex-col justify-center">
                             <div class="text-6xl md:text-6xl font-light font-mono text-white mb-6" 

@@ -20,6 +20,7 @@ import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue
 import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
 import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
 import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
+import UpdatedScoreCalculationPopup from '@/Components/RepScore/Widgets/UpdatedScoreCalculationPopup.vue';
 
 // Lazy load heavy components
 const CaptainsLog = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/CaptainsLog.vue'));
@@ -30,7 +31,6 @@ provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 const user = ref(page.props.user);
-// const {getCategoryColors} = useCategoryColors();
 
 const repScoreCategories = ref(page.props.repScoreCategories);
 
@@ -369,6 +369,11 @@ const handleUserSelected = (user) => {
                 </template>
             </div>
         </div>
+
+        <!-- @todo remove this component after sept 1st, 2025 -->
+        <UpdatedScoreCalculationPopup 
+            :preferredCategory="preferredCategory"
+        />
 
     </rep-score-layout-full-menu>
 </template>
