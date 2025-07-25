@@ -32,6 +32,7 @@ import RepButton from "@/Components/RepButton.vue";
 import Loader from '@/Components/RepScore/Widgets/Loader.vue';
 import { isNonMetamaskMobileBrowser } from "@/Composables/RepScore/isNonMetamaskMobileBrowser";
 import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
+import MetamaskMobileBugPopup from "@/Components/RepScore/Widgets/MetamaskMobileBugPopup.vue";
 
 const {isConnected} = useAppKitAccount()
 
@@ -39,12 +40,17 @@ const shouldShowMobileBugBox = isNonMetamaskMobileBrowser() // tells us if we wi
 // const shouldShowMobileBugBox = true //@todo return line above
 
 const hasShowMobileBugBoxOnce = ref(false); // false if we have not shown the metamask mobile bug. As soon as we do, this is fixed to true
+const renderMobileBugBox = ref(false)
 
-const triggerShowMetamaskBugBox = () =>{
+const triggerShowMetamaskBugBox = () => {
   if(hasShowMobileBugBoxOnce.value === false){
-    alert("Error with mobile metamask") //@todo - render the box showing the error acrosss the entire screen
     hasShowMobileBugBoxOnce.value = true
+    renderMobileBugBox.value = true;
   }
+}
+
+const closeMetamaskBugPopup = () =>{
+  renderMobileBugBox.value = false
 }
 
 const appKit = useAppKit(); 
@@ -263,6 +269,9 @@ const howItWorksSteps = [
   <Loader/>
   
   <div class="bg-[#161616]">
+
+    <!-- The popup for the mobile browser login bug. -->
+    <MetamaskMobileBugPopup v-if="renderMobileBugBox" @closeMetamaskBugPopup="closeMetamaskBugPopup"/>
 
     <!-- Hero section -->
     <section class="bg-landing bg-cover bg-center relative">
