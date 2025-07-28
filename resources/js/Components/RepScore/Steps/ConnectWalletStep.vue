@@ -37,6 +37,7 @@ import { ethers } from 'ethers';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+import { toast } from 'vue3-toastify';
 
 const $page = usePage();
 const reputationScoreCategory = $page.props.reputationScoreCategory;
@@ -73,7 +74,11 @@ const submitWalletAddress = async () => {
         if (response.data.status === 'completed') {
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            router.reload(); // Reload page using Inertia router
+            console.log('Wallet connection not completed:', response.data);
+            toast.info('Wallet connection failed. Please try connecting your wallet again.', {
+                position: 'top-right',
+                autoClose: 5000
+            });
         }
     } catch (error) {
         console.error('Error submitting wallet address:', error);

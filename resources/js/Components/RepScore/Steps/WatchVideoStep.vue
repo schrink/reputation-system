@@ -35,6 +35,7 @@ import 'videojs-youtube';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
 import {usePage} from '@inertiajs/vue3';
 import axios from 'axios';
+import { toast } from 'vue3-toastify';
 import useCategoryColors from '@/Composables/useCategoryColors';
 const { getCategoryColors } = useCategoryColors();
 
@@ -93,8 +94,11 @@ const submitVideoWatched = async () => {
         if (response.data.status === 'completed') {
             emit('stepCompleted');
         } else {
-            // alert('Step was rejected.');
-            router.reload(); // Reload page using Inertia router
+            console.log('Video step not completed:', response.data);
+            toast.info('Video verification failed. Please ensure you watched the video completely.', {
+                position: 'top-right',
+                autoClose: 5000
+            });
         }
     } catch (error) {
         console.error('Error submitting video watched status:', error);
