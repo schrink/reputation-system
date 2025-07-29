@@ -9,7 +9,7 @@ const closePopup = () => {
 <template>
     <transition name="popup-fade" appear>
         <!-- Overlay -->
-        <div class="fixed top-0 left-0 w-full h-[100vh] bg-black bg-opacity-60 z-[1000] flex items-center justify-center px-4">
+        <div class="fixed top-0 left-0 w-full h-[100vh] bg-black bg-opacity-60 z-[1000] flex items-center justify-center px-2 sm:px-4">
 
             <transition name="popup-fade-2" appear>
                 <!-- Modal -->

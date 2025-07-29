@@ -37,12 +37,12 @@ import MetamaskMobileBugPopup from "@/Components/RepScore/Widgets/MetamaskMobile
 const {isConnected} = useAppKitAccount()
 
 const shouldShowMobileBugBox = isNonMetamaskMobileBrowser() // tells us if we will need to show the metamask bug warning upon first click of "sign up"
-// const shouldShowMobileBugBox = true //@todo return line above
 
 const hasShowMobileBugBoxOnce = ref(false); // false if we have not shown the metamask mobile bug. As soon as we do, this is fixed to true
 const renderMobileBugBox = ref(false)
 
 const triggerShowMetamaskBugBox = () => {
+  document.body.style.overflow = 'hidden';
   if(hasShowMobileBugBoxOnce.value === false){
     hasShowMobileBugBoxOnce.value = true
     renderMobileBugBox.value = true;
@@ -50,6 +50,7 @@ const triggerShowMetamaskBugBox = () => {
 }
 
 const closeMetamaskBugPopup = () =>{
+  document.body.style.overflow = 'auto';
   renderMobileBugBox.value = false
 }
 
@@ -69,7 +70,6 @@ const startBuildingLink = '#' // the link the "sign up" or "start" button with l
 const isMobile = ref(false)
 
 onMounted(() => {
-
     /* if (window.innerWidth < 1200) {
         isMobile.value = true
     }
