@@ -861,27 +861,8 @@ register();
                     </div>
                 </div>
 
-                <!-- Show More Button -->
-                <div class="text-center mb-6">
-                    <button 
-                        @click="toggleSecondRow"
-                        class="text-[#A1B3A0] hover:text-white transition-colors text-sm font-medium flex items-center mx-auto"
-                    >
-                        {{ showSecondRow ? 'Show Less' : 'Show More Categories' }}
-                        <svg 
-                            class="w-4 h-4 ml-2 transition-transform duration-200"
-                            :class="{ 'rotate-180': showSecondRow }"
-                            fill="none" 
-                            stroke="currentColor" 
-                            viewBox="0 0 24 24"
-                        >
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                </div>
-
                 <!-- Second Row - Remaining Categories (Expandable) -->
-                <div v-if="showSecondRow" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div v-if="showSecondRow" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     <div 
                         v-for="(category, index) in sortedCategories.slice(2, 4)" 
                         :key="category.id"
@@ -985,6 +966,25 @@ register();
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Show More Button -->
+                <div class="text-center mb-6">
+                    <button 
+                        @click="toggleSecondRow"
+                        class="text-[#A1B3A0] hover:text-white transition-colors text-sm font-medium flex items-center mx-auto"
+                    >
+                        {{ showSecondRow ? 'Show Less' : 'Show More Categories' }}
+                        <svg 
+                            class="w-4 h-4 ml-2 transition-transform duration-200"
+                            :class="{ 'rotate-180': showSecondRow }"
+                            fill="none" 
+                            stroke="currentColor" 
+                            viewBox="0 0 24 24"
+                        >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
