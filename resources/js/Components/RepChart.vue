@@ -35,46 +35,11 @@ export default defineComponent({
     },
     setup(props, {emit}) {
         const chartRef = ref(null);
-
-        // if window.innerWidth is less than tailwind lg screen, render legend in graph. Otherwise not needed
-        const renderLegendInGraph = window.innerWidth < 1024;
-
-        const legendData = {
-            orient: 'horizontal',
-            bottom: '0%',
-            left: 'center',
-            itemWidth: 14,
-            itemHeight: 14,
-            itemGap: 30,
-            formatter: (name) => {
-                const dataItem = props.data.find(item => item.name === name)
-                const value = dataItem.value
-                const formattedValue = (value && value > 0) ? value.toFixed(1) : 0;
-                
-                return `{name|${name}} {value|${formattedValue}}`;
-            },
-            textStyle: {
-                rich: {
-                    name: {
-                        color: '#fff',
-                        fontSize: 12,
-                        lineHeight: 20,
-                    },
-                    value: {
-                        color: '#ffffff',
-                        fontSize: 12,
-                        lineHeight: 20,
-                        fontWeight: 'bold',
-                    },
-                },
-            },
-        }
     
         const chartOptions = computed(() => ({
             tooltip: {
                 show: true,
             },
-            legend: renderLegendInGraph && legendData,
             series: [
                 {
                     type: 'pie',
@@ -103,20 +68,6 @@ export default defineComponent({
                         fill: '#fff',
                         fontSize: 40,
                         fontWeight: 'bold',
-                    },
-                    z: 100,
-                },
-                {
-                    type: 'text',
-                    left: 'center',
-                    top: '57%',
-                    style: {
-                        text: 'REPUTATION\nSCORE',
-                        textAlign: 'center',
-                        fill: '#fff',
-                        fontSize: 10,
-                        lineHeight:12,
-                        fontWeight: 'normal',
                     },
                     z: 100,
                 },
