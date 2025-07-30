@@ -325,10 +325,10 @@ register();
 
 <template>
     <div class="px-0 md:px-8 bg-[#161616]">
-        <div class="relative md:border-t border-1 mt-[130px] rounded-md p-4 sm:p-6 pb-24"
+        <div class="relative border border-[#353535] border-1  mt-[130px] rounded-md p-4 sm:p-6 pb-24"
             :style="width >= 768 && {
-                boxShadow:  `0 -24px 54px -16px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
-                borderColor: getCategoryColors(preferredRole).color,
+                boxShadow: `0px -15px 20px -12px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
+                borderTopColor: getCategoryColors(preferredRole).color,
             }"
         >
             <!-- buttons shown on desktop only for follow/ profile settings -->
