@@ -30,7 +30,7 @@ const props = defineProps({
     <!-- User Greeting Section -->
     <div class="grid grid-cols-12 gap-4 font-secondary mt-[65px] md:mt-[160px] lg:px-8">
         <div 
-            class="overflow-x-hidden sm:overflow-visible col-span-12 lg:col-span-8 md:bg-[#1B1B1B] border-[#353535] md:border lg:mb-0 p-4 sm:p-6 relative welcome1 rounded-sm mx-0 md:mx-4 lg:mx-0" 
+            class="overflow-x-hidden sm:overflow-visible col-span-12 lg:col-span-8 md:bg-[#1B1B1B] border-[#353535] md:border lg:mb-0 p-4 sm:p-6 relative welcome1 rounded-md mx-0 md:mx-4 lg:mx-0" 
             :style="width >= 768 && {boxShadow: `0px -10px 20px -12px rgba(${preferredCategory.color_rgb}, 0.49)`}"
         >
             
@@ -68,7 +68,7 @@ const props = defineProps({
             
         </div>
 
-        <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border-[#353535] border welcome2 rounded-sm mx-4 md:mx-4 lg:mx-0">
+        <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border-[#353535] border welcome2 rounded-md mx-4 md:mx-4 lg:mx-0">
             <div class="flex items-start justify-between p-4 sm:p-6  text-white w-full">
                 <div>
                     <p class="text-lg font-light flex items-center space-x-2">

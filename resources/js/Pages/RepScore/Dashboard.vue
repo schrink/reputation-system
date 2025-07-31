@@ -255,31 +255,31 @@ const handleUserSelected = (user) => {
 
         <!-- Promo Section - DelegationWidget and Referral Widget -->
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
-            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-4 md:mx-4 lg:mx-0">
+            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-md mx-4 md:mx-4 lg:mx-0">
                 <DelegationWidget :preferredCategory="preferredCategory"/>
             </div>
-            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-sm mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
+            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border border-[#353535] rounded-md mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
                 <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
             </div>
         </div>
 
         <!-- Captain's Log and Radar Row -->
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
-            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-sm mx-0 md:mx-4 lg:mx-0">
+            <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-md mx-0 md:mx-4 lg:mx-0">
                 <Suspense>
                     <CaptainsLog ref="captainsLog" />
                     <template #fallback>
-                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                             <div class="text-gray-400">Loading Mission Command...</div>
                         </div>
                     </template>
                 </Suspense>
             </div>
-            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-sm mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
+            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-md mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
                  <Suspense>
                     <RadarWidget @userSelected="handleUserSelected" />
                      <template #fallback>
-                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                             <div class="text-gray-400">Loading Radar...</div>
                         </div>
                     </template>
@@ -287,7 +287,7 @@ const handleUserSelected = (user) => {
                  <Suspense>
                     <IntergalacticFeed />
                      <template #fallback>
-                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                             <div class="text-gray-400">Loading Feed...</div>
                         </div>
                     </template>
@@ -303,7 +303,7 @@ const handleUserSelected = (user) => {
             </template>
             <template v-else-if="visibleSections.guide && loadedSections.guide">
                 <div class="col-span-12 flex justify-center p-8">
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                         <div class="text-gray-400">Loading guide and news...</div>
                     </div>
                 </div>
@@ -316,7 +316,7 @@ const handleUserSelected = (user) => {
                     <UncompletedQuests :quests="page.props.uncompletedQuests"/>
                 </template>
                 <template v-else-if="visibleSections.uncompleted && loadedSections.uncompleted">
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                         <div class="text-gray-400">Loading quests...</div>
                     </div>
                 </template>
@@ -329,7 +329,7 @@ const handleUserSelected = (user) => {
                     <RecentActivities :recentActions="page.props.recentActions"/>
                 </template>
                 <template v-else-if="visibleSections.activities && loadedSections.activities">
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                         <div class="text-gray-400">Loading activities...</div>
                     </div>
                 </template>
@@ -337,13 +337,13 @@ const handleUserSelected = (user) => {
         </div>
 
         <div id="section-leaderboard" class="px-4 sm:px-6 lg:px-8">
-            <div class="lg:flex font-secondary mt-5 bg-[#1B1B1B] border-[#353535] border rounded-sm relative welcome3">
+            <div class="lg:flex font-secondary mt-5 bg-[#1B1B1B] border-[#353535] border rounded-md relative welcome3">
                 <template v-if="page.props.topUsers.length > 0">
                     <Leaderboard :topUsers="page.props.topUsers"/>
                     <TopCharacters :topCharacters="page.props.topCharacters"/>
                 </template>
                 <template v-else-if="visibleSections.leaderboard && loadedSections.leaderboard">
-                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                    <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                         <div class="text-gray-400">Loading leaderboard...</div>
                     </div>
                 </template>
@@ -358,7 +358,7 @@ const handleUserSelected = (user) => {
                 </template>
                 <template v-else-if="visibleSections.categories && loadedSections.categories">
                     <div class="col-span-3 flex justify-center p-8">
-                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-sm flex items-center justify-center">
+                        <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">
                             <div class="text-gray-400">Loading statistics...</div>
                         </div>
                     </div>

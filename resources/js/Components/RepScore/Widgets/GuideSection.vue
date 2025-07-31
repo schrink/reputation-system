@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="mx-4 lg:mx-0 col-span-12 lg:col-span-8 border-[#353535] border lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
+    <div class="mx-4 lg:mx-0 col-span-12 lg:col-span-8 border-[#353535] border rounded-md lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
         <div>
             <h2 class="text-white text-xl">{{ props.items[selectedIndex].tv_item.title }}</h2>
             <p class="text-[#A1B3A0] text-[12px]">{{formatDate(props.items[selectedIndex].tv_item.updated_at)}}</p>

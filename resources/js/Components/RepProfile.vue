@@ -723,11 +723,11 @@ register();
                             <div v-if="isLoadingProfileData" class="text-center py-8 px-6">
                                 <div class="animate-pulse text-gray-400">Loading score details...</div>
                             </div>
-                            <div v-else class="px-6 py-4 space-y-4">
+                            <div v-else class="py-4 space-y-4">
                                 <div 
                                     v-for="category in reputationScoreCategories.slice(0, 3)" 
                                     :key="category.id"
-                                    class="grid grid-cols-12 gap-4 items-center py-3 hover:bg-gray-800 rounded-md transition-colors"
+                                    class="px-6 grid grid-cols-12 gap-4 items-center py-3 hover:bg-gray-800 rounded-md transition-colors"
                                 >
                                     <!-- Category with icon -->
                                     <div class="col-span-4 flex items-center space-x-3">
