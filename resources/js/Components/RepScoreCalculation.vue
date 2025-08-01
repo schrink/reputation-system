@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import cardDesktop from "../../../resources/assets/rep-score/score-calculation/card-desktop.png"
 import cardMobile from "../../../resources/assets/rep-score/score-calculation/card-mobile.png"
 
@@ -22,12 +22,29 @@ import step_3_mobile_2 from "../../../resources/assets/rep-score/score-calculati
 import total_desktop from "../../../resources/assets/rep-score/score-calculation/step-3-total-desktop.png"
 import total_mobile from "../../../resources/assets/rep-score/score-calculation/step-3-total-mobile.png"
 
+import useCategoryColors from '@/Composables/useCategoryColors';
+import { computed, onMounted } from 'vue';
+const {getCategoryColors} = useCategoryColors();
+
+const props = defineProps({
+    preferredRole: {
+        type: [Number, String],
+        required: false,
+        default:1
+    }
+});
+
+const categoryColors = computed(()=> getCategoryColors(props.preferredRole))
+
 </script>
 
 <template>
     <div class="sm:px-6 lg:px-8">
         <h1 class="px-6 sm:px-0 text-4xl leading-none font-medium my-[40px]">Quest Scoring System</h1>
-        <Link :href="route('rep.dashboard')" class="hidden sm:inline-flex items-center text-[24px] text-white hover:text-rep_primary transition duration-150 ease-in-out">
+        <Link :href="route('rep.dashboard')" class="hidden sm:inline-flex items-center text-[24px] text-white transition duration-150 ease-in-out"
+            @mouseenter="$event.target.style.color = categoryColors.color"
+            @mouseleave="$event.target.style.color = ''"
+        >
             <svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                 <g clip-path="url(#clip0_3603_1257)">
                     <path d="M10 22L0 12L10 2L11.775 3.775L3.55 12L11.775 20.225L10 22Z" fill="currentColor" />
@@ -45,7 +62,8 @@ import total_mobile from "../../../resources/assets/rep-score/score-calculation/
 
         <!-- Background colored container -->
         <div class="bg-[#1B1B1B] p-6 sm:p-8 lg:p-16 pb-14 relative rounded-md overflow-hidden mt-6">
-            <div class="w-full h-[2px] absolute top-0 left-0 linear-gradient-border rounded-tl-md rounded tr-md"></div>
+            <div class="w-full h-[2px] absolute top-0 left-0 rounded-tl-md rounded tr-md"
+            :style="`background: rgb(130, 68, 68);background: linear-gradient(93deg, rgba(130, 68, 68, 0) 0%, rgba(${categoryColors.color_rgb}, 1) 50%, rgba(105, 67, 68, 0) 100%);`"></div>
             <p class="text-lg font-medium mb-[100px]">
                 See how your activities, quests, and categories all come together to shape your reputation score.
             </p>
@@ -184,8 +202,7 @@ import total_mobile from "../../../resources/assets/rep-score/score-calculation/
 <style scoped>
 /* linear gradient top box border */
 .linear-gradient-border {
-    background: rgb(130, 68, 68);
-    background: linear-gradient(93deg, rgba(130, 68, 68, 0.35) 0%, rgba(238, 73, 70, 1) 50%, rgba(105, 67, 68, 0.2) 100%);
+    
 }
 
 /* bullet point styling for the formula description unordered list */

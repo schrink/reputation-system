@@ -325,10 +325,10 @@ register();
 
 <template>
     <div class="px-0 md:px-8 bg-[#161616]">
-        <div class="relative md:border-t border-1 mt-[130px] rounded-md p-4 sm:p-6 pb-24"
+        <div class="relative border border-[#353535] border-1  mt-[130px] rounded-md p-4 sm:p-6 pb-24"
             :style="width >= 768 && {
-                boxShadow:  `0 -24px 54px -16px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
-                borderColor: getCategoryColors(preferredRole).color,
+                boxShadow: `0px -15px 20px -12px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
+                borderTopColor: getCategoryColors(preferredRole).color,
             }"
         >
             <!-- buttons shown on desktop only for follow/ profile settings -->
@@ -723,11 +723,11 @@ register();
                             <div v-if="isLoadingProfileData" class="text-center py-8 px-6">
                                 <div class="animate-pulse text-gray-400">Loading score details...</div>
                             </div>
-                            <div v-else class="px-6 py-4 space-y-4">
+                            <div v-else class="py-4 space-y-4">
                                 <div 
                                     v-for="category in reputationScoreCategories.slice(0, 3)" 
                                     :key="category.id"
-                                    class="grid grid-cols-12 gap-4 items-center py-3 hover:bg-gray-800 rounded-md transition-colors"
+                                    class="px-6 grid grid-cols-12 gap-4 items-center py-3 hover:bg-gray-800 rounded-md transition-colors"
                                 >
                                     <!-- Category with icon -->
                                     <div class="col-span-4 flex items-center space-x-3">
@@ -861,27 +861,8 @@ register();
                     </div>
                 </div>
 
-                <!-- Show More Button -->
-                <div class="text-center mb-6">
-                    <button 
-                        @click="toggleSecondRow"
-                        class="text-[#A1B3A0] hover:text-white transition-colors text-sm font-medium flex items-center mx-auto"
-                    >
-                        {{ showSecondRow ? 'Show Less' : 'Show More Categories' }}
-                        <svg 
-                            class="w-4 h-4 ml-2 transition-transform duration-200"
-                            :class="{ 'rotate-180': showSecondRow }"
-                            fill="none" 
-                            stroke="currentColor" 
-                            viewBox="0 0 24 24"
-                        >
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                </div>
-
                 <!-- Second Row - Remaining Categories (Expandable) -->
-                <div v-if="showSecondRow" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div v-if="showSecondRow" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     <div 
                         v-for="(category, index) in sortedCategories.slice(2, 4)" 
                         :key="category.id"
@@ -985,6 +966,25 @@ register();
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Show More Button -->
+                <div class="text-center mb-6">
+                    <button 
+                        @click="toggleSecondRow"
+                        class="text-[#A1B3A0] hover:text-white transition-colors text-sm font-medium flex items-center mx-auto"
+                    >
+                        {{ showSecondRow ? 'Show Less' : 'Show More Categories' }}
+                        <svg 
+                            class="w-4 h-4 ml-2 transition-transform duration-200"
+                            :class="{ 'rotate-180': showSecondRow }"
+                            fill="none" 
+                            stroke="currentColor" 
+                            viewBox="0 0 24 24"
+                        >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
                 </div>
             </div>
 

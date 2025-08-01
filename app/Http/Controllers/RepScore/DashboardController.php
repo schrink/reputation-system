@@ -426,6 +426,9 @@ class DashboardController extends Controller
 
     public function repScoreCalculation()
     {
+        $user = Auth::user();
+        $preferredRole = $user && isset($user['profile']['preferredRole']) ? $user['profile']['preferredRole'] : 1;
+
         return Inertia::render('RepScore/ScoreCalculation', [
             'title' => 'Reputation System - Apex Fusion',
             'meta' => [
@@ -433,7 +436,8 @@ class DashboardController extends Controller
                 'title' => 'Reputation System - Apex Fusion',
                 'og:image' => asset('reputation-system-thumbnail.png'),
                 'og:url' => URL::to('/'),
-            ]
+            ],
+            'preferredRole'=> $preferredRole
         ]);
     }
 

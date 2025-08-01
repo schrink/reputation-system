@@ -146,7 +146,7 @@ const avatarContainerStyle = computed(() => {
 const shadowStyle = computed(() => {
     if (props.size === 422 && categoryData.value) {
         return {
-            filter: `drop-shadow(0 -20px 30px rgba(${categoryData.value.color_rgb}, 0.49))`,
+            // filter: `drop-shadow(0 -20px 30px rgba(${categoryData.value.color_rgb}, 0.49))`,
             position: 'absolute',
             right: '0',
             bottom: '0',
