@@ -275,7 +275,7 @@ const handleUserSelected = (user) => {
                     </template>
                 </Suspense>
             </div>
-            <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] rounded-md mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
+            <div class="col-span-12 lg:col-span-4 rounded-md mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
                  <Suspense>
                     <RadarWidget @userSelected="handleUserSelected" />
                      <template #fallback>
