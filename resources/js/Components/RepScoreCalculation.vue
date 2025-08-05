@@ -31,6 +31,11 @@ const props = defineProps({
         type: [Number, String],
         required: false,
         default:1
+    },
+    backUrl: {
+        type: String,
+        required: false,
+        default: route('rep.dashboard')
     }
 });
 
@@ -41,24 +46,26 @@ const categoryColors = computed(()=> getCategoryColors(props.preferredRole))
 <template>
     <div class="sm:px-6 lg:px-8">
         <h1 class="px-6 sm:px-0 text-4xl leading-none font-medium my-[40px]">Quest Scoring System</h1>
-        <Link :href="route('rep.dashboard')" class="hidden sm:inline-flex items-center text-[24px] text-white transition duration-150 ease-in-out"
-            @mouseenter="$event.target.style.color = categoryColors.color"
-            @mouseleave="$event.target.style.color = ''"
-        >
-            <svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                <g clip-path="url(#clip0_3603_1257)">
-                    <path d="M10 22L0 12L10 2L11.775 3.775L3.55 12L11.775 20.225L10 22Z" fill="currentColor" />
-                </g>
-                <defs>
-                    <clipPath id="clip0_3603_1257">
-                        <rect width="24" height="24" fill="currentColor" />
-                    </clipPath>
-                </defs>
-            </svg>
-            <span>
-                Back
-            </span>
-        </Link>
+        <div class="bg-[#161616] py-4" style="position:sticky; top:0; z-index:100;">
+            <Link :href="backUrl" class="hidden sm:inline-flex items-center text-[24px] text-white transition duration-150 ease-in-out"
+                @mouseenter="$event.target.style.color = categoryColors.color"
+                @mouseleave="$event.target.style.color = ''"
+            >
+                <svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_3603_1257)">
+                        <path d="M10 22L0 12L10 2L11.775 3.775L3.55 12L11.775 20.225L10 22Z" fill="currentColor" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_3603_1257">
+                            <rect width="24" height="24" fill="currentColor" />
+                        </clipPath>
+                    </defs>
+                </svg>
+                <span>
+                    Back
+                </span>
+            </Link>
+        </div>
 
         <!-- Background colored container -->
         <div class="bg-[#1B1B1B] p-6 sm:p-8 lg:p-16 pb-14 relative rounded-md overflow-hidden mt-6">

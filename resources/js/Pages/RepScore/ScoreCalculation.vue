@@ -12,6 +12,11 @@ defineProps({
         type: [Number, String],
         required: false,
         default:1
+    },
+    backUrl: {
+        type: String,
+        required: false,
+        default: route('rep.dashboard')
     }
 });
 
@@ -24,7 +29,7 @@ defineProps({
             <title>Reputation Score</title>
         </Head>
 
-        <rep-score-calculation :preferredRole="preferredRole"/>
+        <rep-score-calculation :preferredRole="preferredRole" :backUrl="backUrl"/>
 
     </rep-score-layout-full-menu>
 </template>

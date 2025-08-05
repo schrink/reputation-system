@@ -437,7 +437,20 @@ class DashboardController extends Controller
                 'og:image' => asset('reputation-system-thumbnail.png'),
                 'og:url' => URL::to('/'),
             ],
-            'preferredRole'=> $preferredRole
+            'preferredRole'=> $preferredRole,
+            'backUrl' => (function(){ // This function is used to get the previous URL and check if it is a valid page (not an asset file)
+                $previousUrl = url()->previous();
+                $previousHost = parse_url($previousUrl, PHP_URL_HOST);
+                $currentHost = env('REP_DOMAIN');
+
+                // Check if the previous URL is a valid page (not an asset file)
+                $isAssetFile = preg_match('/\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map)$/i', $previousUrl);
+
+                if ($previousHost !== $currentHost || $isAssetFile || empty($previousUrl)) {
+                    return route('rep.dashboard');
+                }
+                return $previousUrl;
+            })()
         ]);
     }
 
