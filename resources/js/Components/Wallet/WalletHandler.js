@@ -111,9 +111,10 @@ const connectEternl = async () => {
 
   try {
     const eternlApi = await window.cardano.eternl.enable();
-    const usedAddresses = await eternlApi.getUsedAddresses();
+    
+    const usedAddresses = await eternlApi.getUsedAddresses(); // @todo - NOT CONFIRMED - consider using eternlApi.getChangeAddress() or eternlApi.getUnusedAddresses()
     if (!usedAddresses.length) {
-      alert('No used addresses found in Eternl.');
+      alert('No used addresses found in Eternl - an address with a positive balance is required.');
       return;
     }
     const hexAddress = usedAddresses[0];

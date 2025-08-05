@@ -974,7 +974,7 @@ register();
                         @click="toggleSecondRow"
                         class="text-[#A1B3A0] hover:text-white transition-colors text-sm font-medium flex items-center mx-auto"
                     >
-                        {{ showSecondRow ? 'Show Less' : 'Show More Categories' }}
+                        {{ showSecondRow ? 'Show Less Categories' : 'Show More Categories' }}
                         <svg 
                             class="w-4 h-4 ml-2 transition-transform duration-200"
                             :class="{ 'rotate-180': showSecondRow }"
