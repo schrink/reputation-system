@@ -16,7 +16,7 @@
             :fetchpriority="props.fetchpriority"
             :src="avatarUrl"
             alt="Avatar"
-            :style="{width: `${props.size}px`}"
+            :style="{width: props.overrideSize ? `${props.overrideSize}px` : `${props.size}px`}"
         />
     </div>
 </template>
@@ -34,6 +34,15 @@ const props = defineProps({
     size: {
         type: Number,
         default: 147
+    },
+    /** override-size
+     * Optional - manually set the image width and height regardless of the 'size' prop.
+     * The 'size' prop helps retrieve image urls of different resolutions.
+     * Example: size is 240, overrideSize 180 - for improved resolution.
+     */
+    overrideSize:{
+        type: Number,
+        required: false,
     },
     score: {
         type: Number,
@@ -141,8 +150,8 @@ const avatarContainerStyle = computed(() => {
     if(props.variant === 'rounded'){
         const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
         return {
-            width: `${props.size}px`,
-            height: `${props.size}px`,
+            width: props.overrideSize ? `${props.overrideSize}px` : `${props.size}px`,
+            height: props.overrideSize ?`${props.overrideSize}px` : `${props.size}px`,
             borderRadius: '50%',
             position: 'relative',
             overflow: 'hidden',
@@ -158,9 +167,10 @@ const avatarContainerStyle = computed(() => {
 const imageClass = computed(() => {
     let paddingClass = '';
 
-    if (props.size <= 100) {
+    if ((props.overrideSize && props.overrideSize <= 100) || props.size <= 100) {
         paddingClass = 'pt-4'; // 1rem
-    } else if (props.size > 100 && props.size <= 240) {
+    } else if ((props.overrideSize && props.overrideSize > 100 && props.overrideSize <= 240) 
+        || (props.size > 100 && props.size <= 240)) {
         paddingClass = 'pt-20'; // 2rem
     } else {
         paddingClass = 'pt-24'; // 3rem
