@@ -375,7 +375,7 @@ register();
 
             <!-- Avatar -->
             <div class="absolute flex justify-center left-[50%] translate-x-[-50%] md:left-[30px] md:translate-x-0 top-[-90px] rounded-full w-[180px] h-[180px] border border-1 border-[#524D4D]">
-                <Avatar :categoryId="preferredRole" :size="180" :score="scores[preferredRole]" :gradient="true"/>
+                <Avatar :categoryId="preferredRole" :size="182" :score="scores[preferredRole]" :gradient="true"/>
                 <div
                     class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
                     :style="{
@@ -634,7 +634,7 @@ register();
                 <!-- Rank Section -->
                 <div class="relative bg-[#1b1b1b]  rounded-md w-full col-span-12 md:col-span-4 min-h-60">
                     <div class="absolute bottom-0 z-0">
-                        <Avatar :size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
+                        <Avatar :size="182" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
                     </div>
 
                     <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">

@@ -1,6 +1,6 @@
 <template>
     <div v-if="props.background">
-        <div v-if="props.size !== 422" :style="avatarContainerStyle" class="avatar-container">
+        <div v-if="props.variant !== 'default'" :style="avatarContainerStyle" class="avatar-container">
             <img :fetchpriority="props.fetchpriority" :src="avatarUrl" alt="Avatar" :class="imageClass"/>
         </div>
         <img
@@ -9,7 +9,6 @@
             :src="avatarUrl"
             alt="Avatar"
             :class="imageClass"
-            :style="shadowStyle"
         />
     </div>
     <div v-else>
@@ -54,6 +53,16 @@ const props = defineProps({
             validator: (value) => ['high', 'low', 'auto'].includes(value)
         },
         default:'auto'
+    },
+    /** Variant
+     * 'rounded' - shows avatar image rounded with background. 
+     * 'default'- image with no additional styles */
+    variant: {
+        type: String,
+        validate:{
+            validator: (value) => ['default', 'rounded'].includes(value)
+        },
+        default:'rounded'
     }
 });
 
@@ -127,34 +136,23 @@ const avatarUrl = computed(() => {
 
 // Style for avatar container with optional gradient
 const avatarContainerStyle = computed(() => {
-    if (props.size === 422) return null;
+    if (props.variant === 'default') return null;
 
-    const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
-    return {
-        width: `${props.size}px`,
-        height: `${props.size}px`,
-        borderRadius: '50%',
-        position: 'relative',
-        overflow: 'hidden',
-        background: props.gradient
-            ? `linear-gradient(to bottom, rgb(27,27,27) 50%, rgb(${Math.floor(categoryData.value.color_rgb.split(',')[0]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[1]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[2]/3)}) 80%)`
-            : defaultColor
-    };
-});
-
-// Conditionally apply drop shadow if size is 422px
-const shadowStyle = computed(() => {
-    if (props.size === 422 && categoryData.value) {
+    if(props.variant === 'rounded'){
+        const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
         return {
-            // filter: `drop-shadow(0 -20px 30px rgba(${categoryData.value.color_rgb}, 0.49))`,
-            position: 'absolute',
-            right: '0',
-            bottom: '0',
-            zIndex: '0',
-            width: '422px',
+            width: `${props.size}px`,
+            height: `${props.size}px`,
+            borderRadius: '50%',
+            position: 'relative',
+            overflow: 'hidden',
+            background: props.gradient
+                ? `linear-gradient(to bottom, rgb(27,27,27) 50%, rgb(${Math.floor(categoryData.value.color_rgb.split(',')[0]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[1]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[2]/3)}) 80%)`
+                : defaultColor
         };
+
     }
-    return {};
+
 });
 
 const imageClass = computed(() => {
@@ -168,7 +166,7 @@ const imageClass = computed(() => {
         paddingClass = 'pt-24'; // 3rem
     }
 
-    return `${paddingClass} object-cover w-full ${props.size === 422 ? 'w-[422px]' : ''}`;
+    return `${paddingClass} object-cover w-full`;
 });
 </script>
 
