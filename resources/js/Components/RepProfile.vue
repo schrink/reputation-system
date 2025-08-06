@@ -1,11 +1,10 @@
 <script setup>
 import {ref, computed, watch, onMounted, provide} from 'vue';
-import {usePage, router, Link, Head} from '@inertiajs/vue3';
+import {usePage, router, Link} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import ProgressBar from '@/Components/ProgressBar.vue';
-import ProfileButton from "@/Components/RepButton.vue";
 import useDimension from '@/Composables/useDimension';
 import FollowButton from './RepScore/FollowButton.vue';
 import SocialAndCountry from './RepScore/Profile/components/SocialAndCountry.vue';
