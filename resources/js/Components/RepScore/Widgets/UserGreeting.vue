@@ -63,7 +63,7 @@ const props = defineProps({
 
             <!-- Avatar image - shown on the right, always absolute -->
             <div class="absolute right-[-50px] sm:right-0 bottom-0 z-0 w-[210px] min-[460px]:w-[240px] sm:w-[290px] md:w-[350px] lg:w-[422px]">
-                <Avatar fetchpriority="high" :category-id="preferredCategory.id" :size="422" :score="preferredCategoryScore"/>
+                <Avatar fetchpriority="high" :category-id="preferredCategory.id" :size="424" :variant="'default'" :score="preferredCategoryScore"/>
             </div>
             
         </div>

@@ -1,6 +1,6 @@
 <template>
     <div v-if="props.background">
-        <div v-if="props.size !== 422" :style="avatarContainerStyle" class="avatar-container">
+        <div v-if="props.variant !== 'default'" :style="avatarContainerStyle" class="avatar-container">
             <img :fetchpriority="props.fetchpriority" :src="avatarUrl" alt="Avatar" :class="imageClass"/>
         </div>
         <img
@@ -9,7 +9,6 @@
             :src="avatarUrl"
             alt="Avatar"
             :class="imageClass"
-            :style="shadowStyle"
         />
     </div>
     <div v-else>
@@ -17,7 +16,7 @@
             :fetchpriority="props.fetchpriority"
             :src="avatarUrl"
             alt="Avatar"
-            :style="{width: `${props.size}px`}"
+            :style="{width: props.overrideSize ? `${props.overrideSize}px` : `${props.size}px`}"
         />
     </div>
 </template>
@@ -35,6 +34,15 @@ const props = defineProps({
     size: {
         type: Number,
         default: 147
+    },
+    /** override-size
+     * Optional - manually set the image width and height regardless of the 'size' prop.
+     * The 'size' prop helps retrieve image urls of different resolutions.
+     * Example: size is 240, overrideSize 180 - for improved resolution.
+     */
+    overrideSize:{
+        type: Number,
+        required: false,
     },
     score: {
         type: Number,
@@ -54,6 +62,16 @@ const props = defineProps({
             validator: (value) => ['high', 'low', 'auto'].includes(value)
         },
         default:'auto'
+    },
+    /** Variant
+     * 'rounded' - shows avatar image rounded with background. 
+     * 'default'- image with no additional styles */
+    variant: {
+        type: String,
+        validate:{
+            validator: (value) => ['default', 'rounded'].includes(value)
+        },
+        default:'rounded'
     }
 });
 
@@ -127,48 +145,38 @@ const avatarUrl = computed(() => {
 
 // Style for avatar container with optional gradient
 const avatarContainerStyle = computed(() => {
-    if (props.size === 422) return null;
+    if (props.variant === 'default') return null;
 
-    const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
-    return {
-        width: `${props.size}px`,
-        height: `${props.size}px`,
-        borderRadius: '50%',
-        position: 'relative',
-        overflow: 'hidden',
-        background: props.gradient
-            ? `linear-gradient(to bottom, rgb(27,27,27) 50%, rgb(${Math.floor(categoryData.value.color_rgb.split(',')[0]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[1]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[2]/3)}) 80%)`
-            : defaultColor
-    };
-});
-
-// Conditionally apply drop shadow if size is 422px
-const shadowStyle = computed(() => {
-    if (props.size === 422 && categoryData.value) {
+    if(props.variant === 'rounded'){
+        const defaultColor = categoryData.value ? `rgb(${categoryData.value.color_rgb})` : '#000';
         return {
-            // filter: `drop-shadow(0 -20px 30px rgba(${categoryData.value.color_rgb}, 0.49))`,
-            position: 'absolute',
-            right: '0',
-            bottom: '0',
-            zIndex: '0',
-            width: '422px',
+            width: props.overrideSize ? `${props.overrideSize}px` : `${props.size}px`,
+            height: props.overrideSize ?`${props.overrideSize}px` : `${props.size}px`,
+            borderRadius: '50%',
+            position: 'relative',
+            overflow: 'hidden',
+            background: props.gradient
+                ? `linear-gradient(to bottom, rgb(27,27,27) 50%, rgb(${Math.floor(categoryData.value.color_rgb.split(',')[0]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[1]/3)}, ${Math.floor(categoryData.value.color_rgb.split(',')[2]/3)}) 80%)`
+                : defaultColor
         };
+
     }
-    return {};
+
 });
 
 const imageClass = computed(() => {
     let paddingClass = '';
 
-    if (props.size <= 100) {
+    if ((props.overrideSize && props.overrideSize <= 100) || props.size <= 100) {
         paddingClass = 'pt-4'; // 1rem
-    } else if (props.size > 100 && props.size <= 240) {
+    } else if ((props.overrideSize && props.overrideSize > 100 && props.overrideSize <= 240) 
+        || (props.size > 100 && props.size <= 240)) {
         paddingClass = 'pt-20'; // 2rem
     } else {
         paddingClass = 'pt-24'; // 3rem
     }
 
-    return `${paddingClass} object-cover w-full ${props.size === 422 ? 'w-[422px]' : ''}`;
+    return `${paddingClass} object-cover w-full`;
 });
 </script>
 
