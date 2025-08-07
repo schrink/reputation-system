@@ -76,13 +76,41 @@ class ProcessAutoPendingTweets extends Command
             $handler = new ApiActionVerificationHandler();
             try {
                 // Prepare parameters for the API action verification.
-                $params = [
-                    'script_path' => $aiScript,
-                    'text' => $tweet->content,
-                    'question' => $prompt
-                ];
+                // Check if tweet has media (images) -> use OpenAIImageQueryScript
+                if ($tweet->media) {
+                    $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
+                    if ($media && is_array($media) && !empty($media)) {
+                        // Find first image
+                        foreach ($media as $mediaItem) {
+                            if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
+                                $params = [
+                                    'script_path' => 'OpenAIImageQueryScript',
+                                    'question' => $prompt,
+                                    'imageUrl' => $mediaItem['url']
+                                ];
+                                Log::info("Using OpenAIImageQueryScript for image analysis", [
+                                    'completion_id' => $completion->id,
+                                    'image_url' => $mediaItem['url']
+                                ]);
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // If no suitable media found, use text-based script
+                if (!isset($params)) {
+                    $params = [
+                        'script_path' => $aiScript,
+                        'text' => $tweet->content,
+                        'question' => $prompt
+                    ];
+                    Log::info("Using OpenAIQueryScript for text analysis", [
+                        'completion_id' => $completion->id
+                    ]);
+                }
                 Log::info("Processing tweet for completion ID: {$completion->id}");
-                Log::info("AI script: $aiScript");
+                Log::info("AI script: " . $params['script_path']);
 
                 $result = $handler->verifyAction($params, $completion->id, $completion->user);
                 $questStateMachine = new QuestStateMachine(new ReputationCalculator());
