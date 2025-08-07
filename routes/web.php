@@ -148,11 +148,36 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg'])->withoutMiddleware([RedirectIfStageFrontIsEnabled::class]);
 
     Route::get('/badge/render', function (Request $request) {
-        // List of allowed IP addresses, including localhost
-        $allowedIps = ['127.0.0.1', '::1', '49.12.71.233']; // Add server IP if necessary
+        // List of allowed IP addresses, including localhost and server IPs
+        $allowedIps = ['127.0.0.1', '::1', '49.12.71.233', '94.189.133.136']; // Current server IP added
 
-        // Check if the request IP is in the allowed list
-        if (!in_array($request->ip(), $allowedIps)) {
+        // Debug logging for troubleshooting (can be removed later)
+        Log::info('Badge render request debug', [
+            'request_ip' => $request->ip(),
+            'user_agent' => $request->header('User-Agent')
+        ]);
+
+        // Alternative checks for internal calls
+        $userAgent = $request->header('User-Agent', '');
+        $isBrowsershotRequest = str_contains(strtolower($userAgent), 'chrome') && str_contains(strtolower($userAgent), 'headless');
+        
+        // Check if IP is localhost or internal network
+        $requestIp = $request->ip();
+        $isLocalhost = in_array($requestIp, ['127.0.0.1', '::1', 'localhost']);
+        $isInternalNetwork = str_starts_with($requestIp, '10.') || 
+                            str_starts_with($requestIp, '192.168.') || 
+                            str_starts_with($requestIp, '172.');
+        
+        // Allow if: 1) IP is in whitelist, 2) It's a Browsershot request, 3) It's localhost/internal
+        if (!in_array($requestIp, $allowedIps) && !$isBrowsershotRequest && !$isLocalhost && !$isInternalNetwork) {
+            Log::warning('Badge render access denied', [
+                'request_ip' => $request->ip(),
+                'allowed_ips' => $allowedIps,
+                'user_agent' => $userAgent,
+                'is_browsershot' => $isBrowsershotRequest,
+                'is_localhost' => $isLocalhost,
+                'is_internal_network' => $isInternalNetwork
+            ]);
             abort(403, 'Unauthorized access.');
         }
 
