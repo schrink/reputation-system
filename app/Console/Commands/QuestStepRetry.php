@@ -6,6 +6,7 @@ use App\Models\QuestStep;
 use App\Models\QuestStepCompletion;
 use App\Models\User;
 use App\Models\Tweet;
+use App\Models\Code;
 use App\RepScore\Verification\VerificationFactory;
 use App\Services\QuestStateMachine;
 use App\Services\ReputationCalculator;
@@ -445,6 +446,9 @@ class QuestStepRetry extends Command
             case 'tweet_verification':
                 return $this->prepareTweetVerificationParams($proofs);
                 
+            case 'PoolRegistrationVerification':
+                return $this->preparePoolRegistrationParams($step, $proofs);
+                
             default:
                 // Generic form/input field verification
                 if (isset($proofs['inputs'])) {
@@ -460,6 +464,41 @@ class QuestStepRetry extends Command
                     'params' => $proofs
                 ];
         }
+    }
+
+    protected function preparePoolRegistrationParams(QuestStep $step, array $proofs): ?array
+    {
+        $inputs = $proofs['inputs'] ?? $proofs;
+
+        // Convert ticker to uppercase if present
+        if (isset($inputs['ticker'])) {
+            $inputs['ticker'] = strtoupper($inputs['ticker']);
+        }
+
+        // Try to get expectedCode from Code table
+        $userId = Auth::id();
+        if ($userId) {
+            $code = Code::where('user_id', $userId)
+                ->where('quest_id', $step->quest_id)
+                ->where('claimed', false)
+                ->first();
+
+            if ($code) {
+                $inputs['expectedCode'] = $code->code;
+                $this->line("📋 Found expectedCode: {$code->code}");
+            } else {
+                $this->warn("⚠️  No unclaimed code found for user {$userId} and quest {$step->quest_id}");
+                $this->line("This may cause verification to fail. Pool verification requires expectedCode.");
+            }
+        } else {
+            $this->warn("⚠️  No authenticated user - cannot fetch expectedCode");
+            $this->line("For full testing, use --force-process option which sets auth context.");
+        }
+
+        return [
+            'script_name' => $step->script_path,
+            'params' => $inputs
+        ];
     }
 
     protected function prepareTweetVerificationParams(array $proofs): ?array
