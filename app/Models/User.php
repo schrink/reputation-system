@@ -215,7 +215,6 @@ class User extends Authenticatable implements MustVerifyEmail
         
         // If refresh is requested or scores need updating, force recalculation
         if ($refresh || $localScoreService->shouldRefreshUserScores($this->id)) {
-            Log::info('Refreshing reputation scores locally for user ' . $this->id);
             $scores = $localScoreService->getUserScores($this->id, true); // Force refresh
         } else {
             // Get cached scores

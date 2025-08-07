@@ -128,7 +128,6 @@ class LocalReputationScoreService
         }
         
         return Cache::remember($cacheKey, 1800, function () use ($userId) {
-            Log::info("Calculating scores locally for user {$userId}");
             return $this->calculateUserScores($userId);
         });
     }
