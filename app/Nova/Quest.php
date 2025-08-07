@@ -168,10 +168,6 @@ class Quest extends Resource
                 Badgebuilder::make('Badge')
                     ->rules('nullable')
                     ->help('Design the visual appearance of the badge'),
-
-                Media::make('Badge Image', 'badge')
-                    ->help('AI-generated or manually uploaded badge image')
-                    ->hideFromIndex(),
             ]),
 
             new Panel('AI Generated Content', [

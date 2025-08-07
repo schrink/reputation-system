@@ -151,11 +151,7 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
         // List of allowed IP addresses, including localhost and server IPs (IPv4 and IPv6)
         $allowedIps = ['127.0.0.1', '::1', '49.12.71.233', '94.189.133.136', '2a01:4f8:c013:41ed::1']; // Added production IPv6
 
-        // Debug logging for troubleshooting (can be removed later)
-        Log::info('Badge render request debug', [
-            'request_ip' => $request->ip(),
-            'user_agent' => $request->header('User-Agent')
-        ]);
+        // Debug logging removed - badge render working properly
 
         // Alternative checks for internal calls
         $userAgent = $request->header('User-Agent', '');
