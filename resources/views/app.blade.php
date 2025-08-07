@@ -81,7 +81,8 @@
             _paq.push(['setSiteId', '1']);
             var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
             g.async = true;
-            g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js';
+            // g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js'; // old url
+            g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/container_tHPyG8JF.js';
             s.parentNode.insertBefore(g, s);
         })();
     </script>
