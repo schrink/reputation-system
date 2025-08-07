@@ -118,6 +118,7 @@ class QuestStepRetry extends Command
         $this->line("Quest: {$step->quest->name} (ID: {$step->quest->id})");
         $this->line("Validation Type: {$step->validation_type}");
         $this->line("Script Path: {$step->script_path}");
+        $this->line("Would use verifier: " . $this->mapToVerifierType($step));
         $this->line("User: {$user->name} ({$user->email})");
         
         if ($completion) {
@@ -197,8 +198,10 @@ class QuestStepRetry extends Command
             // Set auth context
             Auth::login($user);
             
-            // Get the appropriate verifier
-            $verifier = $this->verificationFactory->make($step->validation_type);
+            // Get the appropriate verifier based on script_path and validation_type
+            $verifierType = $this->mapToVerifierType($step);
+            $this->line("Mapped verifier type: {$verifierType}");
+            $verifier = $this->verificationFactory->make($verifierType);
             
             // Prepare inputs based on step type and existing proofs
             $inputs = $this->prepareInputsForRetry($step, $completion);
@@ -227,33 +230,132 @@ class QuestStepRetry extends Command
         }
     }
 
+    protected function mapToVerifierType(QuestStep $step): string
+    {
+        // If validation_type is already a known verifier type, use it directly
+        if ($step->validation_type === 'manual') {
+            return 'manual';
+        }
+
+        $scriptPath = $step->script_path;
+        
+        // Map script_path to verifier type based on existing logic
+        $formBasedScripts = [
+            'developer_portal_account', 'PoolRegistrationVerification', 'tweet_verification',
+            'faucet_verification', 'evm_wallet_verification', 'utxo_wallet_verification',
+            'event_code_verifier'
+        ];
+        
+        $actionScripts = [
+            'WalletVerification', 'PrimeBalanceCheck', 'PrimeDelegationCheck',
+            'TxNumNexusVerification', 'PoolPerformanceVerification', 'PoolTotalBlocksVerification',
+            'TelegramGroupVerification', 'TwitterFollowVerification', 'TwitterLikeRetweetVerification',
+            'DiscordJoinVerification', 'YoutubeSubscriptionVerification',
+            'streak_verification', 'referral_verification'
+        ];
+
+        $quizScripts = [
+            'CardanoBasicsQuiz', 'StakingBasicsQuiz', 'SecurityQuiz', 'DecentralizationQuiz'
+        ];
+
+        $displayTextScripts = [
+            'IntroductionToCardano', 'WhatIsStaking', 'SecurityBestPractices'
+        ];
+
+        $videoScripts = [
+            'CardanoOverviewVideo', 'StakingExplanationVideo', 'WalletSetupVideo'
+        ];
+        
+        // Determine verifier type
+        if (in_array($scriptPath, $formBasedScripts)) {
+            return 'input_fields';
+        }
+        
+        if (in_array($scriptPath, $actionScripts)) {
+            return 'execute_action';
+        }
+        
+        if (in_array($scriptPath, $quizScripts) || stripos($scriptPath, 'quiz') !== false) {
+            return 'quiz';
+        }
+        
+        if (in_array($scriptPath, $displayTextScripts) || 
+            stripos($scriptPath, 'introduction') !== false ||
+            stripos($scriptPath, 'explanation') !== false ||
+            stripos($scriptPath, 'overview') !== false) {
+            return 'display_text';
+        }
+        
+        if (in_array($scriptPath, $videoScripts) || stripos($scriptPath, 'video') !== false) {
+            return 'watch_video';
+        }
+        
+        // Default fallback based on validation_type
+        if ($step->validation_type === 'script') {
+            return 'input_fields'; // Most "script" types are form-based
+        }
+        
+        return 'manual'; // Safe fallback
+    }
+
     protected function prepareInputsForRetry(QuestStep $step, QuestStepCompletion $completion): ?array
     {
         $proofs = is_array($completion->proofs) ? $completion->proofs : json_decode($completion->proofs, true);
+        $verifierType = $this->mapToVerifierType($step);
         
-        switch ($step->validation_type) {
+        switch ($verifierType) {
             case 'quiz':
                 // For quiz, we need to ask for answers again
                 $this->warn("Quiz steps require manual input. Please use the web interface to retry.");
                 return null;
                 
-            case 'form':
+            case 'input_fields':
+                // FormVerifier expects 'inputs' key
                 if (isset($proofs['inputs'])) {
                     return [
                         'inputs' => $proofs['inputs'],
                         'script_path' => $step->script_path
                     ];
                 }
+                
+                // If no stored inputs, try to get from existing proofs structure
+                if ($proofs && !isset($proofs['inputs'])) {
+                    // Sometimes proofs are stored directly without 'inputs' wrapper
+                    return [
+                        'inputs' => $proofs,
+                        'script_path' => $step->script_path
+                    ];
+                }
+                
+                $this->warn("No form inputs found in proofs to retry with.");
                 return null;
                 
-            case 'action':
+            case 'execute_action':
+                // ActionVerifier expects 'step_id' and 'script_path'
                 return [
                     'step_id' => $step->id,
                     'script_path' => $step->script_path
                 ];
                 
+            case 'display_text':
+                // DisplayTextVerifier doesn't need additional inputs
+                return [
+                    'step_id' => $step->id
+                ];
+                
+            case 'watch_video':
+                // VideoVerifier might need video completion proof
+                return [
+                    'step_id' => $step->id,
+                    'video_watched' => true
+                ];
+                
+            case 'manual':
+                $this->warn("Manual verification steps cannot be retried automatically.");
+                return null;
+                
             default:
-                $this->warn("Unknown validation type: {$step->validation_type}");
+                $this->warn("Unknown verifier type: {$verifierType}");
                 return null;
         }
     }
