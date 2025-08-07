@@ -148,8 +148,8 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
     Route::get('/fetch-svg', [HomeController::class, 'fetchSvg'])->withoutMiddleware([RedirectIfStageFrontIsEnabled::class]);
 
     Route::get('/badge/render', function (Request $request) {
-        // List of allowed IP addresses, including localhost and server IPs
-        $allowedIps = ['127.0.0.1', '::1', '49.12.71.233', '94.189.133.136']; // Current server IP added
+        // List of allowed IP addresses, including localhost and server IPs (IPv4 and IPv6)
+        $allowedIps = ['127.0.0.1', '::1', '49.12.71.233', '94.189.133.136', '2a01:4f8:c013:41ed::1']; // Added production IPv6
 
         // Debug logging for troubleshooting (can be removed later)
         Log::info('Badge render request debug', [
@@ -159,7 +159,7 @@ Route::domain(env('REP_DOMAIN'))->withoutMiddleware([RedirectIfStageFrontIsEnabl
 
         // Alternative checks for internal calls
         $userAgent = $request->header('User-Agent', '');
-        $isBrowsershotRequest = str_contains(strtolower($userAgent), 'chrome') && str_contains(strtolower($userAgent), 'headless');
+        $isBrowsershotRequest = str_contains(strtolower($userAgent), 'headlesschrome'); // Fixed: look for "headlesschrome" not separate "chrome" + "headless"
         
         // Check if IP is localhost or internal network
         $requestIp = $request->ip();
