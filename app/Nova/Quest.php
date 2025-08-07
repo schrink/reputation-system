@@ -6,6 +6,10 @@ namespace App\Nova;
 use Aiman\NestTool\NestTool;
 use App\Nova\Actions\PreviewQuestAction;
 use App\Nova\Actions\ToggleQuestStatus;
+use App\Nova\Actions\GenerateDailyQuest;
+use App\Nova\Actions\EnhanceQuestContent;
+use App\Nova\Actions\RestoreOriginalQuest;
+use App\Nova\Actions\TestAction;
 use Davidpiesse\NovaToggle\Toggle;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Hal8\Badgebuilder\Badgebuilder;
@@ -164,6 +168,43 @@ class Quest extends Resource
                 Badgebuilder::make('Badge')
                     ->rules('nullable')
                     ->help('Design the visual appearance of the badge'),
+
+                Media::make('Badge Image', 'badge')
+                    ->help('AI-generated or manually uploaded badge image')
+                    ->hideFromIndex(),
+            ]),
+
+            new Panel('AI Generated Content', [
+                Media::make('Cover Image', 'cover')
+                    ->help('AI-generated quest cover image (landscape format)')
+                    ->hideFromIndex(),
+
+                Text::make('Enhanced Title', 'ai_enhanced_title')
+                    ->readonly()
+                    ->help('AI-enhanced quest title (from cache)')
+                    ->hideFromIndex()
+                    ->resolveUsing(function ($value, $resource) {
+                        $enhancements = cache()->get("quest_enhancements_{$resource->id}", []);
+                        return $enhancements['enhanced_title'] ?? 'Not generated';
+                    }),
+
+                Text::make('Enhanced Description', 'ai_enhanced_description')
+                    ->readonly() 
+                    ->help('AI-enhanced quest description (from cache)')
+                    ->hideFromIndex()
+                    ->resolveUsing(function ($value, $resource) {
+                        $enhancements = cache()->get("quest_enhancements_{$resource->id}", []);
+                        $description = $enhancements['narrative_description'] ?? 'Not generated';
+                        return strlen($description) > 100 ? substr($description, 0, 100) . '...' : $description;
+                    }),
+
+                Boolean::make('Has AI Enhancements', 'has_ai_content')
+                    ->readonly()
+                    ->help('Indicates if this quest has AI-generated content')
+                    ->hideFromIndex()
+                    ->resolveUsing(function ($value, $resource) {
+                        return cache()->has("quest_enhancements_{$resource->id}");
+                    }),
             ]),
 
             new Panel('Quest Management', $this->questManagementFields()),
@@ -218,6 +259,10 @@ class Quest extends Resource
         return [
             new PreviewQuestAction,
             ToggleQuestStatus::make()->showOnTableRow(),
+            new GenerateDailyQuest(),
+            new EnhanceQuestContent(),
+            new RestoreOriginalQuest(),
+            new TestAction(),
         ];
     }
 

@@ -24,7 +24,7 @@ class QuestService
             $quest = Quest::create([
                 'name' => $data['name'],
                 'description' => $data['description'],
-                'score' => $data['score'],
+                'score' => $data['score'] ?? 0, // Default to 0 as per new architecture
                 'quest_type_id' => $data['quest_type_id'],
                 'badge_name' => $data['badge_name'],
                 'badge_description' => $data['badge_description'],
@@ -40,6 +40,13 @@ class QuestService
                 }
             }
 
+            // Add quest activities with proper points (quest_activity_quest records)
+            if (isset($data['quest_activities']) && is_array($data['quest_activities'])) {
+                foreach ($data['quest_activities'] as $activityData) {
+                    $this->createQuestActivityAssociation($quest, $activityData);
+                }
+            }
+
             // Add quest labels if provided
             if (isset($data['quest_labels']) && is_array($data['quest_labels'])) {
                 $quest->questLabels()->sync($data['quest_labels']);
@@ -51,7 +58,7 @@ class QuestService
             }
 
             DB::commit();
-            return $quest->fresh(['steps', 'questLabels', 'dependencies']);
+            return $quest->fresh(['steps', 'questLabels', 'dependencies', 'questActivities']);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Failed to create quest: ' . $e->getMessage());
@@ -106,8 +113,19 @@ class QuestService
     {
         // Validate manual validation type is only used with input_fields layout
         if (($stepData['validation_type'] ?? '') === 'manual') {
-            $layout = $stepData['script_params']['layout'] ?? null;
-            if ($layout !== 'input_fields') {
+            $hasInputFields = false;
+            
+            // Check if script_params contains input_fields layout (array structure)
+            if (is_array($stepData['script_params'] ?? [])) {
+                foreach ($stepData['script_params'] as $param) {
+                    if (is_array($param) && ($param['layout'] ?? '') === 'input_fields') {
+                        $hasInputFields = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (!$hasInputFields) {
                 throw new \InvalidArgumentException('Manual validation is only allowed with input_fields layout type.');
             }
         }
@@ -120,6 +138,24 @@ class QuestService
             'script_path' => $stepData['script_path'] ?? null,
             'script_params' => $stepData['script_params'],
             'media_embed' => $stepData['media_embed'] ?? null,
+        ]);
+    }
+
+    /**
+     * Create quest activity association with proper points
+     *
+     * @param Quest $quest
+     * @param array $activityData - ['activity_id' => int, 'points' => int]
+     * @return void
+     */
+    private function createQuestActivityAssociation(Quest $quest, array $activityData): void
+    {
+        DB::table('quest_activity_quest')->insert([
+            'quest_id' => $quest->id,
+            'quest_activity_id' => $activityData['activity_id'],
+            'weight' => $activityData['points'], // Real points go in weight field
+            'created_at' => now(),
+            'updated_at' => now()
         ]);
     }
 

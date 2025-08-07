@@ -166,9 +166,12 @@ class Quest extends Model implements HasMedia
     {
         $this->addMediaCollection('badge')
             ->singleFile(); // Ensures only one badge image is kept at a time
+            
+        $this->addMediaCollection('cover')
+            ->singleFile(); // Ensures only one cover image is kept at a time
     }
 
-    public function registerMediaConversions(Media $media = null): void
+    public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('large')
             ->width(200)
@@ -187,6 +190,25 @@ class Quest extends Model implements HasMedia
             ->height(50)
             ->keepOriginalImageFormat()
             ->performOnCollections('badge');
+
+        // Cover image conversions
+        $this->addMediaConversion('cover_large')
+            ->width(1536)
+            ->height(1024)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('cover');
+
+        $this->addMediaConversion('cover_medium')
+            ->width(768)
+            ->height(512)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('cover');
+
+        $this->addMediaConversion('cover_thumbnail')
+            ->width(384)
+            ->height(256)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('cover');
     }
 
     public function parent()

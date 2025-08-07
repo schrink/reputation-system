@@ -71,7 +71,7 @@ class OpenAIService
         $body = [
             'prompt' => $prompt,
             'n' => 1, // Number of images to generate
-            'model' => 'dall-e-3',
+                            'model' => 'gpt-image-1',
             'size' => '1792x1024',
         ];
 

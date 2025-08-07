@@ -28,7 +28,7 @@ class IdentityService
     {
         $response = Http::withHeaders([
             'X-API-KEY' => $this->apiKey,
-        ])->get("{$this->apiBaseUrl}/identity/getUser", [
+        ])->withoutVerifying()->get("{$this->apiBaseUrl}/identity/getUser", [
             'wallet_address' => $walletAddress,
         ]);
 
@@ -44,7 +44,7 @@ class IdentityService
     {
         $response = Http::withHeaders([
             'X-API-KEY' => $this->apiKey,
-        ])->put("{$this->apiBaseUrl}/identity/updateUser", [
+        ])->withoutVerifying()->put("{$this->apiBaseUrl}/identity/updateUser", [
             'wallet_address' => $walletAddress,
             'handle' => $newHandle,
         ]);
@@ -60,7 +60,7 @@ class IdentityService
         //The hash needs to be poseidon2([poseidon1([addresss]), poseidon2([ssk1, ssk2])]).
         $response = Http::withHeaders([
             'X-API-KEY' => $this->apiKey,
-        ])->get("{$this->apiBaseUrl}/identity/merkle-tree/{$walletHash}");
+        ])->withoutVerifying()->get("{$this->apiBaseUrl}/identity/merkle-tree/{$walletHash}");
 
         return $response->json();
     }
@@ -72,7 +72,7 @@ class IdentityService
     {
         $response = Http::withHeaders([
             'X-API-KEY' => $this->apiKey,
-        ])->post("{$this->apiBaseUrl}/identity/register", $payload);
+        ])->withoutVerifying()->post("{$this->apiBaseUrl}/identity/register", $payload);
 
         Log::info($payload);
 
@@ -91,7 +91,7 @@ class IdentityService
     {
         $response = Http::withHeaders([
             'X-API-KEY' => $this->apiKey,
-        ])->patch("{$this->apiBaseUrl}/identity/{$wallet}", $payload);
+        ])->withoutVerifying()->patch("{$this->apiBaseUrl}/identity/{$wallet}", $payload);
 
         Log::info($payload);
         if ($response->successful()) {
@@ -151,7 +151,7 @@ class IdentityService
                 'X-API-KEY' => $this->apiKey,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
-            ])->post("{$this->apiBaseUrl}/category/activity/{$category->identifier}", $data);
+            ])->withoutVerifying()->post("{$this->apiBaseUrl}/category/activity/{$category->identifier}", $data);
 
             if (!$response->successful()) {
                 Log::error("API sync failed: " . $response->body());
@@ -176,7 +176,7 @@ class IdentityService
             $response = Http::withHeaders([
                 'X-API-KEY' => $this->apiKey,
                 'Content-Type' => 'application/json',
-            ])->patch("{$this->apiBaseUrl}/category/activity/{$activity->identifier}", $data);
+            ])->withoutVerifying()->patch("{$this->apiBaseUrl}/category/activity/{$activity->identifier}", $data);
 
             if (!$response->successful()) {
                 Log::error("QuestActivity update failed: " . $response->body());
@@ -199,7 +199,7 @@ class IdentityService
             $response = Http::withHeaders([
                 'X-API-KEY' => $this->apiKey,
                 'Content-Type' => 'application/json',
-            ])->delete("{$this->apiBaseUrl}/category/activity/{$activity->identifier}");
+            ])->withoutVerifying()->delete("{$this->apiBaseUrl}/category/activity/{$activity->identifier}");
 
             if (!$response->successful()) {
                 Log::error("QuestActivity deletion failed: " . $response->body());
@@ -251,7 +251,7 @@ class IdentityService
                 'X-API-KEY' => $this->apiKey,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
-            ])->post("{$this->apiBaseUrl}/category", $data);
+            ])->withoutVerifying()->post("{$this->apiBaseUrl}/category", $data);
 
             if (!$response->successful()) {
                 Log::error("API category sync failed: " . $response->body(), [

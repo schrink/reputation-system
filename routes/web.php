@@ -342,6 +342,12 @@ Route::get('/debug-category/{userId}', function($userId) {
     ]);
 });
 
+// Nova Quest Generation Routes
+Route::middleware(['nova'])->prefix('nova-api')->group(function () {
+    Route::get('/quest-generation', [App\Http\Controllers\Nova\QuestGenerationController::class, 'index'])->name('nova.quest-generation');
+    Route::post('/quest-generation/generate', [App\Http\Controllers\Nova\QuestGenerationController::class, 'generate'])->name('nova.quest-generation.generate');
+});
+
 
 
 

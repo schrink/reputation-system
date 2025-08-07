@@ -136,4 +136,22 @@ return [
         'developers.apexfusion.org' => env('BUGSNAG_API_KEY_DEV', ''),
     ],
 
+    'openai' => [
+        'api_key' => env('OPENAI_API_KEY'),
+        'organization' => env('OPENAI_ORGANIZATION'),
+        'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+        'models' => [
+            'text' => env('OPENAI_TEXT_MODEL', 'gpt-4'),
+            'image' => env('OPENAI_IMAGE_MODEL', 'gpt-image-1'),
+        ],
+        'limits' => [
+            'requests_per_minute' => env('OPENAI_REQUESTS_PER_MINUTE', 60),
+            'tokens_per_minute' => env('OPENAI_TOKENS_PER_MINUTE', 90000),
+        ],
+        'caching' => [
+            'enabled' => env('OPENAI_CACHING_ENABLED', true),
+            'ttl_hours' => env('OPENAI_CACHE_TTL_HOURS', 24),
+        ],
+    ],
+
 ];
