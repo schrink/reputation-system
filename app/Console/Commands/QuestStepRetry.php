@@ -9,6 +9,8 @@ use App\RepScore\Verification\VerificationFactory;
 use App\Services\QuestStateMachine;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class QuestStepRetry extends Command
@@ -18,7 +20,9 @@ class QuestStepRetry extends Command
                             {user_id? : The ID of the user (optional, will prompt if not provided)}
                             {--unlock : Force unlock locked step}
                             {--dry-run : Show what would happen without making changes}
-                            {--show-failures : Show detailed failure information}';
+                            {--show-failures : Show detailed failure information}
+                            {--call-api : Directly call verification API to see current response}
+                            {--show-logs : Show recent log entries for this step}';
 
     protected $description = 'Retry quest step verification and show why it failed';
 
@@ -80,6 +84,14 @@ class QuestStepRetry extends Command
             $this->displayFailureDetails($completion);
         }
 
+        if ($this->option('call-api')) {
+            $this->callVerificationAPI($step, $completion);
+        }
+
+        if ($this->option('show-logs')) {
+            $this->showLogEntries($step, $user);
+        }
+
         // Check if step is locked
         $isLocked = $this->questStateMachine->isLocked($stepId, $userId);
         
@@ -98,12 +110,12 @@ class QuestStepRetry extends Command
             $this->info("Step unlocked successfully.");
         }
 
-        // Ask for retry confirmation
-        if (!$this->option('dry-run')) {
+        // Ask for retry confirmation (skip if just calling API or showing logs)
+        if (!$this->option('dry-run') && !$this->option('call-api') && !$this->option('show-logs')) {
             if ($this->confirm('Do you want to retry the verification?')) {
                 $this->retryVerification($step, $completion, $user);
             }
-        } else {
+        } else if ($this->option('dry-run') && !$this->option('call-api') && !$this->option('show-logs')) {
             $this->info("DRY RUN: Would retry verification for step {$stepId}");
         }
 
@@ -358,5 +370,174 @@ class QuestStepRetry extends Command
                 $this->warn("Unknown verifier type: {$verifierType}");
                 return null;
         }
+    }
+
+    protected function callVerificationAPI(QuestStep $step, ?QuestStepCompletion $completion)
+    {
+        $this->info("=== DIRECT API CALL ===");
+
+        if (!$completion || !$completion->proofs) {
+            $this->warn("No proofs available to call API with.");
+            return;
+        }
+
+        $proofs = is_array($completion->proofs) ? $completion->proofs : json_decode($completion->proofs, true);
+        $scriptApiUrl = config('services.verification.base_url');
+
+        if (!$scriptApiUrl) {
+            $this->error("Verification service base_url is not configured.");
+            return;
+        }
+
+        $this->line("API URL: {$scriptApiUrl}/api/scripts/{$step->script_path}");
+        $this->line("Parameters:");
+        $this->line(json_encode($proofs, JSON_PRETTY_PRINT));
+
+        try {
+            // For tweet_verification, we need to prepare special params
+            if ($step->script_path === 'tweet_verification' && isset($proofs['ai_script'])) {
+                $tweetUrl = $proofs['tweet_url'] ?? '';
+                $prompt = $proofs['prompt'] ?? '';
+                $aiScript = $proofs['ai_script'] ?? '';
+
+                // Extract tweet ID from URL
+                if (preg_match('/status\/(\d+)/', $tweetUrl, $matches)) {
+                    $tweetId = $matches[1];
+                    $this->line("Tweet ID: {$tweetId}");
+
+                    // Try to fetch tweet content from database first
+                    $tweet = \App\Models\Tweet::where('tweet_id', $tweetId)->first();
+                    
+                    if ($tweet && $tweet->content) {
+                        $this->line("Found tweet in database: " . substr($tweet->content, 0, 100) . "...");
+                        $tweetContent = $tweet->content;
+                    } else {
+                        $this->warn("Tweet not found in database. This might be why verification failed.");
+                        
+                        // Try to call the VerificationController endpoint that handles Twitter API
+                        $this->line("Attempting to fetch tweet via internal API...");
+                        
+                        try {
+                            $internalApiUrl = config('app.url') . '/api/verify-tweet-external';
+                            $internalResponse = Http::post($internalApiUrl, [
+                                'tweet_url' => $tweetUrl,
+                                'prompt' => $prompt,
+                                'ai_script' => $aiScript
+                            ]);
+                            
+                            if ($internalResponse->successful()) {
+                                $this->line("Internal API Response:");
+                                $this->line(json_encode($internalResponse->json(), JSON_PRETTY_PRINT));
+                                return; // We got the full response through internal API
+                            } else {
+                                $this->warn("Internal API failed: " . $internalResponse->body());
+                                $tweetContent = "Tweet content could not be fetched"; // Placeholder
+                            }
+                        } catch (\Exception $e) {
+                            $this->warn("Could not call internal API: " . $e->getMessage());
+                            $tweetContent = "Tweet content could not be fetched"; // Placeholder
+                        }
+                    }
+
+                    $apiParams = [
+                        'text' => $tweetContent,
+                        'question' => $prompt,
+                    ];
+
+                    $this->line("Calling AI Script: {$aiScript}");
+                    $response = Http::post("{$scriptApiUrl}/api/scripts/{$aiScript}", $apiParams);
+                } else {
+                    $this->error("Invalid tweet URL format: {$tweetUrl}");
+                    return;
+                }
+            } else {
+                // Generic API call
+                $response = Http::post("{$scriptApiUrl}/api/scripts/{$step->script_path}", $proofs);
+            }
+
+            $this->info("=== API RESPONSE ===");
+            $this->line("Status: {$response->status()}");
+            
+            if ($response->successful()) {
+                $responseData = $response->json();
+                $this->line("Response:");
+                $this->line(json_encode($responseData, JSON_PRETTY_PRINT));
+
+                // Check specific response fields
+                if (isset($responseData['result'])) {
+                    $this->line("Result: " . $responseData['result']);
+                }
+                if (isset($responseData['message'])) {
+                    $this->line("Message: " . $responseData['message']);
+                }
+                if (isset($responseData['success'])) {
+                    $this->line("Success: " . ($responseData['success'] ? 'YES' : 'NO'));
+                }
+            } else {
+                $this->error("API call failed!");
+                $this->line("Error: " . $response->body());
+            }
+
+        } catch (\Exception $e) {
+            $this->error("Exception during API call: " . $e->getMessage());
+        }
+
+        $this->line("");
+    }
+
+    protected function showLogEntries(QuestStep $step, User $user)
+    {
+        $this->info("=== RECENT LOG ENTRIES ===");
+
+        $logFile = storage_path('logs/laravel.log');
+        
+        if (!file_exists($logFile)) {
+            $this->warn("Log file not found: {$logFile}");
+            return;
+        }
+
+        $this->line("Searching for entries related to step {$step->id}, user {$user->id}, script {$step->script_path}...");
+
+        try {
+            // Read last 1000 lines of log file
+            $lines = array_slice(file($logFile), -1000);
+            $relevantLines = [];
+
+            foreach ($lines as $line) {
+                // Look for entries related to this step/user/script
+                if (strpos($line, "step_id\": {$step->id}") !== false ||
+                    strpos($line, "stepId\": {$step->id}") !== false ||
+                    strpos($line, "user_id\": {$user->id}") !== false ||
+                    strpos($line, "userId\": {$user->id}") !== false ||
+                    strpos($line, $step->script_path) !== false ||
+                    strpos($line, "ApiActionVerificationHandler") !== false ||
+                    strpos($line, "FormVerifier") !== false) {
+                    $relevantLines[] = trim($line);
+                }
+            }
+
+            if (empty($relevantLines)) {
+                $this->warn("No relevant log entries found.");
+            } else {
+                $this->line("Found " . count($relevantLines) . " relevant log entries:");
+                $this->line("");
+                
+                foreach (array_slice($relevantLines, -10) as $line) {  // Show last 10 entries
+                    // Try to extract timestamp and make it more readable
+                    if (preg_match('/\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]/', $line, $matches)) {
+                        $timestamp = $matches[1];
+                        $message = substr($line, strlen($matches[0]));
+                        $this->line("[$timestamp]{$message}");
+                    } else {
+                        $this->line($line);
+                    }
+                    $this->line("");
+                }
+            }
+        } catch (\Exception $e) {
+            $this->error("Error reading log file: " . $e->getMessage());
+        }
+
+        $this->line("");
     }
 }
