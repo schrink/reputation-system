@@ -5,8 +5,11 @@ namespace App\Console\Commands;
 use App\Models\QuestStep;
 use App\Models\QuestStepCompletion;
 use App\Models\User;
+use App\Models\Tweet;
 use App\RepScore\Verification\VerificationFactory;
+use App\RepScore\Verification\Handlers\ApiActionVerificationHandler;
 use App\Services\QuestStateMachine;
+use App\Services\ReputationCalculator;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +27,8 @@ class QuestStepRetry extends Command
                             {--call-api : Directly call verification API to see current response}
                             {--show-logs : Show recent log entries for this step}
                             {--check-all : Show all completion records for this step and user}
-                            {--process-autopending : Run the autopending tweets processing job}';
+                            {--process-autopending : Run the autopending tweets processing job}
+                            {--force-process : Force process this specific completion even if not autopending}';
 
     protected $description = 'Retry quest step verification and show why it failed';
 
@@ -102,6 +106,10 @@ class QuestStepRetry extends Command
             $this->processAutopendingTweets();
         }
 
+        if ($this->option('force-process')) {
+            $this->forceProcessCompletion($step, $completion, $user);
+        }
+
         // Check if step is locked
         $isLocked = $this->questStateMachine->isLocked($stepId, $userId);
         
@@ -122,7 +130,8 @@ class QuestStepRetry extends Command
 
         // Ask for retry confirmation (skip if using informational options only)
         $infoOnlyOptions = $this->option('call-api') || $this->option('show-logs') || 
-                          $this->option('check-all') || $this->option('process-autopending');
+                          $this->option('check-all') || $this->option('process-autopending') ||
+                          $this->option('force-process');
         
         if (!$this->option('dry-run') && !$infoOnlyOptions) {
             if ($this->confirm('Do you want to retry the verification?')) {
@@ -649,6 +658,143 @@ class QuestStepRetry extends Command
             $this->error("Error running autopending tweets processing: " . $e->getMessage());
         }
         
+        $this->line("");
+    }
+
+    protected function forceProcessCompletion(QuestStep $step, ?QuestStepCompletion $completion, User $user)
+    {
+        $this->info("=== FORCE PROCESSING COMPLETION ===");
+
+        if (!$completion) {
+            $this->error("No completion record found to process.");
+            return;
+        }
+
+        if ($step->script_path !== 'tweet_verification') {
+            $this->error("Force processing only supports tweet_verification steps.");
+            return;
+        }
+
+        $this->line("Processing Completion ID: {$completion->id}");
+        $this->line("Step: {$step->id}, User: {$user->id}");
+        $this->line("Current Status: {$completion->status}");
+
+        if (!$completion->proofs) {
+            $this->error("No proofs found in completion record.");
+            return;
+        }
+
+        $proofs = is_array($completion->proofs) ? $completion->proofs : json_decode($completion->proofs, true);
+        
+        $tweetUrl = $proofs['tweet_url'] ?? '';
+        $prompt = $proofs['prompt'] ?? '';
+        $aiScript = $proofs['ai_script'] ?? '';
+
+        if (!$tweetUrl || !$prompt || !$aiScript) {
+            $this->error("Missing required proof data: tweet_url, prompt, or ai_script.");
+            $this->line("Available proofs: " . json_encode($proofs));
+            return;
+        }
+
+        // Extract tweet ID
+        if (!preg_match('/status\/(\d+)/', $tweetUrl, $matches)) {
+            $this->error("Could not extract tweet ID from URL: {$tweetUrl}");
+            return;
+        }
+
+        $tweetId = $matches[1];
+        $this->line("Tweet ID: {$tweetId}");
+
+        // Check if tweet exists in database
+        $tweet = Tweet::where('tweet_id', $tweetId)->first();
+
+        if (!$tweet || empty($tweet->content)) {
+            $this->warn("Tweet not found in database or has no content.");
+            
+            // Try to fetch tweet content via internal API
+            try {
+                $this->line("Attempting to fetch tweet content...");
+                $internalApiUrl = config('app.url') . '/api/verify-tweet-external';
+                $response = Http::post($internalApiUrl, [
+                    'tweet_url' => $tweetUrl,
+                    'prompt' => $prompt,
+                    'ai_script' => $aiScript
+                ]);
+
+                if ($response->successful()) {
+                    $this->info("Tweet fetched and processed via internal API:");
+                    $this->line(json_encode($response->json(), JSON_PRETTY_PRINT));
+                    return;
+                } else {
+                    $this->error("Failed to fetch tweet: " . $response->body());
+                    return;
+                }
+            } catch (\Exception $e) {
+                $this->error("Exception while fetching tweet: " . $e->getMessage());
+                return;
+            }
+        }
+
+        $this->line("Found tweet content: " . substr($tweet->content, 0, 100) . "...");
+
+        // Now process the tweet using ApiActionVerificationHandler
+        try {
+            $handler = new ApiActionVerificationHandler();
+            
+            $params = [
+                'script_path' => $aiScript,
+                'text' => $tweet->content,
+                'question' => $prompt
+            ];
+
+            $this->line("Calling verification handler...");
+            $this->line("AI Script: {$aiScript}");
+            $this->line("Question: {$prompt}");
+
+            $result = $handler->verifyAction($params, $completion->id, $user);
+
+            $this->info("=== VERIFICATION RESULT ===");
+            $this->line("Result: " . ($result ? 'SUCCESS' : 'FAILED'));
+
+            // Update completion status based on result
+            $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+            
+            if ($result) {
+                $this->info("Moving step to completed state...");
+                $questStateMachine->moveToState(
+                    $step->id,
+                    $user->id,
+                    'completed',
+                    $proofs
+                );
+                $this->info("Step completed successfully!");
+            } else {
+                $this->warn("Moving step to locked state...");
+                $questStateMachine->moveToState(
+                    $step->id,
+                    $user->id,
+                    'locked',
+                    array_merge($proofs, ['comment' => 'Verification failed during force processing.'])
+                );
+                $this->warn("Step locked due to verification failure.");
+            }
+
+            // Show updated completion info
+            $completion->refresh();
+            $this->line("Updated Status: " . $completion->status);
+            
+            if ($completion->proofs) {
+                $updatedProofs = is_array($completion->proofs) ? $completion->proofs : json_decode($completion->proofs, true);
+                if (isset($updatedProofs['comment'])) {
+                    $this->line("AI Response: " . $updatedProofs['comment']);
+                }
+            }
+
+        } catch (\Exception $e) {
+            $this->error("Exception during force processing: " . $e->getMessage());
+            $this->line("Stack trace: " . $e->getTraceAsString());
+        }
+
         $this->line("");
     }
 }
