@@ -82,18 +82,18 @@ onBeforeUnmount(() => {
               <Jazzicon :address="user.wallet_address || user.email" :diameter="24" class="mr-2 flex justify-center items-center" />
               <div class="leading-[15px]">
                 <!-- Display AFNS if available -->
-                <div v-if="user.afns">{{ user.afns }}.apex</div>
+                <div v-if="user.afns" data-matomo-mask="true">{{ user.afns }}.apex</div>
                 <!-- Display email for social users -->
-                <div v-else-if="user.email && !user.wallet_address">{{ user.email.length > 20 ? user.email.slice(0, 17) + '...' : user.email }}</div>
+                <div v-else-if="user.email && !user.wallet_address" data-matomo-mask="true">{{ user.email.length > 20 ? user.email.slice(0, 17) + '...' : user.email }}</div>
                 <!-- Display wallet address if no AFNS -->
-                <div v-else-if="user.wallet_address">{{ user.wallet_address.slice(0, 8) + '...' + user.wallet_address.slice(-6) }}</div>
+                <div v-else-if="user.wallet_address" data-matomo-mask="true">{{ user.wallet_address.slice(0, 8) + '...' + user.wallet_address.slice(-6) }}</div>
                 <div v-else>Social Account</div>
                 
                 <!-- Secondary info -->
-                <div v-if="user.wallet_address" class="mt-0 text-xs text-gray-400 font-mono">
+                <div v-if="user.wallet_address" class="mt-0 text-xs text-gray-400 font-mono" data-matomo-mask="true">
                   {{ user.wallet_address.slice(0, 8) + '...' + user.wallet_address.slice(-6) }}
                 </div>
-                <div v-else-if="user.email" class="mt-0 text-xs text-gray-400">
+                <div v-else-if="user.email" class="mt-0 text-xs text-gray-400" data-matomo-mask="true">
                   Social Login
                 </div>
               </div>
@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
             @click="(wallet)=> { handleButtonClick(() => console.log('Wallet selected', wallet)) }">
             <div class="leading-[15px] w-3/4 flex items-center">
               <Jazzicon :address="wallet.address" :diameter="24" class="mr-2 flex justify-center items-center" />
-              <div class="mt-0 text-sm">
+              <div class="mt-0 text-sm" data-matomo-mask="true">
                 {{ wallet.address?.slice(0, 8) + '...' + wallet.address?.slice(-6) }}
               </div>
             </div>

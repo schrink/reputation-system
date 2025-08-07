@@ -14,8 +14,6 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import backgroundImage from '../../assets/rep-score/afns-bg.webp';
-import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-import { Suspense } from 'vue';
 
 const {width} = useDimension()
 
@@ -391,10 +389,10 @@ register();
             <div class="mt-20 relative">
                 <div class="text-center md:text-left mt-2">
                     <div v-if="user.profile.show_on_profile_name">
-                        <h2 class="text-3xl font-mono font-bold break-words md:break-normal">{{ user.name }}</h2>
-                        <h3 class="text-xl font-mono font-bold mt-2 break-words md:break-normal">{{ user.afns }}.apex</h3>
+                        <h2 class="text-3xl font-mono font-bold break-words md:break-normal" data-matomo-mask="true">{{ user.name }}</h2>
+                        <h3 class="text-xl font-mono font-bold mt-2 break-words md:break-normal" data-matomo-mask="true">{{ user.afns }}.apex</h3>
                     </div>
-                    <h2 v-else class="text-3xl font-mono font-bold mt-2 break-words md:break-normal">{{ user.afns }}.apex</h2>
+                    <h2 v-else class="text-3xl font-mono font-bold mt-2 break-words md:break-normal" data-matomo-mask="true">{{ user.afns }}.apex</h2>
                 </div>
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end">
                     <div class="w-full md:w-2/3 flex flex-col md:flex-row justify-between items-start md:items-end pr-0 md:pr-8">
@@ -404,6 +402,7 @@ register();
                                     class="text-white font-mono text-sm"
                                     :class="{ 'cursor-pointer hover:text-gray-300 transition-colors': user.wallet_address }"
                                     @click="user.wallet_address != 'Not connected' ? copyWalletAddress() : null"
+                                    data-matomo-mask="true"
                                 >
                                     {{ walletAddress }}
                                 </p>
@@ -484,7 +483,7 @@ register();
                                         <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">Name:</span>
-                                    <span class="text-[#A1B3A0] truncate">{{ user.name || 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.name || 'Not Set' }}</span>
                                 </div>
                                 
                                 <div class="flex items-center min-w-0">
@@ -493,7 +492,7 @@ register();
                                         <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">Email:</span>
-                                    <span class="text-[#A1B3A0] truncate">{{ user.email || 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.email || 'Not Set' }}</span>
                                 </div>
                                 
                                 <div class="flex items-center min-w-0">
@@ -501,7 +500,7 @@ register();
                                         <path fill-rule="evenodd" d="M18 10a8 8 0 100-16 8 8 0 000 16zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">AFNS Username:</span>
-                                    <span class="text-[#A1B3A0] truncate">{{ user.afns ? user.afns + '.apex' : 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.afns ? user.afns + '.apex' : 'Not Set' }}</span>
                                 </div>
                             </div>
                             
@@ -512,7 +511,7 @@ register();
                                         <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">Member Since:</span>
-                                    <span class="text-[#A1B3A0] truncate">{{ user.created_at ? new Date(user.created_at).toLocaleDateString('en-GB') : 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.created_at ? new Date(user.created_at).toLocaleDateString('en-GB') : 'Not Set' }}</span>
                                 </div>
                                 
                                 <div class="flex items-center min-w-0">
@@ -520,7 +519,7 @@ register();
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">Last Activity:</span>
-                                    <span class="text-[#A1B3A0] truncate">{{ user.last_login_at ? new Date(user.last_login_at).toLocaleDateString('en-GB') : 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.last_login_at ? new Date(user.last_login_at).toLocaleDateString('en-GB') : 'Not Set' }}</span>
                                 </div>
                                 
                                 <div class="flex items-center min-w-0">
@@ -528,7 +527,7 @@ register();
                                         <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">Location:</span>
-                                    <span class="text-[#A1B3A0] truncate">{{ profile.country || 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ profile.country || 'Not Set' }}</span>
                                 </div>
                             </div>
                         </div>
@@ -624,7 +623,7 @@ register();
                         </div>
                     </div>
                     <p v-else class="text-md font-secondary mt-4" style="overflow-wrap: break-word; word-break: break-word;">
-                        <span v-if="bio">{{ bio }}</span>
+                        <span v-if="bio" data-matomo-mask="true">{{ bio }}</span>
                         <span v-else class="text-[#5F6368]">
                             {{ (page.props.auth.user && page.props.auth.user.id == user.id) ?  "No bio? Let's hear your story!" : "This user hasn't added a bio."}}
                         </span>
@@ -644,7 +643,7 @@ register();
                                 <span class="animate-pulse text-gray-400">#-/-</span>
                             </template>
                             <template v-else>
-                                <span>#{{ profileData.userRank || 0 }}</span>
+                                <span data-matomo-mask="true">#{{ profileData.userRank || 0 }}</span>
                                 <span class="text-[#A1B3A0]">/{{ profileData.totalUsers || 0 }}</span>
                             </template>
                         </div>

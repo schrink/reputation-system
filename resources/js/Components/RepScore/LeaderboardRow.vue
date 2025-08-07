@@ -63,7 +63,7 @@ const formattedScore = computed(() => {
             <Link :href="isLoggedInUser ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
                   :class="isLoggedInUser && 'text-black'"
-                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}"> <!-- @todo can be replaced with background color-->
+                  :style="!isLoggedInUser && {color: getCategoryColors(user.preferredRole).color}" data-matomo-mask="true"> <!-- @todo can be replaced with background color-->
                 {{user.afns}}{{ user.afns.includes('-unreg') ? '' : '.apex' }}
             </Link>
         </div>
