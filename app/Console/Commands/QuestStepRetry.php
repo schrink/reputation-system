@@ -22,7 +22,9 @@ class QuestStepRetry extends Command
                             {--dry-run : Show what would happen without making changes}
                             {--show-failures : Show detailed failure information}
                             {--call-api : Directly call verification API to see current response}
-                            {--show-logs : Show recent log entries for this step}';
+                            {--show-logs : Show recent log entries for this step}
+                            {--check-all : Show all completion records for this step and user}
+                            {--process-autopending : Run the autopending tweets processing job}';
 
     protected $description = 'Retry quest step verification and show why it failed';
 
@@ -92,6 +94,14 @@ class QuestStepRetry extends Command
             $this->showLogEntries($step, $user);
         }
 
+        if ($this->option('check-all')) {
+            $this->checkAllCompletions($step, $user);
+        }
+
+        if ($this->option('process-autopending')) {
+            $this->processAutopendingTweets();
+        }
+
         // Check if step is locked
         $isLocked = $this->questStateMachine->isLocked($stepId, $userId);
         
@@ -110,12 +120,15 @@ class QuestStepRetry extends Command
             $this->info("Step unlocked successfully.");
         }
 
-        // Ask for retry confirmation (skip if just calling API or showing logs)
-        if (!$this->option('dry-run') && !$this->option('call-api') && !$this->option('show-logs')) {
+        // Ask for retry confirmation (skip if using informational options only)
+        $infoOnlyOptions = $this->option('call-api') || $this->option('show-logs') || 
+                          $this->option('check-all') || $this->option('process-autopending');
+        
+        if (!$this->option('dry-run') && !$infoOnlyOptions) {
             if ($this->confirm('Do you want to retry the verification?')) {
                 $this->retryVerification($step, $completion, $user);
             }
-        } else if ($this->option('dry-run') && !$this->option('call-api') && !$this->option('show-logs')) {
+        } else if ($this->option('dry-run') && !$infoOnlyOptions) {
             $this->info("DRY RUN: Would retry verification for step {$stepId}");
         }
 
@@ -538,6 +551,104 @@ class QuestStepRetry extends Command
             $this->error("Error reading log file: " . $e->getMessage());
         }
 
+        $this->line("");
+    }
+
+    protected function checkAllCompletions(QuestStep $step, User $user)
+    {
+        $this->info("=== ALL COMPLETION RECORDS ===");
+
+        // Check all completions for this step and user
+        $completions = QuestStepCompletion::where('quest_step_id', $step->id)
+            ->where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        if ($completions->isEmpty()) {
+            $this->warn("No completion records found for step {$step->id} and user {$user->id}.");
+        } else {
+            $this->line("Found " . $completions->count() . " completion record(s):");
+            $this->line("");
+
+            foreach ($completions as $completion) {
+                $this->line("Completion ID: {$completion->id}");
+                $this->line("Status: " . strtoupper($completion->status));
+                $this->line("Created: {$completion->created_at}");
+                $this->line("Updated: {$completion->updated_at}");
+                
+                if ($completion->locked_at) {
+                    $lockExpiry = $completion->locked_at->addHours(24);
+                    $isExpired = $lockExpiry < now();
+                    $this->line("Locked At: {$completion->locked_at}");
+                    $this->line("Lock Expires: {$lockExpiry} " . ($isExpired ? '(EXPIRED)' : '(ACTIVE)'));
+                }
+                
+                if ($completion->completed_at) {
+                    $this->line("Completed At: {$completion->completed_at}");
+                }
+
+                if ($completion->proofs) {
+                    $proofs = is_array($completion->proofs) ? $completion->proofs : json_decode($completion->proofs, true);
+                    if (isset($proofs['comment'])) {
+                        $this->line("AI Response: {$proofs['comment']}");
+                    }
+                }
+                
+                $this->line("---");
+            }
+        }
+
+        // Check if there are multiple records (shouldn't happen normally)
+        if ($completions->count() > 1) {
+            $this->warn("WARNING: Found multiple completion records! This might indicate a data consistency issue.");
+        }
+
+        // Also check related completion records for similar steps
+        $this->line("");
+        $this->line("Checking for related quest completions...");
+        
+        $questCompletions = QuestStepCompletion::whereHas('questStep', function ($query) use ($step) {
+                $query->where('quest_id', $step->quest_id);
+            })
+            ->where('user_id', $user->id)
+            ->with('questStep')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        if ($questCompletions->isNotEmpty()) {
+            $this->line("Recent completions for this quest:");
+            foreach ($questCompletions as $completion) {
+                $this->line("Step {$completion->quest_step_id} ({$completion->questStep->name}): {$completion->status} - {$completion->updated_at}");
+            }
+        }
+
+        // Check for autopending records that might be stuck
+        $autopendingCount = QuestStepCompletion::where('user_id', $user->id)
+            ->where('status', 'autopending')
+            ->whereHas('questStep', function ($query) {
+                $query->where('script_path', 'tweet_verification');
+            })
+            ->count();
+
+        if ($autopendingCount > 0) {
+            $this->warn("Found {$autopendingCount} autopending tweet verification(s) for this user that might need processing.");
+        }
+
+        $this->line("");
+    }
+
+    protected function processAutopendingTweets()
+    {
+        $this->info("=== PROCESSING AUTOPENDING TWEETS ===");
+        
+        try {
+            $this->call('tweets:process-autopending');
+            $this->info("Autopending tweets processing completed.");
+        } catch (\Exception $e) {
+            $this->error("Error running autopending tweets processing: " . $e->getMessage());
+        }
+        
         $this->line("");
     }
 }
