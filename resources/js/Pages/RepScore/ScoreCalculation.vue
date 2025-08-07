@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, provide, ref } from 'vue';
+import { provide } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 
@@ -8,10 +8,16 @@ import RepScoreCalculation from "@/Components/RepScoreCalculation.vue";
 provide('backgroundImage', backgroundImage);
 
 defineProps({
-    user: Object,
-    scores: Object,
-    profileData: Object,
-
+    preferredRole: {
+        type: [Number, String],
+        required: false,
+        default:1
+    },
+    backUrl: {
+        type: String,
+        required: false,
+        default: route('rep.dashboard')
+    }
 });
 
 </script>
@@ -23,7 +29,7 @@ defineProps({
             <title>Reputation Score</title>
         </Head>
 
-        <rep-score-calculation />
+        <rep-score-calculation :preferredRole="preferredRole" :backUrl="backUrl"/>
 
     </rep-score-layout-full-menu>
 </template>

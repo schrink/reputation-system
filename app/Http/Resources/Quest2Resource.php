@@ -11,6 +11,7 @@ class Quest2Resource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->name,
+            'partner' => $this->partner ?? null,
             'badge' => $this->formatBadgeData(),
             'labels' => $this->questLabels->map(fn($label) => [
                 'name' => $label->name,

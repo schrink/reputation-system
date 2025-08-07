@@ -14,6 +14,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Quest extends Model implements HasMedia
 {
@@ -100,6 +101,16 @@ class Quest extends Model implements HasMedia
     public function questType()
     {
         return $this->belongsTo(QuestType::class);
+    }
+    
+    /**
+     * Get the partner that owns the quest.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
     }
 
     public function generateBadge()

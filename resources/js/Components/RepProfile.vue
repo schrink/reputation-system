@@ -1,11 +1,10 @@
 <script setup>
 import {ref, computed, watch, onMounted, provide} from 'vue';
-import {usePage, router, Link, Head} from '@inertiajs/vue3';
+import {usePage, router, Link} from '@inertiajs/vue3';
 import RepChart from "@/Components/RepChart.vue";
 import useCategoryColors from '@/Composables/useCategoryColors';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 import ProgressBar from '@/Components/ProgressBar.vue';
-import ProfileButton from "@/Components/RepButton.vue";
 import useDimension from '@/Composables/useDimension';
 import FollowButton from './RepScore/FollowButton.vue';
 import SocialAndCountry from './RepScore/Profile/components/SocialAndCountry.vue';
@@ -325,10 +324,10 @@ register();
 
 <template>
     <div class="px-0 md:px-8 bg-[#161616]">
-        <div class="relative md:border-t border-1 mt-[130px] rounded-md p-4 sm:p-6 pb-24"
+        <div class="relative border border-[#353535] border-1  mt-[130px] rounded-md p-4 sm:p-6 pb-24"
             :style="width >= 768 && {
-                boxShadow:  `0 -24px 54px -16px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
-                borderColor: getCategoryColors(preferredRole).color,
+                boxShadow: `0px -15px 20px -12px rgba(${getCategoryColors(preferredRole).color_rgb}, 0.49)`,
+                borderTopColor: getCategoryColors(preferredRole).color,
             }"
         >
             <!-- buttons shown on desktop only for follow/ profile settings -->
@@ -376,7 +375,7 @@ register();
 
             <!-- Avatar -->
             <div class="absolute flex justify-center left-[50%] translate-x-[-50%] md:left-[30px] md:translate-x-0 top-[-90px] rounded-full w-[180px] h-[180px] border border-1 border-[#524D4D]">
-                <Avatar :categoryId="preferredRole" :size="180" :score="scores[preferredRole]" :gradient="true"/>
+                <Avatar :categoryId="preferredRole" :size="240" :override-size="180" :score="scores[preferredRole]" :gradient="true"/>
                 <div
                     class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
                     :style="{
@@ -546,7 +545,17 @@ register();
                     </div>
                     
                     <div class="relative z-10 h-full flex flex-col">
-                        <h2 class="text-xl font-medium text-white mb-8">Average Reputation Score</h2>
+                        <div class="flex items-center justify-between mb-8">
+                            <h2 class="text-xl font-medium text-white">Your Score</h2>
+                            <Link :href="route('rep.score-calculation')" class="hover:opacity-80 flex gap-2 items-center" :style="{ color: getCategoryColors(preferredRole).color }">
+                                <span>
+                                    How it's calculated
+                                </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+                                    <path d="M5.50195 9.5L4.45195 8.4125L7.11445 5.75H0.251953V4.25H7.11445L4.45195 1.5875L5.50195 0.5L10.002 5L5.50195 9.5Z"/>
+                                </svg>
+                            </Link>
+                        </div>
                         
                         <div class="flex-1 flex flex-col justify-center">
                             <div class="text-6xl md:text-6xl font-light font-mono text-white mb-6" 
@@ -625,7 +634,7 @@ register();
                 <!-- Rank Section -->
                 <div class="relative bg-[#1b1b1b]  rounded-md w-full col-span-12 md:col-span-4 min-h-60">
                     <div class="absolute bottom-0 z-0">
-                        <Avatar :size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
+                        <Avatar :size="240" :override-size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
                     </div>
 
                     <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">
@@ -713,11 +722,11 @@ register();
                             <div v-if="isLoadingProfileData" class="text-center py-8 px-6">
                                 <div class="animate-pulse text-gray-400">Loading score details...</div>
                             </div>
-                            <div v-else class="px-6 py-4 space-y-4">
+                            <div v-else class="py-4 space-y-4">
                                 <div 
                                     v-for="category in reputationScoreCategories.slice(0, 3)" 
                                     :key="category.id"
-                                    class="grid grid-cols-12 gap-4 items-center py-3 hover:bg-gray-800 rounded-md transition-colors"
+                                    class="px-6 grid grid-cols-12 gap-4 items-center py-3 rounded-md"
                                 >
                                     <!-- Category with icon -->
                                     <div class="col-span-4 flex items-center space-x-3">
@@ -851,13 +860,125 @@ register();
                     </div>
                 </div>
 
+                <!-- Second Row - Remaining Categories (Expandable) -->
+                <Transition
+                    name="slide-down"
+                    appear
+                >
+                    <div v-if="showSecondRow" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div 
+                            v-for="(category, index) in sortedCategories.slice(2, 4)" 
+                            :key="category.id"
+                            class="bg-[#1b1b1b] rounded-md p-6 flex flex-col h-full"
+                        >
+                            <!-- Category Header -->
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <Avatar :categoryId="category.id" :size="40" class="flex-shrink-0"/>
+                                    <span class="text-white text-lg font-medium">{{ category.name }}</span>
+                                </div>
+                                <div class="text-right">
+                                    <div 
+                                        class="text-4xl font-light"
+                                        :style="{ color: (!scores[category.id] || scores[category.id] === 0) ? '#A1B3A0' : getCategoryColors(category.id).color }"
+                                    >
+                                        {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : scores[category.id].toFixed(1) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Calculation Info -->
+                            <div class="mb-6 space-y-2 pb-4 border-b border-gray-600">
+                                <div class="text-[#A1B3A0] text-sm">
+                                    <span class="text-[#A1B3A0]">Calculation Method:</span>
+                                    <span class="text-white ml-1">{{ (!scores[category.id] || scores[category.id] === 0) ? '-' : 'Total Category Points Converted to Score' }}</span>
+                                </div>
+                                <div class="text-[#A1B3A0] text-sm">
+                                    <span class="text-[#A1B3A0]">Number of Quests:</span>
+                                    <span class="text-white ml-1">
+                                        {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0') }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Activity Breakdown -->
+                            <div class="mb-6 flex-1 flex flex-col">
+                                <h4 class="text-white text-sm font-medium mb-4">Activity Breakdown:</h4>
+                                
+                                <!-- Header -->
+                                <div class="grid grid-cols-12 gap-2 text-[#A1B3A0] text-xs mb-3">
+                                    <div class="col-span-6">Activity</div>
+                                    <div class="col-span-3 text-center">Quests</div>
+                                    <div class="col-span-3 text-right">Points</div>
+                                </div>
+
+                                                        <!-- Activities -->
+                            <div class="space-y-2">
+                                <template v-if="!scores[category.id] || scores[category.id] === 0">
+                                    <div class="grid grid-cols-12 gap-2 text-xs py-1">
+                                        <div class="col-span-6 text-[#A1B3A0] flex items-center">
+                                            <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
+                                            Not active
+                                        </div>
+                                        <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
+                                        <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
+                                    </div>
+                                </template>
+                                <template v-else-if="profileData.categoryActivities && profileData.categoryActivities[category.id] && profileData.categoryActivities[category.id].length > 0">
+                                    <div 
+                                        v-for="activity in profileData.categoryActivities[category.id]" 
+                                        :key="activity.activityId"
+                                        class="grid grid-cols-12 gap-2 text-xs py-1"
+                                    >
+                                        <div class="col-span-6 text-white flex items-center">
+                                            <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
+                                            <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                        </div>
+                                        <div class="col-span-3 text-center text-white">
+                                            {{ activity.questCount }}
+                                        </div>
+                                        <div class="col-span-3 text-right text-white">
+                                            {{ activity.totalPoints }}
+                                        </div>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <div class="grid grid-cols-12 gap-2 text-xs py-1">
+                                        <div class="col-span-6 text-[#A1B3A0] flex items-center">
+                                            <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
+                                            No activities
+                                        </div>
+                                        <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
+                                        <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
+                                    </div>
+                                </template>
+                            </div>
+                            </div>
+
+                            <!-- Total Score -->
+                            <div class="bg-[#2A2A2A] -mx-6 -mb-6 px-6 pt-4 pb-6 space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-white">Total Points Sum:</span>
+                                    <span class="text-white">
+                                        {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0') }}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-white">Score:</span>
+                                    <span class="text-white">{{ (!scores[category.id] || scores[category.id] === 0) ? '-' : scores[category.id].toFixed(1) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </Transition>
+
                 <!-- Show More Button -->
                 <div class="text-center mb-6">
                     <button 
                         @click="toggleSecondRow"
                         class="text-[#A1B3A0] hover:text-white transition-colors text-sm font-medium flex items-center mx-auto"
                     >
-                        {{ showSecondRow ? 'Show Less' : 'Show More Categories' }}
+                        {{ showSecondRow ? 'Show Less Categories' : 'Show More Categories' }}
                         <svg 
                             class="w-4 h-4 ml-2 transition-transform duration-200"
                             :class="{ 'rotate-180': showSecondRow }"
@@ -868,113 +989,6 @@ register();
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </button>
-                </div>
-
-                <!-- Second Row - Remaining Categories (Expandable) -->
-                <div v-if="showSecondRow" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div 
-                        v-for="(category, index) in sortedCategories.slice(2, 4)" 
-                        :key="category.id"
-                        class="bg-[#1b1b1b] rounded-md p-6 flex flex-col h-full"
-                    >
-                        <!-- Category Header -->
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center space-x-3">
-                                <Avatar :categoryId="category.id" :size="40" class="flex-shrink-0"/>
-                                <span class="text-white text-lg font-medium">{{ category.name }}</span>
-                            </div>
-                            <div class="text-right">
-                                <div 
-                                    class="text-4xl font-light"
-                                    :style="{ color: (!scores[category.id] || scores[category.id] === 0) ? '#A1B3A0' : getCategoryColors(category.id).color }"
-                                >
-                                    {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : scores[category.id].toFixed(1) }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Calculation Info -->
-                        <div class="mb-6 space-y-2 pb-4 border-b border-gray-600">
-                            <div class="text-[#A1B3A0] text-sm">
-                                <span class="text-[#A1B3A0]">Calculation Method:</span>
-                                <span class="text-white ml-1">{{ (!scores[category.id] || scores[category.id] === 0) ? '-' : 'Total Category Points Converted to Score' }}</span>
-                            </div>
-                            <div class="text-[#A1B3A0] text-sm">
-                                <span class="text-[#A1B3A0]">Number of Quests:</span>
-                                <span class="text-white ml-1">
-                                    {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].questCount : '0') }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Activity Breakdown -->
-                        <div class="mb-6 flex-1 flex flex-col">
-                            <h4 class="text-white text-sm font-medium mb-4">Activity Breakdown:</h4>
-                            
-                            <!-- Header -->
-                            <div class="grid grid-cols-12 gap-2 text-[#A1B3A0] text-xs mb-3">
-                                <div class="col-span-6">Activity</div>
-                                <div class="col-span-3 text-center">Quests</div>
-                                <div class="col-span-3 text-right">Points</div>
-                            </div>
-
-                                                    <!-- Activities -->
-                        <div class="space-y-2">
-                            <template v-if="!scores[category.id] || scores[category.id] === 0">
-                                <div class="grid grid-cols-12 gap-2 text-xs py-1">
-                                    <div class="col-span-6 text-[#A1B3A0] flex items-center">
-                                        <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
-                                        Not active
-                                    </div>
-                                    <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
-                                    <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
-                                </div>
-                            </template>
-                            <template v-else-if="profileData.categoryActivities && profileData.categoryActivities[category.id] && profileData.categoryActivities[category.id].length > 0">
-                                <div 
-                                    v-for="activity in profileData.categoryActivities[category.id]" 
-                                    :key="activity.activityId"
-                                    class="grid grid-cols-12 gap-2 text-xs py-1"
-                                >
-                                    <div class="col-span-6 text-white flex items-center">
-                                        <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                        <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
-                                    </div>
-                                    <div class="col-span-3 text-center text-white">
-                                        {{ activity.questCount }}
-                                    </div>
-                                    <div class="col-span-3 text-right text-white">
-                                        {{ activity.totalPoints }}
-                                    </div>
-                                </div>
-                            </template>
-                            <template v-else>
-                                <div class="grid grid-cols-12 gap-2 text-xs py-1">
-                                    <div class="col-span-6 text-[#A1B3A0] flex items-center">
-                                        <div class="w-2 h-2 rounded-full mr-2 bg-[#A1B3A0]"></div>
-                                        No activities
-                                    </div>
-                                    <div class="col-span-3 text-center text-[#A1B3A0]">-</div>
-                                    <div class="col-span-3 text-right text-[#A1B3A0]">-</div>
-                                </div>
-                            </template>
-                        </div>
-                        </div>
-
-                        <!-- Total Score -->
-                        <div class="bg-[#2A2A2A] -mx-6 -mb-6 px-6 pt-4 pb-6 space-y-2">
-                            <div class="flex justify-between text-sm">
-                                <span class="text-white">Total Points Sum:</span>
-                                <span class="text-white">
-                                    {{ (!scores[category.id] || scores[category.id] === 0) ? '-' : (profileData.categoryStats && profileData.categoryStats[category.id] ? profileData.categoryStats[category.id].totalPoints : '0') }}
-                                </span>
-                            </div>
-                            <div class="flex justify-between text-sm">
-                                <span class="text-white">Score:</span>
-                                <span class="text-white">{{ (!scores[category.id] || scores[category.id] === 0) ? '-' : scores[category.id].toFixed(1) }}</span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -1063,6 +1077,38 @@ register();
 }
 .rep-profile-page-link:hover {
     filter: brightness(120%);
+}
+
+
+/* Slide down transition */
+.slide-down-enter-active,
+.slide-down-leave-active {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.slide-down-enter-from {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
+}
+
+.slide-down-enter-to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 1000px;
+}
+
+.slide-down-leave-from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 1000px;
+}
+
+.slide-down-leave-to {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
 }
 
 </style>

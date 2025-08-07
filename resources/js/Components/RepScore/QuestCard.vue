@@ -254,6 +254,7 @@ const isExpiringSoon = computed(() => {
                         <!-- Grid View Content -->
                         <!-- Activity Tags -->
                         <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
+                            <div v-if="quest.partner !== null" class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">Partner Quest</div>
                             <div v-for="activity in quest.activities" :key="activity.id"
                                 class="bg-[#313131] text-xs text-white px-2 py-1 rounded whitespace-nowrap">
                                 {{ activity.name }}
@@ -262,9 +263,15 @@ const isExpiringSoon = computed(() => {
 
                         <!-- Badge -->
                         <div class="flex items-center gap-2 mb-3 mt-8">
-                            <img v-if="quest.badge?.image_urls?.medium" :src="quest.badge.image_urls.medium" alt="Badge Icon"
+                            <!-- Display partner badge if partner is populated -->
+                            <img v-if="quest.partner !== null && quest.partner.logo_image":src="'/storage/'+ quest.partner.logo_image" alt="Badge Icon"
+                                class="w-16 h-16 object-contain rounded-sm bg-background" />
+                            
+                            <!-- ...or apply designated badge -->
+                            <img v-else-if="quest.badge?.image_urls?.medium" :src="quest.badge.image_urls.medium" alt="Badge Icon"
                                 class="w-16 h-16 rounded-full bg-background" />
-                            <!-- Fallback badge when no image is available -->
+                            
+                            <!-- ...or use fallback badge when no images are available -->
                             <div v-else class="w-16 h-16 rounded-full bg-gray-600 flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
@@ -272,6 +279,7 @@ const isExpiringSoon = computed(() => {
                             </div>
                         </div>
 
+                        <p v-if="quest.partner !== null" class="text-[13px]">{{ quest.partner.name }}</p>
                         <!-- Title -->
                         <h3 class="text-white font-medium text-base mb-1 min-h-[3rem] line-clamp-2">{{ quest.title }}
                         </h3>
@@ -354,12 +362,15 @@ const isExpiringSoon = computed(() => {
 
 
                             <!-- Content Container -->
-                            <div class="flex flex-col pl-12 pr-6 py-6 flex-grow">
+                            <div class="flex flex-col pl-12 pr-6 py-8 flex-grow">
                                 <div>
                                     <!-- Order Number -->
                                     <div class="absolute left-[18px] text-rep_ash">
                                         {{ String(props.index + 1).padStart(2, '0') }}
                                     </div>
+                                    
+                                    <!-- Conditionally adding "partner quest" card for partner quests -->
+                                    <div v-if="quest.partner !== null" class="absolute top-0 right-0 inline-block bg-[#313131] text-xs text-white px-3 py-1.5 whitespace-nowrap inline-block">Partner Quest</div>
                                     <!-- Title -->
                                     <h3 class="text-white font-secondary text-base mb-2">{{ quest.title }}</h3>
                                     

@@ -159,7 +159,7 @@ const feeds = ref([
   background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
   border-radius: 8px;
   padding: 12px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(230, 57, 70, 0.2);
+  /* box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(230, 57, 70, 0.2); */
   position: relative;
   border: 1px solid #333;
   height: 100%;

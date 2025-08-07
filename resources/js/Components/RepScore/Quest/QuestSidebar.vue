@@ -4,20 +4,36 @@
         <!-- Badge Award Preview -->
         <div v-if="quest?.badge" class="p-4  border-[#333]">
             <h2 class="text-base font-medium mb-3">Badge Reward</h2>
-            <div class="overflow-hidden rounded-md border border-[#F5841F]/30 bg-[#F5841F]/5">
+            <div class="overflow-hidden rounded-md border border-[#3A3A3A] bg-[#262626]">
                 <div class="flex items-center justify-center p-4">
                     <div class="relative h-24 w-24">
                         <div class="absolute inset-0 flex items-center justify-center">
-                            <rep-badge-display :badge-data="quest.badge" size="medium"
-                                               class="hover:scale-110 transition-transform"/>
+                            
+                            <!-- conditionally display badge, or partenr logo for partner quest -->
+                            <img v-if="partner !== null" :src="'/storage/'+ partner.logo_image" alt="" class="w-20 h-20 rounded-sm overflow-hidden hover:scale-110 transition-transform">
+                            <rep-badge-display v-else :badge-data="quest.badge" size="medium" class="hover:scale-110 transition-transform"/>
                         </div>
                     </div>
                 </div>
-                <div class="border-t border-[#F5841F]/20 bg-[#F5841F]/10 p-3 text-center">
+                <div class="border-t border-[#3A3A3A] bg-[#3A3A3A] p-3 text-center">
                     <h3 class="text-sm font-bold text-[#F5841F]">{{ quest.badge_name }}</h3>
-                    <p v-if="quest.badge_type === 'soulbound'" class="mt-1 text-xs text-[#F5841F]/70">Soulbound Token</p>
-                    <p v-else-if="quest.badge_type === 'nft'" class="mt-1 text-xs text-[#F5841F]/70">NFT Token</p>
-                    <p v-else class="mt-1 text-xs text-[#F5841F]/70">Regular Badge</p>
+                    <p v-if="quest.badge_type === 'soulbound'" class="mt-1 text-xs text-white">Soulbound Token</p>
+                    <p v-else-if="quest.badge_type === 'nft'" class="mt-1 text-xs text-white">NFT Token</p>
+                    <p v-else class="mt-1 text-xs text-white">Regular Badge</p>
+                </div>
+            </div>
+            
+            <!-- partner information -->
+            <div v-if="partner !== null" class="mt-2 overflow-hidden rounded-md border border-[#3A3A3A] bg-[#262626]">
+                <div class="p-4">
+                    <p class="text-[14px] font-semibold mb-2">{{ partner.name }}</p>
+                    <p class="text-[12px] mb-1">{{ partner.description }}</p>
+                    <a :href="partner.website" target="_blank" rel="noopener" class="text-[#F5841F] hover:opacity-80 break-all flex space-x-1 items-center justify-start cursor-pointer">
+                        <span>Visit website</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                            <path d="M2.91667 12.25C2.59583 12.25 2.32118 12.1358 2.09271 11.9073C1.86424 11.6788 1.75 11.4042 1.75 11.0833V2.91667C1.75 2.59583 1.86424 2.32118 2.09271 2.09271C2.32118 1.86424 2.59583 1.75 2.91667 1.75H7V2.91667H2.91667V11.0833H11.0833V7H12.25V11.0833C12.25 11.4042 12.1358 11.6788 11.9073 11.9073C11.6788 12.1358 11.4042 12.25 11.0833 12.25H2.91667ZM5.65833 9.15833L4.84167 8.34167L10.2667 2.91667H8.16667V1.75H12.25V5.83333H11.0833V3.73333L5.65833 9.15833Z" fill="currentColor"/>
+                        </svg>
+                    </a>
                 </div>
             </div>
 
@@ -95,6 +111,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update-invite-username', 'send-invite', 'show-embedded-video']);
+
+const partner = props.quest.partner ?? null;
 
 const canInvite = computed(() => {
     return props.isTeamQuest && props.teamMembers.length < props.maxTeamSize;
