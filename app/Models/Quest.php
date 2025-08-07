@@ -155,14 +155,13 @@ class Quest extends Model implements HasMedia
 
                 if (file_exists($outputPath)) {
                     Log::info("Badge successfully created at: {$outputPath}");
-                    $this->addMedia($outputPath)->toMediaCollection('badge');
-
-                    // Ensure file is ready before deleting
-                    if (file_exists($outputPath)) {
-                        unlink($outputPath);
-                    } else {
-                        Log::warning("Badge file already missing before unlink: {$outputPath}");
-                    }
+                    
+                    // Add media to collection and let Media Library handle the file management
+                    // Media Library will copy/move the file to its destination and handle cleanup
+                    $this->addMedia($outputPath)
+                        ->toMediaCollection('badge');
+                        
+                    Log::info("Badge added to Media Library collection, file will be managed by Media Library");
                 } else {
                     Log::error("Badge image could not be created at: {$outputPath}");
                 }
