@@ -251,6 +251,11 @@ class QuestController extends Controller
             return $user && Hash::check($inputs['password'], $user->password);
         }
 
+        // Special handling for tweet verification
+        if ($scriptPath == 'tweet_verification' && isset($inputs['tweet_url'])) {
+            return $this->handleTweetVerification($inputs);
+        }
+
         // For other cases, perform the external API request
         $scriptApiUrl = config('services.verification.base_url');
         try {
@@ -263,6 +268,75 @@ class QuestController extends Controller
             return $response->successful() && $response->json('result') === true;
         } catch (\Exception $e) {
             Log::error('Failed to communicate with the script API', ['error' => $e->getMessage()]);
+            return false;
+        }
+    }
+
+    private function handleTweetVerification(array $inputs)
+    {
+        $tweetUrl = $inputs['tweet_url'] ?? '';
+        $prompt = $inputs['prompt'] ?? 'Please verify that the following tweet is a meme about ApexFusion';
+
+        if (!$tweetUrl || !preg_match('/status\/(\d+)/', $tweetUrl, $matches)) {
+            Log::warning('Invalid tweet URL in handleTweetVerification', ['url' => $tweetUrl]);
+            return false;
+        }
+
+        $tweetId = $matches[1];
+        $tweet = \App\Models\Tweet::where('tweet_id', $tweetId)->first();
+
+        if (!$tweet || !$tweet->content) {
+            Log::warning('Tweet not found in database for verification', ['tweet_id' => $tweetId]);
+            return false;
+        }
+
+        $scriptApiUrl = config('services.verification.base_url');
+        
+        // Smart script selection based on media presence
+        if ($tweet->media) {
+            $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
+            if ($media && is_array($media) && !empty($media)) {
+                // Find first image
+                foreach ($media as $mediaItem) {
+                    if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
+                        // Use OpenAIImageQueryScript for image analysis
+                        $params = [
+                            'question' => $prompt,
+                            'imageUrl' => $mediaItem['url']
+                        ];
+                        
+                        try {
+                            Log::info('QuestController: Using OpenAIImageQueryScript for image analysis', [
+                                'tweet_id' => $tweetId,
+                                'image_url' => $mediaItem['url']
+                            ]);
+                            
+                            $response = Http::post("{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript", $params);
+                            return $response->successful() && $response->json('result') === 'success';
+                        } catch (\Exception $e) {
+                            Log::error('QuestController: Failed to call OpenAIImageQueryScript', ['error' => $e->getMessage()]);
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fallback to text-based script
+        $params = [
+            'text' => $tweet->content,
+            'question' => $prompt
+        ];
+        
+        try {
+            Log::info('QuestController: Using OpenAIQueryScript for text analysis', [
+                'tweet_id' => $tweetId
+            ]);
+            
+            $response = Http::post("{$scriptApiUrl}/api/scripts/OpenAIQueryScript", $params);
+            return $response->successful() && $response->json('result') === 'success';
+        } catch (\Exception $e) {
+            Log::error('QuestController: Failed to call OpenAIQueryScript', ['error' => $e->getMessage()]);
             return false;
         }
     }

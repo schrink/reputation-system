@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
-class QuestStepRetryRefactored extends Command
+class QuestStepRetry extends Command
 {
     protected $signature = 'quest:step-retry 
                             {step_id : The ID of the quest step}
@@ -361,6 +361,13 @@ class QuestStepRetryRefactored extends Command
             return;
         }
 
+        Log::info('QuestStepRetry: Direct API call started', [
+            'step_id' => $step->id,
+            'completion_id' => $completion->id,
+            'script_path' => $step->script_path,
+            'api_url' => $scriptApiUrl
+        ]);
+
         $this->line("Step Type: {$step->script_path}");
         $this->line("Validation Type: {$step->validation_type}");
         
@@ -369,6 +376,11 @@ class QuestStepRetryRefactored extends Command
             
             if (!$apiParams) {
                 $this->error("Could not prepare API parameters for this step type.");
+                Log::error('QuestStepRetry: Could not prepare API parameters', [
+                    'step_id' => $step->id,
+                    'script_path' => $step->script_path,
+                    'proofs' => $proofs
+                ]);
                 return;
             }
 
@@ -377,7 +389,19 @@ class QuestStepRetryRefactored extends Command
             $this->line("Parameters:");
             $this->line(json_encode($apiParams['params'], JSON_PRETTY_PRINT));
 
+            Log::info('QuestStepRetry: Making API request', [
+                'url' => "{$scriptApiUrl}/api/scripts/{$aiScript}",
+                'params' => $apiParams['params'],
+                'ai_script' => $aiScript
+            ]);
+
             $response = Http::post("{$scriptApiUrl}/api/scripts/{$aiScript}", $apiParams['params']);
+
+            Log::info('QuestStepRetry: API response received', [
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'ai_script' => $aiScript
+            ]);
 
             $this->info("=== API RESPONSE ===");
             $this->line("Status: {$response->status()}");
@@ -396,10 +420,20 @@ class QuestStepRetryRefactored extends Command
             } else {
                 $this->error("API call failed!");
                 $this->line("Error: " . $response->body());
+                Log::error('QuestStepRetry: API call failed', [
+                    'status' => $response->status(),
+                    'error' => $response->body(),
+                    'ai_script' => $aiScript
+                ]);
             }
 
         } catch (\Exception $e) {
             $this->error("Exception during API call: " . $e->getMessage());
+            Log::error('QuestStepRetry: Exception during API call', [
+                'step_id' => $step->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
         }
 
         $this->line("");
@@ -490,25 +524,46 @@ class QuestStepRetryRefactored extends Command
             return;
         }
 
+        Log::info('QuestStepRetry: Force processing completion', [
+            'step_id' => $step->id,
+            'completion_id' => $completion->id,
+            'user_id' => $user->id,
+            'current_status' => $completion->status
+        ]);
+
         try {
             // Set auth context
             Auth::login($user);
+            Log::info('QuestStepRetry: Auth context set', ['user_id' => $user->id]);
             
             // Get the appropriate verifier
             $verifierType = $this->mapToVerifierType($step);
             $this->line("Using verifier: {$verifierType}");
+            Log::info('QuestStepRetry: Creating verifier', ['type' => $verifierType]);
+            
             $verifier = $this->verificationFactory->make($verifierType);
             
             // Prepare inputs for verification
             $inputs = $this->prepareInputsForRetry($step, $completion);
+            Log::info('QuestStepRetry: Prepared inputs', ['inputs' => $inputs]);
             
             if (!$inputs) {
                 $this->warn("Cannot prepare inputs for this step type.");
+                Log::warning('QuestStepRetry: Cannot prepare inputs for step type', ['step_id' => $step->id, 'script_path' => $step->script_path]);
                 return;
             }
             
+            Log::info('QuestStepRetry: Starting verification', ['step_id' => $step->id, 'verifier_type' => $verifierType]);
+            
             // Perform verification
             $result = $verifier->verify($step->id, $inputs);
+            
+            Log::info('QuestStepRetry: Verification completed', [
+                'step_id' => $step->id,
+                'success' => $result->success,
+                'status' => $result->status,
+                'message' => $result->message
+            ]);
             
             $this->info("=== VERIFICATION RESULT ===");
             $this->line("Success: " . ($result->success ? 'YES' : 'NO'));
@@ -530,6 +585,12 @@ class QuestStepRetryRefactored extends Command
             
         } catch (\Exception $e) {
             $this->error("Exception during force processing: " . $e->getMessage());
+            Log::error('QuestStepRetry: Exception during force processing', [
+                'step_id' => $step->id,
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
         }
 
         $this->line("");
