@@ -34,7 +34,7 @@ const props = defineProps({
             :style="width >= 768 && {boxShadow: `0px -10px 20px -12px rgba(${preferredCategory.color_rgb}, 0.49)`}"
         >
             
-            <h1 class="max-w-full sm:max-w-[60%] lg:max-w-full text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} {{ user.name }}!</h1>
+            <h1 class="max-w-full sm:max-w-[60%] lg:max-w-full text-2xl relative z-10 w-full">Hi, {{preferredCategory.name}} <span data-matomo-mask="true">{{ user.name }}</span>!</h1>
 
             <p class="max-w-[60%] sm:max-w-[360px] mt-6 text-xl z-10 relative mb-[48px]">
                 <span v-if="weeklyQuestsCompleted === 0">Let's complete your first quest this week!</span>

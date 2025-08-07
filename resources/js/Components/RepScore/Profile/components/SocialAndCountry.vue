@@ -17,7 +17,7 @@ const props = defineProps({
                         />
                     </div>
                 </div>
-                <div v-if="user.profile.show_on_profile_email">
+                <div v-if="user.profile.show_on_profile_email" data-matomo-mask="true">
                     <a :href="'mailto:' + user.email"><img
                         :src="`/social-networks/email.svg`"
                         class="mr-1"
@@ -41,7 +41,7 @@ const props = defineProps({
                     fill="white"
                     />
                 </svg>
-                <span v-if="user.profile['country'] && user.profile.show_on_profile_country">
+                <span v-if="user.profile['country'] && user.profile.show_on_profile_country" data-matomo-mask="true">
                     {{user.profile['country']}}
                 </span>
             </div>
