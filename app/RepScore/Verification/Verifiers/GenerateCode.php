@@ -22,11 +22,16 @@ class GenerateCode implements Verifier
     public function verify(int $stepId, array $inputs): VerificationResult
     {
 
-        Code::create([
-            'user_id' => Auth::id(),
-            'quest_id' => QuestStep::find($stepId)->quest_id,
-            'code' => $inputs['code'],
-        ]);
+        Code::updateOrCreate(
+            [
+                'user_id' => Auth::id(),
+                'quest_id' => QuestStep::find($stepId)->quest_id,
+            ],
+            [
+                'code' => $inputs['code'],
+                'claimed' => false, // Reset claimed status when updating code
+            ]
+        );
 
         app(QuestStateMachine::class)->moveToState(
             stepId: $stepId,
