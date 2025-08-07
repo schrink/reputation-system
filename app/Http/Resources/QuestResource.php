@@ -36,6 +36,7 @@ class QuestResource extends JsonResource
                         'id' => $media->id,
                         'name' => $media->name,
                         'file_name' => $media->file_name,
+                        'collection_name' => $media->collection_name,
                         'mime_type' => $media->mime_type,
                         'original_url' => $media->getUrl(),
                         'size' => $media->size,

@@ -326,9 +326,16 @@ const totalPoints = computed(() => {
 
 // --- Spatie Media Banner Logic ---
 const spatieMedia = computed(() => {
-    // Assuming quest.media contains the Spatie media collection items
-    // And that the QuestResource includes mime_type
-    return props.quest?.media?.[1]; // Use the first media item as banner
+    // Look for media in the 'cover' collection explicitly
+    if (!props.quest?.media || !Array.isArray(props.quest.media)) {
+        return null;
+    }
+    
+    // Find media specifically from the 'cover' collection
+    const coverMedia = props.quest.media.find(media => media.collection_name === 'cover');
+    
+    // If no cover media found, fallback to first media item for backwards compatibility
+    return coverMedia || props.quest.media[0] || null;
 });
 
 const spatieVideoUrl = computed(() => {
