@@ -681,7 +681,7 @@ register();
                     <h2 class="text-white text-xl font-medium">Score Calculations</h2>
                     <Link
                         :href="`/profile/${user.afns || user.name + '-unreg'}/achievements`"
-                        class="text-[#F25041] text-sm hover:underline"
+                        class="text-[#F25041] rep-profile-page-link text-sm"
                     >
                         See All Achievements
                     </Link>
@@ -1042,7 +1042,8 @@ register();
                                     >
                                         <Avatar
                                             :category-id="point.reputation_score_category_id"
-                                            :size="30"
+                                            :size="146"
+                                            :override-size="30"
                                             class="mr-2"
                                         />
                                         <p class="text-white">{{ point.points }}pt</p>

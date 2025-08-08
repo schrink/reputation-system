@@ -31,7 +31,7 @@ const preferredRole = computed(() => page.props.auth.user.profile['preferredRole
                     style="border-radius: inherit; z-index: -1;"></div>
             </div>
             <div class="flex items-center z-10">
-                <Avatar :category-id="preferredRole" :size="30" />
+                <Avatar :category-id="preferredRole" :size="40" :override-size="30" />
             </div>
         </div>
     </button>
