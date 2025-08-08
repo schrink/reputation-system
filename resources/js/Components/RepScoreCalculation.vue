@@ -23,7 +23,7 @@ import total_desktop from "../../../resources/assets/rep-score/score-calculation
 import total_mobile from "../../../resources/assets/rep-score/score-calculation/step-3-total-mobile.png"
 
 import useCategoryColors from '@/Composables/useCategoryColors';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 const {getCategoryColors} = useCategoryColors();
 
 const props = defineProps({
@@ -41,32 +41,70 @@ const props = defineProps({
 
 const categoryColors = computed(()=> getCategoryColors(props.preferredRole))
 
+// Scroll handling for back button container
+const backBtnContainer = ref(null);
+
+const handleScroll = () => {
+    if (!backBtnContainer.value) return;
+    
+    const rect = backBtnContainer.value.getBoundingClientRect();
+    const distanceFromTop = rect.top;
+    
+    if (distanceFromTop <= 0) {
+        // Only add class if it's not already applied
+        if (!backBtnContainer.value.classList.contains('apply-sticky')) {
+            backBtnContainer.value.classList.add('apply-sticky');
+        }
+    } else {
+        // Only remove class if it's currently applied
+        if (backBtnContainer.value.classList.contains('apply-sticky')) {
+            backBtnContainer.value.classList.remove('apply-sticky');
+        }
+    }
+};
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll);
+    // Initial check
+    handleScroll();
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll);
+});
+
 </script>
 
 <template>
-    <div class="sm:px-6 lg:px-8">
+    <!-- 1. Top of content -->
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <h1 class="px-6 sm:px-0 text-4xl leading-none font-medium my-[40px]">Quest Scoring System</h1>
-        <div class="bg-[#161616] py-4" style="position:sticky; top:0; z-index:100;">
-            <Link :href="backUrl" class="hidden sm:inline-flex items-center text-[24px] text-white transition duration-150 ease-in-out"
-                @mouseenter="$event.target.style.color = categoryColors.color"
-                @mouseleave="$event.target.style.color = ''"
-            >
-                <svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                    <g clip-path="url(#clip0_3603_1257)">
-                        <path d="M10 22L0 12L10 2L11.775 3.775L3.55 12L11.775 20.225L10 22Z" fill="currentColor" />
-                    </g>
-                    <defs>
-                        <clipPath id="clip0_3603_1257">
-                            <rect width="24" height="24" fill="currentColor" />
-                        </clipPath>
-                    </defs>
-                </svg>
-                <span>
-                    Back
-                </span>
-            </Link>
-        </div>
+    </div>
+    
+    
+    <div ref="backBtnContainer" class="bg-[#161616] py-4 back-btn-container">
+        <Link :href="backUrl" id="back-btn" class="hidden sm:inline-flex items-center text-[24px] bg-[#161616] text-white transition duration-150 ease-in-out"
+            @mouseenter="$event.target.style.color = categoryColors.color"
+            @mouseleave="$event.target.style.color = ''"
+        >
+            <svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <g clip-path="url(#clip0_3603_1257)">
+                    <path d="M10 22L0 12L10 2L11.775 3.775L3.55 12L11.775 20.225L10 22Z" fill="currentColor" />
+                </g>
+                <defs>
+                    <clipPath id="clip0_3603_1257">
+                        <rect width="24" height="24" fill="currentColor" />
+                    </clipPath>
+                </defs>
+            </svg>
+            <span>
+                Back
+            </span>
+        </Link>
+    </div>
 
+    <!-- 2. Remainder of content -->
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Background colored container -->
         <div class="bg-[#1B1B1B] p-6 sm:p-8 lg:p-16 pb-14 relative rounded-md overflow-hidden mt-6">
             <div class="w-full h-[2px] absolute top-0 left-0 rounded-tl-md rounded tr-md"
@@ -208,8 +246,39 @@ const categoryColors = computed(()=> getCategoryColors(props.preferredRole))
 
 <style scoped>
 /* linear gradient top box border */
-.linear-gradient-border {
-    
+.back-btn-container {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    max-width: theme('maxWidth.7xl');
+    transition: all 0.4s ease;
+    margin: 0 auto;
+    padding-left: 1.5rem; /* sm:px-6 */
+    padding-right: 1.5rem; /* sm:px-6 */
+}
+
+@media (min-width: 1024px) {
+    .back-btn-container {
+        padding-left: 2rem; /* lg:px-8 */
+        padding-right: 2rem; /* lg:px-8 */
+    }
+}
+
+@media (min-width: 1415px) {
+    .back-btn-container {
+        background-color: unset;
+    }
+}
+
+.back-btn-container.apply-sticky {
+    max-width: 100%;
+    width: 100%;
+    padding-left: 1rem;
+}
+
+.back-btn-container.apply-sticky #back-btn {
+    transform: scale(0.9);
+    transition: all 0.4s ease;
 }
 
 /* bullet point styling for the formula description unordered list */
