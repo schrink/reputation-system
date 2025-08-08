@@ -348,7 +348,7 @@ const howItWorksSteps = [
 
       <!-- Hero content -->
       <div class="max-w-7xl mx-auto text-white">
-        <div class="flex items-center min-h-screen">
+        <div class="flex items-center custom-section-height">
           <div class="md:w-1/2">
             <div class="relative z-10">
               <!-- If mobile => show "desktop-only" text, else show original hero text -->
@@ -424,7 +424,7 @@ const howItWorksSteps = [
     <!-- Section 2 -->
     <section class="bg-lines bg-cover bg-center pt-[100px] gradient-red">
       <div class="sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen flex flex-col lg:flex-row lg:items-center">
+        <div class="custom-section-height flex flex-col lg:flex-row lg:items-center">
           <div class="lg:w-1/2 lg:order-1 order-2 lg:mt-0 mt-[60px]">
             <img
               class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0"
@@ -471,7 +471,7 @@ const howItWorksSteps = [
     <!-- Section 3: How it works -->
     <section id="how-it-works">
       <div
-        class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
+        class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] custom-section-height"
       >
         <h2 class="text-4xl text-center">How it works?</h2>
         <!-- Using Swiper -->
@@ -566,7 +566,7 @@ const howItWorksSteps = [
     <!-- Section 4: Key Features -->
     <section class="bg-landing bg-cover bg-center gradient-red" id="features">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen pt-[100px] pb-[180px] relative z-10">
+        <div class="custom-section-height pt-[100px] pb-[180px] relative z-10">
           <h2 class="text-4xl text-center pb-[80px]">Key Features</h2>
 
           <div class="grid grid-cols-12 gap-[24px] text-center">
@@ -713,7 +713,7 @@ const howItWorksSteps = [
     <!-- Section 5: Categories & Roles -->
     <section id="categories" class="pb-20 gradient-red">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen">
+        <div class="custom-section-height">
           <div class="text-center pt-[100px] pb-[80px]">
             <h2 class="text-4xl">Categories & Roles</h2>
             <p class="mt-[40px] max-w-[686px] mx-auto">
@@ -851,7 +851,7 @@ const howItWorksSteps = [
       style="background: linear-gradient(180deg, #161616 54.3%, #262626 100%);"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen font-secondary">
+        <div class="custom-section-height font-secondary">
           <div class="text-center pt-[100px] pb-[80px]">
             <h2 class="text-4xl">Frequently Asked Questions</h2>
           </div>
@@ -897,7 +897,7 @@ const howItWorksSteps = [
       class="bg-lines bg-cover bg-center pt-[100px] border-b border-dashed border-[#077368] border-opacity-20"
     >
       <div class="text-white">
-        <div class="min-h-screen lg:flex lg:items-center">
+        <div class="custom-section-height lg:flex lg:items-center">
           <div class="lg:w-1/2">
             <div class="lg:float-right lg:max-w-[454px] lg:mr-[30px] px-4 lg:px-0">
               <div
@@ -1177,6 +1177,16 @@ const howItWorksSteps = [
 </template>
 
 <style scoped>
+.custom-section-height {
+  min-height: 100vh;
+}
+
+html.matomoHeatmap .custom-section-height { 
+  min-height: unset!important;
+  height: 100vh;
+  max-height: 1000px; 
+}
+
 .image-container {
     position: relative;
 }
