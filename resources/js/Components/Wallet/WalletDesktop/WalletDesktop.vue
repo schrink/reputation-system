@@ -74,7 +74,7 @@ const formattedAddress = computed(() => {
         ></div>
       </div>
       <div class="flex items-center z-10">
-        <Avatar :category-id="preferredRole" :size="30" />
+        <Avatar :category-id="preferredRole" :size="40" :override-size="30" />
         <span class="hidden lg:block ml-2" data-matomo-mask="true">{{ formattedAddress }}</span>
       </div>
     </div>

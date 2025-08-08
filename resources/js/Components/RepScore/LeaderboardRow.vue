@@ -59,7 +59,7 @@ const formattedScore = computed(() => {
         <!-- Username with Avatar -->
         <div class="col-span-8 py-2 flex items-center space-x-4 pr-3">
             <!-- Avatar and Link have different props/styling/classes based on whether this component is showing the logged in user (isLoggedInUser) -->
-            <Avatar :size="40" :categoryId="isLoggedInUser ? loggedInUserCategory.id : user.preferredRole" />
+            <Avatar :size="146" :override-size="40" :categoryId="isLoggedInUser ? loggedInUserCategory.id : user.preferredRole" />
             <Link :href="isLoggedInUser ? '/profile' : `/profile/${user.afns}`"
                   class="hover:underline font-mono text-sm break-all"
                   :class="isLoggedInUser && 'text-black'"
