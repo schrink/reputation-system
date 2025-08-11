@@ -42,11 +42,15 @@ watch(reputationScoreCategoryColor, () => {
 /* if passed to repScoreLayoutFullMenu.vue and set to true
 the padding set around the container will be removed.
 From there the developer should add padding manually to all child elements found in <slot/> of this component, as necessary. */
-const { removeContainerPadding } = defineProps({
+const { removeContainerPadding, removeContainerMaxWidth } = defineProps({
     removeContainerPadding: {
         type: Boolean,
         required: false
     },
+    removeContainerMaxWidth: {
+        type:Boolean,
+        required: false
+    }
 })
 
 const isModalOpen = ref(false);
@@ -289,7 +293,10 @@ const backgroundImage = inject('backgroundImage', '')
         </RepModal>
 
         <main class="">
-            <div :class="!removeContainerPadding && 'px-4 sm:px-6 lg:px-8'" class="max-w-7xl mx-auto pb-24">
+            <div class="pb-24" :class="{
+                'max-w-7xl mx-auto': !removeContainerMaxWidth,
+                'px-4 sm:px-6 lg:px-8': !removeContainerPadding
+            }">
                 <slot />
             </div>
         </main>

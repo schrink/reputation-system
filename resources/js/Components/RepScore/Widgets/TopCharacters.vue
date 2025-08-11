@@ -20,7 +20,7 @@ const { getCategoryColors } = useCategoryColors();
                 <p v-if="ind < 1" class="absolute left-8 top-9">Top Characters</p>
 
                 <Link :href="`/profile/${topCharacter.afns}`">
-                    <Avatar :category-id="topCharacter.categoryId" :score="topCharacter.scoreInCategory" :size="146" class="mb-4" />
+                    <Avatar :category-id="topCharacter.categoryId" :score="topCharacter.scoreInCategory" :size="240" :override-size="146" class="mb-4" />
                 </Link>
 
                 <div

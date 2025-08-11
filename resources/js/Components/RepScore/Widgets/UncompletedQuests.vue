@@ -83,7 +83,8 @@ onMounted(()=>{
                                 >
                                     <Avatar
                                         :category-id="point.reputation_score_category_id"
-                                        :size="30"
+                                        :size="146"
+                                        :override-size="30"
                                         class="mr-2"
                                     />
                                     <p class="text-white">{{ point.points }}pt</p>
