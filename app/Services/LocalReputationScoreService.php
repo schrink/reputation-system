@@ -22,8 +22,8 @@ class LocalReputationScoreService
     {
         $scores = [];
         
-        // Get all reputation score categories
-        $categories = ReputationScoreCategory::all();
+        // Get only active reputation score categories (1, 2, 3)
+        $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
         
         foreach ($categories as $category) {
             $scores[$category->id] = $this->calculateCategoryScore($userId, $category->id);
@@ -176,12 +176,13 @@ class LocalReputationScoreService
 
     /**
      * Get default scores for a user (when no activity logs exist)
+     * Only returns active categories (1, 2, 3)
      *
      * @return array
      */
     public function getDefaultScores(): array
     {
-        return [1 => 1.0, 2 => 1.0, 3 => 1.0]; // Citizen, Mason, Sentinel
+        return [1 => 1.0, 2 => 1.0, 3 => 1.0]; // Citizen, Mason, Sentinel (active categories only)
     }
 
     /**
