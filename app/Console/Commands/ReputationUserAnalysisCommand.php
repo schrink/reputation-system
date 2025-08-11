@@ -220,17 +220,19 @@ class ReputationUserAnalysisCommand extends Command
                                number_format($detail['weighted_points'], 2) . " ({$detail['has_points']})");
                 }
                 
-                $scaledPoints = $totalWeightedPoints / 1000;
+                $scaledPoints = $totalWeightedPoints / 750; // Align with LocalReputationScoreService
                 $this->line("   - Total Weighted Points: " . number_format($totalWeightedPoints, 2));
-                $this->line("   - Scaled Points (÷1000): " . number_format($scaledPoints, 4));
+                $this->line("   - Scaled Points (÷750): " . number_format($scaledPoints, 4));
                 $this->line("   - Formula Applied: 1 + (9 × scaled⁴) / (scaled⁴ + 100×scaled³ + 10×scaled²)");
                 $this->line("   - Final Score: " . number_format($score, 6));
             }
             $this->newLine();
         }
 
-        // Overall summary using new calculation
-        $avgScore = collect($scores)->avg();
+        // Overall summary using new calculation (ACTIVE CATEGORIES ONLY: 1,2,3)
+        $activeCategoryIds = [1, 2, 3];
+        $activeScores = array_values(array_intersect_key($scores, array_flip($activeCategoryIds)));
+        $avgScore = count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0;
         $totalActivities = QuestActivityLog::where('user_id', $user->id)->count();
         
         // Calculate total raw points correctly (max total_points per activity, then sum across activities)
