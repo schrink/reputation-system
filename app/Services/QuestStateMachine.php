@@ -9,8 +9,10 @@ use App\Models\QuestActivityLog;
 use App\Models\QuestUserCompletion;
 use App\Models\User;
 use App\Services\ReputationCalculator;
+use App\Services\LocalReputationScoreService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 
 class QuestStateMachine
 {
@@ -170,6 +172,18 @@ class QuestStateMachine
         // 3) Update userCompletion->scores
         $userCompletion->scores = json_encode($calculated['activityScores']);
         $userCompletion->save();
+
+        // 3.1) Keep DB total_score in sync and clear related caches
+        try {
+            app(LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($userId);
+        } catch (\Throwable $e) {
+            Log::error('QuestStateMachine: failed to persist total_score after bulk insert', [
+                'user_id' => $userId,
+                'error' => $e->getMessage(),
+            ]);
+        }
+        // Invalidate per-user caches
+        Cache::forget("dashboard_data_user_{$userId}");
 
         // 4) call external MVP API
         $this->sendScoresToMvp($quest, $userId, $calculated['logEntries'], $userCompletion);

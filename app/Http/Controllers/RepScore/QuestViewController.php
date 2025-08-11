@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Services\ReputationCalculator;
 use App\Services\MvpApiService;
+use App\Services\LocalReputationScoreService;
+use Illuminate\Support\Facades\Cache;
 
 class QuestViewController extends Controller
 {
@@ -633,6 +635,9 @@ class QuestViewController extends Controller
         if ($logEntryModel) { // Check the created model instance
             // Use the service to send the score, passing the model instance
             $this->sendStreakScoreToMvp($user, $logEntryModel);
+            // Persist updated total_score and clear dashboard cache for this user
+            app(LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($user->id);
+            Cache::forget("dashboard_data_user_{$user->id}");
         }
 
         // Prepare flash messages

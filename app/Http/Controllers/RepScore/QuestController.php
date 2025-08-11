@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Services\LocalReputationScoreService;
 use Illuminate\Support\Facades\Cache;
 
 class QuestController extends Controller
@@ -687,6 +688,12 @@ class QuestController extends Controller
             $dashboardCacheKey = "dashboard_data_user_{$userId}";
             Cache::forget($dashboardCacheKey);
             Log::info("Dashboard cache cleared for user {$userId}", ['key' => $dashboardCacheKey]);
+
+            // Keep DB total_score in sync with locally computed values
+            app(LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($userId);
+
+            // Ensure DB total_score stays in sync with locally computed scores used by Dashboard
+            app(LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($userId);
 
             $apiData = array_map(function ($entry) use ($walletAddress) {
                 return [

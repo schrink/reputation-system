@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
 use App\Models\ReputationScoreCategory;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
@@ -198,5 +199,38 @@ class LocalReputationScoreService
         Cache::forget('local_reputation_scores_all_users');
         
         Log::info("Invalidated reputation score cache for user {$userId}");
+    }
+
+    /**
+     * Recalculate scores for the user and persist the average (active categories) to users.total_score.
+     * This keeps Profile and Leaderboard (which rely on DB value) in sync with Dashboard.
+     */
+    public function refreshAndPersistUserTotalScore(int $userId): void
+    {
+        try {
+            // Force refresh user scores from local data
+            $scores = $this->getUserScores($userId, true);
+
+            // Consider only active categories (1, 2, 3)
+            $activeCategoryIds = [1, 2, 3];
+            $activeScores = array_intersect_key($scores, array_flip($activeCategoryIds));
+            $totalScore = count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0.0;
+
+            // Persist to DB
+            User::where('id', $userId)->update([
+                'total_score' => $totalScore,
+                'scores_cached_at' => now(),
+            ]);
+
+            Log::info('Persisted recalculated total_score for user', [
+                'user_id' => $userId,
+                'total_score' => $totalScore,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to refresh and persist user total_score', [
+                'user_id' => $userId,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 } 
