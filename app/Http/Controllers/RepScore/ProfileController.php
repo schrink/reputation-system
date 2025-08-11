@@ -890,6 +890,9 @@ class ProfileController extends Controller
     // This method is now only used in one place, but we'll keep it for now.
     private function calculateAverageScore(array $scores): float
     {
-        return count($scores) > 0 ? array_sum(array_values($scores)) / count($scores) : 0;
+        // Average only over active categories (first three)
+        $activeCategoryIds = ReputationScoreCategory::whereIn('id', [1, 2, 3])->pluck('id')->toArray();
+        $activeScores = array_values(array_intersect_key($scores, array_flip($activeCategoryIds)));
+        return count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0;
     }
 }

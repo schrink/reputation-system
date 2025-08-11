@@ -29,14 +29,27 @@ This system refactors how reputation scores are calculated. **Instead of reading
 For each category (Citizen=1, Mason=2, Sentinel=3):
 
 1. Get all activities for that category (`QuestActivity.reputation_score_category_id`)
-2. For each activity, find the latest `QuestActivityLog` for the user
-3. Take `weighted_score` from log or default 1
-4. Calculate average of all weighted_score values
+2. For each activity, get the latest `QuestActivityLog` for the user and activity, and read cumulative `total_points` (or 0 if none)
+3. Sum weighted points: `totalWeightedPoints += total_points * (activity->weight ?? 1)`
+4. If `totalWeightedPoints == 0`, return `1.0`
+5. Scale: `$scaledPoints = $totalWeightedPoints / 750`
+6. Apply category formula and clamp to 10
 
 ```php
-// Formula (already implemented in ReputationCalculator):
-$calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 10000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
-$weightedScore = $calculatedScore * $activity->weight;
+// Category score formula (as implemented in LocalReputationScoreService)
+if ($totalWeightedPoints == 0) {
+    return 1.0;
+}
+
+$scaledPoints = $totalWeightedPoints / 750; // production-aligned scaling
+
+$calculatedScore = 1 + (9 * pow($scaledPoints, 4)) / (
+    pow($scaledPoints, 4) +
+    100 * pow($scaledPoints, 3) +
+    10 * pow($scaledPoints, 2)
+);
+
+return min(round($calculatedScore, 8), 10.0);
 ```
 
 ### Caching

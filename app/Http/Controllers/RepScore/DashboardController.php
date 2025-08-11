@@ -180,7 +180,10 @@ class DashboardController extends Controller
 
     private function calculateAverageScore(array $scores): float
     {
-        return count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+        // Average only over active categories (first three)
+        $activeCategoryIds = ReputationScoreCategory::whereIn('id', [1, 2, 3])->pluck('id')->toArray();
+        $activeScores = array_values(array_intersect_key($scores, array_flip($activeCategoryIds)));
+        return count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0;
     }
 
     private function generateChartData(Collection $categories, Collection $userCountPerRole): array

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use App\Models\ReputationScoreCategory;
 
 class CalculateReputationScores extends Command
 {
@@ -32,12 +33,18 @@ class CalculateReputationScores extends Command
 
         $startTime = microtime(true);
 
+        // Determine active categories (first three)
+        $activeCategoryIds = ReputationScoreCategory::whereIn('id', [1, 2, 3])->pluck('id')->toArray();
+
         // Process users with wallet or social accounts only (using indexed account_type column)
         User::whereIn('account_type', ['wallet', 'social'])
-            ->chunkById(200, function ($users) {
+            ->chunkById(200, function ($users) use ($activeCategoryIds) {
                 foreach ($users as $user) {
                     $scores = $user->getReputationScores();
-                    $totalScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+
+                    // Limit to active categories only
+                    $activeScores = array_intersect_key($scores, array_flip($activeCategoryIds));
+                    $totalScore = count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0;
 
                     $user->update([
                         'total_score' => $totalScore,

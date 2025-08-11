@@ -2,10 +2,9 @@
 
 namespace App\Nova\Metrics;
 
-use App\Models\QuestActivity;
-use App\Models\QuestActivityLog;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use App\Models\ReputationScoreCategory;
 
 class AverageScoreOfCitizenMasonSentinel extends Value
 {
@@ -16,11 +15,13 @@ class AverageScoreOfCitizenMasonSentinel extends Value
         // Use the LocalReputationScoreService for consistent calculation
         $scoreService = app(\App\Services\LocalReputationScoreService::class);
         
-        // Get scores for all three categories
+        // Get scores for all categories
         $scores = $scoreService->calculateUserScores($userId);
-        
-        // Calculate overall average score
-        $overallAverageScore = count($scores) > 0 ? array_sum($scores) / count($scores) : 0;
+
+        // Average only active categories (first three)
+        $activeCategoryIds = ReputationScoreCategory::whereIn('id', [1, 2, 3])->pluck('id')->toArray();
+        $activeScores = array_values(array_intersect_key($scores, array_flip($activeCategoryIds)));
+        $overallAverageScore = count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0;
 
         return $this->result(number_format($overallAverageScore, 8));
     }

@@ -2,19 +2,19 @@
 
 This document explains in detail how the reputation scoring system works in the Apex Fusion platform.
 
-> 📋 **Related Documentation:**  
+> **Related Documentation:**  
 > - [Local Reputation System](../LOCAL_REPUTATION_SYSTEM.md) - Overview of the new reputation system  
 > - [Custom Artisan Commands](ARTISAN_COMMANDS.md) - All custom commands in the project
 
-## 📊 System Overview
+## System Overview
 
 The reputation system uses **local score calculation** based on user activities recorded in the database. The system supports three main reputation categories:
 
-- **Citizen** (ID: 1) - Basic civic activity
-- **Mason** (ID: 2) - Construction and creation 
+- **Citizen** (ID: 1) - Basic civic activity - ecosystem and social media
+- **Mason** (ID: 2) - Dapp creation and development 
 - **Sentinel** (ID: 3) - Security and monitoring
 
-## 🗄️ Database Structure
+## Database Structure
 
 ### Key Tables
 
@@ -37,7 +37,7 @@ The reputation system uses **local score calculation** based on user activities 
 - weight (0.0 - 1.0, multiplier for activity)
 ```
 
-#### `quest_activity_logs` ⭐ **MAIN TABLE**
+#### `quest_activity_logs` **MAIN TABLE**
 ```sql
 - id (primary key)
 - user_id (FK)
@@ -61,7 +61,7 @@ The reputation system uses **local score calculation** based on user activities 
 - weight (integer) - points for this activity in quest
 ```
 
-## 🧮 Score Calculation Formula
+## Score Calculation Formula
 
 ### Base Formula
 
@@ -102,7 +102,7 @@ Where x = totalPoints
 - Slowly approaches maximum of 10
 - Asymptotic approach to 10
 
-## 🔄 Score Calculation Process
+## Score Calculation Process
 
 ### 1. Quest Completion Flow
 
@@ -166,9 +166,9 @@ $logData = [
 ];
 ```
 
-## 📈 Category Score Calculation
+## Category Score Calculation
 
-**⚠️ IMPORTANT: As of [DATE], the scoring system has been updated from averaging to summation method.**
+**IMPORTANT: As of [DATE], the scoring system has been updated from averaging to summation method.**
 
 ### NEW METHOD (Current)
 
@@ -183,16 +183,16 @@ public function calculateCategoryScore(int $userId, int $categoryId): float
     $totalWeightedPoints = 0;
     
     foreach ($activities as $activity) {
-        // Get the total points for this user and activity
-        $totalPoints = QuestActivityLog::where('user_id', $userId)
+        // Get latest cumulative total_points for this user and activity
+        $latestLog = QuestActivityLog::where('user_id', $userId)
             ->where('activity_id', $activity->id)
-            ->sum('total_points');
-        
+            ->orderBy('created_at', 'desc')
+            ->first();
+        $totalPoints = $latestLog ? $latestLog->total_points : 0;
+
         // Apply activity weight to the points (no category weight - all categories equal)
         $activityWeight = $activity->weight ?? 1;
-        $weightedPoints = $totalPoints * $activityWeight;
-        
-        $totalWeightedPoints += $weightedPoints;
+        $totalWeightedPoints += ($totalPoints * $activityWeight);
     }
     
     // Apply the new formula designed for large numbers
@@ -201,7 +201,7 @@ public function calculateCategoryScore(int $userId, int $categoryId): float
     }
     
     // Scale down the points then apply the formula  
-    $scaledPoints = $totalWeightedPoints / 100; // Scale down by 100 (optimized from testing)
+    $scaledPoints = $totalWeightedPoints / 750; // Scale down by 750 (aligned with production data)
     
     $calculatedScore = 1 + (9 * pow($scaledPoints, 4)) / (
         pow($scaledPoints, 4) + 
@@ -217,9 +217,10 @@ public function calculateCategoryScore(int $userId, int $categoryId): float
 ```
 
 ### Key Changes:
-- **Weighted Points Summation**: Instead of averaging weighted_score values, we sum all (total_points × activity_weight) 
+- **Weighted Points Summation**: Instead of averaging weighted_score values, we sum all (total_points × activity_weight)
+- **Latest cumulative points per activity**: Use the latest log's `total_points` for each activity (not sum across logs)
 - **No Category Weights**: All categories are treated equally
-- **New Formula**: Designed for large numbers (thousands of points) with scaling
+- **New Formula**: Designed for large numbers (thousands of points) with scaling (÷ 750)
 - **Problem Solved**: Adding new activities no longer reduces existing users' scores
 
 ### OLD METHOD (Deprecated)
@@ -242,7 +243,7 @@ $averageScore = $activityCount > 0 ? $totalScore / $activityCount : 1;
 
 **Why this was problematic**: When new activities were added to a category, the denominator increased, causing all users' scores to decrease automatically.
 
-## 🎯 Calculation Examples
+## Calculation Examples
 
 ### NEW SYSTEM Examples
 
@@ -258,12 +259,13 @@ Activities in Citizen category:
 
 Calculation:
 - Total Weighted Points = 6,400 + 10,800 + 3,500 = 20,700
-- Scaled Points = 20,700 ÷ 100 = 207
-- Formula: 1 + (9 × 207⁴) / (207⁴ + 100 × 207³ + 10 × 207²)
-- Formula: 1 + (9 × 1,838,265,201) / (1,838,265,201 + 88,742,100 + 428,490)
-- Formula: 1 + 16,544,386,809 / 1,927,435,791 = 1 + 8.583 = 9.583
+- Scaled Points = 20,700 ÷ 750 = 27.6
+- Formula: 1 + (9 × 27.6⁴) / (27.6⁴ + 100 × 27.6³ + 10 × 27.6²)
+- Using values: 27.6² = 761.76, 27.6³ = 21,024.576, 27.6⁴ = 580,278.2976
+- Formula: 1 + (9 × 580,278.2976) / (580,278.2976 + 2,102,457.6 + 7,617.6)
+- Formula: 1 + 5,222,504.6784 / 2,690,353.4976 = 1 + 1.9412 = 2.9412
 
-Citizen Category Score: 9.583
+Citizen Category Score: 2.9412
 ```
 
 #### Example 2: Adding New Activity (Problem Solved)
@@ -340,7 +342,7 @@ Calculation:
 Citizen Category Score: 0.98525
 ```
 
-## 🔄 Cache System
+## Cache System
 
 ### Cache Keys
 
@@ -380,7 +382,7 @@ protected static function boot()
 }
 ```
 
-## 🚀 Services and Components
+## Services and Components
 
 ### LocalReputationScoreService
 
@@ -412,7 +414,7 @@ $logData = $calculator->logActivityPoints(
 );
 ```
 
-## 🔍 Monitoring and Debugging
+## Monitoring and Debugging
 
 ### Logs
 
@@ -455,7 +457,7 @@ php artisan reputation:reconcile --user=123
 php artisan reputation:clear-cache --user=123
 ```
 
-## ⚖️ System Balancing
+## System Balancing
 
 ### Point Values
 
@@ -495,7 +497,7 @@ php artisan reputation:clear-cache --user=123
 'simple_clicks' => 0.3,
 ```
 
-## 🔧 Performance Optimizations
+## Performance Optimizations
 
 ### Database Indexes
 
@@ -513,7 +515,7 @@ CREATE INDEX idx_quest_activity_logs_created_at ON quest_activity_logs(created_a
 3. **Background Jobs**: Heavy calculations in queue
 4. **Selective Invalidation**: Invalidate only necessary cache
 
-## 🎯 Best Practices
+## Best Practices
 
 ### Development
 
@@ -546,7 +548,7 @@ php artisan reputation:analyze --unsent
 php artisan queue:monitor
 ```
 
-## 🔮 Future Improvements
+## Future Improvements
 
 1. **Formula Tuning**: Adjust constants based on analytics
 2. **Category Weights**: Add weights at category level

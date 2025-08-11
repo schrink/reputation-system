@@ -48,12 +48,24 @@ const scores = computed(() => props.pageData.scores);
 const profileData = computed(() => props.pageData); // For legacy properties like quests, rank etc.
 
 const totalScore = computed(() => {
-    const scoreValues = Object.values(scores.value);
+    // Prefer stored total_score from backend (kept in DB and used by leaderboard)
+    const dbScoreRaw = user.value && user.value.total_score !== undefined ? user.value.total_score : null;
 
-    // If there are no scores, return 0 to avoid division by zero
+    if (dbScoreRaw !== null) {
+        const dbScoreNumber = typeof dbScoreRaw === 'number' ? dbScoreRaw : parseFloat(dbScoreRaw);
+        if (!Number.isNaN(dbScoreNumber)) {
+            return dbScoreNumber;
+        }
+    }
+
+    // Fallback to locally computed average from ACTIVE category scores only
+    const activeIds = new Set((reputationScoreCategories.value || []).map(c => Number(c.id)));
+    const scoreValues = Object.entries(scores.value || {})
+        .filter(([categoryId]) => activeIds.has(Number(categoryId)))
+        .map(([, value]) => value);
+
     if (scoreValues.length === 0) return 0;
 
-    // Calculate the average score
     const sumOfScores = scoreValues.reduce((acc, score) => acc + score, 0);
     return sumOfScores / scoreValues.length;
 });
