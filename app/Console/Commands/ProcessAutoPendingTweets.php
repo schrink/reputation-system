@@ -116,13 +116,24 @@ class ProcessAutoPendingTweets extends Command
                 $questStateMachine = new QuestStateMachine(new ReputationCalculator());
                 if ($result == "success") {
                     Log::info("Tweet processed successfully for completion ID: {$completion->id}");
-
-                    $questStateMachine->moveToState(
-                        $completion->quest_step_id,
-                        $completion->user_id,
-                        'completed',
-                        $proofs
-                    );
+                    // Guard: skip if this user already has the step completed to avoid duplicate awarding
+                    $alreadyCompleted = \App\Models\QuestStepCompletion::where('quest_step_id', $completion->quest_step_id)
+                        ->where('user_id', $completion->user_id)
+                        ->where('status', 'completed')
+                        ->exists();
+                    if ($alreadyCompleted) {
+                        Log::info("Skipping moveToState(completed) - step already completed for user", [
+                            'quest_step_id' => $completion->quest_step_id,
+                            'user_id' => $completion->user_id,
+                        ]);
+                    } else {
+                        $questStateMachine->moveToState(
+                            $completion->quest_step_id,
+                            $completion->user_id,
+                            'completed',
+                            $proofs
+                        );
+                    }
                 } else {
                     $questStateMachine->moveToState(
                         $completion->quest_step_id,

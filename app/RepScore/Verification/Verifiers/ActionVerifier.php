@@ -2,6 +2,7 @@
 
 namespace App\RepScore\Verification\Verifiers;
 
+use App\Models\QuestStepCompletion;
 use App\Models\QuestStep;
 use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\Factories\ActionVerificationHandlerFactory;
@@ -48,6 +49,19 @@ class ActionVerifier implements Verifier
         $user = Auth::user();
         $scriptPath = $inputs['script_path'];
         $step = QuestStep::findOrFail($stepId);
+
+        // Guard: if already completed, avoid re-processing and re-awarding
+        $existingCompletion = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $user->id)
+            ->first();
+        if ($existingCompletion && $existingCompletion->status === 'completed') {
+            return new VerificationResult(
+                success: true,
+                status: 'completed',
+                proof: $existingCompletion->proofs ?? [],
+                message: 'Step already completed.'
+            );
+        }
 
         // Extract parameters from the step's script_params.
         $params = [];

@@ -3,6 +3,7 @@
 namespace App\RepScore\Verification\Verifiers;
 
 use App\Models\QuestStep;
+use App\Models\QuestStepCompletion;
 use App\Models\User;
 use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\VerificationResult;
@@ -54,6 +55,19 @@ class FormVerifier implements Verifier
 
         // Retrieve form inputs.
         $formInputs = $inputs['inputs'];
+
+        // Guard: if this step is already completed for this user, do not allow downgrades or re-submission loops
+        $existingCompletion = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $userId)
+            ->first();
+        if ($existingCompletion && $existingCompletion->status === 'completed') {
+            return new VerificationResult(
+                success: true,
+                status: 'completed',
+                proof: $existingCompletion->proofs ?? [],
+                message: 'Step already completed.'
+            );
+        }
 
         // If validation_type is manual, mark as pending.
         if ($step->validation_type === 'manual') {

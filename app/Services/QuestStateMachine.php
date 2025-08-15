@@ -46,6 +46,21 @@ class QuestStateMachine
         // Store user-submitted proofs (e.g. quiz answers with correct/incorrect info)
         $completion->proofs = $proofs;
 
+        // Guard: Do not downgrade a completed step or re-trigger awarding for it
+        if ($completion->status === 'completed') {
+            if ($newStatus !== 'completed') {
+                Log::info('QuestStateMachine: ignoring status downgrade on already completed step', [
+                    'step_id' => $stepId,
+                    'user_id' => $userId,
+                    'requested_status' => $newStatus,
+                ]);
+                return;
+            }
+            // If it's already completed and requested status is completed, just persist proofs and exit
+            $completion->save();
+            return;
+        }
+
         // Handle each status case
         switch ($newStatus) {
             case 'locked':
@@ -133,6 +148,18 @@ class QuestStateMachine
 
             // 2) Attach completed steps to this quest_user_completions record
             $this->attachStepCompletions($quest, $userId, $userCompletion->id);
+
+            // 3) Idempotency guard: if logs for this user and quest already exist, skip awarding
+            $alreadyAwarded = QuestActivityLog::where('user_id', $userId)
+                ->where('quest_id', $quest->id)
+                ->exists();
+            if ($alreadyAwarded) {
+                Log::info('QuestStateMachine: quest already awarded, skipping log insert', [
+                    'quest_id' => $quest->id,
+                    'user_id' => $userId,
+                ]);
+                return;
+            }
 
             // 3) Calculate and store scoring logs
             $this->handleQuestActivities($quest, $userId, $userCompletion);
