@@ -227,6 +227,12 @@ class LocalReputationScoreService
                 'user_id' => $userId,
                 'total_score' => $totalScore,
             ]);
+
+            // Invalidate related per-user caches so frontend picks up fresh data
+            Cache::forget("user_profile_data_{$userId}_heavy");
+            Cache::forget("user_profile_data_{$userId}_light");
+            Cache::forget("user_rank_{$userId}");
+            Cache::forget("dashboard_data_user_{$userId}");
         } catch (\Throwable $e) {
             Log::error('Failed to refresh and persist user total_score', [
                 'user_id' => $userId,

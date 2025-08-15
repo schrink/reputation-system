@@ -34,8 +34,8 @@ class CalculateReputationScores extends Command
         $startTime = microtime(true);
         $scoreService = app(LocalReputationScoreService::class);
 
-        // Process users with wallet or social accounts only (using indexed account_type column)
-        User::whereIn('account_type', ['wallet', 'social'])
+        // Process all relevant users (include 'incomplete' as well). Use AFNS presence as eligibility.
+        User::whereNotNull('afns')
             ->chunkById(200, function ($users) use ($scoreService) {
                 foreach ($users as $user) {
                     // Use the centralized method that calculates and persists total_score
