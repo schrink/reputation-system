@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Quest;
 use App\Models\QuestActivityLog;
+use App\Models\QuestActivity;
 use App\Models\QuestStepCompletion;
 use App\Services\LocalReputationScoreService;
 use Illuminate\Console\Command;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 class FixDuplicateQuestAwards extends Command
 {
     protected $signature = 'quests:fix-duplicates {--quest= : Quest ID to process} {--user= : User ID to limit} {--dry-run : Do not change data, only report}';
-    protected $description = 'Removes duplicate step submissions and duplicate awards/logs for a quest, and recalculates user scores.';
+    protected $description = 'Removes duplicate step submissions and duplicate awards/logs for a quest, then recalculates activity totals and user scores.';
 
     public function handle()
     {
@@ -96,16 +97,59 @@ class FixDuplicateQuestAwards extends Command
                 DB::commit();
             }
 
-            // 3) Recalculate local reputation scores for affected users
+            // 3) Rebuild cumulative totals (total_points/score/weighted_score) per affected user/activity
             $affectedUsers = collect();
             if ($userIdFilter) {
                 $affectedUsers = collect([(int)$userIdFilter]);
             } else {
                 $affectedUsers = QuestActivityLog::where('quest_id', $questId)->distinct()->pluck('user_id');
             }
-            $svc = app(LocalReputationScoreService::class);
-            foreach ($affectedUsers as $uid) {
-                $svc->refreshAndPersistUserTotalScore((int)$uid);
+            $affectedActivities = QuestActivityLog::where('quest_id', $questId)->distinct()->pluck('activity_id');
+
+            if ($dryRun) {
+                $this->info('Dry run: skipping recalculation of activity totals.');
+            } else {
+                foreach ($affectedUsers as $uid) {
+                    $uid = (int)$uid;
+                    foreach ($affectedActivities as $activityId) {
+                        $activityId = (int)$activityId;
+                        $activity = QuestActivity::find($activityId);
+                        if (!$activity) {
+                            continue;
+                        }
+                        $weight = (float)($activity->weight ?? 1);
+
+                        $cumulative = 0;
+                        $logs = QuestActivityLog::where('user_id', $uid)
+                            ->where('activity_id', $activityId)
+                            ->orderBy('created_at')
+                            ->orderBy('id')
+                            ->get();
+
+                        foreach ($logs as $log) {
+                            $cumulative += (int)$log->points;
+                            $denominator = pow($cumulative, 4) + (10000 * pow($cumulative, 3)) + (100 * pow($cumulative, 2));
+                            $calculatedScore = ($cumulative <= 0 || $denominator == 0)
+                                ? 0
+                                : 1 + (9 * pow($cumulative, 4)) / $denominator;
+                            $calculatedScore = round($calculatedScore, 8);
+                            $weightedScore = round($calculatedScore * $weight, 8);
+
+                            $log->total_points = $cumulative;
+                            $log->score = $calculatedScore;
+                            $log->weighted_score = $weightedScore;
+                            $log->save();
+                        }
+                    }
+                }
+            }
+
+            // 4) Recalculate local reputation scores for affected users
+            if (!$dryRun) {
+                $svc = app(LocalReputationScoreService::class);
+                foreach ($affectedUsers as $uid) {
+                    $svc->refreshAndPersistUserTotalScore((int)$uid);
+                }
             }
 
             $this->info('Fix complete.');
