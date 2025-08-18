@@ -114,6 +114,70 @@ const appKit = createAppKit({
 // Make AppKit globally accessible
 window.appKit = appKit;
 
+// Remove Reown/AppKit "UX by" branding that lives inside shadow DOM
+function hideAppKitBrandingOnce() {
+    try {
+        const selectors = ['wui-ux-by-reown', 'a[data-testid="ux-branding-reown"]'];
+
+        const hideInRoot = (root) => {
+            if (!root || !root.querySelectorAll) return false;
+            let removedAny = false;
+            for (const selector of selectors) {
+                const nodes = root.querySelectorAll(selector);
+                if (nodes && nodes.length) {
+                    nodes.forEach((el) => {
+                        try {
+                            el.remove();
+                        } catch (_) {
+                            try { el.style.setProperty('display', 'none', 'important'); } catch (__){/* ignore */}
+                        }
+                        removedAny = true;
+                    });
+                }
+            }
+            return removedAny;
+        };
+
+        let removed = false;
+        removed = hideInRoot(document) || removed;
+
+        const shadowHosts = Array.from(document.querySelectorAll('w3m-modal, appkit-modal'));
+        for (const host of shadowHosts) {
+            const root = host && (host.shadowRoot || host);
+            removed = hideInRoot(root) || removed;
+            // Also scan one level deeper for nested components with their own shadow roots
+            if (root && root.querySelectorAll) {
+                const nestedHosts = root.querySelectorAll('*');
+                nestedHosts.forEach((el) => {
+                    if (el && el.shadowRoot) {
+                        removed = hideInRoot(el.shadowRoot) || removed;
+                    }
+                });
+            }
+        }
+
+        return removed;
+    } catch (_) {
+        return false;
+    }
+}
+
+function scheduleHideAppKitBranding() {
+    let attempts = 0;
+    const maxAttempts = 100; // ~10s total
+    const intervalMs = 100;
+    const intervalId = setInterval(() => {
+        attempts += 1;
+        const removed = hideAppKitBrandingOnce();
+        if (removed || attempts >= maxAttempts) {
+            clearInterval(intervalId);
+        }
+    }, intervalMs);
+}
+
+// Run once on load in case modal is already present
+scheduleHideAppKitBranding();
+
 // ==========================================
 // CENTRALIZED EVENT HANDLING
 // ==========================================
@@ -129,6 +193,9 @@ appKit.subscribeEvents((event) => {
     }
 
     const eventType = event?.data?.event || event?.type;
+    if (eventType === 'MODAL_OPEN') {
+        scheduleHideAppKitBranding();
+    }
     const properties = event?.data?.properties || {};
 
     // --- Primary Handler for Social Login ---
