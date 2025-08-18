@@ -223,10 +223,10 @@ class LocalReputationScoreService
                 'scores_cached_at' => now(),
             ]);
 
-            Log::info('Persisted recalculated total_score for user', [
-                'user_id' => $userId,
-                'total_score' => $totalScore,
-            ]);
+            // Log::info('Persisted recalculated total_score for user', [
+            //     'user_id' => $userId,
+            //     'total_score' => $totalScore,
+            // ]);
 
             // Invalidate related per-user caches so frontend picks up fresh data
             Cache::forget("user_profile_data_{$userId}_heavy");
