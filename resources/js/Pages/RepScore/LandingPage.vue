@@ -401,6 +401,8 @@ const howItWorksSteps = [
                 >
                    <AppkitConnectButton 
                     label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreenWithShadow"
+                    class="bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
                     @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
                     :showMobileBugBox="shouldShowMobileBugBox" 
                     :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
@@ -455,9 +457,8 @@ const howItWorksSteps = [
 
 
                   <AppkitConnectButton 
-                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" 
-                    v-if="userSignupReady && !isMobile" 
-                    label="START BUILDING YOUR REPUTATION"
+                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreen"
                     @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
                     :showMobileBugBox="shouldShowMobileBugBox" 
                     :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
@@ -546,6 +547,7 @@ const howItWorksSteps = [
                     class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" 
                     v-if="userSignupReady && !isMobile" 
                     label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreen"
                     @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
                     :showMobileBugBox="shouldShowMobileBugBox" 
                     :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
@@ -915,13 +917,12 @@ const howItWorksSteps = [
                 reputation system.
               </p>
 
-              <!-- desktop button -->
-
-                  <AppkitConnectButton 
-                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
-                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                    :showMobileBugBox="shouldShowMobileBugBox" 
-                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+              <AppkitConnectButton 
+                class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+                variant="mobileFullScreen"
+                @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                :showMobileBugBox="shouldShowMobileBugBox" 
+                :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
             </div>
           </div>
           <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
@@ -930,16 +931,6 @@ const howItWorksSteps = [
               :src="macbookDemo"
               alt="Apex Fusion Reputation System Demo"
             />
-          </div>
-
-          <!-- mobile button -->
-          <div class="mx-2 block lg:hidden mt-8 text-center">
-            <!-- Hide this on mobile by checking !isMobile.
-                 If you do want a button on mobile you can remove the condition
-            -->
-            <!-- In this example, we do NOT show the sign-up button for mobile,
-                 so nothing here.
-            -->
           </div>
         </div>
       </div>
