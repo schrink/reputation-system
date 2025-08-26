@@ -229,7 +229,7 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center text-white homeNavLinkItem">
+                            <Link href="/" class="flex items-center text-white homeNavLinkItem px-2 py-2 transition duration-150 ease-in-out">
                                 <ApplicationMark class="block h-5 w-auto" />
                                 <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
@@ -239,7 +239,7 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex items-center ml-6">
 
                         <!-- Desktop Navigation Links -->
-                        <div class="hidden space-x-8 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
+                        <div class="hidden space-x-7 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
                             <RepNavLink :href="route('rep.dashboard')" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>

@@ -278,9 +278,9 @@ const howItWorksSteps = [
       <!-- navigation -->
       <nav class="relative" style="z-index:22">
         <div class="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3">
-          <a href="/" class="text-white hover:text-rep_primary transition-colors flex items-center">
+          <a href="/" class="text-white hover:text-rep_primary transition-colors flex items-center pr-4 py-2">
             <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm font-mono">Reputation System</span>
+            <span class="ml-3 text-sm font-mono">Reputation System</span>
           </a>
           <!-- Main nav links -->
           <ul class="flex font-secondary text-[14px]">
