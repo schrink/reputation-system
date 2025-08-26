@@ -65,6 +65,7 @@ const props = defineProps({
 // Fixed header hide/show on scroll (with near-top threshold)
 const isNavHidden = ref(false)
 const isNearTop = ref(true)
+const isNavHover = ref(false)
 let lastScrollY = 0
 
 const handleScroll = () => {
