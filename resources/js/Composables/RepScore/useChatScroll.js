@@ -65,12 +65,32 @@ export function useChatScroll(containerRef) {
     });
   };
   
+  // Preserve scroll position when prepending older messages (infinite scroll)
+  const preserveScrollOnPrepend = (beforeHeight) => {
+    if (!containerRef.value) return;
+    
+    const container = containerRef.value;
+    nextTick(() => {
+      const newScrollHeight = container.scrollHeight;
+      const heightDifference = newScrollHeight - beforeHeight;
+      
+      // Set scroll position to the height difference to maintain visual position
+      container.scrollTop = heightDifference;
+      
+      // Additional check to ensure we're not at the very top
+      if (container.scrollTop < 0) {
+        container.scrollTop = 0;
+      }
+    });
+  };
+  
   return {
     userHasScrolledUp,
     scrollToBottom,
     maybeScrollToBottom,
     handleScroll,
     measureScrollPosition,
-    restoreScrollPosition
+    restoreScrollPosition,
+    preserveScrollOnPrepend
   };
 } 

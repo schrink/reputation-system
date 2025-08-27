@@ -14,7 +14,8 @@ export function useMessageManager(
   maybeScrollToBottom,
   preserveScrollOnPrepend,
   simulateTyping,
-  currentTypingMessage
+  currentTypingMessage,
+  containerRef = null
 ) {
   const { stardate, epochInfo } = useEpoch(); // Get stardate from epoch composable
   
@@ -552,8 +553,8 @@ export function useMessageManager(
   const handleScroll = (e) => {
     const element = e.target;
 
-    // Load more messages when scrolled to top
-    if (element.scrollTop === 0 && !isLoadingMore.value && currentPage.value < lastPage.value) {
+    // Load more messages when scrolled to top (with some tolerance)
+    if (element.scrollTop <= 10 && !isLoadingMore.value && currentPage.value < lastPage.value) {
       currentPage.value++;
       loadMessages(currentPage.value, true);
     }

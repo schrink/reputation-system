@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted, watch, computed, nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { marked } from 'marked';
+import { toast } from 'vue3-toastify';
 
 // Import Lucide icons
 import { Shield, Zap, Gauge, Battery, Stars, Ship, Cpu, Mail, Reply, X, BookUser } from 'lucide-vue-next';
@@ -46,6 +47,11 @@ defineExpose({ selectedUser });
 
 // Contacts state
 const chatContacts = ref([]);
+
+// Computed property to check if private chat is open
+const isPrivateChatOpen = computed(() => {
+  return messageFilter.value === 'direct' && selectedUser.value !== null;
+});
 
 // Initialize essential composables
 const { 
@@ -208,6 +214,34 @@ const fetchChatContacts = async () => {
 
 // Setup WebSocket listeners
 const handleNewMessage = (message) => {
+  // Check if this is a private message and if private chat is not open or if it's from a different user
+  if (message.type === 'direct' && (!isPrivateChatOpen.value || selectedUser.value?.id !== message.sender?.id)) {
+    // Show toast notification for private message
+    const senderName = message.sender?.name || 'Unknown User';
+    const messagePreview = message.translated_content || message.content || '';
+    const truncatedMessage = messagePreview.length > 50 ? messagePreview.substring(0, 50) + '...' : messagePreview;
+    
+    toast.info(`💬 New message from ${senderName}: ${truncatedMessage}`, {
+      theme: 'dark',
+      position: 'top-right',
+      autoClose: 6000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      onClick: () => {
+        // Switch to private mode and select the sender when toast is clicked
+        messageFilter.value = 'direct';
+        selectedUser.value = message.sender;
+      },
+      style: {
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        fontSize: '14px',
+        cursor: 'pointer'
+      }
+    });
+  }
+  
+  // Add the message to the chat
   addNewMessage(message);
 };
 
