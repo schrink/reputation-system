@@ -249,12 +249,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function updateLoginStreak()
     {
         $today = Carbon::today();
+        $now = Carbon::now();
         $previousStreak = (int)($this->login_streak ?? 0);
         $previousLastLoginDate = $this->last_login_date ? Carbon::parse($this->last_login_date)->toDateString() : null;
+        $lastLoginAt = $this->last_login_at ? Carbon::parse($this->last_login_at) : null;
 
         if ($this->last_login_date) {
             $lastLogin = Carbon::parse($this->last_login_date);
             $daysSinceLastLogin = $lastLogin->diffInDays($today);
+            $hoursSinceLastLogin = $lastLoginAt ? $lastLoginAt->diffInHours($now) : null;
             
             if ($lastLogin->isToday()) {
                 // Already logged in today, don't change streak
@@ -271,7 +274,7 @@ class User extends Authenticatable implements MustVerifyEmail
                     'client_local_date' => session('client_local_date'),
                     'source' => 'listener',
                 ]);
-                return;
+                // Do not return; proceed to update timestamps for accuracy
             } elseif ($lastLogin->isYesterday()) {
                 // Consecutive day - increment streak
                 $this->login_streak += 1;
@@ -283,6 +286,22 @@ class User extends Authenticatable implements MustVerifyEmail
                     'previous_last_login_date' => $previousLastLoginDate,
                     'new_last_login_date' => $today->toDateString(),
                     'reason' => 'consecutive day',
+                    'app_timezone' => config('app.timezone'),
+                    'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                    'client_local_date' => session('client_local_date'),
+                    'source' => 'listener',
+                ]);
+            } elseif (!is_null($hoursSinceLastLogin) && $hoursSinceLastLogin <= 36) {
+                // Lenient window: within 36 hours since last login counts as consecutive
+                $this->login_streak += 1;
+                UserStreakEvent::create([
+                    'user_id' => $this->id,
+                    'event_type' => 'increment',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => $this->login_streak,
+                    'previous_last_login_date' => $previousLastLoginDate,
+                    'new_last_login_date' => $today->toDateString(),
+                    'reason' => 'within 36h window',
                     'app_timezone' => config('app.timezone'),
                     'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
                     'client_local_date' => session('client_local_date'),
@@ -340,6 +359,7 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         $this->last_login_date = $today->toDateString();
+        $this->last_login_at = $now;
         $this->save();
     }
 
