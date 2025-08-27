@@ -216,6 +216,33 @@ onUnmounted(() => {
 
 const backgroundImage = inject('backgroundImage', '')
 
+// Hide/show header on scroll direction
+const isNavHidden = ref(false);
+let lastScrollY = 0;
+
+const handleScroll = () => {
+    const currentY = window.scrollY || window.pageYOffset;
+    // Always show nav if within 40px of the top
+    if (currentY <= 80) {
+        if (isNavHidden.value) isNavHidden.value = false;
+    } else if (currentY > lastScrollY) {
+        // scrolling down
+        if (!isNavHidden.value) isNavHidden.value = true;
+    } else {
+        // scrolling up
+        if (isNavHidden.value) isNavHidden.value = false;
+    }
+    lastScrollY = currentY;
+};
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll);
+});
+
 
 </script>
 
@@ -223,13 +250,13 @@ const backgroundImage = inject('backgroundImage', '')
     <div :style="{ backgroundImage: `url(${backgroundImage})` }" class=" bg-[#161616] bg-repeat bg-top min-h-screen">
 
 
-        <nav class="relative z-[999]">
-            <div class="mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="fixed-header z-[999]" :class="{ 'nav-hidden': isNavHidden }">
+            <div class="mx-auto px-4 sm:px-6 lg:px-8 bg-[#161616] bg-opacity-95">
                 <div class="flex justify-between h-16">
                     <div class="flex">
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
-                            <Link href="/" class="flex items-center text-white homeNavLinkItem">
+                            <Link href="/" class="flex items-center text-white homeNavLinkItem px-2 py-2 transition duration-150 ease-in-out">
                                 <ApplicationMark class="block h-5 w-auto" />
                                 <span class="block ml-3 text-sm font-mono">Reputation System</span>
                             </Link>
@@ -239,7 +266,7 @@ const backgroundImage = inject('backgroundImage', '')
                     <div class="flex items-center ml-6">
 
                         <!-- Desktop Navigation Links -->
-                        <div class="hidden space-x-8 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
+                        <div class="hidden space-x-7 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
                             <RepNavLink :href="route('rep.dashboard')" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>
@@ -279,6 +306,8 @@ const backgroundImage = inject('backgroundImage', '')
             @closeNotificationBar="closeNotificationBar" @fetchMoreNofitications="fetchMoreNofitications"
             :allLoaded="allLoaded"/>
         </nav>
+        <!-- spacer to offset fixed nav height -->
+        <div class="h-16"></div>
         
         <!-- Wallet dropdown. Visibility toggled by the WalletTriggerMobile.vue toggler  -->
         <WalletDropdownMobile
@@ -315,5 +344,20 @@ const backgroundImage = inject('backgroundImage', '')
 
 .homeNavLinkItem:hover {
     color: var(--nav-link-btn-color);
+}
+
+/* Fixed header with hide/show animation */
+.fixed-header {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: transparent;
+    transform: translateY(0);
+    transition: transform 0.25s ease-in-out, background-color 0.25s ease-in-out;
+}
+
+.fixed-header.nav-hidden {
+    transform: translateY(-100%);
 }
 </style>

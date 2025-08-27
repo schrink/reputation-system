@@ -2,20 +2,28 @@
 /**
  * AppkitConnectButton.vue
  *
- * This component acts as a wrapper around the React-based <appkit-connect-button> from AppKit.
+ * This component acts as a wrapper for the button used to connect/ sign in with a wallet.
  * Its purpose is to intercept the first click on the connect button for users on mobile devices
  * that are not using the MetaMask browser. If such a case is detected (via the showMobileBugBox prop),
  * the first click will show a warning about the MetaMask mobile bug instead of immediately triggering
  * the connect flow. After the warning has been shown once (hasShownMobileBugBoxOnce), or if the bug
- * does not apply, the real AppKit connect button is rendered and behaves as normal.
+ * does not apply, clicking the button will open the appkit modal for connecting/login.
  */
 
 import { computed } from 'vue';
 
+import { useAppKit } from '@reown/appkit/vue';
+const { open } = useAppKit()
+
 const props = defineProps({
   label: String,
   shouldShowMobileBugBox: Boolean,
-  hasShownMobileBugBoxOnce: Boolean
+  hasShownMobileBugBoxOnce: Boolean,
+  variant: {
+    type: String,
+    default: 'regular',
+    validator: value => ['regular', 'mobileFullScreen','mobileFullScreenWithShadow'].includes(value)
+  }
 })
 
 // This computed property determines whether to show the real <appkit-connect-button> or not.
@@ -31,8 +39,8 @@ const showAppkitButton = computed(() => {
 
 </script>
 <template>
-    <appkit-connect-button :label="label" v-if="showAppkitButton" />
-    <button class="appkit-connect-button-styles" v-else @click="$emit('triggerShowMetamaskBugBox')">{{ label }}</button>
+    <button :class="['appkit-connect-button-styles', variant]" @click="open" v-if="showAppkitButton">{{ label }}</button>
+    <button :class="['appkit-connect-button-styles', variant]" v-else @click="$emit('triggerShowMetamaskBugBox')">{{ label }}</button>
 </template>
 
 <style scoped>
@@ -48,5 +56,18 @@ const showAppkitButton = computed(() => {
         font-style: normal;
         -webkit-font-smoothing: antialiased;
         font-weight: 600;
+    }
+
+    @media (max-width: 767px) {
+        .appkit-connect-button-styles.mobileFullScreen { 
+            width: 100%;
+            min-height: 64px;
+        }
+
+        .appkit-connect-button-styles.mobileFullScreenWithShadow { 
+            width: 100%;
+            min-height: 64px;
+            box-shadow: 0 16px 64px 0 rgba(0,0,0,1), 0 3px 12px 0 rgba(0,0,0,1);
+        }
     }
 </style>

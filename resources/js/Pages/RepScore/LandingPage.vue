@@ -1,6 +1,6 @@
 <script setup>
 
-import {onMounted, ref} from "vue"
+import {onMounted, onUnmounted, ref} from "vue"
 // import {Head} from '@inertiajs/vue3';
 
 // Import necessary hooks/functions from AppKit
@@ -61,6 +61,35 @@ const props = defineProps({
         type: Array
     },
 });
+
+// Fixed header hide/show on scroll (with near-top threshold)
+const isNavHidden = ref(false)
+const isNearTop = ref(true)
+const isNavHover = ref(false)
+let lastScrollY = 0
+
+const handleScroll = () => {
+  const currentY = window.scrollY || window.pageYOffset
+  // set near-top background state
+  isNearTop.value = currentY <= 80
+
+  if (currentY <= 80) {
+    if (isNavHidden.value) isNavHidden.value = false
+  } else if (currentY > lastScrollY) {
+    if (!isNavHidden.value) isNavHidden.value = true
+  } else {
+    if (isNavHidden.value) isNavHidden.value = false
+  }
+  lastScrollY = currentY
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 
 const repSysFAQ = props.repSysFAQ
 
@@ -276,11 +305,11 @@ const howItWorksSteps = [
     <!-- Hero section -->
     <section class="bg-landing bg-cover bg-center relative">
       <!-- navigation -->
-      <nav class="relative" style="z-index:22">
+      <nav class="fixed-header" :class="{ 'nav-hidden': isNavHidden, 'near-top': !isNearTop }" style="z-index:22">
         <div class="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3">
-          <a href="/" class="text-white hover:text-rep_primary transition-colors flex items-center">
+          <a href="/" class="text-white hover:text-rep_primary transition-colors flex items-center pr-4 py-2">
             <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm font-mono">Reputation System</span>
+            <span class="ml-3 text-sm font-mono">Reputation System</span>
           </a>
           <!-- Main nav links -->
           <ul class="flex font-secondary text-[14px]">
@@ -345,6 +374,8 @@ const howItWorksSteps = [
           </ul>
         </div>
       </nav>
+      <!-- spacer to offset fixed nav height -->
+      <div class="h-[58px]"></div>
 
       <!-- Hero content -->
       <div class="max-w-7xl mx-auto text-white">
@@ -401,6 +432,8 @@ const howItWorksSteps = [
                 >
                    <AppkitConnectButton 
                     label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreenWithShadow"
+                    class="bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
                     @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
                     :showMobileBugBox="shouldShowMobileBugBox" 
                     :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
@@ -455,9 +488,8 @@ const howItWorksSteps = [
 
 
                   <AppkitConnectButton 
-                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" 
-                    v-if="userSignupReady && !isMobile" 
-                    label="START BUILDING YOUR REPUTATION"
+                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreen"
                     @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
                     :showMobileBugBox="shouldShowMobileBugBox" 
                     :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
@@ -546,6 +578,7 @@ const howItWorksSteps = [
                     class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" 
                     v-if="userSignupReady && !isMobile" 
                     label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreen"
                     @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
                     :showMobileBugBox="shouldShowMobileBugBox" 
                     :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
@@ -915,13 +948,12 @@ const howItWorksSteps = [
                 reputation system.
               </p>
 
-              <!-- desktop button -->
-
-                  <AppkitConnectButton 
-                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
-                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                    :showMobileBugBox="shouldShowMobileBugBox" 
-                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+              <AppkitConnectButton 
+                class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+                variant="mobileFullScreen"
+                @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                :showMobileBugBox="shouldShowMobileBugBox" 
+                :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
             </div>
           </div>
           <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
@@ -930,16 +962,6 @@ const howItWorksSteps = [
               :src="macbookDemo"
               alt="Apex Fusion Reputation System Demo"
             />
-          </div>
-
-          <!-- mobile button -->
-          <div class="mx-2 block lg:hidden mt-8 text-center">
-            <!-- Hide this on mobile by checking !isMobile.
-                 If you do want a button on mobile you can remove the condition
-            -->
-            <!-- In this example, we do NOT show the sign-up button for mobile,
-                 so nothing here.
-            -->
           </div>
         </div>
       </div>
@@ -1220,5 +1242,24 @@ html.matomoHeatmap .custom-section-height {
 
 html {
     scroll-behavior: smooth;
+}
+
+/* Fixed header with hide/show animation */
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  transform: translateY(0);
+  transition: transform 0.25s ease-in-out, background-color 0.25s ease-in-out;
+}
+
+.fixed-header.nav-hidden {
+  transform: translateY(-100%);
+}
+
+.fixed-header.near-top {
+  background: rgba(22,22,22,0.95);
 }
 </style>
