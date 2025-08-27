@@ -13,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Jijunair\LaravelReferral\Traits\Referrable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
@@ -257,7 +258,6 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->last_login_date) {
             $lastLogin = Carbon::parse($this->last_login_date);
             $daysSinceLastLogin = $lastLogin->diffInDays($today);
-            $hoursSinceLastLogin = $lastLoginAt ? $lastLoginAt->diffInHours($now) : null;
             
             if ($lastLogin->isToday()) {
                 // Already logged in today, don't change streak
@@ -291,7 +291,7 @@ class User extends Authenticatable implements MustVerifyEmail
                     'client_local_date' => session('client_local_date'),
                     'source' => 'listener',
                 ]);
-            } elseif (!is_null($hoursSinceLastLogin) && $hoursSinceLastLogin <= 36) {
+            } elseif (!is_null($lastLoginAt) && $lastLoginAt->diffInHours($now) <= 36) {
                 // Lenient window: within 36 hours since last login counts as consecutive
                 $this->login_streak += 1;
                 UserStreakEvent::create([
@@ -359,7 +359,9 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         $this->last_login_date = $today->toDateString();
-        $this->last_login_at = $now;
+        if (Schema::hasColumn('users', 'last_login_at')) {
+            $this->last_login_at = $now;
+        }
         $this->save();
     }
 

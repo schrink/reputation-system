@@ -531,7 +531,7 @@ register();
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
                                     </svg>
                                     <span class="text-white min-w-fit mr-2 flex-shrink-0">Last Activity:</span>
-                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.last_login_at ? new Date(user.last_login_at).toLocaleDateString('en-GB') : 'Not Set' }}</span>
+                                    <span class="text-[#A1B3A0] truncate" data-matomo-mask="true">{{ user.last_login_date ? new Date(user.last_login_date).toLocaleDateString('en-GB') : 'Not Set' }}</span>
                                 </div>
                                 
                                 <div class="flex items-center min-w-0">
