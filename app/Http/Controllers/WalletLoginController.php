@@ -55,6 +55,14 @@ class WalletLoginController extends Controller
         $message = $request->input('message');
         $intendedRedirect = $request->input('intended_redirect');
 
+        // Capture client timezone diagnostics into session for streak logging
+        if ($request->has('client_tz_offset_minutes')) {
+            $request->session()->put('client_tz_offset_minutes', (int)$request->input('client_tz_offset_minutes'));
+        }
+        if ($request->has('client_local_date')) {
+            $request->session()->put('client_local_date', $request->input('client_local_date'));
+        }
+
         // Handle intended redirect BEFORE any login action.
         $this->handleIntendedRedirect($intendedRedirect);
         
@@ -282,6 +290,8 @@ class WalletLoginController extends Controller
             'universal_wallet_address' => 'required|string',
             'auth_method' => 'required|string', // 'social' or 'email'
             'intended_redirect' => 'nullable|string', // OAuth redirect URL
+            'client_tz_offset_minutes' => 'nullable|integer',
+            'client_local_date' => 'nullable|date',
         ]);
 
         $email = $request->input('email');
@@ -297,6 +307,14 @@ class WalletLoginController extends Controller
             'intended_redirect' => $intendedRedirect,
             'has_intended_redirect' => !empty($intendedRedirect)
         ]);
+
+        // Capture client timezone diagnostics into session for streak logging
+        if ($request->has('client_tz_offset_minutes')) {
+            $request->session()->put('client_tz_offset_minutes', (int)$request->input('client_tz_offset_minutes'));
+        }
+        if ($request->has('client_local_date')) {
+            $request->session()->put('client_local_date', $request->input('client_local_date'));
+        }
         
         // Handle intended redirect BEFORE any login action.
         $this->handleIntendedRedirect($intendedRedirect);

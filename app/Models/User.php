@@ -21,6 +21,7 @@ use Laravel\Passport\HasApiTokens;
 use Overtrue\LaravelFollow\Traits\Followable;
 use Overtrue\LaravelFollow\Traits\Follower;
 use Spatie\Permission\Traits\HasRoles;
+use App\Models\UserStreakEvent;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -248,6 +249,8 @@ class User extends Authenticatable implements MustVerifyEmail
     public function updateLoginStreak()
     {
         $today = Carbon::today();
+        $previousStreak = (int)($this->login_streak ?? 0);
+        $previousLastLoginDate = $this->last_login_date ? Carbon::parse($this->last_login_date)->toDateString() : null;
 
         if ($this->last_login_date) {
             $lastLogin = Carbon::parse($this->last_login_date);
@@ -255,20 +258,85 @@ class User extends Authenticatable implements MustVerifyEmail
             
             if ($lastLogin->isToday()) {
                 // Already logged in today, don't change streak
+                UserStreakEvent::create([
+                    'user_id' => $this->id,
+                    'event_type' => 'noop_same_day',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => $previousStreak,
+                    'previous_last_login_date' => $previousLastLoginDate,
+                    'new_last_login_date' => $today->toDateString(),
+                    'reason' => 'login same day',
+                    'app_timezone' => config('app.timezone'),
+                    'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                    'client_local_date' => session('client_local_date'),
+                    'source' => 'listener',
+                ]);
                 return;
             } elseif ($lastLogin->isYesterday()) {
                 // Consecutive day - increment streak
                 $this->login_streak += 1;
+                UserStreakEvent::create([
+                    'user_id' => $this->id,
+                    'event_type' => 'increment',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => $this->login_streak,
+                    'previous_last_login_date' => $previousLastLoginDate,
+                    'new_last_login_date' => $today->toDateString(),
+                    'reason' => 'consecutive day',
+                    'app_timezone' => config('app.timezone'),
+                    'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                    'client_local_date' => session('client_local_date'),
+                    'source' => 'listener',
+                ]);
             } elseif ($daysSinceLastLogin >= 2) {
                 // Missed 2+ days - reset to 1 (fresh start)
                 $this->login_streak = 1;
+                UserStreakEvent::create([
+                    'user_id' => $this->id,
+                    'event_type' => 'reset',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => $this->login_streak,
+                    'previous_last_login_date' => $previousLastLoginDate,
+                    'new_last_login_date' => $today->toDateString(),
+                    'reason' => "missed {$daysSinceLastLogin} days",
+                    'app_timezone' => config('app.timezone'),
+                    'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                    'client_local_date' => session('client_local_date'),
+                    'source' => 'listener',
+                ]);
             } else {
                 // Fallback for edge cases - start fresh
                 $this->login_streak = 1;
+                UserStreakEvent::create([
+                    'user_id' => $this->id,
+                    'event_type' => 'reset',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => $this->login_streak,
+                    'previous_last_login_date' => $previousLastLoginDate,
+                    'new_last_login_date' => $today->toDateString(),
+                    'reason' => 'edge case fallback',
+                    'app_timezone' => config('app.timezone'),
+                    'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                    'client_local_date' => session('client_local_date'),
+                    'source' => 'listener',
+                ]);
             }
         } else {
             // First time login
             $this->login_streak = 1;
+            UserStreakEvent::create([
+                'user_id' => $this->id,
+                'event_type' => 'increment',
+                'previous_streak' => 0,
+                'new_streak' => $this->login_streak,
+                'previous_last_login_date' => null,
+                'new_last_login_date' => $today->toDateString(),
+                'reason' => 'first login',
+                'app_timezone' => config('app.timezone'),
+                'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                'client_local_date' => session('client_local_date'),
+                'source' => 'listener',
+            ]);
         }
 
         $this->last_login_date = $today->toDateString();

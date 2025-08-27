@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Models\UserStreakEvent;
 
 class UpdateUserLoginStreaks extends Command
 {
@@ -43,8 +44,22 @@ class UpdateUserLoginStreaks extends Command
             $this->line("  - User {$user->id} ({$user->name}): Last login {$user->last_login_date}, streak was {$user->login_streak}, missed {$daysMissed} days");
             
             if (!$isDryRun) {
+                $previousStreak = (int)$user->login_streak;
                 $user->login_streak = 0;
                 $user->save();
+
+                // Log the cron reset
+                UserStreakEvent::create([
+                    'user_id' => $user->id,
+                    'event_type' => 'cron_reset',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => 0,
+                    'previous_last_login_date' => $user->last_login_date,
+                    'new_last_login_date' => $user->last_login_date,
+                    'reason' => "inactive for {$inactiveDays}+ days",
+                    'app_timezone' => config('app.timezone'),
+                    'source' => 'command',
+                ]);
             }
             
             $resetCount++;

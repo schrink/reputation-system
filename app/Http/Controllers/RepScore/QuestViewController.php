@@ -22,6 +22,7 @@ use App\Services\ReputationCalculator;
 use App\Services\MvpApiService;
 use App\Services\LocalReputationScoreService;
 use Illuminate\Support\Facades\Cache;
+use App\Models\UserStreakEvent;
 
 class QuestViewController extends Controller
 {
@@ -433,6 +434,10 @@ class QuestViewController extends Controller
                 'progressDays' => $progressDays,
                 'currentPoints' => $currentPoints, // Now reflects awarded points
                 'widgetMilestones' => $widgetMilestones, // Pass the dynamic milestones
+                'recentEvents' => UserStreakEvent::where('user_id', $user->id)
+                    ->latest('created_at')
+                    ->limit(5)
+                    ->get(['event_type','previous_streak','new_streak','previous_last_login_date','new_last_login_date','reason','app_timezone','client_timezone_offset_minutes','client_local_date','created_at'])
             ]
         ]);
     }
@@ -630,6 +635,25 @@ class QuestViewController extends Controller
 
         // Save all user updates first
         $user->save();
+
+        // Log claim event for audit
+        try {
+            UserStreakEvent::create([
+                'user_id' => $user->id,
+                'event_type' => 'claim',
+                'previous_streak' => null,
+                'new_streak' => $user->login_streak,
+                'previous_last_login_date' => null,
+                'new_last_login_date' => $user->last_login_date,
+                'reason' => $achievedMilestoneDay !== null ? "claimed milestone {$achievedMilestoneDay}d for {$pointsAwarded} pts" : 'claimed without milestone',
+                'app_timezone' => config('app.timezone'),
+                'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                'client_local_date' => session('client_local_date'),
+                'source' => 'controller',
+            ]);
+        } catch (\Throwable $e) {
+            // Do not block claim if logging fails
+        }
 
         // If a log entry model was created, send it to MVP API
         if ($logEntryModel) { // Check the created model instance
