@@ -214,8 +214,8 @@ const fetchChatContacts = async () => {
 
 // Setup WebSocket listeners
 const handleNewMessage = (message) => {
-  // Check if this is a private message and if private chat is not open or if it's from a different user
-  if (message.type === 'direct' && (!isPrivateChatOpen.value || selectedUser.value?.id !== message.sender?.id)) {
+  // Check if this is a private message from another user (not from current user) and if private chat is not open or if it's from a different user
+  if (message.type === 'direct' && message.sender?.id !== user.value?.id && (!isPrivateChatOpen.value || selectedUser.value?.id !== message.sender?.id)) {
     // Show toast notification for private message
     const senderName = message.sender?.name || 'Unknown User';
     const messagePreview = message.translated_content || message.content || '';
