@@ -266,7 +266,7 @@ onUnmounted(() => {
                     <div class="flex items-center ml-6">
 
                         <!-- Desktop Navigation Links -->
-                        <div class="hidden space-x-7 lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
+                        <div class="hidden lg:-my-px lg:ml-10 lg:flex font-secondary text-sm">
                             <RepNavLink :href="route('rep.dashboard')" :active="page.url.startsWith('/dashboard')">
                                 Dashboard
                             </RepNavLink>
