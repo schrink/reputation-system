@@ -746,7 +746,7 @@ const howItWorksSteps = [
     <!-- Section 5: Categories & Roles -->
     <section id="categories" class="pb-20 gradient-red">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="custom-section-height">
+        <div>
           <div class="text-center pt-[100px] pb-[80px]">
             <h2 class="text-4xl">Categories & Roles</h2>
             <p class="mt-[40px] max-w-[686px] mx-auto">
@@ -873,6 +873,15 @@ const howItWorksSteps = [
               </div>
             </swiper-slide>
           </swiper-container>
+        </div>
+        
+        <div class="flex justify-center">
+          <AppkitConnectButton 
+          class="relative z-[22] px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+          variant="mobileFullScreen"
+          @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+          :showMobileBugBox="shouldShowMobileBugBox" 
+          :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
         </div>
       </div>
     </section>
