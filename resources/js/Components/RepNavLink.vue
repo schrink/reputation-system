@@ -9,7 +9,7 @@ const props = defineProps({
     active: Boolean,
 });
 
-const constantClasses = 'desktopNavLinkItem inline-flex items-center px-2 py-2 cursor-pointer text-sm font-medium leading-5 transition duration-150 ease-in-out'
+const constantClasses = 'desktopNavLinkItem inline-flex items-center px-4 py-2 cursor-pointer text-sm font-medium leading-5 transition duration-150 ease-in-out'
 
 const classes = computed(() => {
     return props.active
