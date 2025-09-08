@@ -432,7 +432,7 @@ class QuestStepRetry extends Command
                         'ai_script' => $aiScript
                     ]);
                 }
-            }
+            } 
 
         } catch (\Exception $e) {
             $this->error("Exception during API call: " . $e->getMessage());
