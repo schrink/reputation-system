@@ -373,6 +373,7 @@ class QuestStepRetry extends Command
         $this->line("Validation Type: {$step->validation_type}");
         
         try {
+            $this->line("🔍 DEBUG: About to call prepareApiParams");
             $apiParams = $this->prepareApiParams($step, $proofs);
             
             if (!$apiParams) {
@@ -386,11 +387,14 @@ class QuestStepRetry extends Command
             }
 
             $aiScript = $apiParams['script_name'];
+            $this->line("🔍 DEBUG: Prepared API params - script_name: {$aiScript}");
             
             // Handle combined analysis
             if ($aiScript === 'COMBINED_ANALYSIS') {
+                $this->line("🔍 DEBUG: Detected COMBINED_ANALYSIS - calling performCombinedAnalysis");
                 $this->performCombinedAnalysis($scriptApiUrl, $apiParams['params']);
             } else {
+                $this->line("🔍 DEBUG: Using single analysis script: {$aiScript}");
                 $this->line("API URL: {$scriptApiUrl}/api/scripts/{$aiScript}");
                 $this->line("Parameters:");
                 $this->line(json_encode($apiParams['params'], JSON_PRETTY_PRINT));
@@ -448,14 +452,19 @@ class QuestStepRetry extends Command
 
     protected function prepareApiParams(QuestStep $step, array $proofs): ?array
     {
+        $this->line("🔍 DEBUG: prepareApiParams called for script_path: {$step->script_path}");
+        
         switch ($step->script_path) {
             case 'tweet_verification':
+                $this->line("🔍 DEBUG: Calling prepareTweetVerificationParams");
                 return $this->prepareTweetVerificationParams($proofs);
                 
             case 'PoolRegistrationVerification':
+                $this->line("🔍 DEBUG: Calling preparePoolRegistrationParams");
                 return $this->preparePoolRegistrationParams($step, $proofs);
                 
             default:
+                $this->line("🔍 DEBUG: Using default params preparation");
                 // Generic form/input field verification
                 if (isset($proofs['inputs'])) {
                     return [
@@ -513,7 +522,12 @@ class QuestStepRetry extends Command
         $prompt = $proofs['prompt'] ?? '';
         $originalAiScript = $proofs['ai_script'] ?? 'OpenAIQueryScript'; // Original script from proofs
 
+        $this->line("🔍 DEBUG: prepareTweetVerificationParams called");
+        $this->line("🔍 DEBUG: Tweet URL: {$tweetUrl}");
+        $this->line("🔍 DEBUG: Original AI Script: {$originalAiScript}");
+
         if (!$tweetUrl || !$prompt) {
+            $this->warn("🔍 DEBUG: Missing tweet URL or prompt - returning null");
             return null;
         }
 
@@ -526,12 +540,16 @@ class QuestStepRetry extends Command
         $tweet = Tweet::where('tweet_id', $tweetId)->first();
 
         if (!$tweet || !$tweet->content) {
-            $this->warn("Tweet not found in database for ID: {$tweetId}");
+            $this->warn("🔍 DEBUG: Tweet not found in database for ID: {$tweetId}");
             return null;
         }
 
+        $this->line("🔍 DEBUG: Tweet found - ID: {$tweetId}, has content: " . (!empty($tweet->content) ? 'YES' : 'NO'));
+        $this->line("🔍 DEBUG: Tweet has media field: " . (!empty($tweet->media) ? 'YES' : 'NO'));
+
         // Smart combined analysis: if tweet has media, analyze both image AND text
         if ($tweet->media) {
+            $this->line("🔍 DEBUG: Tweet has media - checking for photos...");
             $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
             if ($media && is_array($media) && !empty($media)) {
                 // Find first image
