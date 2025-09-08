@@ -42,6 +42,9 @@ class QuestStepRetry extends Command
 
     public function handle()
     {
+        // UNIQUE MARKER - if you see this, you're running the new version
+        $this->line("🚀🚀🚀 RUNNING NEW VERSION WITH COMBINED ANALYSIS 🚀🚀🚀");
+        
         $stepId = $this->argument('step_id');
         $userId = $this->argument('user_id');
 
