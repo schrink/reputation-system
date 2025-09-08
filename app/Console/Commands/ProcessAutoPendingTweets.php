@@ -9,6 +9,7 @@ use App\Models\QuestStepCompletion;
 use App\Models\Tweet;
 use App\RepScore\Verification\Handlers\ApiActionVerificationHandler;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class ProcessAutoPendingTweets extends Command
 {
@@ -75,44 +76,158 @@ class ProcessAutoPendingTweets extends Command
 
             $handler = new ApiActionVerificationHandler();
             try {
-                // Prepare parameters for the API action verification.
-                // Check if tweet has media (images) -> use OpenAIImageQueryScript
+                // Prepare parameters for combined AI verification
+                $hasCombinedAnalysis = false;
+                $imageResult = null;
+                $textResult = null;
+
+                // Check if tweet has media for combined analysis
                 if ($tweet->media) {
                     $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
                     if ($media && is_array($media) && !empty($media)) {
-                        // Find first image
+                        // Find first image for combined analysis
                         foreach ($media as $mediaItem) {
                             if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
-                                $params = [
-                                    'script_path' => 'OpenAIImageQueryScript',
-                                    'question' => $prompt,
-                                    'imageUrl' => $mediaItem['url']
-                                ];
-                                Log::info("Using OpenAIImageQueryScript for image analysis", [
+                                $hasCombinedAnalysis = true;
+                                
+                                Log::info("Performing combined analysis (image + text)", [
                                     'completion_id' => $completion->id,
-                                    'image_url' => $mediaItem['url']
+                                    'image_url' => $mediaItem['url'],
+                                    'original_ai_script' => $aiScript
                                 ]);
-                                break;
+
+                                // 1. Image Analysis
+                                try {
+                                    $imageParams = [
+                                        'question' => $prompt,
+                                        'imageUrl' => $mediaItem['url']
+                                    ];
+                                    
+                                    $imageResponse = Http::post(
+                                        config('services.verification.base_url') . '/api/scripts/OpenAIImageQueryScript', 
+                                        $imageParams
+                                    );
+                                    
+                                    if ($imageResponse->successful()) {
+                                        $imageResult = $imageResponse->json();
+                                        Log::info("Image analysis result", [
+                                            'completion_id' => $completion->id,
+                                            'result' => $imageResult
+                                        ]);
+                                    }
+                                } catch (\Exception $e) {
+                                    Log::error("Image analysis failed", [
+                                        'completion_id' => $completion->id,
+                                        'error' => $e->getMessage()
+                                    ]);
+                                }
+
+                                // 2. Text Analysis
+                                try {
+                                    $textParams = [
+                                        'question' => $prompt,
+                                        'text' => $tweet->content
+                                    ];
+                                    
+                                    $textResponse = Http::post(
+                                        config('services.verification.base_url') . '/api/scripts/' . $aiScript, 
+                                        $textParams
+                                    );
+                                    
+                                    if ($textResponse->successful()) {
+                                        $textResult = $textResponse->json();
+                                        Log::info("Text analysis result", [
+                                            'completion_id' => $completion->id,
+                                            'result' => $textResult
+                                        ]);
+                                    }
+                                } catch (\Exception $e) {
+                                    Log::error("Text analysis failed", [
+                                        'completion_id' => $completion->id,
+                                        'error' => $e->getMessage()
+                                    ]);
+                                }
+                                
+                                break; // Found image, stop looking
                             }
                         }
                     }
                 }
-                
-                // If no suitable media found, use text-based script
-                if (!isset($params)) {
+
+                // Determine final result using combined logic
+                if ($hasCombinedAnalysis && ($imageResult || $textResult)) {
+                    $imageSuccess = $imageResult && ($imageResult['result'] === 'success' || $imageResult['result'] === true);
+                    $textSuccess = $textResult && ($textResult['result'] === 'success' || $textResult['result'] === true);
+                    $combinedSuccess = $imageSuccess || $textSuccess;
+                    
+                    // Build combined message
+                    $combinedMessage = '';
+                    if ($combinedSuccess) {
+                        $reasons = [];
+                        if ($imageSuccess) $reasons[] = "image analysis passed";
+                        if ($textSuccess) $reasons[] = "text analysis passed";
+                        $combinedMessage = "Combined verification successful: " . implode(' and ', $reasons) . ".";
+                    } else {
+                        $failures = [];
+                        if ($imageResult) $failures[] = "Image: " . ($imageResult['message'] ?? 'failed');
+                        if ($textResult) $failures[] = "Text: " . ($textResult['message'] ?? 'failed');
+                        $combinedMessage = "Both analyses failed. " . implode(' | ', $failures);
+                    }
+
+                    // Use ApiActionVerificationHandler with combined result
+                    $params = [
+                        'script_path' => $aiScript,
+                        'text' => $tweet->content,
+                        'question' => $prompt,
+                        'combined_analysis' => [
+                            'image_result' => $imageResult,
+                            'text_result' => $textResult,
+                            'final_result' => $combinedSuccess ? 'success' : 'validation_failed',
+                            'message' => $combinedMessage
+                        ]
+                    ];
+
+                    Log::info("Combined analysis completed", [
+                        'completion_id' => $completion->id,
+                        'image_success' => $imageSuccess,
+                        'text_success' => $textSuccess,
+                        'combined_success' => $combinedSuccess,
+                        'message' => $combinedMessage
+                    ]);
+
+                    // Simulate handler result based on combined decision
+                    $result = $combinedSuccess ? "success" : false;
+                } else {
+                    // Fallback to original single analysis
                     $params = [
                         'script_path' => $aiScript,
                         'text' => $tweet->content,
                         'question' => $prompt
                     ];
-                    Log::info("Using OpenAIQueryScript for text analysis", [
+                    Log::info("Using single text analysis (no media or combined analysis failed)", [
                         'completion_id' => $completion->id
                     ]);
+                    
+                    // Use original handler logic
+                    $result = $handler->verifyAction($params, $completion->id, $completion->user);
                 }
+                
                 Log::info("Processing tweet for completion ID: {$completion->id}");
-                Log::info("AI script: " . $params['script_path']);
+                Log::info("Final verification script: " . ($hasCombinedAnalysis ? 'COMBINED_ANALYSIS' : $params['script_path']));
 
-                $result = $handler->verifyAction($params, $completion->id, $completion->user);
+                // Only call handler if we didn't already get result from combined analysis
+                if (!$hasCombinedAnalysis) {
+                    $result = $handler->verifyAction($params, $completion->id, $completion->user);
+                } else {
+                    // For combined analysis, we already determined the result
+                    // Store the combined analysis message in completion
+                    if (isset($params['combined_analysis']['message'])) {
+                        $completion->update([
+                            'proofs->comment' => $params['combined_analysis']['message'],
+                        ]);
+                    }
+                }
+                
                 $questStateMachine = new QuestStateMachine(new ReputationCalculator());
                 if ($result == "success") {
                     Log::info("Tweet processed successfully for completion ID: {$completion->id}");

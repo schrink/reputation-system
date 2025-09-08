@@ -386,46 +386,52 @@ class QuestStepRetry extends Command
             }
 
             $aiScript = $apiParams['script_name'];
-            $this->line("API URL: {$scriptApiUrl}/api/scripts/{$aiScript}");
-            $this->line("Parameters:");
-            $this->line(json_encode($apiParams['params'], JSON_PRETTY_PRINT));
-
-            Log::info('QuestStepRetry: Making API request', [
-                'url' => "{$scriptApiUrl}/api/scripts/{$aiScript}",
-                'params' => $apiParams['params'],
-                'ai_script' => $aiScript
-            ]);
-
-            $response = Http::post("{$scriptApiUrl}/api/scripts/{$aiScript}", $apiParams['params']);
-
-            Log::info('QuestStepRetry: API response received', [
-                'status' => $response->status(),
-                'response' => $response->json(),
-                'ai_script' => $aiScript
-            ]);
-
-            $this->info("=== API RESPONSE ===");
-            $this->line("Status: {$response->status()}");
             
-            if ($response->successful()) {
-                $responseData = $response->json();
-                $this->line("Response:");
-                $this->line(json_encode($responseData, JSON_PRETTY_PRINT));
-
-                if (isset($responseData['result'])) {
-                    $this->line("Result: " . $responseData['result']);
-                }
-                if (isset($responseData['message'])) {
-                    $this->line("🤖 AI Response: " . $responseData['message']);
-                }
+            // Handle combined analysis
+            if ($aiScript === 'COMBINED_ANALYSIS') {
+                $this->performCombinedAnalysis($scriptApiUrl, $apiParams['params']);
             } else {
-                $this->error("API call failed!");
-                $this->line("Error: " . $response->body());
-                Log::error('QuestStepRetry: API call failed', [
-                    'status' => $response->status(),
-                    'error' => $response->body(),
+                $this->line("API URL: {$scriptApiUrl}/api/scripts/{$aiScript}");
+                $this->line("Parameters:");
+                $this->line(json_encode($apiParams['params'], JSON_PRETTY_PRINT));
+
+                Log::info('QuestStepRetry: Making API request', [
+                    'url' => "{$scriptApiUrl}/api/scripts/{$aiScript}",
+                    'params' => $apiParams['params'],
                     'ai_script' => $aiScript
                 ]);
+
+                $response = Http::post("{$scriptApiUrl}/api/scripts/{$aiScript}", $apiParams['params']);
+
+                Log::info('QuestStepRetry: API response received', [
+                    'status' => $response->status(),
+                    'response' => $response->json(),
+                    'ai_script' => $aiScript
+                ]);
+
+                $this->info("=== API RESPONSE ===");
+                $this->line("Status: {$response->status()}");
+                
+                if ($response->successful()) {
+                    $responseData = $response->json();
+                    $this->line("Response:");
+                    $this->line(json_encode($responseData, JSON_PRETTY_PRINT));
+
+                    if (isset($responseData['result'])) {
+                        $this->line("Result: " . $responseData['result']);
+                    }
+                    if (isset($responseData['message'])) {
+                        $this->line("🤖 AI Response: " . $responseData['message']);
+                    }
+                } else {
+                    $this->error("API call failed!");
+                    $this->line("Error: " . $response->body());
+                    Log::error('QuestStepRetry: API call failed', [
+                        'status' => $response->status(),
+                        'error' => $response->body(),
+                        'ai_script' => $aiScript
+                    ]);
+                }
             }
 
         } catch (\Exception $e) {
@@ -505,6 +511,7 @@ class QuestStepRetry extends Command
     {
         $tweetUrl = $proofs['tweet_url'] ?? '';
         $prompt = $proofs['prompt'] ?? '';
+        $originalAiScript = $proofs['ai_script'] ?? 'OpenAIQueryScript'; // Original script from proofs
 
         if (!$tweetUrl || !$prompt) {
             return null;
@@ -523,19 +530,21 @@ class QuestStepRetry extends Command
             return null;
         }
 
-        // Check if tweet has media (images) -> use OpenAIImageQueryScript
+        // Smart combined analysis: if tweet has media, analyze both image AND text
         if ($tweet->media) {
             $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
             if ($media && is_array($media) && !empty($media)) {
                 // Find first image
                 foreach ($media as $mediaItem) {
                     if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
-                        $this->line("📷 Using OpenAIImageQueryScript for image analysis");
+                        $this->line("🎯 Tweet has media - will perform COMBINED analysis (image AND text)");
                         return [
-                            'script_name' => 'OpenAIImageQueryScript',
+                            'script_name' => 'COMBINED_ANALYSIS',
                             'params' => [
                                 'question' => $prompt,
-                                'imageUrl' => $mediaItem['url']
+                                'imageUrl' => $mediaItem['url'],
+                                'text' => $tweet->content,
+                                'original_ai_script' => $originalAiScript
                             ]
                         ];
                     }
@@ -543,10 +552,10 @@ class QuestStepRetry extends Command
             }
         }
 
-        // No media or no images -> use text-based script
-        $this->line("📝 Using OpenAIQueryScript for text analysis");
+        // No media or no images -> use configured text-based script
+        $this->line("📝 Using {$originalAiScript} for text analysis (no media)");
         return [
-            'script_name' => 'OpenAIQueryScript', 
+            'script_name' => $originalAiScript, 
             'params' => [
                 'question' => $prompt,
                 'text' => $tweet->content
@@ -582,7 +591,30 @@ class QuestStepRetry extends Command
             
             $verifier = $this->verificationFactory->make($verifierType);
             
-            // Prepare inputs for verification
+            // Check if this is a tweet with media for combined analysis
+            if ($step->script_path === 'tweet_verification' && $completion->proofs) {
+                $proofs = is_array($completion->proofs) ? $completion->proofs : json_decode($completion->proofs, true);
+                $tweetUrl = $proofs['tweet_url'] ?? '';
+                
+                if ($tweetUrl && preg_match('/status\/(\d+)/', $tweetUrl, $matches)) {
+                    $tweetId = $matches[1];
+                    $tweet = Tweet::where('tweet_id', $tweetId)->first();
+                    
+                    if ($tweet && $tweet->media && $tweet->content) {
+                        $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
+                        if ($media && is_array($media) && !empty($media)) {
+                            foreach ($media as $mediaItem) {
+                                if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
+                                    $this->performDirectCombinedVerification($step, $completion, $user, $tweet, $proofs);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Regular single verification
             $inputs = $this->prepareInputsForRetry($step, $completion);
             Log::info('QuestStepRetry: Prepared inputs', ['inputs' => $inputs]);
             
@@ -844,5 +876,288 @@ class QuestStepRetry extends Command
             $this->error("Error during retry: " . $e->getMessage());
             $this->line("Stack trace: " . $e->getTraceAsString());
         }
+    }
+
+    protected function performCombinedAnalysis(string $scriptApiUrl, array $params)
+    {
+        $question = $params['question'];
+        $imageUrl = $params['imageUrl'];
+        $text = $params['text'];
+        $originalAiScript = $params['original_ai_script'] ?? 'OpenAIQueryScript';
+
+        Log::info('QuestStepRetry: Starting combined analysis', [
+            'question' => $question,
+            'has_image' => !empty($imageUrl),
+            'has_text' => !empty($text),
+            'original_script' => $originalAiScript
+        ]);
+
+        $imageResult = null;
+        $textResult = null;
+
+        // 1. Image Analysis
+        if ($imageUrl) {
+            $this->line("📷 STEP 1: Analyzing image...");
+            $this->line("URL: {$scriptApiUrl}/api/scripts/OpenAIImageQueryScript");
+            
+            $imageParams = [
+                'question' => $question,
+                'imageUrl' => $imageUrl
+            ];
+            
+            $this->line("Image Parameters:");
+            $this->line(json_encode($imageParams, JSON_PRETTY_PRINT));
+
+            try {
+                Log::info('QuestStepRetry: Image analysis request', [
+                    'url' => "{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript",
+                    'params' => $imageParams
+                ]);
+
+                $imageResponse = Http::post("{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript", $imageParams);
+                
+                Log::info('QuestStepRetry: Image analysis response', [
+                    'status' => $imageResponse->status(),
+                    'response' => $imageResponse->json()
+                ]);
+
+                if ($imageResponse->successful()) {
+                    $imageResult = $imageResponse->json();
+                    $this->line("📷 Image Analysis Result:");
+                    $this->line(json_encode($imageResult, JSON_PRETTY_PRINT));
+                } else {
+                    $this->warn("📷 Image analysis failed: " . $imageResponse->body());
+                    Log::warning('QuestStepRetry: Image analysis failed', ['error' => $imageResponse->body()]);
+                }
+            } catch (\Exception $e) {
+                $this->warn("📷 Image analysis exception: " . $e->getMessage());
+                Log::error('QuestStepRetry: Image analysis exception', ['error' => $e->getMessage()]);
+            }
+        }
+
+        // 2. Text Analysis  
+        if ($text) {
+            $this->line("");
+            $this->line("📝 STEP 2: Analyzing text...");
+            $this->line("URL: {$scriptApiUrl}/api/scripts/{$originalAiScript}");
+            
+            $textParams = [
+                'question' => $question,
+                'text' => $text
+            ];
+            
+            $this->line("Text Parameters:");
+            $this->line(json_encode($textParams, JSON_PRETTY_PRINT));
+
+            try {
+                Log::info('QuestStepRetry: Text analysis request', [
+                    'url' => "{$scriptApiUrl}/api/scripts/{$originalAiScript}",
+                    'params' => $textParams
+                ]);
+
+                $textResponse = Http::post("{$scriptApiUrl}/api/scripts/{$originalAiScript}", $textParams);
+                
+                Log::info('QuestStepRetry: Text analysis response', [
+                    'status' => $textResponse->status(),
+                    'response' => $textResponse->json()
+                ]);
+
+                if ($textResponse->successful()) {
+                    $textResult = $textResponse->json();
+                    $this->line("📝 Text Analysis Result:");
+                    $this->line(json_encode($textResult, JSON_PRETTY_PRINT));
+                } else {
+                    $this->warn("📝 Text analysis failed: " . $textResponse->body());
+                    Log::warning('QuestStepRetry: Text analysis failed', ['error' => $textResponse->body()]);
+                }
+            } catch (\Exception $e) {
+                $this->warn("📝 Text analysis exception: " . $e->getMessage());
+                Log::error('QuestStepRetry: Text analysis exception', ['error' => $e->getMessage()]);
+            }
+        }
+
+        // 3. Combined Decision
+        $this->line("");
+        $this->info("🎯 COMBINED DECISION:");
+        
+        $imageSuccess = $imageResult && 
+                       ($imageResult['result'] === true || 
+                        $imageResult['result'] === 'success' || 
+                        $imageResult['result'] === 1);
+                        
+        $textSuccess = $textResult && 
+                      ($textResult['result'] === true || 
+                       $textResult['result'] === 'success' || 
+                       $textResult['result'] === 1);
+
+        $this->line("📷 Image Result: " . ($imageSuccess ? 'PASS' : ($imageResult ? 'FAIL' : 'N/A')));
+        if ($imageResult && isset($imageResult['message'])) {
+            $this->line("   📷 Message: {$imageResult['message']}");
+        }
+        
+        $this->line("📝 Text Result:  " . ($textSuccess ? 'PASS' : ($textResult ? 'FAIL' : 'N/A')));
+        if ($textResult && isset($textResult['message'])) {
+            $this->line("   📝 Message: {$textResult['message']}");
+        }
+
+        $combinedSuccess = $imageSuccess || $textSuccess;
+        
+        $this->line("");
+        if ($combinedSuccess) {
+            $this->info("✅ FINAL RESULT: PASS");
+            $this->line("🎯 Logic: At least one analysis passed (Image OR Text)");
+        } else {
+            $this->error("❌ FINAL RESULT: FAIL");
+            $this->line("🎯 Logic: Both analyses failed");
+        }
+
+        // Build detailed message
+        $message = $this->buildCombinedMessage($imageResult, $textResult, $combinedSuccess);
+        $this->line("Combined Message: {$message}");
+
+        // Log final result
+        Log::info('QuestStepRetry: Combined analysis completed', [
+            'image_success' => $imageSuccess,
+            'text_success' => $textSuccess,
+            'combined_success' => $combinedSuccess,
+            'final_message' => $message
+        ]);
+    }
+
+    protected function buildCombinedMessage(?array $imageResult, ?array $textResult, bool $combinedSuccess): string
+    {
+        if ($combinedSuccess) {
+            $reasons = [];
+            if ($imageResult && ($imageResult['result'] === true || $imageResult['result'] === 'success')) {
+                $reasons[] = "image analysis passed";
+            }
+            if ($textResult && ($textResult['result'] === true || $textResult['result'] === 'success')) {
+                $reasons[] = "text analysis passed";
+            }
+            return "Verification successful: " . implode(' and ', $reasons) . ".";
+        } else {
+            $failures = [];
+            if ($imageResult) {
+                $failures[] = "Image: " . ($imageResult['message'] ?? 'failed');
+            }
+            if ($textResult) {
+                $failures[] = "Text: " . ($textResult['message'] ?? 'failed');
+            }
+            return "Both analyses failed. " . implode(' | ', $failures);
+        }
+    }
+
+    protected function performDirectCombinedVerification(QuestStep $step, QuestStepCompletion $completion, User $user, Tweet $tweet, array $proofs)
+    {
+        $this->info("🎯 PERFORMING DIRECT COMBINED VERIFICATION");
+        
+        $prompt = $proofs['prompt'] ?? '';
+        $originalAiScript = $proofs['ai_script'] ?? 'OpenAIQueryScript';
+        $scriptApiUrl = config('services.verification.base_url');
+        
+        $imageResult = null;
+        $textResult = null;
+
+        // Get first image
+        $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
+        $imageUrl = null;
+        foreach ($media as $mediaItem) {
+            if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
+                $imageUrl = $mediaItem['url'];
+                break;
+            }
+        }
+
+        // 1. Image Analysis
+        if ($imageUrl) {
+            $this->line("📷 Analyzing image: " . $imageUrl);
+            
+            $imageParams = [
+                'question' => $prompt,
+                'imageUrl' => $imageUrl
+            ];
+
+            try {
+                $imageResponse = Http::post("{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript", $imageParams);
+                
+                if ($imageResponse->successful()) {
+                    $imageResult = $imageResponse->json();
+                    $this->line("📷 Image Result: " . json_encode($imageResult));
+                }
+            } catch (\Exception $e) {
+                $this->warn("📷 Image analysis failed: " . $e->getMessage());
+            }
+        }
+
+        // 2. Text Analysis
+        if ($tweet->content) {
+            $this->line("📝 Analyzing text: " . substr($tweet->content, 0, 100) . "...");
+            
+            $textParams = [
+                'question' => $prompt,
+                'text' => $tweet->content
+            ];
+
+            try {
+                $textResponse = Http::post("{$scriptApiUrl}/api/scripts/{$originalAiScript}", $textParams);
+                
+                if ($textResponse->successful()) {
+                    $textResult = $textResponse->json();
+                    $this->line("📝 Text Result: " . json_encode($textResult));
+                }
+            } catch (\Exception $e) {
+                $this->warn("📝 Text analysis failed: " . $e->getMessage());
+            }
+        }
+
+        // 3. Combined Decision
+        $imageSuccess = $imageResult && ($imageResult['result'] === 'success' || $imageResult['result'] === true);
+        $textSuccess = $textResult && ($textResult['result'] === 'success' || $textResult['result'] === true);
+        $combinedSuccess = $imageSuccess || $textSuccess;
+
+        $this->line("");
+        $this->info("🎯 COMBINED DECISION:");
+        $this->line("📷 Image: " . ($imageSuccess ? 'PASS' : ($imageResult ? 'FAIL' : 'N/A')));
+        $this->line("📝 Text:  " . ($textSuccess ? 'PASS' : ($textResult ? 'FAIL' : 'N/A')));
+        $this->line("🎯 Final: " . ($combinedSuccess ? 'PASS (at least one passed)' : 'FAIL (both failed)'));
+
+        // Update completion using QuestStateMachine
+        $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+        
+        $updatedProofs = $proofs;
+        $updatedProofs['combined_analysis'] = [
+            'image_result' => $imageResult,
+            'text_result' => $textResult,
+            'final_result' => $combinedSuccess
+        ];
+
+        if ($combinedSuccess) {
+            $message = $this->buildCombinedMessage($imageResult, $textResult, $combinedSuccess);
+            $updatedProofs['comment'] = $message;
+            
+            $questStateMachine->moveToState(
+                $step->id,
+                $user->id,
+                'completed',
+                $updatedProofs
+            );
+            $this->info("✅ Step completed via combined analysis!");
+        } else {
+            $message = $this->buildCombinedMessage($imageResult, $textResult, $combinedSuccess);
+            $updatedProofs['comment'] = $message;
+            
+            $questStateMachine->moveToState(
+                $step->id,
+                $user->id,
+                'locked',
+                $updatedProofs
+            );
+            $this->warn("❌ Step locked - both analyses failed.");
+        }
+
+        // Show final status
+        $completion->refresh();
+        $this->line("Final Status: " . strtoupper($completion->status));
+        $this->line("Message: {$message}");
     }
 }
