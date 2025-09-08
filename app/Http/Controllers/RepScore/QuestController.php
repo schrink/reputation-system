@@ -293,51 +293,116 @@ class QuestController extends Controller
 
         $scriptApiUrl = config('services.verification.base_url');
         
-        // Smart script selection based on media presence
+        // Check if tweet has media for combined analysis (image + text)
         if ($tweet->media) {
             $media = is_array($tweet->media) ? $tweet->media : json_decode($tweet->media, true);
             if ($media && is_array($media) && !empty($media)) {
-                // Find first image
+                // Find first image for combined analysis
                 foreach ($media as $mediaItem) {
                     if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
-                        // Use OpenAIImageQueryScript for image analysis
-                        $params = [
-                            'question' => $prompt,
-                            'imageUrl' => $mediaItem['url']
-                        ];
-                        
-                        try {
-                            Log::info('QuestController: Using OpenAIImageQueryScript for image analysis', [
-                                'tweet_id' => $tweetId,
-                                'image_url' => $mediaItem['url']
-                            ]);
-                            
-                            $response = Http::post("{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript", $params);
-                            return $response->successful() && $response->json('result') === 'success';
-                        } catch (\Exception $e) {
-                            Log::error('QuestController: Failed to call OpenAIImageQueryScript', ['error' => $e->getMessage()]);
-                            return false;
-                        }
+                        return $this->performCombinedVerification($tweet, $prompt, $mediaItem['url'], $scriptApiUrl);
                     }
                 }
             }
         }
 
-        // Fallback to text-based script
+        // No media - use text-only analysis
+        return $this->performTextOnlyVerification($tweet, $prompt, $scriptApiUrl);
+    }
+
+    private function performCombinedVerification($tweet, $prompt, $imageUrl, $scriptApiUrl)
+    {
+        $imageResult = null;
+        $textResult = null;
+
+        Log::info('QuestController: Performing combined analysis (image + text)', [
+            'tweet_id' => $tweet->tweet_id,
+            'image_url' => $imageUrl
+        ]);
+
+        // 1. Image Analysis
+        try {
+            $imageParams = [
+                'question' => $prompt,
+                'imageUrl' => $imageUrl
+            ];
+            
+            $imageResponse = Http::post("{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript", $imageParams);
+            
+            if ($imageResponse->successful()) {
+                $imageResult = $imageResponse->json();
+                Log::info('QuestController: Image analysis result', [
+                    'tweet_id' => $tweet->tweet_id,
+                    'result' => $imageResult
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('QuestController: Image analysis failed', [
+                'tweet_id' => $tweet->tweet_id,
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        // 2. Text Analysis
+        try {
+            $textParams = [
+                'question' => $prompt,
+                'text' => $tweet->content
+            ];
+            
+            $textResponse = Http::post("{$scriptApiUrl}/api/scripts/OpenAIQueryScript", $textParams);
+            
+            if ($textResponse->successful()) {
+                $textResult = $textResponse->json();
+                Log::info('QuestController: Text analysis result', [
+                    'tweet_id' => $tweet->tweet_id,
+                    'result' => $textResult
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('QuestController: Text analysis failed', [
+                'tweet_id' => $tweet->tweet_id,
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        // 3. Combined Decision (OR logic)
+        $imageSuccess = $imageResult && ($imageResult['result'] === 'success' || $imageResult['result'] === true);
+        $textSuccess = $textResult && ($textResult['result'] === 'success' || $textResult['result'] === true);
+        $combinedSuccess = $imageSuccess || $textSuccess;
+
+        // Log combined decision
+        Log::info('QuestController: Combined analysis decision', [
+            'tweet_id' => $tweet->tweet_id,
+            'image_success' => $imageSuccess,
+            'text_success' => $textSuccess,
+            'combined_success' => $combinedSuccess,
+            'image_message' => $imageResult['message'] ?? null,
+            'text_message' => $textResult['message'] ?? null
+        ]);
+
+        return $combinedSuccess;
+    }
+
+    private function performTextOnlyVerification($tweet, $prompt, $scriptApiUrl)
+    {
         $params = [
             'text' => $tweet->content,
             'question' => $prompt
         ];
         
         try {
-            Log::info('QuestController: Using OpenAIQueryScript for text analysis', [
-                'tweet_id' => $tweetId
+            Log::info('QuestController: Using text-only analysis (no media)', [
+                'tweet_id' => $tweet->tweet_id
             ]);
             
             $response = Http::post("{$scriptApiUrl}/api/scripts/OpenAIQueryScript", $params);
             return $response->successful() && $response->json('result') === 'success';
         } catch (\Exception $e) {
-            Log::error('QuestController: Failed to call OpenAIQueryScript', ['error' => $e->getMessage()]);
+            Log::error('QuestController: Text analysis failed', [
+                'tweet_id' => $tweet->tweet_id,
+                'error' => $e->getMessage()
+            ]);
             return false;
         }
     }
