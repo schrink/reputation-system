@@ -193,6 +193,7 @@ class GenerateDailyQuest extends Command
         $customTheme = $this->option('theme');
 
         // Interactive prompts with sensible defaults if options are missing
+        $allowInteractive = $this->input->isInteractive() && !$this->option('no-interactive');
         if ($allowInteractive) {
             if (!$template) {
                 $template = $this->choice('Template', ['wallet', 'staking', 'social', 'technical', 'general'], 4);
