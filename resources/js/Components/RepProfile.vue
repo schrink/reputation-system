@@ -725,7 +725,7 @@ register();
                                     <div class="col-span-4 text-white text-sm font-normal">Category</div>
                                     <div class="col-span-2 text-white text-sm font-normal text-center">Quests</div>
                                     <div class="col-span-3 text-white text-sm font-normal text-center">Total points</div>
-                                    <div class="col-span-3 text-white text-sm font-normal text-center">Avg Points</div>
+                                    <div class="col-span-3 text-white text-sm font-normal text-center">Avg Score</div>
                                 </div>
                             </div>
 
