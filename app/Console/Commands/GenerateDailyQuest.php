@@ -77,8 +77,26 @@ class GenerateDailyQuest extends Command
         $this->info('   - API Scripts: ' . count($context['available_verification_scripts']));
         $this->info('   - Laravel Handlers: ' . count($context['laravel_verification_handlers']));
 
-        // Determine generation modes
+        // Determine generation modes (prompt interactively if nothing provided)
         $modes = $this->getGenerationModes();
+        if (empty($modes) && $this->input->isInteractive()) {
+            $this->line('');
+            $this->info('🧩 Select what to generate (defaults: text, cover)');
+            $choices = ['text' => 'Text', 'badge' => 'Badge', 'cover' => 'Cover'];
+            $selected = $this->choice(
+                'Generation modes (comma-separated)',
+                array_values($choices),
+                0,
+                null,
+                true
+            );
+            // Map labels back to keys
+            $labelToKey = array_flip($choices);
+            $modes = array_map(fn($label) => $labelToKey[$label] ?? $label, $selected);
+            if (empty($modes)) {
+                $modes = ['text', 'cover'];
+            }
+        }
         
         if (empty($modes)) {
             $this->error('❌ Please specify at least one generation mode: --text, --badge, --cover, or --all');
@@ -167,10 +185,37 @@ class GenerateDailyQuest extends Command
         $this->info('🤖 Generating quest data with AI and context analysis...');
 
         // Determine quest parameters
-        $template = $this->option('template') ?? $this->selectRandomTemplate();
-        $difficulty = $this->option('difficulty') ?? $this->calculateDifficulty();
-        $points = $this->option('points') ?? $this->calculatePoints($difficulty);
+        $template = $this->option('template');
+        $difficulty = $this->option('difficulty');
+        $points = $this->option('points');
         $customTheme = $this->option('theme');
+
+        // Interactive prompts with sensible defaults if options are missing
+        if ($this->input->isInteractive()) {
+            if (!$template) {
+                $template = $this->choice('Template', ['wallet', 'staking', 'social', 'technical', 'general'], 4);
+            }
+            if (!$difficulty) {
+                $difficulty = (int) $this->anticipate('Difficulty (1-5)', ['1','2','3','4','5'], (string) $this->calculateDifficulty());
+                $difficulty = max(1, min(5, (int) $difficulty));
+            }
+            if (!$points) {
+                $defaultPoints = $this->calculatePoints((int) $difficulty);
+                $points = (int) $this->anticipate('Total points (optional, press Enter for default)', [], (string) $defaultPoints);
+                if (!$points) {
+                    $points = $defaultPoints;
+                }
+            }
+            if ($customTheme === null) {
+                $themeInput = $this->anticipate('Custom theme (optional)', [], '');
+                $customTheme = $themeInput !== '' ? $themeInput : null;
+            }
+        }
+
+        // Fallback defaults for non-interactive contexts
+        $template = $template ?? $this->selectRandomTemplate();
+        $difficulty = (int) ($difficulty ?? $this->calculateDifficulty());
+        $points = (int) ($points ?? $this->calculatePoints($difficulty));
 
         // Get existing quests for uniqueness check
         $existingQuests = Quest::select('name', 'description')->limit(50)->get();
