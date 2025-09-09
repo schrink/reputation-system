@@ -1298,7 +1298,9 @@ class QuestContextAnalyzer
                 // Track script combinations
                 $scripts = $quest->steps->pluck('script_path')->filter()->toArray();
                 if (!empty($scripts)) {
-                    $combination = implode(',', sort($scripts));
+                    $sortedScripts = $scripts;
+                    sort($sortedScripts);
+                    $combination = implode(',', $sortedScripts);
                     $patterns['script_combinations'][] = $combination;
                 }
                 

@@ -32,7 +32,8 @@ class GenerateDailyQuest extends Command
                             {--cover : Generate AI cover images}
                             {--all : Enable all generation modes (text, badge, cover)}
                             {--preview : Generate and preview without saving}
-                            {--force : Generate even if today\'s quest already exists}';
+                            {--force : Generate even if today\'s quest already exists}
+                            {--no-interactive : Skip interactive prompts and use defaults}';
 
     protected $description = 'Generate a new daily quest using AI with selective generation modes, dynamic verification scripts, custom themes, and intelligent quest dependencies';
 
@@ -79,14 +80,15 @@ class GenerateDailyQuest extends Command
 
         // Determine generation modes (prompt interactively if nothing provided)
         $modes = $this->getGenerationModes();
-        if (empty($modes) && $this->input->isInteractive()) {
+        $allowInteractive = $this->input->isInteractive() && !$this->option('no-interactive');
+        if (empty($modes) && $allowInteractive) {
             $this->line('');
-            $this->info('🧩 Select what to generate (defaults: text, cover)');
+            $this->info('🧩 Select what to generate (default: all)');
             $choices = ['text' => 'Text', 'badge' => 'Badge', 'cover' => 'Cover'];
             $selected = $this->choice(
                 'Generation modes (comma-separated)',
                 array_values($choices),
-                0,
+                null,
                 null,
                 true
             );
@@ -94,7 +96,7 @@ class GenerateDailyQuest extends Command
             $labelToKey = array_flip($choices);
             $modes = array_map(fn($label) => $labelToKey[$label] ?? $label, $selected);
             if (empty($modes)) {
-                $modes = ['text', 'cover'];
+                $modes = ['text', 'badge', 'cover'];
             }
         }
         
@@ -191,7 +193,7 @@ class GenerateDailyQuest extends Command
         $customTheme = $this->option('theme');
 
         // Interactive prompts with sensible defaults if options are missing
-        if ($this->input->isInteractive()) {
+        if ($allowInteractive) {
             if (!$template) {
                 $template = $this->choice('Template', ['wallet', 'staking', 'social', 'technical', 'general'], 4);
             }
@@ -1525,7 +1527,8 @@ Learning Objectives: [What users will learn/achieve]";
             $modes[] = 'cover';
         }
         
-        return $modes;
+        // Default to all modes when none specified (non-interactive default)
+        return empty($modes) ? ['text', 'badge', 'cover'] : $modes;
     }
 
     /**
