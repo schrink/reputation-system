@@ -43,10 +43,24 @@ class AIBadgeCompositionService
                 $composition = $this->selectBestBadgeComposition($quest, $backgrounds, $figures, $options);
                 
                 if ($composition) {
-                    // Generate appropriate text and colors
-                    $textComposition = $this->generateBadgeText($quest, $composition, $options);
-                    
-                    return array_merge($composition, $textComposition);
+                    // By default, generate textless badges (background + figure only)
+                    // If explicitly requested via options['with_text'], add text composition
+                    if (!empty($options['with_text'])) {
+                        $textComposition = $this->generateBadgeText($quest, $composition, $options);
+                        return array_merge($composition, $textComposition);
+                    }
+
+                    // Provide sensible defaults for positions/scales without any text
+                    return array_merge($composition, [
+                        'text' => '',
+                        'text_color' => '#FFFFFF',
+                        'text_glow_color' => '#000000',
+                        'text_glow_amount' => 0,
+                        'text_scale' => 0,
+                        'text_position' => ['x' => 0, 'y' => 0],
+                        'figure_position' => 50, // center the figure
+                        'figure_scale' => 100
+                    ]);
                 }
 
                 return null;

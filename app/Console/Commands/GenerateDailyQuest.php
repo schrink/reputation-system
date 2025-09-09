@@ -253,28 +253,107 @@ class GenerateDailyQuest extends Command
         
         // Use diverse verification sequences to avoid repetitive quests
         $verificationSequence = $this->contextAnalyzer->createDiverseVerificationSequences($template, $difficulty);
+        // Filter and rank steps to better match quest name/description
+        $verificationSequence = $this->filterAndRankVerificationSequence($verificationSequence, $questContent, $template);
         $scriptParams = $this->contextAnalyzer->generateScriptParamsForSequence($verificationSequence);
         
         $this->info("📋 Using {$template} template with " . count($verificationSequence) . " verification steps");
         
         $steps = [];
+        $orderCounter = 0;
         foreach ($verificationSequence as $index => $sequenceStep) {
             $scriptName = $sequenceStep['script'];
             $stepDescription = $sequenceStep['description'];
             
-            $step = [
-                'name' => $this->generateSemanticStepName($scriptName, $stepDescription, $index + 1),
+            $validationType = $this->getValidationType(['name' => $scriptName]);
+
+            // Skip purely manual verifications to keep flows automated
+            if ($validationType === 'manual') {
+                continue;
+            }
+
+            $orderCounter++;
+            $steps[] = [
+                'name' => $this->generateSemanticStepName($scriptName, $stepDescription, $orderCounter),
                 'description' => $this->generateSemanticStepDescription($scriptName, $stepDescription, $template),
                 'script_path' => $scriptName,
-                'validation_type' => $this->getValidationType(['name' => $scriptName]),
+                'validation_type' => $validationType,
                 'script_params' => $scriptParams[$index] ?? $this->generateFallbackScriptParams($scriptName),
-                'sort_order' => $index + 1
+                'sort_order' => $orderCounter
             ];
-            
-            $steps[] = $step;
         }
         
         return $steps;
+    }
+
+    /**
+     * Filter and rank verification steps to align with quest content
+     */
+    private function filterAndRankVerificationSequence(array $sequence, array $questContent, string $template): array
+    {
+        $text = strtolower(($questContent['name'] ?? '') . ' ' . ($questContent['description'] ?? ''));
+
+        // Keywords per template for stronger alignment
+        $templateKeywords = [
+            'wallet' => ['wallet', 'balance', 'address', 'transaction', 'delegate', 'stake', 'faucet'],
+            'staking' => ['stake', 'delegation', 'pool', 'validator', 'metadata', 'blocks'],
+            'social' => ['twitter', 'telegram', 'discord', 'youtube', 'follow', 'retweet', 'subscribe'],
+            'technical' => ['developer', 'dapp', 'evm', 'utxo', 'smart contract', 'faucet', 'tutorial'],
+            'general' => ['intro', 'learn', 'basics', 'quiz', 'video']
+        ];
+
+        $keywords = $templateKeywords[$template] ?? $templateKeywords['general'];
+
+        // Scoring function by keyword and script match
+        $scored = [];
+        foreach ($sequence as $step) {
+            $script = strtolower($step['script']);
+            $score = 0;
+
+            foreach ($keywords as $kw) {
+                if (strpos($text, $kw) !== false) {
+                    // Reward scripts that contain or relate to the keyword
+                    if (strpos($script, str_replace(' ', '_', $kw)) !== false || strpos($script, str_replace(' ', '', $kw)) !== false) {
+                        $score += 3;
+                    } else {
+                        $score += 1;
+                    }
+                }
+            }
+
+            // Direct script hints from content text
+            $scriptHints = [
+                'faucet' => 'faucet_verification',
+                'telegram' => 'telegramgroupverification',
+                'twitter' => 'twitter',
+                'discord' => 'discord',
+                'quiz' => 'quiz',
+                'video' => 'video',
+                'developer' => 'developer_portal_account',
+                'evm' => 'evm_wallet_verification',
+                'utxo' => 'utxo_wallet_verification',
+                'stake' => 'delegation'
+            ];
+            foreach ($scriptHints as $hint => $needle) {
+                if (strpos($text, $hint) !== false && strpos($script, $needle) !== false) {
+                    $score += 4;
+                }
+            }
+
+            $scored[] = ['step' => $step, 'score' => $score];
+        }
+
+        // Sort by score desc, keep original order for ties
+        usort($scored, function ($a, $b) {
+            if ($a['score'] === $b['score']) return 0;
+            return $a['score'] > $b['score'] ? -1 : 1;
+        });
+
+        // Trim to a reasonable number of steps (3-5 depending on template)
+        $maxSteps = in_array($template, ['technical', 'staking']) ? 5 : 4;
+        $filtered = array_slice(array_map(function ($item) { return $item['step']; }, $scored), 0, $maxSteps);
+
+        return $filtered;
     }
 
     /**
@@ -480,8 +559,53 @@ class GenerateDailyQuest extends Command
      */
     private function generateSemanticStepName(string $scriptName, string $description, int $stepNumber): string
     {
-        // Use the semantic description as the step name
-        return $description;
+        // Map known scripts to concise action-oriented names
+        $nameMap = [
+            'nexus_tutorial_video' => 'Watch Nexus Tutorial',
+            'nexus_evm_quiz' => 'Pass EVM Quiz',
+            'developer_portal_account' => 'Create Developer Account',
+            'faucet_verification' => 'Claim Test Tokens',
+            'WalletVerification' => 'Connect Wallet',
+            'PrimeBalanceCheck' => 'Maintain Minimum Balance',
+            'PrimeDelegationCheck' => 'Delegate Stake',
+            'TxNumNexusVerification' => 'Make Required Transactions',
+            'PoolRegistrationVerification' => 'Register Stake Pool',
+            'PoolMetadataVerification' => 'Set Pool Metadata',
+            'PoolPerformanceVerification' => 'Show Pool Performance',
+            'PoolTotalBlocksVerification' => 'Reach Block Milestone',
+            'TelegramGroupVerification' => 'Join Telegram Group',
+            'TwitterFollowVerification' => 'Follow on Twitter',
+            'TwitterLikeRetweetVerification' => 'Engage on Twitter',
+            'DiscordJoinVerification' => 'Join Discord Server',
+            'YoutubeSubscriptionVerification' => 'Subscribe on YouTube',
+            'evm_wallet_verification' => 'Connect EVM Wallet',
+            'utxo_wallet_verification' => 'Connect UTXO Wallet',
+            'streak_verification' => 'Maintain Daily Streak',
+            'referral_verification' => 'Invite Friends',
+            'apex_fusion_introduction' => 'Apex Fusion Intro',
+            'apex_fusion_basics_quiz' => 'Basics Quiz',
+            'apex_fusion_intro_video' => 'Watch Intro Video',
+            'apex_wallet_security_quiz' => 'Wallet Security Quiz',
+            'prime_features' => 'Explore Prime Features',
+            'apex_defi_quiz' => 'DeFi Quiz',
+            'wallet_security_quiz' => 'Wallet Security Quiz',
+            'blockchain_knowledge_quiz' => 'Blockchain Basics Quiz',
+            'defi_fundamentals_quiz' => 'DeFi Fundamentals Quiz',
+            'smart_contract_quiz' => 'Smart Contracts Quiz',
+            'vector_capabilities' => 'Explore Vector',
+            'vector_blockchain_quiz' => 'Vector Quiz',
+            'transaction_screenshot_verification' => 'Submit Transaction Screenshot',
+        ];
+
+        if (isset($nameMap[$scriptName])) {
+            return $nameMap[$scriptName];
+        }
+
+        // Fallback: humanize script name
+        $readable = preg_replace('/[_-]+/', ' ', $scriptName);
+        $readable = preg_replace('/([a-z])([A-Z])/', '$1 $2', $readable);
+        $readable = ucwords(trim($readable));
+        return $readable;
     }
 
     /**
@@ -489,60 +613,53 @@ class GenerateDailyQuest extends Command
      */
     private function generateSemanticStepDescription(string $scriptName, string $description, string $template): string
     {
-        // Enhanced descriptions based on template context
-        $enhancedDescriptions = [
-            'wallet' => [
-                'WalletVerification' => 'Connect your wallet to the platform to prove ownership and begin your blockchain journey.',
-                'PrimeBalanceCheck' => 'Maintain a minimum balance in your wallet to demonstrate active participation in the network.',
-                'PrimeDelegationCheck' => 'Delegate your stake to a stake pool to contribute to network security and earn rewards.',
-                'TxNumNexusVerification' => 'Perform multiple transactions to show active network usage and understanding.',
-            ],
-            'staking' => [
-                'PoolRegistrationVerification' => 'Register your stake pool with the network to begin operating as a validator.',
-                'PoolMetadataVerification' => 'Configure your stake pool metadata to provide essential information to delegators.',
-                'PoolPerformanceVerification' => 'Demonstrate your stake pool\'s reliability through consistent block production.',
-                'PoolTotalBlocksVerification' => 'Achieve block production milestones to prove your pool\'s long-term effectiveness.',
-            ],
-            'social' => [
-                'TelegramGroupVerification' => 'Join our Telegram community to connect with other blockchain enthusiasts.',
-                'TwitterFollowVerification' => 'Follow our Twitter account to stay updated with the latest news and developments.',
-                'TwitterLikeRetweetVerification' => 'Engage with our social media content to show community support.',
-                'DiscordJoinVerification' => 'Join our Discord server for real-time discussions and technical support.',
-                'YoutubeSubscriptionVerification' => 'Subscribe to our YouTube channel for educational content and tutorials.',
-            ],
-            'technical' => [
-                'developer_portal_account' => 'Create a developer portal account to access technical resources and documentation.',
-                'faucet_verification' => 'Use the testnet faucet to obtain test tokens for development purposes.',
-                'TxNumNexusVerification' => 'Execute multiple transactions to demonstrate practical blockchain development skills.',
-                'evm_wallet_verification' => 'Connect your EVM-compatible wallet to work with Ethereum-based applications.',
-                'utxo_wallet_verification' => 'Connect your UTXO wallet to interact with Bitcoin-style blockchain transactions.',
-            ],
-            'general' => [
-                'WalletVerification' => 'Connect your wallet to establish your blockchain identity.',
-                'TelegramGroupVerification' => 'Join our community to connect with fellow blockchain enthusiasts.',
-                'TwitterFollowVerification' => 'Follow our social media to stay informed about developments.',
-                'PrimeBalanceCheck' => 'Maintain your wallet balance to show ongoing participation.',
-                'PrimeDelegationCheck' => 'Participate in network consensus through delegation.',
-                'streak_verification' => 'Maintain daily login streaks to demonstrate consistent engagement.',
-            ]
+        // Concise, task-focused descriptions (max ~1 sentence)
+        $descMap = [
+            'nexus_tutorial_video' => 'Watch the official Nexus tutorial from start to finish.',
+            'nexus_evm_quiz' => 'Complete the EVM quiz and achieve a passing score.',
+            'developer_portal_account' => 'Create your developer portal account and save your credentials.',
+            'faucet_verification' => 'Use the testnet faucet to claim tokens to your wallet.',
+            'WalletVerification' => 'Connect your wallet to verify ownership.',
+            'PrimeBalanceCheck' => 'Ensure your wallet holds at least the required minimum balance.',
+            'PrimeDelegationCheck' => 'Delegate stake to a pool and confirm the delegation.',
+            'TxNumNexusVerification' => 'Perform the required number of transactions on the network.',
+            'PoolRegistrationVerification' => 'Register a stake pool with valid ticker and metadata.',
+            'PoolMetadataVerification' => 'Publish valid pool metadata at the configured URL.',
+            'PoolPerformanceVerification' => 'Meet the performance threshold for produced blocks.',
+            'PoolTotalBlocksVerification' => 'Reach the specified total blocks produced milestone.',
+            'TelegramGroupVerification' => 'Join the Telegram group with your linked account.',
+            'TwitterFollowVerification' => 'Follow the official account with your linked profile.',
+            'TwitterLikeRetweetVerification' => 'Like and retweet the specified post.',
+            'DiscordJoinVerification' => 'Join the Discord server with your linked account.',
+            'YoutubeSubscriptionVerification' => 'Subscribe to the YouTube channel with your linked account.',
+            'evm_wallet_verification' => 'Connect and sign to verify your EVM-compatible wallet.',
+            'utxo_wallet_verification' => 'Connect and sign to verify your UTXO wallet.',
+            'streak_verification' => 'Maintain the required daily streak and verify today\'s check-in.',
+            'referral_verification' => 'Invite the required number of users and verify referrals.',
+            'apex_fusion_introduction' => 'Read the introduction to learn how Apex Fusion works.',
+            'apex_fusion_basics_quiz' => 'Pass the basics quiz to confirm understanding.',
+            'apex_fusion_intro_video' => 'Watch the introduction video completely.',
+            'apex_wallet_security_quiz' => 'Pass the wallet security quiz.',
+            'prime_features' => 'Review Prime features and note key capabilities.',
+            'apex_defi_quiz' => 'Pass the DeFi fundamentals quiz.',
+            'wallet_security_quiz' => 'Pass the wallet security quiz.',
+            'blockchain_knowledge_quiz' => 'Pass the blockchain knowledge quiz.',
+            'defi_fundamentals_quiz' => 'Pass the DeFi fundamentals quiz.',
+            'smart_contract_quiz' => 'Pass the smart contracts quiz.',
+            'vector_capabilities' => 'Review Vector blockchain capabilities.',
+            'vector_blockchain_quiz' => 'Pass the Vector blockchain quiz.',
+            'transaction_screenshot_verification' => 'Upload a screenshot that clearly shows the required transaction.',
         ];
 
-        // Try to find enhanced description
-        if (isset($enhancedDescriptions[$template][$scriptName])) {
-            return $enhancedDescriptions[$template][$scriptName];
+        if (isset($descMap[$scriptName])) {
+            return $descMap[$scriptName];
         }
 
-        // Fallback to generic description with template context
-        $templateContext = [
-            'wallet' => 'Complete this step to advance your wallet mastery and blockchain proficiency.',
-            'staking' => 'Complete this step to enhance your stake pool operation skills and network contribution.',
-            'social' => 'Complete this step to strengthen your community connections and engagement.',
-            'technical' => 'Complete this step to improve your technical skills and development capabilities.',
-            'general' => 'Complete this step to advance your blockchain knowledge and reputation.',
-        ];
-
-        $context = $templateContext[$template] ?? $templateContext['general'];
-        return $description . ' ' . $context;
+        // Fallback: concise instruction based on script name
+        $readable = preg_replace('/[_-]+/', ' ', $scriptName);
+        $readable = preg_replace('/([a-z])([A-Z])/', '$1 $2', $readable);
+        $readable = strtolower(trim($readable));
+        return 'Complete: ' . ucfirst($readable) . '.';
     }
 
     /**
@@ -743,7 +860,8 @@ class GenerateDailyQuest extends Command
     private function getValidationType(array $script): string
     {
         if (isset($script['type']) && $script['type'] === 'form') {
-            return 'manual';
+            // Treat form-handled scripts as automatic (handled by our backend), not manual
+            return 'script';
         }
         
         $scriptName = $script['name'] ?? $script;
@@ -776,7 +894,8 @@ class GenerateDailyQuest extends Command
         ];
         
         if (in_array($scriptName, $formBasedScripts)) {
-            return 'manual';
+            // These are handled programmatically in our controllers; mark as automatic
+            return 'script';
         }
         
         return 'script';
@@ -889,9 +1008,9 @@ Requirements:
 
 Output format:
 Name: [Quest name - max 60 characters, must be unique]
-Description: [2-3 paragraph description that tells a story and explains value]
+Description: [1 short paragraph, max 2 sentences (40-80 words), clearly stating the goal]
 Badge Name: [Achievement badge name - must be unique]
-Badge Description: [What this badge represents]
+Badge Description: [Max 1 sentence]
 Learning Objectives: [What users will learn/achieve]";
     }
 
@@ -1402,6 +1521,12 @@ Learning Objectives: [What users will learn/achieve]";
                 $this->info('  🖼️ Generating cover image...');
                 $coverPath = $this->imageGenerator->generateQuestCover($quest);
                 if ($coverPath) {
+                    // Attach to dedicated 'cover' media collection so UI uses it as header
+                    try {
+                        $quest->addMedia($coverPath)->toMediaCollection('cover');
+                    } catch (\Exception $e) {
+                        $this->warn('⚠️ Failed to attach cover to media collection: ' . $e->getMessage());
+                    }
                     $this->info("✅ Generated cover image: {$coverPath}");
                 }
             }

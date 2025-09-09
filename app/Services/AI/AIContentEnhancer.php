@@ -54,8 +54,8 @@ class AIContentEnhancer
                 ['role' => 'system', 'content' => $this->getDescriptionSystemPrompt()],
                 ['role' => 'user', 'content' => $prompt]
             ],
-            'max_tokens' => 500,
-            'temperature' => 0.7
+            'max_tokens' => 180,
+            'temperature' => 0.6
         ]);
 
         return $this->cleanAIResponse($response['choices'][0]['message']['content'] ?? '');
@@ -74,8 +74,8 @@ class AIContentEnhancer
                 ['role' => 'system', 'content' => $this->getTitleSystemPrompt()],
                 ['role' => 'user', 'content' => $prompt]
             ],
-            'max_tokens' => 50,
-            'temperature' => 0.8
+            'max_tokens' => 30,
+            'temperature' => 0.7
         ]);
 
         return $this->cleanAIResponse($response['choices'][0]['message']['content'] ?? '');
@@ -279,7 +279,7 @@ Generate the enhanced step description now:";
      */
     private function getDescriptionSystemPrompt(): string
     {
-        return "You are a skilled narrative writer specializing in blockchain and gaming content. Your task is to enhance quest descriptions with compelling, immersive narratives that capture the essence of Web3 adventures. Return only the enhanced description without any prefixes, formatting, or explanations.";
+        return "You are a precise product copywriter. Write concise, engaging quest descriptions (max 2 sentences, 40-80 words) with clear purpose and outcome. No fluff, no prefixes, no formatting.";
     }
 
     /**
@@ -287,7 +287,7 @@ Generate the enhanced step description now:";
      */
     private function getTitleSystemPrompt(): string
     {
-        return "You are a creative title writer specializing in blockchain and gaming content. Your task is to generate compelling, memorable quest titles that capture the essence of Web3 adventures. Return only the enhanced title without any prefixes, formatting, or explanations.";
+        return "You write short, clear product titles (max 6 words). Make it descriptive, no fluff, return only the title text.";
     }
 
     /**
