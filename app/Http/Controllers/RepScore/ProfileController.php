@@ -27,7 +27,7 @@ class ProfileController extends Controller
 {
     private const CACHE_KEYS = [
         'user_profile_data' => 'user_profile_data_',
-        'user_rank' => 'user_rank_',
+        'user_rank_all_time' => 'user_rank_all_time_',
         'total_users' => 'total_users_with_afns',
         'user_completed_quests' => 'user_completed_quests_',
         'last_completed_quests' => 'last_completed_quests_',
@@ -39,7 +39,7 @@ class ProfileController extends Controller
 
     private const CACHE_TTL = [
         'user_profile_data' => 900, // 15 minutes
-        'user_rank' => 1800, // 30 minutes
+        'user_rank_all_time' => 1800, // 30 minutes
         'total_users' => 3600, // 1 hour
         'user_completed_quests' => 600, // 10 minutes
         'last_completed_quests' => 600, // 10 minutes
@@ -104,13 +104,28 @@ class ProfileController extends Controller
         });
     }
 
-    private function getCachedUserRank($userId)
+    private function getCachedUserRankAllTime($userId)
     {
-        $cacheKey = self::CACHE_KEYS['user_rank'] . $userId;
+        $cacheKey = self::CACHE_KEYS['user_rank_all_time'] . $userId;
         
-        return Cache::remember($cacheKey, self::CACHE_TTL['user_rank'], function () use ($userId) {
-            return $this->calculateUserRank($userId);
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_rank_all_time'], function () use ($userId) {
+            return $this->calculateUserRankAllTime($userId);
         });
+    }
+    
+    // @todo implement, not implemented yet
+    private function getCachedUserRankByCategoryAndMonth($userId, $categoryId)
+    {
+        $categoryId = 1; // only for citizen tasks
+        $timephrame = 'september_2025';
+
+        // @todo implement cache
+        // $cacheKey = self::CACHE_KEYS['user_rank_september_2025'] . $userId;
+        
+        // @todo implement cache
+        // return Cache::remember($cacheKey, self::CACHE_TTL['user_rank_all_time'], function () use ($userId) {
+            return $this->calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame);
+        // });
     }
 
     private function getCachedCompletedQuests($userId)
@@ -399,7 +414,7 @@ class ProfileController extends Controller
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
         
         // Fetch rank and total users separately to ensure they are always correct
-        $pageData['userRank'] = $this->getCachedUserRank($user->id);
+        $pageData['userRank'] = $this->getCachedUserRankAllTime($user->id);
         $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
@@ -443,7 +458,7 @@ class ProfileController extends Controller
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
 
         // Fetch rank and total users separately
-        $pageData['userRank'] = $this->getCachedUserRank($user->id);
+        $pageData['userRank'] = $this->getCachedUserRankAllTime($user->id);
         $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
@@ -745,9 +760,10 @@ class ProfileController extends Controller
         })->values();
     }
 
-    public function calculateUserRank($userId)
+    // Getting all time user rank based on reputation score
+    public function calculateUserRankAllTime($userId)
     {
-        return Cache::remember('user_rank_' . $userId, 3600, function () use ($userId) {
+        return Cache::remember('user_rank_all_time_' . $userId, 3600, function () use ($userId) {
             $user = User::find($userId);
 
             if (!$user || is_null($user->total_score)) {
@@ -760,6 +776,49 @@ class ProfileController extends Controller
             // Rank is 1 + the number of users with a higher score
             return $higherRankedCount + 1;
         });
+    }
+    
+    // Getting user rank based on points achieved for a certain category within a certain timephrame
+    // @todo implement, not implemented yet
+    public function calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame)
+    {
+        $timephrames = [
+            'september_2025' => [
+                'start' => now()->setYear(2025)->setMonth(9)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(9)->endOfMonth()->endOfDay()->toISOString()
+            ],
+            'october_2025' => [
+                'start' => now()->setYear(2025)->setMonth(10)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(10)->endOfMonth()->endOfDay()->toISOString()
+            ],
+            'november_2025' => [
+                'start' => now()->setYear(2025)->setMonth(11)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(11)->endOfMonth()->endOfDay()->toISOString()
+            ],
+            'december_2025' => [
+                'start' => now()->setYear(2025)->setMonth(12)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(12)->endOfMonth()->endOfDay()->toISOString()
+            ],
+        ];
+
+        if (!array_key_exists($timephrame, $timephrames)) {
+            abort(400, "Invalid timephrame: {$timephrame}");
+        }
+
+        // @todo implement cache, add custom cache key
+        // return Cache::remember('user_rank__' . $userId, 3600, function () use ($userId) {
+            $user = User::find($userId);
+
+            if (!$user || is_null($user->total_score)) {
+                return null; // or a default rank
+            }
+
+            // Count users with a higher total_score
+            $higherRankedCount = User::where('total_score', '>', $user->total_score)->count();
+
+            // Rank is 1 + the number of users with a higher score
+            return $higherRankedCount + 1;
+        // });
     }
 
     public function updateRole(Request $request)
@@ -833,7 +892,7 @@ class ProfileController extends Controller
     private function invalidateUserCache($userId)
     {
         Cache::forget(self::CACHE_KEYS['user_profile_data'] . $userId);
-        Cache::forget(self::CACHE_KEYS['user_rank'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_rank_all_time'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
@@ -845,7 +904,7 @@ class ProfileController extends Controller
     private function clearUserCache($userId): void
     {
         Cache::forget(self::CACHE_KEYS['user_profile_data'] . $userId);
-        Cache::forget(self::CACHE_KEYS['user_rank'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_rank_all_time'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
@@ -878,7 +937,7 @@ class ProfileController extends Controller
     public function getProfileStats($userId = null)
     {
         $userId = $userId ?? Auth::id();
-        $userRank = $this->getCachedUserRank($userId);
+        $userRank = $this->getCachedUserRankAllTime($userId);
         $totalUsers = $this->getCachedTotalUsers();
         
         return response()->json([
