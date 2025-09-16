@@ -125,6 +125,7 @@ class LeaderboardController extends Controller
     }
     
 
+    // @note not implemented or used at this time
     public function indexUpdated()
     {
         $startTime = microtime(true);

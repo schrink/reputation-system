@@ -115,7 +115,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
         Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
-        Route::get('/hall-of-fame-unreleased-test', [LeaderboardController::class, 'indexUpdated']);
+        // Route::get('/hall-of-fame-unreleased-test', [LeaderboardController::class, 'indexUpdated']); //@todo delete or include when leaderboard is updated
 
         Route::get('/quests', [QuestViewController::class, 'questsIndex'])
             ->name('rep.quests-all');
