@@ -34,9 +34,9 @@ use App\Http\Controllers\RepScore\EventVoucherController;
 use Laravel\Socialite\Facades\Socialite;
 
 Route::domain(env('REP_DOMAIN'))->group(function () {
+
     Route::get('/', [HomeController::class, 'landing'])->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
-
 
     Route::get('/events/token-2049', [EventVoucherController::class, 'index'])->name('rep.event-voucher');
 
@@ -45,8 +45,6 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
-
-    // TODO - uncomment when reputation score privacy policy is ready
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
@@ -106,6 +104,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements');
         
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
+        Route::get('/airdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
