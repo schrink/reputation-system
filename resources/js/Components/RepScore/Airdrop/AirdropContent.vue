@@ -40,13 +40,16 @@ const props = defineProps({
         <div class="grid grid-cols-12">
             <div class="col-span-12 md:col-span-6 order-2 flex flex-col justify-center space-y-[32px]">
                 <h2 class="text-3xl font-[600]">
-                    We're beyond excited to kick off the first WAVE of the Apex Fusion Airdrop.
+                    We're beyond excited to kick off the 
+                    <span class="text-[#F25041]">first WAVE</span>
+                    of the 
+                    <span class="text-[#F25041]">Apex Fusion Airdrop</span>
                 </h2>
 
                 <div>
-                    <div class="py-[10px] px-[20px] text-center justify-center text-neutral-900 text-sm font-extrabold font-['Geist_Mono'] uppercase tracking-tight bg-[#F25041] inline-block">
+                    <p class="py-[10px] px-[20px] text-center justify-center text-neutral-900 text-sm font-extrabold font-['Geist_Mono'] uppercase tracking-tight bg-[#F25041] inline-block">
                         ⏱️ Starting October 1st
-                    </div>
+                    </p>
                 </div>
 
                 <div>
@@ -56,8 +59,8 @@ const props = defineProps({
 
 
             </div>
-            <div class="col-span-12 md:col-span-6 order-1">
-                <img :src="airdropApex2" alt="apex fusion airdrop balloon">
+            <div class="col-span-12 md:col-span-6 order-1 text-center">
+                <img class="inline-block w-[80%]" :src="airdropApex2" alt="apex fusion airdrop balloon">
             </div>
         </div>
     </section>
@@ -65,7 +68,7 @@ const props = defineProps({
     <!-- section 3 - reward distribution -->
     <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="grid grid-cols-12 gap-[20px]">
-            <div class="col-span-12 md:col-span-9 flex flex-col justify-center space-y-[32px]">
+            <div class="col-span-12 md:col-span-6 flex flex-col justify-center space-y-[32px] lg:pr-20">
                 <h2 class="text-3xl font-[600]">
                     💰 Reward distribution
                 </h2>
@@ -83,8 +86,8 @@ const props = defineProps({
                     </p>
                 </div>
             </div>
-            <div class="col-span-12 md:col-span-3 flex justify-center items-center h-full">
-                <img :src="airdrop3" alt="apex fusion airdrop balloon">
+            <div class="col-span-12 md:col-span-6 flex justify-center lg:justify-end items-center h-full">
+                <img class="max-w-[240px]" :src="airdrop3" alt="apex fusion airdrop balloon">
             </div>
         </div>
     </section>
@@ -96,7 +99,7 @@ const props = defineProps({
             <!-- card -->
             <div class="bg-[#262626] reward-card p-[20px]">
                 <div class="pb-[20px]">
-                    <h3 class="text-3xl font-semibold">🌟 4,000 Citizen Points</h3>
+                    <h3 class="text-2xl font-semibold">🌟 4,000 Citizen Points</h3>
                     <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Threshold Reward</div>
                 </div>
                 <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
@@ -116,7 +119,7 @@ const props = defineProps({
             <!-- card -->
             <div class="bg-[#262626] reward-card p-[20px]">
                 <div class="pb-[20px]">
-                    <h3 class="text-3xl font-semibold">🗓️ Monthly Top Scores*</h3>
+                    <h3 class="text-2xl font-semibold">🗓️ Monthly Top Scores*</h3>
                     <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">each month</div>
                 </div>
                 <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
@@ -181,7 +184,7 @@ const props = defineProps({
             <!-- card -->
             <div class="bg-[#262626] reward-card p-[20px]">
                 <div class="pb-[20px]">
-                    <h3 class="text-3xl font-semibold">🏆 All-Time Highest Scores</h3>
+                    <h3 class="text-2xl font-semibold">🏆 All-Time Highest Scores</h3>
                     <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Threshold Reward</div>
                 </div>
                 <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
@@ -246,7 +249,7 @@ const props = defineProps({
             <!-- card -->
             <div class="bg-[#262626] reward-card p-[20px]">
                 <div class="pb-[20px]">
-                    <h3 class="text-3xl font-semibold">🌟 4,000 Citizen Points</h3>
+                    <h3 class="text-2xl font-semibold">🌟 4,000 Citizen Points</h3>
                     <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Threshold Reward</div>
                 </div>
                 <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
@@ -319,12 +322,15 @@ const props = defineProps({
                     What is <span class="text-sky-600">cAP3X?</span>
                 </h2>
                 
-                <p>
-                    The airdrop distribution will be made in cAP3X, AP3X token launched on Cardano network. Once you receive cAP3X, you can use the Skyline Bridge to convert it into AP3X tokens and back, unlocking full utility across the Apex Fusion ecosystem.
-                </p>
-                <p>
-                    <strong>Skyline Bridge</strong> enables seamless bridging between Cardano and Apex Fusion.
-                </p>
+                <div>
+                    <p>
+                        The airdrop distribution will be made in cAP3X, AP3X token launched on Cardano network. Once you receive cAP3X, you can use the Skyline Bridge to convert it into AP3X tokens and back, unlocking full utility across the Apex Fusion ecosystem.
+                    </p>
+                    <p class="mt-4">
+                        <strong>Skyline Bridge</strong> enables seamless bridging between Cardano and Apex Fusion.
+                    </p>
+                </div>
+                <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a>
             </div>
             <div class="col-span-12 md:col-span-6 order-1">
                 <img :src="airdrop4" alt="apex fusion airdrop balloon">
@@ -357,8 +363,9 @@ const props = defineProps({
                     <p class="text-[#A1B3A0] text-[12px]">
                         Sign up and complete the available quests. (Skip this step if you already have an account.)
                     </p>
-                    <div class="pt-[20px]">
+                    <div class="pt-[20px] space-x-2">
                         <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
+                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Guidelines</a>
                     </div>
                 </div>
             </div>
@@ -382,15 +389,16 @@ const props = defineProps({
             <!-- step card -->
             <div>
                 <span class="text-[#F25041] text-[20px] font-[700]">3</span>
-                <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
-                    <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
+                <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full relative">
+                    <div class="text-center justify-center text-neutral-900 text-xs font-extrabold font-['Geist_Mono'] uppercase leading-none tracking-tight w-24 text-center py-2 bg-neutral-400 rounded-sm absolute top-0 left-0">Optional</div>
+                    <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal pt-4">
                         Migrate Your Telegram Points
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
-                        Use the dedicated Reputation System quest to bring your TG points into the system. (active from October 1st)
+                        Use the dedicated Reputation System quest to bring your TG points into the system. (Skip this step if you don’t have TG mini app points.)
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
+                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">How it works</a>
                     </div>
                 </div>
             </div>
@@ -405,9 +413,9 @@ const props = defineProps({
                     <p class="text-[#A1B3A0] text-[12px]">
                         Complete the wallet connection quest to link your Cardano wallet with your Reputation System account. (Skip this step if you already have an account.)
                     </p>
-                    <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
-                    </div>
+
+                    <!-- phantom div -->
+                    <div class="h-[84px]"></div>
                 </div>
             </div>
 
@@ -426,6 +434,39 @@ const props = defineProps({
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- section 7 -->
+    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-20">
+        <h2 class="text-3xl font-[600] text-center">
+            🚀️ Distribution Frequency & Requirements
+        </h2>
+        <div class="text-center">
+            <p class="py-[10px] px-[20px] my-[24px] text-center justify-center text-neutral-900 text-sm font-extrabold font-['Geist_Mono'] uppercase tracking-tight bg-[#F25041] inline-block">
+                First distribution - November 5th
+            </p>
+        </div>
+        <p class="text-center max-w-[758px] mx-auto">
+            Tokens will be distributed monthly until the Airdrop bucket is emptied. This process will continue for 3 months, after which the rewarding system will be reviewed for performance and fairness.
+        </p>
+        <div class="text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight text-center mt-[64px]">
+            <p>On DripDropz airdrop distribution platform, if your reward amount is less than $100, no login or KYC is required.</p>
+            <p>For amounts above $100, DripDropz may ask you to complete login, KYC, or AML verification.</p>
+        </div>
+    </section>
+    
+    <!-- section 8 -->
+    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-20 border border-dashed border-[#F25041] p-[64px]">
+        <h2 class="text-3xl font-[600] text-center">
+            🔗 Where to Follow
+        </h2>
+        <p class="text-center max-w-[758px] mx-auto mt-[40px] mb-[32px]">
+            All official updates, claiming instructions, and announcements will be shared through the Reputation System portal and our official channels.
+        </p>
+
+        <div class="flex justify-center items-center">
+            <div>socials</div>
         </div>
     </section>
 
