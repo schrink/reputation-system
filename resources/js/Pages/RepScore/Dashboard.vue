@@ -20,7 +20,7 @@ import UsersByCountries from '@/Components/RepScore/Widgets/UsersByCountries.vue
 import UncompletedQuests from "@/Components/RepScore/Widgets/UncompletedQuests.vue";
 import ReferralWidget from "@/Components/RepScore/Widgets/ReferralWidget.vue";
 import DelegationWidget from '@/Components/RepScore/Widgets/DelegationWidget.vue';
-import UpdatedScoreCalculationPopup from '@/Components/RepScore/Widgets/UpdatedScoreCalculationPopup.vue';
+import AirdropPopup from '@/Components/RepScore/Widgets/AirdropPopup.vue';
 
 // Lazy load heavy components
 const CaptainsLog = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/CaptainsLog.vue'));
@@ -366,10 +366,8 @@ const handleUserSelected = (user) => {
             </div>
         </div>
 
-        <!-- @todo remove this component after sept 1st, 2025 -->
-        <UpdatedScoreCalculationPopup 
-            :preferredCategory="preferredCategory"
-        />
+        <!-- @todo this component can be removed after 15 December 2025 -->
+        <AirdropPopup />
 
     </rep-score-layout-full-menu>
 </template>
