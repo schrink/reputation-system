@@ -541,7 +541,6 @@ const props = defineProps({
         <a
           href="https://reputation.apexfusion.org"
           class="flex-1 text-white hover:text-rep_primary transition-colors"
-          target="_blank"
         >
           <!-- Smaller logo -->
           <svg

@@ -4,9 +4,9 @@ import { computed } from 'vue';
 import airdropBackground from "../../../../assets/rep-score/airdrop/airdrop-popup.png"
 
 
-const props = defineProps({
-    preferredCategory: Object,
-});
+// const props = defineProps({
+//     preferredCategory: Object,
+// });
 
 </script>
 
