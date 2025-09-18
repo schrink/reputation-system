@@ -32,7 +32,7 @@ const props = defineProps({
 
             <!-- CTA Buttons -->
             <div class="mt-8">
-                <a href="https://reputation.apexfusion.org/airdrop"
+                <a :href="route('rep.airdrop')"
                     class="px-6 py-3 text-white font-medium rounded-md text-center hover:bg-opacity-90 transition-all"
                     :style="{ backgroundColor: '#F25041' }">
                     How it works
