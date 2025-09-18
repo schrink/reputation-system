@@ -19,15 +19,22 @@ const props = defineProps({
 
 <template>
     <!-- section 1 - welcome -->
-    <section class="max-w-7xl mx-auto px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 pt-[60px]">
         <div class="grid grid-cols-12 pt-40 lg:pt-0">
             <div class="col-span-12 md:col-span-6 order-1 flex flex-col justify-center">
                 <h1 class="text-6xl font-[700]">
                     Welcome to the AP3X Reward System!
                 </h1>
-                <p class="text-xl">
+                <p class="text-xl mt-[30px]">
                     We introduce Rewards to celebrate the top contributors and achievers in our community.
                 </p>
+                <div class="mt-[30px]">
+                    <a class="px-4 py-2 inline-block text-white transition-colors border border-transparent appkit-connect-button-styles uppercase inline-block w-full md:w-[unset] text-center"
+                        href="https://reputation.apexfusion.org"
+                    >
+                        Start building your reputation
+                    </a>
+                </div>
             </div>
             <div class="col-span-12 md:col-span-6 order-2">
                 <img :src="airdropApex1" alt="apex fusion airdrop balloon">
@@ -330,7 +337,7 @@ const props = defineProps({
                         <strong>Skyline Bridge</strong> enables seamless bridging between Cardano and Apex Fusion.
                     </p>
                 </div>
-                <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a>
+                <!-- <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a> -->
             </div>
             <div class="col-span-12 md:col-span-6 order-2 md:order-1">
                 <img :src="airdrop4" alt="apex fusion airdrop balloon">
@@ -364,8 +371,8 @@ const props = defineProps({
                         Sign up and complete the available quests. (Skip this step if you already have an account.)
                     </p>
                     <div class="pt-[20px] space-x-2">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Guidelines</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
+                        <a class='text-[#1087C9] text-[12px] hover:underline' href="https://developers.apexfusion.org/documentation/how-to-make-an-account" target="_blank">Guidelines</a>
                     </div>
                 </div>
             </div>
@@ -381,7 +388,7 @@ const props = defineProps({
                         Create an Eternl wallet on the Cardano mainnet and add some ADA to cover small transaction fees.
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
                     </div>
                 </div>
             </div>
@@ -398,7 +405,7 @@ const props = defineProps({
                         Use the dedicated Reputation System quest to bring your TG points into the system. (Skip this step if you don’t have TG mini app points.)
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">How it works</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">How it works</a> -->
                     </div>
                 </div>
             </div>
@@ -408,7 +415,7 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">4</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Connect Your Wallet to Reputation System
+                        Connect Your Wallet (Cardano) to the Reputation System
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
                         Complete the wallet connection quest to link your Cardano wallet with your Reputation System account. (Skip this step if you already have an account.)
@@ -430,7 +437,7 @@ const props = defineProps({
                         Once everything is set up, claim your cAP3X rewards via DripDropz. A small ADA fee applies.
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
                     </div>
                 </div>
             </div>
@@ -534,7 +541,6 @@ const props = defineProps({
         <a
           href="https://reputation.apexfusion.org"
           class="flex-1 text-white hover:text-rep_primary transition-colors"
-          target="_blank"
         >
           <!-- Smaller logo -->
           <svg
@@ -574,7 +580,7 @@ const props = defineProps({
         </ul>
 
         <div class="flex flex-1 justify-end items-center gap-x-2">
-          <a href="x.com/apexfusion" target="_blank">
+          <a href="https://x.com/apexfusion" target="_blank">
             <svg
               width="32"
               height="32"
@@ -831,5 +837,32 @@ const props = defineProps({
 .step {
     color: #F25041;
     font-weight: 500;
+}
+
+.appkit-connect-button-styles {
+    background: var(--wui-color-accent-100);
+    border: 1px solid var(--wui-color-gray-glass-010);
+    border-radius: var(--wui-border-radius-m);
+    gap: var(--wui-spacing-xs);
+    padding: 9px 16px;
+    font-size: 15px;
+    font-family: Inter, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+    box-sizing: border-box;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    font-weight: 600;
+}
+
+@media (max-width: 767px) {
+    .appkit-connect-button-styles.mobileFullScreen { 
+        width: 100%;
+        min-height: 64px;
+    }
+
+    .appkit-connect-button-styles.mobileFullScreenWithShadow { 
+        width: 100%;
+        min-height: 64px;
+        box-shadow: 0 16px 64px 0 rgba(0,0,0,1), 0 3px 12px 0 rgba(0,0,0,1);
+    }
 }
 </style>

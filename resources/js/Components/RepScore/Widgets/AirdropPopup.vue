@@ -2,17 +2,17 @@
 import { onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import infoCitizen from "../../../../assets/rep-score/updated-score-calculation-popup/info-citizen.png"
-import infoMason from "../../../../assets/rep-score/updated-score-calculation-popup/info-mason.png"
-import infoSentinel from "../../../../assets/rep-score/updated-score-calculation-popup/info-sentinel.png"
+import airdropPopup from "../../../../assets/rep-score/airdrop/airdrop-popup.png"
 
-const props = defineProps({
+
+
+/* const props = defineProps({
     preferredCategory: Object
-});
+}); */
 
 
-const localStorageKey = 'prevent-score-calc-popup-display'
-const dateLimit = '2025-09-01' // September 1st, 2025
+const localStorageKey = 'prevent-airdrop-popup-display'
+const dateLimit = '2025-12-15' // December 15st, 2025
 
 // localStorage.removeItem(localStorageKey) //@todo debug line. Make sure its not uncommented in production
 
@@ -50,17 +50,15 @@ const closePopup = () => {
 }
 
 const categoryCustomAssets = computed(()=>{
-    const id = props.preferredCategory && props.preferredCategory.id ? props.preferredCategory.id : 1
-    
     const categoryStylesById = {
         citizen: {
             id: 1,
             text: 'text-[#F25041]',
             bg: 'bg-[#F250411A]',
-            imgSrc: infoCitizen,
+            imgSrc: airdropPopup,
             linear_gradient_styles: "background: linear-gradient(180deg, rgba(27, 27, 27, 0.70) 16.92%, rgba(252, 0, 0, 0.70) 80.77%);filter: blur(23px);"
         },
-        mason: {
+        /* mason: {
             id: 2,
             text: 'text-[#A1B3A0]',
             bg: 'bg-[#07736833]',
@@ -73,10 +71,13 @@ const categoryCustomAssets = computed(()=>{
             bg: 'bg-[#F5841F1A]',
             imgSrc: infoSentinel,
             linear_gradient_styles: " background: linear-gradient(180deg, rgba(27, 27, 27, 0.70) 16.92%, rgba(245, 132, 31, 0.70) 80.77%);filter: blur(23px);"
-        }
+        } */
     }
 
-    return Object.values(categoryStylesById).find(obj => obj.id === id) || categoryStylesById.citizen
+    // const id = props.preferredCategory && props.preferredCategory.id ? props.preferredCategory.id : 1
+    // return Object.values(categoryStylesById).find(obj => obj.id === id) || categoryStylesById.citizen
+
+    return categoryStylesById.citizen
 
 })
     
@@ -85,18 +86,18 @@ const categoryCustomAssets = computed(()=>{
 <template>
     <transition name="popup-fade" appear>
         <!-- Overlay -->
-        <div v-if="showUpdatedScoreCalc" class="fixed top-0 left-0 w-full h-[100vh] bg-black bg-opacity-60 z-[1000] flex items-center justify-center px-4">
+        <div v-if="showUpdatedScoreCalc" class="fixed top-0 left-0 w-full h-[100vh] bg-black bg-opacity-40 z-[1000] flex items-center justify-center px-4">
 
             <transition name="popup-fade-2" appear>
                 <!-- Modal -->
-                <div class="border border-[#2F2F2F] rounded-sm w-[840px] max-w-[840px] min-h-[520px] bg-[#1B1B1B] p-[32px] flex flex-col justify-between overflow-y-scroll sm:overflow-hidden" style="max-height: 80vh;position: relative;">    
+                <div class="border border-[#2F2F2F] rounded-sm w-[840px] max-w-[840px] min-h-[520px] bg-[#000000] p-[32px] flex flex-col justify-between overflow-y-scroll sm:overflow-hidden sm:bg-[url('/resources/assets/rep-score/airdrop/airdrop-popup.png')] bg-contain bg-right bg-no-repeat" style="max-height: 80vh;position: relative; background-size: 50%;">    
                     <!-- ---------- Row 1 ----------  -->
                     <div class="flex justify-between items-center">
                         <div class="inline-block p-[12px] rounded-full bg-[#262626] flex items-center gap-1" :class="`${categoryCustomAssets.text} ${categoryCustomAssets.bg}`">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="17" viewBox="0 0 16 17" fill="currentColor">
                                 <path d="M5.33341 15.4974L6.00008 10.8307H2.66675L8.66675 2.16406H10.0001L9.33342 7.4974H13.3334L6.66675 15.4974H5.33341Z"/>
                             </svg>
-                            <span>NEW & IMPROVED</span>
+                            <span>REWARDS</span>
                         </div>
 
                         <button @click="closePopup" class="cursor-pointer hover:opacity-80">
@@ -117,43 +118,46 @@ const categoryCustomAssets = computed(()=>{
                     <!-- ---------- Row 2  ----------  -->
                     <div class="sm:grid grid-cols-12">
                         <div class="col-span-7 flex flex-col justify-center">
-                            <h3 class="sm:max-w-[440px] text-[36px] font-600 leading-[110%] mt-3">Scoring System Update</h3>
+                            <h3 class="sm:max-w-[440px] text-[36px] font-600 leading-[110%] mt-3">Earn More, Rank Higher, Get Rewarded!</h3>
                             <div class="block sm:hidden p-[30px]">
                                 <img class="mx-auto max-w-[180px] relative" :src="categoryCustomAssets.imgSrc" alt="">
                             </div>
                             
-                            <p class="sm:max-w-[407px] mt-5">Your existing scores have been recalculated using the new formula. Most users will see an increase in their reputation score, and the system now provides a more accurate representation of your contributions to the community.</p>
+                            <p class="sm:max-w-[407px] mt-5">
+                                We introduce Rewards to celebrate the <span class="text-[#F25041]">top contributors</span> and achievers in our community. 
+                                Whether you're climbing monthly leaderboards, or holding all-time records, your activity unlocks real rewards in cAP3X.
+                            </p>
                         </div>
 
                         <div class="hidden sm:block col-span-5 p-[30px]">
-                            <img class="relative z-[2]" :src="categoryCustomAssets.imgSrc" alt="">
+                            <!-- <img class="relative z-[2]" :src="categoryCustomAssets.imgSrc" alt=""> -->
                         </div>
                     </div>
 
                     <!-- ---------- Row 3  ----------  -->
                     <div class="flex flex-col sm:flex-row items-center justify-start gap-2 mt-[20px] sm:mt-0">
-                        <button
-                            @click="closePopup"
-                            class="inline-block w-full sm:w-auto px-6 py-3 text-white font-medium rounded-md text-center hover:bg-opacity-90 transition-all"
-                            :style="{ backgroundColor: props.preferredCategory.color }"
-                            >
-                            Got it, thanks!
-                        </button>
-                        
-                        <Link href="/score-calculation" 
+                        <Link href="/airdrop" 
                             @click="markScorePopupAsShown"
-                            @mouseover="$event.target.style.backgroundColor = props.preferredCategory.color"
-                            @mouseleave="$event.target.style.backgroundColor = 'transparent'"
-                            class="inline-block w-full sm:w-auto px-6 py-3 border text-white font-medium rounded-md text-center transition-all"
-                            :style="{ borderColor: props.preferredCategory.color }"
+                            class="inline-block w-full sm:w-auto px-6 py-3 border border-[#F25041] text-white font-medium rounded-md text-center transition-all bg-[#F25041] hover:bg-opacity-90"
+                            
                             
                         >
-                            Learn more
+                            How it works
                         </Link>
+
+                        <button
+                            @click="closePopup"
+                            @mouseover="$event.target.style.backgroundColor = '#F25041'"
+                            @mouseleave="$event.target.style.backgroundColor = 'transparent'"
+                            class="inline-block w-full sm:w-auto px-6 py-3 text-white font-medium rounded-md text-center  transition-all"
+                            :style="{ border: '1px solid #F25041' }"
+                            >
+                            Close
+                        </button>
                     </div>
 
                     <!-- Custom blur -->
-                    <div class="hidden sm:block w-[574px] h-[574px] custom-blur" :style="categoryCustomAssets.linear_gradient_styles"></div>
+                    <div class="hidden sm:block w-[574px] h-[574px] custom-blur relative" :style="categoryCustomAssets.linear_gradient_styles"></div>
                 </div>
             </transition>
         </div>
@@ -168,7 +172,7 @@ const categoryCustomAssets = computed(()=>{
     position: absolute;
     bottom: -287px;
     right: -287px;
-    z-index: 0;
+    z-index: 20;
 }
 
 .popup-fade-enter-active, .popup-fade-leave-active {
