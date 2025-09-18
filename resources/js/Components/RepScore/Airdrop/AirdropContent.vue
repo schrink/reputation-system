@@ -19,15 +19,22 @@ const props = defineProps({
 
 <template>
     <!-- section 1 - welcome -->
-    <section class="max-w-7xl mx-auto px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 pt-[60px]">
         <div class="grid grid-cols-12 pt-40 lg:pt-0">
             <div class="col-span-12 md:col-span-6 order-1 flex flex-col justify-center">
                 <h1 class="text-6xl font-[700]">
                     Welcome to the AP3X Reward System!
                 </h1>
-                <p class="text-xl">
+                <p class="text-xl mt-[30px]">
                     We introduce Rewards to celebrate the top contributors and achievers in our community.
                 </p>
+                <div class="mt-[30px]">
+                    <a class="px-4 py-2 inline-block text-white transition-colors border border-transparent appkit-connect-button-styles uppercase inline-block w-full md:w-[unset] text-center"
+                        href="https://reputation.apexfusion.org"
+                    >
+                        Start building your reputation
+                    </a>
+                </div>
             </div>
             <div class="col-span-12 md:col-span-6 order-2">
                 <img :src="airdropApex1" alt="apex fusion airdrop balloon">
@@ -574,7 +581,7 @@ const props = defineProps({
         </ul>
 
         <div class="flex flex-1 justify-end items-center gap-x-2">
-          <a href="x.com/apexfusion" target="_blank">
+          <a href="https://x.com/apexfusion" target="_blank">
             <svg
               width="32"
               height="32"
@@ -831,5 +838,32 @@ const props = defineProps({
 .step {
     color: #F25041;
     font-weight: 500;
+}
+
+.appkit-connect-button-styles {
+    background: var(--wui-color-accent-100);
+    border: 1px solid var(--wui-color-gray-glass-010);
+    border-radius: var(--wui-border-radius-m);
+    gap: var(--wui-spacing-xs);
+    padding: 9px 16px;
+    font-size: 15px;
+    font-family: Inter, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+    box-sizing: border-box;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    font-weight: 600;
+}
+
+@media (max-width: 767px) {
+    .appkit-connect-button-styles.mobileFullScreen { 
+        width: 100%;
+        min-height: 64px;
+    }
+
+    .appkit-connect-button-styles.mobileFullScreenWithShadow { 
+        width: 100%;
+        min-height: 64px;
+        box-shadow: 0 16px 64px 0 rgba(0,0,0,1), 0 3px 12px 0 rgba(0,0,0,1);
+    }
 }
 </style>

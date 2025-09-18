@@ -72,7 +72,7 @@ onUnmounted(() => {
     </div>
     <!-- </rep-score-layout-full-menu> -->
 </template>
-<style>
+<style scoped>
 /* Fixed header with hide/show animation */
 .fixed-header {
   position: fixed;
