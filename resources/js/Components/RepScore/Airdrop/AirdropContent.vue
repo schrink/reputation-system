@@ -337,7 +337,7 @@ const props = defineProps({
                         <strong>Skyline Bridge</strong> enables seamless bridging between Cardano and Apex Fusion.
                     </p>
                 </div>
-                <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a>
+                <!-- <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a> -->
             </div>
             <div class="col-span-12 md:col-span-6 order-2 md:order-1">
                 <img :src="airdrop4" alt="apex fusion airdrop balloon">
@@ -371,8 +371,8 @@ const props = defineProps({
                         Sign up and complete the available quests. (Skip this step if you already have an account.)
                     </p>
                     <div class="pt-[20px] space-x-2">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Guidelines</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
+                        <a class='text-[#1087C9] text-[12px] hover:underline' href="https://developers.apexfusion.org/documentation/how-to-make-an-account" target="_blank">Guidelines</a>
                     </div>
                 </div>
             </div>
@@ -388,7 +388,7 @@ const props = defineProps({
                         Create an Eternl wallet on the Cardano mainnet and add some ADA to cover small transaction fees.
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
                     </div>
                 </div>
             </div>
@@ -405,7 +405,7 @@ const props = defineProps({
                         Use the dedicated Reputation System quest to bring your TG points into the system. (Skip this step if you don’t have TG mini app points.)
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">How it works</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">How it works</a> -->
                     </div>
                 </div>
             </div>
@@ -437,7 +437,7 @@ const props = defineProps({
                         Once everything is set up, claim your cAP3X rewards via DripDropz. A small ADA fee applies.
                     </p>
                     <div class="pt-[20px]">
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a>
+                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
                     </div>
                 </div>
             </div>
