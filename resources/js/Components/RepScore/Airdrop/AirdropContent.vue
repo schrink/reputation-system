@@ -20,7 +20,7 @@ const props = defineProps({
 <template>
     <!-- section 1 - welcome -->
     <section class="max-w-7xl mx-auto px-6 lg:px-8">
-        <div class="grid grid-cols-12">
+        <div class="grid grid-cols-12 pt-40 lg:pt-0">
             <div class="col-span-12 md:col-span-6 order-1 flex flex-col justify-center">
                 <h1 class="text-6xl font-[700]">
                     Welcome to the AP3X Reward System!
