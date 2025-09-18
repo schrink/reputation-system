@@ -47,7 +47,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
 
-    Route::get('/airdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
+    Route::get('/airdrop-za-probu', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::get('/login/session', [WalletLoginController::class, 'getSession']);
