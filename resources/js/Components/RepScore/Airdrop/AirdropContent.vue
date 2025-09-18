@@ -415,7 +415,7 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">4</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Connect Your Wallet to Reputation System
+                        Connect Your Wallet (Cardano) to the Reputation System
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
                         Complete the wallet connection quest to link your Cardano wallet with your Reputation System account. (Skip this step if you already have an account.)
