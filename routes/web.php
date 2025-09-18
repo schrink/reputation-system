@@ -47,6 +47,8 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
 
+    Route::get('/airdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
+
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::get('/login/session', [WalletLoginController::class, 'getSession']);
     Route::get('/logout/session', [WalletLoginController::class, 'logoutSession']);
@@ -104,7 +106,6 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/profile/{id}/achievements', [ProfileController::class, 'profileAchievements'])->name('rep.profile.achievements');
         
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
-        Route::get('/airdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');

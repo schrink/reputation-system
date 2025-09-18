@@ -14,13 +14,13 @@ defineProps({
 </script>
 
 <template>
-    <rep-score-layout-full-menu style="background-color: #000;" :removeContainerPadding="true" :removeContainerMaxWidth="true">
-
+    <!-- <rep-score-layout-full-menu style="background-color: #000;" :removeContainerPadding="true" :removeContainerMaxWidth="true"> -->
+    <div style="background-color: #000;">
         <Head>
             <title>Reputation Score</title>
         </Head>
 
         <airdrop-content :backUrl="backUrl"/>
-
-    </rep-score-layout-full-menu>
+    </div>
+    <!-- </rep-score-layout-full-menu> -->
 </template>

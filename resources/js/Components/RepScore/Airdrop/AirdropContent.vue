@@ -19,7 +19,7 @@ const props = defineProps({
 
 <template>
     <!-- section 1 - welcome -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8">
         <div class="grid grid-cols-12">
             <div class="col-span-12 md:col-span-6 order-1 flex flex-col justify-center">
                 <h1 class="text-6xl font-[700]">
@@ -36,9 +36,9 @@ const props = defineProps({
     </section>
     
     <!-- section 2 - beyond excited -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 mt-[60px]">
         <div class="grid grid-cols-12">
-            <div class="col-span-12 md:col-span-6 order-2 flex flex-col justify-center space-y-[32px]">
+            <div class="col-span-12 md:col-span-6 order-1 md:order-2 flex flex-col justify-center space-y-[32px]">
                 <h2 class="text-3xl font-[600]">
                     We're beyond excited to kick off the 
                     <span class="text-[#F25041]">first WAVE</span>
@@ -59,14 +59,14 @@ const props = defineProps({
 
 
             </div>
-            <div class="col-span-12 md:col-span-6 order-1 text-center">
+            <div class="col-span-12 md:col-span-6 order-2 md:order-1 text-center">
                 <img class="inline-block w-[80%]" :src="airdropApex2" alt="apex fusion airdrop balloon">
             </div>
         </div>
     </section>
     
     <!-- section 3 - reward distribution -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 mt-[80px]">
         <div class="grid grid-cols-12 gap-[20px]">
             <div class="col-span-12 md:col-span-6 flex flex-col justify-center space-y-[32px] lg:pr-20">
                 <h2 class="text-3xl font-[600]">
@@ -93,8 +93,8 @@ const props = defineProps({
     </section>
 
     <!-- section 4 - cards -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[40px] mt-[40px]">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 mt-[40px]">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[40px]">
             
             <!-- card -->
             <div class="bg-[#262626] reward-card p-[20px]">
@@ -315,9 +315,9 @@ const props = defineProps({
     </section>
 
     <!-- section 5 - what is cAP3X -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 mt-[80px]">
         <div class="grid grid-cols-12">
-            <div class="col-span-12 md:col-span-6 order-2 flex flex-col justify-center space-y-[40px]">
+            <div class="col-span-12 md:col-span-6 order-1 md:order-2 flex flex-col justify-center space-y-[40px]">
                 <h2 class="text-3xl font-[600]">
                     What is <span class="text-sky-600">cAP3X?</span>
                 </h2>
@@ -332,14 +332,14 @@ const props = defineProps({
                 </div>
                 <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a>
             </div>
-            <div class="col-span-12 md:col-span-6 order-1">
+            <div class="col-span-12 md:col-span-6 order-2 md:order-1">
                 <img :src="airdrop4" alt="apex fusion airdrop balloon">
             </div>
         </div>
     </section>
 
     <!-- section 6 -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 mb-8">
         <h2 class="text-3xl font-[600] text-center py-[40px]">
             How to Participate in the cAP3X Airdrop
         </h2>
@@ -388,7 +388,7 @@ const props = defineProps({
 
             <!-- step card -->
             <div>
-                <span class="text-[#F25041] text-[20px] font-[700]">3</span>
+                <span class="text-neutral-400 text-[20px] font-[700]">3</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full relative">
                     <div class="text-center justify-center text-neutral-900 text-xs font-extrabold font-['Geist_Mono'] uppercase leading-none tracking-tight w-24 text-center py-2 bg-neutral-400 rounded-sm absolute top-0 left-0">Optional</div>
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal pt-4">
@@ -438,8 +438,8 @@ const props = defineProps({
     </section>
 
     <!-- section 7 -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-20">
-        <h2 class="text-3xl font-[600] text-center">
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 pt-20 bg-airdrop bg-top bg-contain bg-no-repeat">
+        <h2 class="text-3xl font-[600] text-center mt-[100px]">
             🚀️ Distribution Frequency & Requirements
         </h2>
         <div class="text-center">
@@ -457,16 +457,18 @@ const props = defineProps({
     </section>
     
     <!-- section 8 -->
-    <section class="max-w-7xl mx-auto sm:px-6 lg:px-8 mt-20 border border-dashed border-[#F25041] p-[64px]">
-        <h2 class="text-3xl font-[600] text-center">
-            🔗 Where to Follow
-        </h2>
-        <p class="text-center max-w-[758px] mx-auto mt-[40px] mb-[32px]">
-            All official updates, claiming instructions, and announcements will be shared through the Reputation System portal and our official channels.
-        </p>
+    <section class="max-w-7xl mx-auto px-6 lg:px-8 mt-20 pb-60">
+        <div class="border border-dashed border-[#F25041] p-[64px]">            
+            <h2 class="text-3xl font-[600] text-center">
+                🔗 Where to Follow
+            </h2>
+            <p class="text-center max-w-[758px] mx-auto mt-[40px] mb-[32px]">
+                All official updates, claiming instructions, and announcements will be shared through the Reputation System portal and our official channels.
+            </p>
 
-        <div class="flex justify-center items-center">
-            <div>socials</div>
+            <div class="flex justify-center items-center">
+                <div>socials</div>
+            </div>
         </div>
     </section>
 
