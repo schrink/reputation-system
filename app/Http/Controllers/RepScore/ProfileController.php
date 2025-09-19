@@ -55,7 +55,7 @@ class ProfileController extends Controller
         $cacheSuffix = $isHeavyRequest ? '_heavy' : '_light';
         $cacheKey = self::CACHE_KEYS['user_profile_data'] . $userId . $cacheSuffix;
         
-        return Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId, $isHeavyRequest) {
+        $cachedData = Cache::remember($cacheKey, self::CACHE_TTL['user_profile_data'], function () use ($userId, $isHeavyRequest) {
             $user = User::with(['socialAccounts' => function ($query) {
                 $query->where('show_on_profile', 'yes')
                     ->select('provider', 'provider_id', 'user_id');
@@ -65,20 +65,6 @@ class ProfileController extends Controller
 
             if (!$user) {
                 return null;
-            }
-
-            // Apply privacy flags: hide fields if user opted out of showing them on profile
-            $profileArray = $user->profile ?? [];
-            if (($profileArray['show_on_profile_email'] ?? false) === false) {
-                $user->email = null;
-            }
-            if (($profileArray['show_on_profile_country'] ?? false) === false) {
-                // Ensure profile array is mutable and set country to null
-                $profileArray['country'] = null;
-                $user->profile = $profileArray;
-            }
-            if (($profileArray['show_on_profile_name'] ?? false) === false) {
-                $user->name = null;
             }
 
             $data = ['user' => $user];
@@ -109,6 +95,32 @@ class ProfileController extends Controller
             }
             return $data;
         });
+
+        
+        // Apply privacy flags outside of the cached block using a fresh user read
+        if ($cachedData && isset($cachedData['user'])) {
+            $freshUser = User::select('id', 'name', 'email', 'profile')->find($userId);
+            if ($freshUser) {
+                $privacy = is_array($freshUser->profile) ? $freshUser->profile : (array) $freshUser->profile;
+
+                $cachedUser = $cachedData['user'];
+                $maskedProfile = is_array($cachedUser->profile) ? $cachedUser->profile : (array) $cachedUser->profile;
+
+                // Name
+                $cachedUser->name = ($privacy['show_on_profile_name'] ?? false) ? $freshUser->name : null;
+                // Email
+                $cachedUser->email = ($privacy['show_on_profile_email'] ?? false) ? $freshUser->email : null;
+                // Country inside profile
+                $maskedProfile['country'] = ($privacy['show_on_profile_country'] ?? false)
+                    ? ($privacy['country'] ?? null)
+                    : null;
+                $cachedUser->profile = $maskedProfile;
+
+                $cachedData['user'] = $cachedUser;
+            }
+        }
+
+        return $cachedData;
     }
 
     private function getCachedTotalUsers()
