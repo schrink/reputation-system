@@ -342,8 +342,10 @@ const props = defineProps({
                     <p class="mt-4">
                         <strong>Skyline Bridge</strong> enables seamless bridging between Cardano and Apex Fusion.
                     </p>
+                    <a class="mt-6 inline-block text-sky-600 hover:underline" href="https://youtu.be/xpKucGAoPxI" target="_blank">
+                        👉 Demo video
+                    </a>
                 </div>
-                <!-- <a class="text-sky-600 hover:underline" href="#">👉 Demo video</a> -->
             </div>
             <div class="col-span-12 md:col-span-6 order-2 md:order-1">
                 <img :src="airdrop4" alt="apex fusion airdrop balloon">
@@ -378,7 +380,7 @@ const props = defineProps({
                     </p>
                     <div class="pt-[20px] space-x-2">
                         <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
-                        <a class='text-[#1087C9] text-[12px] hover:underline' href="https://developers.apexfusion.org/documentation/how-to-make-an-account" target="_blank">Guidelines</a>
+                        <a class='text-[#1087C9] text-[12px] hover:underline' href="https://developers.apexfusion.org/documentation/how-to-make-an-account" target="_blank">Guide</a>
                     </div>
                 </div>
             </div>
@@ -394,7 +396,9 @@ const props = defineProps({
                         Create an Eternl wallet on the Cardano mainnet and add some ADA to cover small transaction fees.
                     </p>
                     <div class="pt-[20px]">
-                        <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
+                        <a class='text-[#1087C9] text-[12px] hover:underline' href="https://developers.apexfusion.org/documentation/how-to-set-up-a-cardano-mainnet-wallet-with-eternl" target="_blank">
+                            Guide
+                        </a>
                     </div>
                 </div>
             </div>
