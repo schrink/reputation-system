@@ -14,7 +14,7 @@ import airdropPopup from "../../../../assets/rep-score/airdrop/airdrop-popup.png
 const localStorageKey = 'prevent-airdrop-popup-display'
 const dateLimit = '2025-12-15' // December 15st, 2025
 
-// localStorage.removeItem(localStorageKey) //@todo debug line. Make sure its not uncommented in production
+localStorage.removeItem(localStorageKey) //@todo debug line. Make sure its not uncommented in production
 
 const showUpdatedScoreCalc = ref(false);
 
