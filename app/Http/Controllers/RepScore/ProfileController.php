@@ -67,6 +67,20 @@ class ProfileController extends Controller
                 return null;
             }
 
+            // Apply privacy flags: hide fields if user opted out of showing them on profile
+            $profileArray = $user->profile ?? [];
+            if (($profileArray['show_on_profile_email'] ?? false) === false) {
+                $user->email = null;
+            }
+            if (($profileArray['show_on_profile_country'] ?? false) === false) {
+                // Ensure profile array is mutable and set country to null
+                $profileArray['country'] = null;
+                $user->profile = $profileArray;
+            }
+            if (($profileArray['show_on_profile_name'] ?? false) === false) {
+                $user->name = null;
+            }
+
             $data = ['user' => $user];
 
             if ($isHeavyRequest) {
