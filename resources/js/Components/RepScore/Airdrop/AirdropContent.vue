@@ -104,13 +104,16 @@ const props = defineProps({
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[40px]">
             
             <!-- card -->
-            <div class="bg-[#262626] reward-card p-[20px]">
-                <div class="pb-[20px]">
+            <div class="bg-[#262626] reward-card py-[20px]">
+                <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
                     <h3 class="text-2xl font-semibold">🌟 4,000 Citizen Points</h3>
-                    <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Threshold Reward</div>
+                    <div class="pt-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">Threshold Reward</div>
+                    <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-red-500/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
                 </div>
-                <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
-                <ul>
+                
+                <p class="px-[20px] pb-[18px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets the criteria</p>
+                
+                <ul class="px-[20px]">
                     <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
                         <p class="flex justify-between items-center">
                             <span>🏅 Reach 4000 pts</span>
@@ -124,13 +127,146 @@ const props = defineProps({
             </div>
             
             <!-- card -->
-            <div class="bg-[#262626] reward-card p-[20px]">
-                <div class="pb-[20px]">
-                    <h3 class="text-2xl font-semibold">🗓️ Monthly Top Scores*</h3>
-                    <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">each month</div>
+            <div class="bg-[#262626] reward-card py-[20px]">
+                <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
+                    <h3 class="text-2xl font-semibold">🗓️ Monthly Top Points*</h3>
+                    <div class="pt-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">each month</div>
+                    <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-red-500/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
                 </div>
-                <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
-                <ul>
+                
+                <ul class="px-[20px]">
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>🏅 1st place</span>
+                            <span>
+                                <span class="font-semibold">5,000</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>🏅 2nd place</span>
+                            <span>
+                                <span class="font-semibold">3,500</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>🏅 3rd place</span>
+                            <span>
+                                <span class="font-semibold">2,000</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>4th-10th places</span>
+                            <span>
+                                <span class="font-semibold">1,000</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>11th-50th places</span>
+                            <span>
+                                <span class="font-semibold">500</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>51th-100th places</span>
+                            <span>
+                                <span class="font-semibold">250</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- card -->
+            <div class="bg-[#262626] reward-card py-[20px]">
+                <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
+                    <h3 class="text-2xl font-semibold">🏆 All-Time Highest Scores</h3>
+                    <div class="pt-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">Each Month</div>
+                    <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-red-500/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
+                </div>
+                
+                <ul class="px-[20px]">
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>🏅 1st place</span>
+                            <span>
+                                <span class="font-semibold">5,000</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>🏅 2nd place</span>
+                            <span>
+                                <span class="font-semibold">3,500</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>🏅 3rd place</span>
+                            <span>
+                                <span class="font-semibold">2,000</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>4th-10th places</span>
+                            <span>
+                                <span class="font-semibold">1,000</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>11th-50th places</span>
+                            <span>
+                                <span class="font-semibold">500</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
+                        <p class="flex justify-between items-center">
+                            <span>51th-100th places</span>
+                            <span>
+                                <span class="font-semibold">250</span> 
+                                <span class="text-[9px]"> cAP3X</span>
+                            </span>
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- card -->
+            <div class="bg-[#262626] reward-card py-[20px]">
+                <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
+                    <h3 class="text-2xl font-semibold">📱 Telegram Mini App</h3>
+                    <div class="pt-[18px] text-end justify-end text-sky-600 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">One-off claim</div>
+                    <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-sky-600/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
+                </div>
+                
+                <ul class="px-[20px]">
                     <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
                         <p class="flex justify-between items-center">
                             <span>🏅 1st place</span>
@@ -181,136 +317,6 @@ const props = defineProps({
                             <span>51th-100th places</span>
                             <span>
                                 <span class="font-semibold">500</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- card -->
-            <div class="bg-[#262626] reward-card p-[20px]">
-                <div class="pb-[20px]">
-                    <h3 class="text-2xl font-semibold">🏆 All-Time Highest Scores</h3>
-                    <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Threshold Reward</div>
-                </div>
-                <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
-                <ul>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>🏅 1st place</span>
-                            <span>
-                                <span class="font-semibold">5,000</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>🏅 2nd place</span>
-                            <span>
-                                <span class="font-semibold">3,500</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>🏅 3rd place</span>
-                            <span>
-                                <span class="font-semibold">2,000</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>4th-10th places</span>
-                            <span>
-                                <span class="font-semibold">1,000</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>11th-50th places</span>
-                            <span>
-                                <span class="font-semibold">500</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>51th-100th places</span>
-                            <span>
-                                <span class="font-semibold">250</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- card -->
-            <div class="bg-[#262626] reward-card p-[20px]">
-                <div class="pb-[20px]">
-                    <h3 class="text-2xl font-semibold">🌟 4,000 Citizen Points</h3>
-                    <div class="py-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Threshold Reward</div>
-                </div>
-                <p class="pb-[20px] justify-end text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight">Everyone who meets criteria</p>
-                <ul>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>🏅 1st place</span>
-                            <span>
-                                <span class="font-semibold">5,000</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>🏅 2nd place</span>
-                            <span>
-                                <span class="font-semibold">3,500</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>🏅 3rd place</span>
-                            <span>
-                                <span class="font-semibold">2,000</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>4th-10th places</span>
-                            <span>
-                                <span class="font-semibold">1,000</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>11th-50th places</span>
-                            <span>
-                                <span class="font-semibold">500</span> 
-                                <span class="text-[9px]"> cAP3X</span>
-                            </span>
-                        </p>
-                    </li>
-                    <li class="border-b border-[#3B3B3B] last:border-b-0 py-1">
-                        <p class="flex justify-between items-center">
-                            <span>51th-100th places</span>
-                            <span>
-                                <span class="font-semibold">250</span> 
                                 <span class="text-[9px]"> cAP3X</span>
                             </span>
                         </p>
@@ -402,7 +408,7 @@ const props = defineProps({
                         Migrate Your Telegram Points
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
-                        Use the dedicated Reputation System quest to bring your TG points into the system. (Skip this step if you don’t have TG mini app points.)
+                        Use the dedicated Reputation System quest to bring your TG points into the system. (Skip this step if you don't have TG mini app points.)
                     </p>
                     <div class="pt-[20px]">
                         <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">How it works</a> -->
@@ -418,7 +424,7 @@ const props = defineProps({
                         Connect Your Wallet (Cardano) to the Reputation System
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
-                        Complete the wallet connection quest to link your Cardano wallet with your Reputation System account. (Skip this step if you already have an account.)
+                        Complete the wallet connection quest to link your Cardano wallet with your Reputation System account.
                     </p>
 
                     <!-- phantom div -->
