@@ -131,15 +131,17 @@ class LeaderboardController extends Controller
         $startTime = microtime(true);
         $currentUserId = Auth::id();
 
-        // Getting category filter if set
-        $categoryValues = ['citizen' => 1, 'mason' => 2, 'sentinel' => 3, 'senator' => 4];
+        /* Getting 'category' filter if set */
+        $categoryQueryParam = trim((string) request()->query('category', ''));
+        
+        $categoryOptions = ['citizen' => 1, 'mason' => 2, 'sentinel' => 3, 'senator' => 4];
+        $category = array_key_exists($categoryQueryParam, $categoryOptions) ? $categoryOptions[$categoryQueryParam] : null;
 
-        $category = request()->query('category');
-        $categoryValue = array_key_exists($category, $categoryValues) ? $categoryValues[$category] : null;
 
-
-        // Getting date range based on queryParameter
-        $dateRanges = [
+        /* Getting date range based on queryParameter */
+        $dateRangeQueryParam = trim(strtolower((string) request()->query('month', '')));
+        
+        $dateRangeOptions = [
             'september' => [
                 'start' => now()->setYear(2025)->setMonth(9)->setDay(1)->startOfDay()->toISOString(),
                 'end' => now()->setYear(2025)->setMonth(9)->endOfMonth()->endOfDay()->toISOString()
@@ -158,28 +160,62 @@ class LeaderboardController extends Controller
             ],
         ];
 
-        $queryMonth = request()->query('month');
-        $dateRange = array_key_exists($queryMonth, $dateRanges) ? $dateRanges[$queryMonth] : null;
+        $dateRange = array_key_exists($dateRangeQueryParam, $dateRangeOptions) ? $dateRangeOptions[$dateRangeQueryParam] : null;
 
-        return $this->getLeaderboard($categoryValue, $dateRange); //@todo continue work on this
-        
 
-        $usersQuery = User::whereNotNull('afns')
+        /* 1. Get users - un-ordered */
+        $userQuery = User::whereNotNull('afns')
             ->whereNotNull('profile->preferredRole')
             ->whereNotNull('profile->profile_address')
-            ->orderBy('total_score', 'desc')
             ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score');
 
-        // Fetch the entire sorted and ranked user list and map to the expected format
-        $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {
-            return [
-                'id' => $user->id,
-                'rank' => $index + 1,
-                'afns' => $user->afns, // Accessor handles the name logic
-                'preferredRole' => $user->profile['preferredRole'] ?? null,
-                'totalScore' => (float)$user->total_score,
-            ];
-        });
+        // 2. Query param handling
+        switch (true) {
+            // 2.1 default - no dataRange nor category applied, we order by total_points
+            case (is_null($dateRange) && is_null($category)):
+                $userQuery = $userQuery->orderByDesc('total_score');
+                break;
+                
+            // 2.2 $dateRange is NOT null, $category is NOT null
+            case (is_null($dateRange) === false && is_null($category) === false):
+                // 2.2 If the 'dateRange' filter is applied (not null), a user's rank for that period can only be calculated by points.
+                // These points are collected from the 'QuestActivityLogs', so we join it to each user for further processing
+                $userQuery = $userQuery->with(['questActivityLogs' => function ($query) use ($category) {
+                    return $query->where('category_id', $category);
+                    // @todo aggregating points for this category for this period, and sorting by number is necessary
+                }]);
+                break;
+
+            // 2.3 $dateRange is NOT null, $category is null
+            case (is_null($dateRange) === false && is_null($category)):
+                // questActivityLogs are included for further processing
+                $userQuery = $userQuery->with(['questActivityLogs']);
+                // @todo aggregating points for this category for this period, and sorting by number is necessary
+                break;
+            
+            // 2.4 $dateRange is null, $category is NOT null
+            case (is_null($dateRange) && is_null($category) === false):
+                $userQuery = $userQuery->where('preferredRole', $category);
+                break;
+        }
+        
+            
+            
+        $users = $userQuery->get()->map(function ($user, $index) {
+                return [
+                    'rank' => $index + 1,
+                    'id' => $user->id,
+                    'afns' => $user->afns, // Accessor handles the name logic
+                    'preferredRole' => $user->profile['preferredRole'] ?? null,
+                    'totalScore' => (float)$user->total_score,
+                    'quest_activity_logs' => $user->questActivityLogs, // @todo fetching all questActivityLogs for this user
+                ];
+            });
+
+        // return $users; //@note debug line
+
+
+        // return $this->constructLeaderboardByActivityLogs($category, $dateRange); //@todo continue work on this
 
         // Fetch current user's specific rank if they exist
         $currentUserRank = null;
@@ -268,7 +304,7 @@ class LeaderboardController extends Controller
     }
 
 
-    public function getLeaderboard($categoryIdFilter = null, $dateRange = null)
+    /* protected function constructLeaderboardByActivityLogs($categoryIdFilter = null, $dateRange = null)
     {
         // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
         $ungroupedData = QuestActivityLog::when($dateRange !== null, function($query) use ($dateRange) {
@@ -305,7 +341,7 @@ class LeaderboardController extends Controller
         $userIds = collect($sortedLeaderboard)->pluck('user_id')->all();
 
         // Fetch user data for these user_ids
-        $users = \App\Models\User::whereIn('id', $userIds)
+        $users = User::whereIn('id', $userIds)
             ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score')
             ->get()
             ->keyBy('id');
@@ -321,5 +357,5 @@ class LeaderboardController extends Controller
         })->toArray();
 
         return $sortedLeaderboard;
-    }
+    } */
 }
