@@ -34,9 +34,9 @@ use App\Http\Controllers\RepScore\EventVoucherController;
 use Laravel\Socialite\Facades\Socialite;
 
 Route::domain(env('REP_DOMAIN'))->group(function () {
+
     Route::get('/', [HomeController::class, 'landing'])->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);
-
 
     Route::get('/events/token-2049', [EventVoucherController::class, 'index'])->name('rep.event-voucher');
 
@@ -45,9 +45,9 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         ->middleware(RepRedirectIfAuthenticated::class);
 
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
-
-    // TODO - uncomment when reputation score privacy policy is ready
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
+
+    Route::get('/airdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::get('/login/session', [WalletLoginController::class, 'getSession']);
