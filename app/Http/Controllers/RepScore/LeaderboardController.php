@@ -136,6 +136,14 @@ class LeaderboardController extends Controller
         
         $categoryOptions = ['citizen' => 1, 'mason' => 2, 'sentinel' => 3, 'senator' => 4];
         $category = array_key_exists($categoryQueryParam, $categoryOptions) ? $categoryOptions[$categoryQueryParam] : null;
+        
+        /* Getting 'view' filter if set - showing either for all activities, or just for TG Mini App points */
+        // @todo NOT IMPLEMENTED YET - apply this parameter in the query underneath
+        $viewQueryParam = trim((string) request()->query('view', ''));
+        
+        $tgMiniAppActivityName = 'telegram_points'; // @note update this if necessary
+        $viewOptions = ['telegram_points' => $tgMiniAppActivityName];
+        $category = array_key_exists($viewQueryParam, $viewOptions) ? $viewOptions[$viewQueryParam] : null;
 
 
         /* Getting date range based on queryParameter */
