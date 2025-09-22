@@ -1207,7 +1207,7 @@ const howItWorksSteps = [
     </footer>
   </div>
 
-  <AirdropPopup />
+  <!-- <AirdropPopup /> -->
 </template>
 
 <style scoped>

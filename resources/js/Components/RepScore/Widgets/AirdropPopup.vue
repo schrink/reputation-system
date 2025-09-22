@@ -11,21 +11,43 @@ import airdropPopup from "../../../../assets/rep-score/airdrop/airdrop-popup.png
 }); */
 
 
-const localStorageKey = 'prevent-airdrop-popup-display'
-const dateLimit = '2025-12-15' // December 15st, 2025
-
-localStorage.removeItem(localStorageKey) //@todo debug line. Make sure its not uncommented in production
+const localStorageKey = 'airdrop-popup-acknowledged'
+const dateLimit = '2025-12-15' // December 15th, 2025
+const cooldownDays = 3 // Days to wait before showing popup again
 
 const showUpdatedScoreCalc = ref(false);
 
-// Show the popup if:
-// 1. The user hasn't already acknowledged it (no localStorageKey in localStorage)
-// 2. The current date is before September 1, 2025
-onMounted(()=>{
-    if(!localStorage.getItem(localStorageKey) && Date.now() < new Date(dateLimit).getTime()){
-        setTimeout(()=>{
+// Check if popup should be shown
+const shouldShowPopup = () => {
+    // Don't show if we're past the date limit
+    if (Date.now() >= new Date(dateLimit).getTime()) {
+        return false;
+    }
+    
+    const acknowledgedData = localStorage.getItem(localStorageKey);
+    
+    // Show if never acknowledged
+    if (!acknowledgedData) {
+        return true;
+    }
+    
+    // Parse the acknowledged timestamp
+    const acknowledgedTime = parseInt(acknowledgedData);
+    if (isNaN(acknowledgedTime)) {
+        return true; // Invalid data, show popup
+    }
+    
+    // Check if 3 days have passed since acknowledgment
+    const threeDaysInMs = cooldownDays * 24 * 60 * 60 * 1000;
+    return Date.now() - acknowledgedTime >= threeDaysInMs;
+};
+
+// Show the popup if conditions are met
+onMounted(() => {
+    if (shouldShowPopup()) {
+        setTimeout(() => {
             showUpdatedScoreCalc.value = true;
-        },400)
+        }, 400);
     }
 })
 
@@ -37,10 +59,10 @@ watch(showUpdatedScoreCalc, ()=>{
     }
 })
 
-// Set a flag in localStorage to indicate the popup has been shown
+// Set a timestamp in localStorage to indicate when the popup was acknowledged
 const markScorePopupAsShown = () => {
     document.body.style.overflow = 'auto'
-    localStorage.setItem(localStorageKey, true)
+    localStorage.setItem(localStorageKey, Date.now().toString())
 }
 
 // Close the popup and persist the user's acknowledgment
