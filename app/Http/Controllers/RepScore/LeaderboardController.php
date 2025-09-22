@@ -125,35 +125,37 @@ class LeaderboardController extends Controller
     }
     
 
-    // @note not implemented or used at this time
+    // @note not implemented in production yet
     public function indexUpdated()
     {
         $startTime = microtime(true);
         $currentUserId = Auth::id();
 
-        /* Getting 'category' filter if set */
+        /** 
+         * Getting 'category' filter based on queryParameter
+         * - showing either for all categories, or just for citizen, mason, or sentinel */
         $categoryQueryParam = trim((string) request()->query('category', ''));
         
         $categoryOptions = [
             'citizen' => 1,
             'mason' => 2,
             'sentinel' => 3,
-            // 'senator' => 4, // @todo comment this out when senator role is active
+            // 'senator' => 4, // @todo include this when senator role is active on system
         ];
         $category = array_key_exists($categoryQueryParam, $categoryOptions) ? $categoryOptions[$categoryQueryParam] : null;
         
-        /* Getting 'view' filter if set - showing either for all activities, or just for TG Mini App points */
-        // @todo NOT IMPLEMENTED YET - apply this parameter in the query underneath
+        
+        /** Getting 'view' filter based on queryParameter
+         * - showing either for all activities, or just for TG Mini App points */
         $activityQueryParam = trim((string) request()->query('view', ''));
 
-        $activityFilterOptions = [
-            'telegram' => 2 // @note update this value (not the key) to the valid activity name for TG mini app point transfer to rep system
-        ];
-
+        $activityFilterOptions = ['telegram' => 1]; // @todo update this to the id of the TG_mini_app point import activity
         $activityFilter = array_key_exists($activityQueryParam, $activityFilterOptions) ? $activityFilterOptions[$activityQueryParam] : null;
 
 
-        /* Getting date range based on queryParameter */
+        /** 
+         * Getting date range based on queryParameter
+         * - showing either for all time, or just for a specific month */
         $dateRangeQueryParam = trim(strtolower((string) request()->query('month', '')));
         
         $dateRangeOptions = [
@@ -178,15 +180,15 @@ class LeaderboardController extends Controller
         $dateRange = array_key_exists($dateRangeQueryParam, $dateRangeOptions) ? $dateRangeOptions[$dateRangeQueryParam] : null;
 
 
-        /* 1. Get users - un-ordered */
+        /** 1. Get users - un-ordered */
         $userQuery = User::whereNotNull('afns')
             ->whereNotNull('profile->preferredRole')
             ->whereNotNull('profile->profile_address')
             ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score');
 
-        // 2. Query param handling
+        /** 2. Query param handling */
 
-        // if no filters are applied, show all users ranked by total score
+        /** 2.1 if no filters are applied, show all users ranked by total score */
         if((is_null($category) && is_null($activityFilter) && is_null($dateRange))) {
             $users = $userQuery->orderByDesc('total_score')
             ->get()
@@ -200,7 +202,7 @@ class LeaderboardController extends Controller
                 ];
             });
         } else {
-            // if any filters are applied, we fetch questActivityLogs for further processing
+            /** 2.2 if any filters are applied, we fetch questActivityLogs for further processing */
             $users = $userQuery->with(['questActivityLogs' => function ($query) use ($category, $dateRange, $activityFilter) {
                 if($category) {
                     $query->where('reputation_score_category_id', $category); // filter out points earned outside of the category filter
@@ -220,39 +222,37 @@ class LeaderboardController extends Controller
                     'afns' => $user->afns, // Accessor handles the name logic
                     'preferredRole' => $category ? $category : ($user->profile['preferredRole'] ?? null), // if $category is applied, use $category as preferredRole (as we are showing the score all users have in a specific category, not users who have selected their preferredRole as $category), otherwise use the preferredRole from the user's profile
                     'totalPoints' => $user->questActivityLogs->sum('total_points'), // aggregating points for this date range
-                    'totalScore' => (float)$user->total_score,
-                    // ...(!$category ? ['totalScore' => (float)$user->total_score] : []),
-                    ...($category ? ['categoryScore' => $user->getReputationScores()[$category]] : []) // Only set 'categoryScore' if $category is applied. Otherwise, UI will use totalScore instead
+                    
+                    // @note these are the new fields added to the user object, instead of totalScore and categoryScore, as they are more accurate and specific to the filtered view
+                    // If no category filter is applied, include the user's overall total score
+                    ...(!$category ? ['totalScore' => (float)$user->total_score] : []),
+                    // If a category filter is applied, include the user's score for that specific category
+                    ...($category ? ['categoryScore' => $user->getReputationScores()[$category]] : []),
                 ];
             })
-            ->sortByDesc('totalPoints')->values()
-            ->take(1000)
+            ->sortByDesc('totalPoints')->values()->take(1000)
             ->map(function ($user, $index) {
                 $user['rank'] = $index + 1;
                 return $user;
             });
         }
 
+        // return $users; //@note debug line
+
+        // @todo check this works when there are no filters applied
         // Fetch current user's specific rank if they exist
         $currentUserRank = null;
         if ($currentUserId) {
-             $currentUserData = DB::table('users')
-                ->select('total_score')
-                ->where('id', $currentUserId)
-                ->first();
-
-            if($currentUserData) {
-                $currentUserRank = DB::table('users')
-                    ->where('total_score', '>', $currentUserData->total_score)
-                    ->count() + 1;
+            // Find the current user in the filtered/sorted users collection
+            $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);
+            
+            if ($currentUserIndex !== false) {
+                $currentUserRank = $currentUserIndex + 1;
             }
         }
         
         $totalUsers = $users->count();
 
-        // Find the current user's index in the fetched list
-        $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);
-        
         // Initialize variables for slicing the leaderboard
         $topUsers = collect();
         $middleUsers = collect();
