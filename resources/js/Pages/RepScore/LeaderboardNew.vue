@@ -157,21 +157,28 @@ onMounted(() => {
 
         <!-- Leaderboard Table -->
         <div
-            class="relative rounded-sm overflow-hidden pb-12"
+            class="relative rounded-sm overflow-hidden pb-12 overflow-x-scroll"
             :style="{
                 boxShadow: `0px -15px 20px -12px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
                 borderColor: reputationScoreCategory.color,
             }"
         >
             <!-- Table Grid Container -->
-            <div class="grid grid-cols-12">
+            <div class="grid grid-cols-12 min-w-[400px]">
                 <!-- Table Header Row -->
                 <div
                     class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
-                    <div class="col-span-8 py-3">Username</div>
-                    <div class="col-span-2 lg:col-span-3 py-3 text-center">Score</div>
+                    <div class="col-span-6 lg:col-span-7 py-3">Username</div>
+                    <div class="col-span-2 py-3 text-center">
+                        <template v-if="selectedCategory !== 'all' || selectedView !== 'total_score' || selectedMonth !== 'all_time'">
+                            Points
+                        </template>
+                    </div>
+                    <div class="col-span-2 py-3 text-center">
+                        {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}
+                    </div>
                 </div>
 
                 <!-- Loading state -->
@@ -190,6 +197,7 @@ onMounted(() => {
                         :user="user"
                         :index="index"
                         :loggedInUserId="loggedInUserId"
+                        :overrideLoggedInUserStyling="selectedCategory !== null"
                         :repScoreCategories="repScoreCategories"
                     />
 
@@ -204,6 +212,7 @@ onMounted(() => {
                         :user="user"
                         :index="index + topUsers.length"
                         :loggedInUserId="loggedInUserId"
+                        :overrideLoggedInUserStyling="selectedCategory !== null"
                         :repScoreCategories="repScoreCategories"
                     />
 
@@ -217,6 +226,7 @@ onMounted(() => {
                         :user="user"
                         :index="index + topUsers.length + (middleUsers.length || 0)"
                         :loggedInUserId="loggedInUserId"
+                        :overrideLoggedInUserStyling="selectedCategory !== null"
                         :repScoreCategories="repScoreCategories"
                     />
                 </template>
