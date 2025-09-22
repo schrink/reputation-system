@@ -38,6 +38,8 @@ const loadLeaderboardData = () => {
 // Get the 'category' query parameter from the URL, default to 'all' if not present
 const urlParams = new URLSearchParams(window.location.search);
 const selectedCategory = ref(urlParams.get('category') || 'all');
+const selectedView = ref(urlParams.get('view') || 'total_score');
+const selectedMonth = ref(urlParams.get('month') || 'all_time');
 
 watch(selectedCategory, (newVal, oldVal) => {
     const params = new URLSearchParams(window.location.search);
@@ -56,7 +58,39 @@ watch(selectedCategory, (newVal, oldVal) => {
     });
 });
 
+watch(selectedView, (newVal, oldVal) => {
+    const params = new URLSearchParams(window.location.search);
 
+    if (newVal === 'total_score') {
+        params.delete('view');
+    } else {
+        params.set('view', newVal);
+    }
+
+    const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+
+    router.visit(newUrl, {
+        preserveScroll: true,
+        preserveState: true,
+    });
+});
+
+watch(selectedMonth, (newVal, oldVal) => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (newVal === 'all_time') {
+        params.delete('month');
+    } else {
+        params.set('month', newVal);
+    }
+
+    const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+
+    router.visit(newUrl, {
+        preserveScroll: true,
+        preserveState: true,
+    });
+});
 
 onMounted(() => {
     // Load data immediately if not already loaded
@@ -76,20 +110,48 @@ onMounted(() => {
         <div class="flex justify-between items-center ml-1 mb-6 mt-[40px]">
             <h2 class="text-xl font-semibold mr-2">Leaderboard</h2>
         
-            <!-- INSERT_YOUR_CODE -->
-            <div class="flex items-center space-x-2 mb-2">
-                <label for="category-filter" class="text-sm font-medium text-gray-300">Category</label>
-                <select
-                    id="category-filter"
-                    class="bg-background_rep text-white rounded p-2 w-[105px]"
-                    v-model="selectedCategory"
-                    @change="onCategoryChange"
-                >
-                    <option value="all" :selected="selectedCategory === 'all'">All</option>
-                    <option value="citizen" :selected="selectedCategory === 'citizen'">Citizen</option>
-                    <option value="mason" :selected="selectedCategory === 'mason'">Mason</option>
-                    <option value="sentinel" :selected="selectedCategory === 'sentinel'">Sentinel</option>
-                </select>
+            <div class="flex items-center justify-end w-full">
+                <!-- Category filter dropdown for the leaderboard -->
+                <div class="flex items-center space-x-2 mb-2">
+                    <label for="category-filter" class="text-sm font-medium text-gray-300">Category</label>
+                    <select
+                        id="category-filter"
+                        class="bg-background_rep text-white rounded p-2 w-[105px]"
+                        v-model="selectedCategory"
+                    >
+                        <option value="all" :selected="selectedCategory === 'all'">All</option>
+                        <option value="citizen" :selected="selectedCategory === 'citizen'">Citizen</option>
+                        <option value="mason" :selected="selectedCategory === 'mason'">Mason</option>
+                        <option value="sentinel" :selected="selectedCategory === 'sentinel'">Sentinel</option>
+                    </select>
+                </div>
+
+                <!-- View type dropdown for the leaderboard -->
+                <div class="flex items-center space-x-2 mb-2 ml-4">
+                    <label for="view-filter" class="text-sm font-medium text-gray-300">View</label>
+                    <select
+                        id="view-filter"
+                        class="bg-background_rep text-white rounded p-2 w-[140px]"
+                        v-model="selectedView"
+                    >
+                        <option value="total_score" :selected="selectedView === 'total_score'">Total Score</option>
+                        <option value="telegram" :selected="selectedView === 'telegram'">Telegram Points</option>
+                    </select>
+                </div>
+
+                <!-- Month selector dropdown for the leaderboard -->
+                <div class="flex items-center space-x-2 mb-2 ml-4">                    
+                    <select
+                        id="month-filter"
+                        class="bg-background_rep text-white rounded p-2 w-[140px]"
+                        v-model="selectedMonth"
+                    >
+                        <option value="all_time" :selected="selectedMonth === 'all_time'">All Time</option>
+                        <option value="september" :selected="selectedMonth === 'september'">September 2025</option>
+                        <option value="october" :selected="selectedMonth === 'october'">October 2025</option>
+                        <option value="november" :selected="selectedMonth === 'november'">November 2025</option>
+                    </select>
+                </div>
             </div>
         </div>
 

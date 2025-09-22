@@ -145,10 +145,9 @@ class LeaderboardController extends Controller
         /* Getting 'view' filter if set - showing either for all activities, or just for TG Mini App points */
         // @todo NOT IMPLEMENTED YET - apply this parameter in the query underneath
         $activityQueryParam = trim((string) request()->query('view', ''));
-        
 
         $activityFilterOptions = [
-            'telegram_points' => 'telegram_points' // @note update this value to the valid activity name for TG mini app point transfer to rep system
+            'telegram' => 2 // @note update this value (not the key) to the valid activity name for TG mini app point transfer to rep system
         ];
 
         $activityFilter = array_key_exists($activityQueryParam, $activityFilterOptions) ? $activityFilterOptions[$activityQueryParam] : null;
@@ -187,100 +186,52 @@ class LeaderboardController extends Controller
 
         // 2. Query param handling
 
-        /** 
-         * The following switch statement handles different combinations of query parameters (category, dateRange, activityFilter)
-         * to determine how to filter, join, and sort users for the leaderboard. Each case corresponds to a specific filter scenario:
-         * - Only category is set: show users ranked by their score in that category.
-         * - Category and dateRange are set: show users ranked by their points in that category within the specified date range.
-         * - Only dateRange is set: show users ranked by their points within the specified date range, regardless of category.
-         *  @todo additional cases can be added for other combinations, such as including activityFilter. */
-        switch (true) {                    
-            // 2.1 Filters: CATEGORY
-            // Display all-time ranking of users based on score they have in an applied category (rank all users based on their citizen score)
-            case (is_null($category) === false && is_null($activityFilter) && is_null($dateRange)):
-                $users = $userQuery->get()->map(function ($user) use ($category) {
-                    $user['categoryScore'] = $user->getReputationScores()[$category];
-                    return $user;
-                })->sortByDesc('categoryScore')->values()->map(function ($user, $index) use ($category) {
-                    return [
-                        'rank' => $index + 1,
-                        'id' => $user->id,
-                        'afns' => $user->afns, // Accessor handles the name logic
-                        'preferredRole' => $category,
-                        'totalScore' => (float)$user->total_score,
-                        'categoryScore'=>(float)$user->categoryScore
-                    ];
-                });
-
-                break;
-                
-            // 2.2 Filters: DATE_RANGE
-            // Display all-time ranking of users based on points which where achieved within the defined DATE_RANGE
-            case (is_null($category) && is_null($activityFilter) && is_null($dateRange) === false):
-                // questActivityLogs are included for further processing
-                $users = $userQuery->with(['questActivityLogs' => function ($query) use ($category) {
-                    //@todo filter out points earned outside of the dateRange filter
-                    return $query;
-                }])->get()->map(function ($user) {
-                    // @todo aggregating points for this category for this period, and sorting by number is necessary
-                    $user['total_points'] = $user->questActivityLogs->sum('total_points');
-                    return [
-                        'id' => $user->id,
-                        'afns' => $user->afns, // Accessor handles the name logic
-                        'preferredRole' => $user->profile['preferredRole'] ?? null,
-                        'totalScore' => (float)$user->total_score,
-                        'total_points' => $user->questActivityLogs->sum('total_points')
-                    ];
-                })->sortByDesc('total_points')->values()->map(function ($user, $index) {
-                    $user['rank'] = $index + 1; // @todo rank is determined later with total_points
-                    return $user;
-                });
-                break;
-
-            // 2.2 Filters: CATEGORY and DATE_RANGE - @audit-issue - STILL NOT FULLY READY, adjust to be like for when DATE_RANGE is applied
-            case (is_null($category) === false && is_null($activityFilter) && is_null($dateRange) === false):
-                // If the 'dateRange' filter is applied (not null), a user's rank for that period can only be calculated by points.
-                // These points are collected from the 'QuestActivityLogs', so we join it to each user for further processing
-
-                $users = $userQuery->with(['questActivityLogs' => function ($query) use ($category) {
-                    //@todo filter out points earned outside of the dateRange filter
-                    return $query->where('reputation_score_category_id', $category);
-                }])
-                ->get()->map(function ($user) {
-                    // @todo aggregating points for this category for this period, and sorting by number is necessary
-                    $user['total_points'] = $user->questActivityLogs->sum('total_points');
-                    return [
-                        'id' => $user->id,
-                        'afns' => $user->afns, // Accessor handles the name logic
-                        'preferredRole' => $user->profile['preferredRole'] ?? null,
-                        'totalScore' => (float)$user->total_score,
-                        'total_points' => $user->questActivityLogs->sum('total_points')
-                    ];
-                })->sortByDesc('total_points')->values()->map(function ($user, $index) {
-                    $user['rank'] = $index + 1; // @todo rank is determined later with total_points
-                    return $user;
-                });
-                break;
-
-
-            // default case: NO FILTERS APPLIED - do nothing, keep $userQuery as it was. Fallback to default leaderboard with no filtering
-            default:
-                $users = $userQuery->orderByDesc('total_score')->get()->map(function ($user, $index) {
-                    return [
-                        'rank' => $index + 1,
-                        'id' => $user->id,
-                        'afns' => $user->afns, // Accessor handles the name logic
-                        'preferredRole' => $user->profile['preferredRole'] ?? null,
-                        'totalScore' => (float)$user->total_score,
-                    ];
-                });
-                break;   
+        // if no filters are applied, show all users ranked by total score
+        if((is_null($category) && is_null($activityFilter) && is_null($dateRange))) {
+            $users = $userQuery->orderByDesc('total_score')
+            ->get()
+            ->map(function ($user, $index) {
+                return [
+                    'rank' => $index + 1,
+                    'id' => $user->id,
+                    'afns' => $user->afns, // Accessor handles the name logic
+                    'preferredRole' => $user->profile['preferredRole'] ?? null,
+                    'totalScore' => (float)$user->total_score,
+                ];
+            });
+        } else {
+            // if any filters are applied, we fetch questActivityLogs for further processing
+            $users = $userQuery->with(['questActivityLogs' => function ($query) use ($category, $dateRange, $activityFilter) {
+                if($category) {
+                    $query->where('reputation_score_category_id', $category); // filter out points earned outside of the category filter
+                }
+                if($dateRange) {
+                    $query->whereBetween('quest_activity_logs.updated_at', $dateRange); // filter out points earned outside of the dateRange filter
+                }
+                if($activityFilter) {
+                    $query->where('activity_id', $activityFilter); // filter out points earned outside of the activityFilter filter
+                }
+                return $query;
+            }])
+            ->get()
+            ->map(function ($user) use ($category) {
+                return [
+                    'id' => $user->id,
+                    'afns' => $user->afns, // Accessor handles the name logic
+                    'preferredRole' => $category ? $category : ($user->profile['preferredRole'] ?? null), // if $category is applied, use $category as preferredRole (as we are showing the score all users have in a specific category, not users who have selected their preferredRole as $category), otherwise use the preferredRole from the user's profile
+                    'totalPoints' => $user->questActivityLogs->sum('total_points'), // aggregating points for this date range
+                    'totalScore' => (float)$user->total_score,
+                    // ...(!$category ? ['totalScore' => (float)$user->total_score] : []),
+                    ...($category ? ['categoryScore' => $user->getReputationScores()[$category]] : []) // Only set 'categoryScore' if $category is applied. Otherwise, UI will use totalScore instead
+                ];
+            })
+            ->sortByDesc('totalPoints')->values()
+            ->take(1000)
+            ->map(function ($user, $index) {
+                $user['rank'] = $index + 1;
+                return $user;
+            });
         }
-
-        return $users; //@note debug line
-
-
-        // return $this->constructLeaderboardByActivityLogs($category, $dateRange); //@todo continue work on this
 
         // Fetch current user's specific rank if they exist
         $currentUserRank = null;
