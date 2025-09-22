@@ -400,7 +400,7 @@ register();
             <!-- Main Content -->
             <div class="mt-20 relative">
                 <div class="text-center md:text-left mt-2">
-                    <div v-if="user.profile.show_on_profile_name">
+                    <div v-if="user.name">
                         <h2 class="text-3xl font-mono font-bold break-words md:break-normal" data-matomo-mask="true">{{ user.name }}</h2>
                         <h3 class="text-xl font-mono font-bold mt-2 break-words md:break-normal" data-matomo-mask="true">{{ user.afns }}.apex</h3>
                     </div>
@@ -487,7 +487,7 @@ register();
                     <div class="relative z-10">
                         <h2 class="text-xl font-medium text-white mb-6">User Summary</h2>
                         
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                             <!-- Left column -->
                             <div class="space-y-4">
                                 <div class="flex items-center min-w-0">

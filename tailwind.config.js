@@ -52,6 +52,7 @@ export default {
                 )}")`,
                 'landing': `url("${resolve(__dirname, './resources/assets/landingpage/herobg.webp')}")`,
                 'lines': `url("${resolve(__dirname, './resources/assets/landingpage/linesbg.webp')}")`,
+                'airdrop': `url("${resolve(__dirname, './resources/assets/rep-score/airdrop/airdrop-bg.webp')}")`,
             }),
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],

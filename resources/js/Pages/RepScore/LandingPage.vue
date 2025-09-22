@@ -33,6 +33,7 @@ import Loader from '@/Components/RepScore/Widgets/Loader.vue';
 import { isNonMetamaskMobileBrowser } from "@/Composables/RepScore/isNonMetamaskMobileBrowser";
 import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
 import MetamaskMobileBugPopup from "@/Components/RepScore/Widgets/MetamaskMobileBugPopup.vue";
+import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
 
 const {isConnected} = useAppKitAccount()
 
@@ -1205,6 +1206,8 @@ const howItWorksSteps = [
       </ul>
     </footer>
   </div>
+
+  <!-- <AirdropPopup /> -->
 </template>
 
 <style scoped>
