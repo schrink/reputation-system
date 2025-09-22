@@ -20,7 +20,9 @@ class ReputationAnalyzeCommand extends Command
                             {--afns= : Analyze logs for a specific user by AFNS name}
                             {--unsent : Show only logs that were not sent to the API}
                             {--duplicates : Show only duplicate log entries}
-                            {--summary : Show summary statistics only}';
+                            {--summary : Show summary statistics only}
+                            {--top= : Limit duplicates output to top N groups by count (e.g., 10)}
+                            {--page=1 : Page number for duplicates pagination (works with --top)}';
 
     /**
      * The console command description.
@@ -39,6 +41,9 @@ class ReputationAnalyzeCommand extends Command
         $showUnsentOnly = $this->option('unsent');
         $showDuplicatesOnly = $this->option('duplicates');
         $summaryOnly = $this->option('summary');
+        $topLimit = $this->option('top');
+        $page = (int)($this->option('page') ?? 1);
+        if ($page < 1) { $page = 1; }
 
         // Determine user scope
         $targetUserIds = $this->determineUserScope($userId, $afnsHandle);
@@ -54,7 +59,7 @@ class ReputationAnalyzeCommand extends Command
         }
         
         if (!$showUnsentOnly) {
-            $results['duplicates'] = $this->analyzeDuplicateLogs($targetUserIds);
+            $results['duplicates'] = $this->analyzeDuplicateLogs($targetUserIds, $topLimit, $page);
         }
 
         // Show summary or detailed results
@@ -156,7 +161,7 @@ class ReputationAnalyzeCommand extends Command
     /**
      * Analyze duplicate logs
      */
-    private function analyzeDuplicateLogs(?array $targetUserIds): array
+    private function analyzeDuplicateLogs(?array $targetUserIds, $topLimit = null, int $page = 1): array
     {
         $this->line("\n--- Analyzing Duplicate Logs ---");
 
@@ -167,6 +172,14 @@ class ReputationAnalyzeCommand extends Command
 
         if ($targetUserIds !== null) {
             $query->whereIn('user_id', $targetUserIds);
+        }
+
+        $query->orderByDesc('count');
+        if (!is_null($topLimit) && is_numeric($topLimit) && (int)$topLimit > 0) {
+            $limit = (int)$topLimit;
+            $offset = ($page - 1) * $limit;
+            $query->limit($limit)->offset($offset);
+            $this->info("Showing duplicates page {$page} (size {$limit}) by count");
         }
 
         $duplicateGroups = $query->get();
@@ -193,7 +206,8 @@ class ReputationAnalyzeCommand extends Command
     private function showDuplicateGroup($group): void
     {
         $this->line("\n--- Duplicate Group ---");
-        $this->line("User ID: {$group->user_id}, Activity ID: {$group->activity_id}, Quest ID: {$group->quest_id} ({$group->count} entries)");
+        $questTitle = optional(Quest::find($group->quest_id))->name ?? 'Unknown Title';
+        $this->line("User ID: {$group->user_id}, Activity ID: {$group->activity_id}, Quest ID: {$group->quest_id} - {$questTitle} ({$group->count} entries)");
 
         // Show quest completion context
         $questCompletion = QuestUserCompletion::where('user_id', $group->user_id)
@@ -217,11 +231,13 @@ class ReputationAnalyzeCommand extends Command
             ->get(['id', 'quest_id', 'points', 'total_points', 'score', 'weighted_score', 'source', 'created_at', 'sent_to_api_at']);
 
         $this->table(
-            ['Log ID', 'Quest ID', 'Source', 'Points', 'Total Pts', 'Score', 'W. Score', 'Created At', 'Sent At'],
+            ['Log ID', 'Quest ID', 'Quest Title', 'Source', 'Points', 'Total Pts', 'Score', 'W. Score', 'Created At', 'Sent At'],
             $duplicateLogs->map(function ($log) {
+                $title = optional(Quest::find($log->quest_id))->name ?? 'Unknown Title';
                 return [
                     $log->id,
                     $log->quest_id ?? 'N/A',
+                    $title,
                     $log->source,
                     $log->points,
                     $log->total_points,
