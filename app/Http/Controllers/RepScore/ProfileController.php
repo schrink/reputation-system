@@ -141,18 +141,17 @@ class ProfileController extends Controller
     }
     
     // @todo implement, not implemented yet
-    private function getCachedUserRankByCategoryAndMonth($userId)
+    /* private function getCachedUserRankByCategoryAndMonth($userId)
     {
         $categoryId = 1; // only for citizen tasks
         $timephrame = 'september_2025'; // september_2025
 
         $cacheKey = self::CACHE_KEYS['user_monthly_rank'] . $userId;
         
-        // @todo include cache
-        // return Cache::remember($cacheKey, self::CACHE_TTL['user_monthly_rank'], function () use ($userId, $categoryId, $timephrame) {
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_monthly_rank'], function () use ($userId, $categoryId, $timephrame) {
             return $this->calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame);
-        // });
-    }
+        });
+    } */
 
     private function getCachedCompletedQuests($userId)
     {
@@ -440,7 +439,7 @@ class ProfileController extends Controller
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
         
         // Fetch rank and total users separately to ensure they are always correct
-        $pageData['userRank'] = $this->getCachedUserRankByCategoryAndMonth($user->id);
+        $pageData['userRank'] = $this->getCachedUserRankAllTime($user->id);
         $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
@@ -484,7 +483,7 @@ class ProfileController extends Controller
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
 
         // Fetch rank and total users separately
-        $pageData['userRank'] = $this->getCachedUserRankByCategoryAndMonth($user->id);
+        $pageData['userRank'] = $this->getCachedUserRankAllTime($user->id);
         $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
@@ -806,7 +805,7 @@ class ProfileController extends Controller
     
     // Getting user rank based on points achieved for a certain category within a certain timephrame
     // @todo implement, not implemented yet
-    public function calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame)
+    /* public function calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame)
     {
         $timephrames = [
             'september_2025' => [
@@ -833,7 +832,7 @@ class ProfileController extends Controller
 
         // @todo implement cache, add custom cache key
         // @todo update implementation of this
-        // return Cache::remember('user_monthly_rank_' . $userId, 3600, function () use ($userId) {
+        return Cache::remember('user_monthly_rank_' . $userId, 3600, function () use ($userId) {
             $user = User::find($userId);
 
             if (!$user || is_null($user->total_score)) {
@@ -845,8 +844,8 @@ class ProfileController extends Controller
 
             // Rank is 1 + the number of users with a higher score
             return $higherRankedCount + 1;
-        // });
-    }
+        });
+    } */
 
     public function updateRole(Request $request)
     {
