@@ -250,7 +250,10 @@ class LeaderboardController extends Controller
             });
         }
 
-        // return $users; //@note debug line
+        
+        if (request()->query('debug') === 'true') {
+            return $users; //@note debug line
+        }
 
         // @todo check this works when there are no filters applied
         // Fetch current user's specific rank if they exist
