@@ -138,6 +138,19 @@ class ProfileController extends Controller
             return $this->calculateUserRank($userId);
         });
     }
+    
+    // @todo implement, not implemented yet
+    /* private function getCachedUserRankByCategoryAndMonth($userId)
+    {
+        $categoryId = 1; // only for citizen tasks
+        $timephrame = 'september_2025'; // september_2025
+
+        $cacheKey = self::CACHE_KEYS['user_monthly_rank'] . $userId;
+        
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_monthly_rank'], function () use ($userId, $categoryId, $timephrame) {
+            return $this->calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame);
+        });
+    } */
 
     private function getCachedCompletedQuests($userId)
     {
@@ -771,6 +784,7 @@ class ProfileController extends Controller
         })->values();
     }
 
+    // Getting all time user rank based on reputation score
     public function calculateUserRank($userId)
     {
         return Cache::remember('user_rank_' . $userId, 3600, function () use ($userId) {
@@ -787,6 +801,50 @@ class ProfileController extends Controller
             return $higherRankedCount + 1;
         });
     }
+    
+    // Getting user rank based on points achieved for a certain category within a certain timephrame
+    // @todo implement, not implemented yet
+    /* public function calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame)
+    {
+        $timephrames = [
+            'september_2025' => [
+                'start' => now()->setYear(2025)->setMonth(9)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(9)->endOfMonth()->endOfDay()->toISOString()
+            ],
+            'october_2025' => [
+                'start' => now()->setYear(2025)->setMonth(10)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(10)->endOfMonth()->endOfDay()->toISOString()
+            ],
+            'november_2025' => [
+                'start' => now()->setYear(2025)->setMonth(11)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(11)->endOfMonth()->endOfDay()->toISOString()
+            ],
+            'december_2025' => [
+                'start' => now()->setYear(2025)->setMonth(12)->setDay(1)->startOfDay()->toISOString(),
+                'end' => now()->setYear(2025)->setMonth(12)->endOfMonth()->endOfDay()->toISOString()
+            ],
+        ];
+
+        if (!array_key_exists($timephrame, $timephrames)) {
+            abort(400, "Invalid timephrame: {$timephrame}");
+        }
+
+        // @todo implement cache, add custom cache key
+        // @todo update implementation of this
+        return Cache::remember('user_monthly_rank_' . $userId, 3600, function () use ($userId) {
+            $user = User::find($userId);
+
+            if (!$user || is_null($user->total_score)) {
+                return null; // or a default rank
+            }
+
+            // Count users with a higher total_score
+            $higherRankedCount = User::where('total_score', '>', $user->total_score)->count();
+
+            // Rank is 1 + the number of users with a higher score
+            return $higherRankedCount + 1;
+        });
+    } */
 
     public function updateRole(Request $request)
     {

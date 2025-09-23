@@ -23,6 +23,7 @@ use Overtrue\LaravelFollow\Traits\Followable;
 use Overtrue\LaravelFollow\Traits\Follower;
 use Spatie\Permission\Traits\HasRoles;
 use App\Models\UserStreakEvent;
+use App\Models\QuestActivityLog;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -401,5 +402,10 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return 'incomplete';
+    }
+
+    public function questActivityLogs()
+    {
+        return $this->hasMany(QuestActivityLog::class);
     }
 }
