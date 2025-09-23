@@ -130,12 +130,12 @@ class ProfileController extends Controller
         });
     }
 
-    private function getCachedUserRankAllTime($userId)
+    private function getCachedUserRank($userId)
     {
         $cacheKey = self::CACHE_KEYS['user_rank'] . $userId;
         
         return Cache::remember($cacheKey, self::CACHE_TTL['user_rank'], function () use ($userId) {
-            return $this->calculateUserRankAllTime($userId);
+            return $this->calculateUserRank($userId);
         });
     }
     
@@ -438,7 +438,7 @@ class ProfileController extends Controller
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
         
         // Fetch rank and total users separately to ensure they are always correct
-        $pageData['userRank'] = $this->getCachedUserRankAllTime($user->id);
+        $pageData['userRank'] = $this->getCachedUserRank($user->id);
         $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
@@ -482,7 +482,7 @@ class ProfileController extends Controller
         $pageData['referralLink'] = $pageData['user']->getReferralLink();
 
         // Fetch rank and total users separately
-        $pageData['userRank'] = $this->getCachedUserRankAllTime($user->id);
+        $pageData['userRank'] = $this->getCachedUserRank($user->id);
         $pageData['totalUsers'] = $this->getCachedTotalUsers();
 
         $executionTime = round(microtime(true) - $startTime, 2);
@@ -785,7 +785,7 @@ class ProfileController extends Controller
     }
 
     // Getting all time user rank based on reputation score
-    public function calculateUserRankAllTime($userId)
+    public function calculateUserRank($userId)
     {
         return Cache::remember('user_rank_' . $userId, 3600, function () use ($userId) {
             $user = User::find($userId);
@@ -962,7 +962,7 @@ class ProfileController extends Controller
     public function getProfileStats($userId = null)
     {
         $userId = $userId ?? Auth::id();
-        $userRank = $this->getCachedUserRankAllTime($userId);
+        $userRank = $this->getCachedUserRank($userId);
         $totalUsers = $this->getCachedTotalUsers();
         
         return response()->json([
