@@ -231,7 +231,7 @@ class LeaderboardController extends Controller
                     'id' => $user->id,
                     'afns' => $user->afns, // Accessor handles the name logic
                     'preferredRole' => $category ? $category : ($user->profile['preferredRole'] ?? null), // if $category is applied, use $category as preferredRole (as we are showing the score all users have in a specific category, not users who have selected their preferredRole as $category), otherwise use the preferredRole from the user's profile
-                    'totalPoints' => $user->questActivityLogs->sum('total_points'), // aggregating points for this date range
+                    'totalPoints' => $user->questActivityLogs->sum('points'), // aggregating points earned for each completed activity
                     
                     // @note these are the new fields added to the user object, instead of totalScore and categoryScore, as they are more accurate and specific to the filtered view
                     // If no category filter is applied, include the user's overall total score
