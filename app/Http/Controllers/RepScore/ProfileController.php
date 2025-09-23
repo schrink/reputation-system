@@ -27,8 +27,7 @@ class ProfileController extends Controller
 {
     private const CACHE_KEYS = [
         'user_profile_data' => 'user_profile_data_',
-        'user_rank_all_time' => 'user_rank_all_time_',
-        'user_monthly_rank' => 'user_monthly_rank_',
+        'user_rank' => 'user_rank_',
         'total_users' => 'total_users_with_afns',
         'user_completed_quests' => 'user_completed_quests_',
         'last_completed_quests' => 'last_completed_quests_',
@@ -40,7 +39,7 @@ class ProfileController extends Controller
 
     private const CACHE_TTL = [
         'user_profile_data' => 900, // 15 minutes
-        'user_monthly_rank' => 1800, // 30 minutes
+        'user_rank' => 1800, // 30 minutes
         'total_users' => 3600, // 1 hour
         'user_completed_quests' => 600, // 10 minutes
         'last_completed_quests' => 600, // 10 minutes
@@ -133,9 +132,9 @@ class ProfileController extends Controller
 
     private function getCachedUserRankAllTime($userId)
     {
-        $cacheKey = self::CACHE_KEYS['user_rank_all_time'] . $userId;
+        $cacheKey = self::CACHE_KEYS['user_rank'] . $userId;
         
-        return Cache::remember($cacheKey, self::CACHE_TTL['user_rank_all_time'], function () use ($userId) {
+        return Cache::remember($cacheKey, self::CACHE_TTL['user_rank'], function () use ($userId) {
             return $this->calculateUserRankAllTime($userId);
         });
     }
@@ -788,7 +787,7 @@ class ProfileController extends Controller
     // Getting all time user rank based on reputation score
     public function calculateUserRankAllTime($userId)
     {
-        return Cache::remember('user_rank_all_time_' . $userId, 3600, function () use ($userId) {
+        return Cache::remember('user_rank_' . $userId, 3600, function () use ($userId) {
             $user = User::find($userId);
 
             if (!$user || is_null($user->total_score)) {
@@ -918,8 +917,7 @@ class ProfileController extends Controller
     private function invalidateUserCache($userId)
     {
         Cache::forget(self::CACHE_KEYS['user_profile_data'] . $userId);
-        Cache::forget(self::CACHE_KEYS['user_rank_all_time'] . $userId);
-        Cache::forget(self::CACHE_KEYS['user_monthly_rank'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_rank'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
@@ -931,8 +929,7 @@ class ProfileController extends Controller
     private function clearUserCache($userId): void
     {
         Cache::forget(self::CACHE_KEYS['user_profile_data'] . $userId);
-        Cache::forget(self::CACHE_KEYS['user_rank_all_time'] . $userId);
-        Cache::forget(self::CACHE_KEYS['user_monthly_rank'] . $userId);
+        Cache::forget(self::CACHE_KEYS['user_rank'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['last_completed_quests'] . $userId);
         Cache::forget(self::CACHE_KEYS['user_followers'] . $userId);
