@@ -231,11 +231,7 @@ class LeaderboardController extends Controller
                     'id' => $user->id,
                     'afns' => $user->afns, // Accessor handles the name logic
                     'preferredRole' => $category ? $category : ($user->profile['preferredRole'] ?? null), // if $category is applied, use $category as preferredRole (as we are showing the score all users have in a specific category, not users who have selected their preferredRole as $category), otherwise use the preferredRole from the user's profile
-                    // 'totalPoints' => $user->questActivityLogs->sum('points'), // aggregating points earned for each completed activity
-                    'totalPoints' => $user->getRelation('questActivityLogs')->groupBy('activity_id')->map(function ($logs) {
-                        return $logs->sortByDesc('created_at')->first()->total_points ?? 0;
-                    })->sum(),
-                    
+                    'totalPoints' => $user->questActivityLogs->sum('points'), // aggregating points earned for each activity matching query above
                     // @note these are the new fields added to the user object, instead of totalScore and categoryScore, as they are more accurate and specific to the filtered view
                     // If no category filter is applied, include the user's overall total score
                     ...(!$category ? ['totalScore' => (float)$user->total_score] : []),
@@ -251,9 +247,7 @@ class LeaderboardController extends Controller
         }
 
         
-        if (request()->query('debug') === 'true') {
-            return $users; //@note debug line
-        }
+        // return $users; //@note debug line
 
         // @todo check this works when there are no filters applied
         // Fetch current user's specific rank if they exist
