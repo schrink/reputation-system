@@ -223,6 +223,8 @@ class LeaderboardController extends Controller
                 if($activityFilter) {
                     $query->where('activity_id', $activityFilter); // filter out points earned outside of the activityFilter filter
                 }
+
+                $query->whereNotNull('quest_id');
                 return $query;
             }])
             ->get()
