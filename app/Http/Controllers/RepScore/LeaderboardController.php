@@ -140,7 +140,7 @@ class LeaderboardController extends Controller
             'citizen' => 1,
             'mason' => 2,
             'sentinel' => 3,
-            // 'senator' => 4, // @todo include this when senator role is active on system
+            // 'senator' => 4, // @todo 4 is the id of the senator role. include this when senator role is active on system
         ];
         $category = array_key_exists($categoryQueryParam, $categoryOptions) ? $categoryOptions[$categoryQueryParam] : null;
         
@@ -149,7 +149,17 @@ class LeaderboardController extends Controller
          * - showing either for all activities, or just for TG Mini App points */
         $activityQueryParam = trim((string) request()->query('view', ''));
 
-        $activityFilterOptions = ['telegram' => 1]; // @todo update this to the id of the TG_mini_app point import activity
+        // Fetch the id of the activity that has telegram points and category of citizen
+        // @todo update query when we wish to update the filter to an activity, such as 'Telegram Points' for mason category
+        $telegramActivity = \App\Models\QuestActivity::where('name', 'Telegram Points')
+        ->where('reputation_score_category_id', 1)
+        ->first();
+
+        $telegramActivityId = $telegramActivity ? $telegramActivity->id : null;
+        $activityFilterOptions = [
+            // Only include 'telegram' if $telegramActivityId is not null, meaning it is available in the system as a filter parameter
+            ...($telegramActivityId !== null ? ['telegram' => $telegramActivityId] : [])
+        ];
         $activityFilter = array_key_exists($activityQueryParam, $activityFilterOptions) ? $activityFilterOptions[$activityQueryParam] : null;
 
 
