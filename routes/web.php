@@ -120,6 +120,10 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
             ->name('rep.quests-all');
 
         Route::post('/claim-streak', [QuestViewController::class, 'claimStreak'])->name('rep.claim-streak');
+
+        // Account deletion for REP accounts (password optional when not set)
+        Route::delete('/user', [\App\Http\Controllers\RepScore\AccountDeletionController::class, 'destroy'])
+            ->name('rep.current-user.destroy');
             
         Route::get('/hal8', function() {
             return Inertia::render('Hal8Chat');

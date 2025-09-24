@@ -50,7 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     protected $appends = [
-        'profile_photo_url', 'formatted_address', 'account_type'
+        'profile_photo_url', 'formatted_address', 'account_type', 'password_set'
     ];
 
     protected $casts = [
@@ -147,6 +147,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getAccountTypeAttribute()
     {
         return $this->resolveAccountType();
+    }
+
+    public function getPasswordSetAttribute(): bool
+    {
+        return !empty($this->getRawOriginal('password'));
     }
 
     /**

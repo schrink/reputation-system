@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { useForm, usePage } from '@inertiajs/vue3';
 import RepActionSection from '@/Components/RepActionSection.vue';
 import DangerButton from '@/Components/DangerButton.vue';
 import DialogModal from '@/Components/DialogModal.vue';
@@ -15,6 +15,12 @@ const form = useForm({
     password: '',
 });
 
+const hasPassword = computed(() => {
+    // Server provides auth user via Inertia shared props; fallback to asking backend if needed
+    const user = usePage().props.auth?.user;
+    return !!(user && user.password_set);
+});
+
 const confirmUserDeletion = () => {
     confirmingUserDeletion.value = true;
 
@@ -22,7 +28,9 @@ const confirmUserDeletion = () => {
 };
 
 const deleteUser = () => {
-    form.delete(route('current-user.destroy'), {
+    // Use REP-specific endpoint that allows no password if not set
+    const targetRoute = route().has('rep.current-user.destroy') ? 'rep.current-user.destroy' : 'current-user.destroy';
+    form.delete(route(targetRoute), {
         preserveScroll: true,
         onSuccess: () => closeModal(),
         onError: () => passwordInput.value.focus(),
@@ -65,9 +73,15 @@ const closeModal = () => {
                 </template>
 
                 <template #content>
-                    Are you sure you want to delete your account? Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.
+                    <div>
+                        Are you sure you want to delete your account? Once your account is deleted, all of its resources and data will be permanently deleted.
+                    </div>
 
-                    <div class="mt-4">
+                    <div v-if="hasPassword" class="mt-2">
+                        Please enter your password to confirm you would like to permanently delete your account.
+                    </div>
+
+                    <div v-if="hasPassword" class="mt-4">
                         <TextInput
                             ref="passwordInput"
                             v-model="form.password"
