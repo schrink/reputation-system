@@ -69,8 +69,8 @@ onMounted(() => {
                     class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
-                    <div class="col-span-8 py-3">Username</div>
-                    <div class="col-span-2 lg:col-span-3 py-3 text-center">Score</div>
+                    <div class="col-span-8 lg:col-span-9 py-3">Username</div>
+                    <div class="col-span-2 py-3 text-center">Score</div>
                 </div>
 
                 <!-- Loading state -->
