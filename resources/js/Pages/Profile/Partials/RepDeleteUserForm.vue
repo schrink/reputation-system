@@ -10,30 +10,48 @@ import TextInput from '@/Components/TextInput.vue';
 
 const confirmingUserDeletion = ref(false);
 const passwordInput = ref(null);
+const afnsInput = ref(null);
 
 const form = useForm({
     password: '',
+    afns_confirmation: '',
 });
 
 const hasPassword = computed(() => {
-    // Server provides auth user via Inertia shared props; fallback to asking backend if needed
+    // password required only if user has email and password
     const user = usePage().props.auth?.user;
-    return !!(user && user.password_set);
+    return !!(user && user.password_set && user.email);
+});
+
+const afnsPlaceholder = computed(() => {
+    const user = usePage().props.auth?.user;
+    return user?.afns || 'your-afns-here';
 });
 
 const confirmUserDeletion = () => {
     confirmingUserDeletion.value = true;
 
-    setTimeout(() => passwordInput.value.focus(), 250);
+    setTimeout(() => {
+        if (hasPassword.value && passwordInput.value && passwordInput.value.focus) {
+            passwordInput.value.focus();
+        } else if (!hasPassword.value && afnsInput.value && afnsInput.value.focus) {
+            afnsInput.value.focus();
+        }
+    }, 250);
 };
 
 const deleteUser = () => {
-    // Use REP-specific endpoint that allows no password if not set
-    const targetRoute = route().has('rep.current-user.destroy') ? 'rep.current-user.destroy' : 'current-user.destroy';
-    form.delete(route(targetRoute), {
+    // Use REP-specific endpoint path (avoid Jetstream's default /user)
+    form.delete(route('rep.current-user.destroy'), {
         preserveScroll: true,
         onSuccess: () => closeModal(),
-        onError: () => passwordInput.value.focus(),
+        onError: () => {
+            if (hasPassword.value && passwordInput.value && passwordInput.value.focus) {
+                passwordInput.value.focus();
+            } else if (!hasPassword.value && afnsInput.value && afnsInput.value.focus) {
+                afnsInput.value.focus();
+            }
+        },
         onFinish: () => form.reset(),
     });
 };
@@ -93,6 +111,21 @@ const closeModal = () => {
                         />
 
                         <InputError :message="form.errors.password" class="mt-2" />
+                    </div>
+
+                    <div v-else class="mt-4">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            Type your AFNS to confirm deletion (e.g., john-unreg)
+                        </div>
+                        <TextInput
+                            ref="afnsInput"
+                            v-model="form.afns_confirmation"
+                            type="text"
+                            class="mt-1 block w-full sm:w-3/4"
+                            :placeholder="afnsPlaceholder"
+                            @keyup.enter="deleteUser"
+                        />
+                        <InputError :message="form.errors.afns_confirmation" class="mt-2" />
                     </div>
                 </template>
 

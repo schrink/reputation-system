@@ -123,7 +123,8 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::post('/claim-streak', [QuestViewController::class, 'claimStreak'])->name('rep.claim-streak');
 
         // Account deletion for REP accounts (password optional when not set)
-        Route::delete('/user', [\App\Http\Controllers\RepScore\AccountDeletionController::class, 'destroy'])
+        // Use a unique path to avoid clashing with Jetstream's global DELETE /user
+        Route::delete('/account-delete', [\App\Http\Controllers\RepScore\AccountDeletionController::class, 'destroy'])
             ->name('rep.current-user.destroy');
             
         Route::get('/hal8', function() {
