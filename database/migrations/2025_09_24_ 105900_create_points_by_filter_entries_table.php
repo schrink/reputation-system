@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('points_by_filter_entries', function (Blueprint $table) {
             $table->id();
             $table->integer('points')->default(0); // total points for this user/category/activity/period combination
-            $table->integer('last_logged_total_points'); // Should be same value as the "points" column when activity_type is NULL, category_id is NULL, and date_period is all_time.
+            $table->integer('last_logged_total_points')->nullable(); // If NULL, means filters are applied. This is only relevant when this entry is alltime, category_id is NULL, and activity_type is NULL (effectively alltime leaderdboard with no filters).
 
             $table->unsignedBigInteger('user_id');
             $table->unsignedTinyInteger('category_id')->nullable(); // 1=citizen, 2=mason, 3=sentinel, 4=senator, NULL=all categories. No foreign key constraint, since it is not guaranteed to reference another table and can be NULL.

@@ -33,11 +33,12 @@ class PointsByFilterEntry extends Model
      * Divides by 100 when getting (database stores as integer cents)
      * Multiplies by 100 when setting (converts to integer cents for storage)
      */
-    protected function points(): Attribute
+    /* @todo remove this if we are not using it. Not sure why its necessary since points are stored regularly in db */
+    /* protected function points(): Attribute
     {
         return Attribute::make(
             get: fn (int $value) => $value / 100,
             set: fn (int $value) => $value * 100,
         );
-    }
+    } */
 }

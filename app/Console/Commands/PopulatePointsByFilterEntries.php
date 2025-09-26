@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\PointsByFilterEntry;
+use App\Models\QuestActivity;
 use App\Models\QuestActivityLog;
 use App\Models\ReputationScoreCategory;
 use App\Models\User;
@@ -26,6 +27,26 @@ class PopulatePointsByFilterEntries extends Command
         $dryRun = (bool)$this->option('dry-run');
         $chunkSize = (int)$this->option('chunk-size');
 
+        // Check if table is already populated
+        $existingCount = PointsByFilterEntry::count();
+        if ($existingCount > 0) {
+            $this->warn("⚠️  Table already contains {$existingCount} entries.");
+            
+            if (!$this->confirm('Do you want to delete existing data and re-populate?', false)) {
+                $this->info('❌ Operation cancelled.');
+                return 0;
+            }
+            
+            if ($userId) {
+                $this->info('🗑️  Deleting existing data of user '.$userId);
+                PointsByFilterEntry::where('user_id', $userId)->delete();
+            } else {
+                $this->info('🗑️  Deleting existing data of all users');
+                PointsByFilterEntry::truncate();
+            }
+            $this->info('✅ Existing data deleted.');
+        }
+
         if ($dryRun) {
             $this->info('🔍 DRY RUN MODE - No data will be written to the database');
         }
@@ -35,14 +56,14 @@ class PopulatePointsByFilterEntries extends Command
         $startTime = microtime(true);
         $totalEntries = 0;
 
-        // Get users with activity logs
-        $userQuery = User::whereHas('questActivityLogs');
+        // Get all users (including those without activity logs)
+        $userQuery = User::query();
         if ($userId) {
             $userQuery->where('id', $userId);
         }
 
         $userCount = $userQuery->count();
-        $this->info("📊 Processing {$userCount} users with quest activity logs");
+        $this->info("📊 Processing {$userCount} users (including those without activity logs)");
 
         $progressBar = $this->output->createProgressBar($userCount);
         $progressBar->start();
@@ -80,12 +101,8 @@ class PopulatePointsByFilterEntries extends Command
             ->orderBy('created_at')
             ->get();
 
-        if ($activityLogs->isEmpty()) {
-            return 0;
-        }
-
-        // Get all unique time periods from the logs
-        $timePeriods = $this->getTimePeriods($activityLogs);
+        // Get all unique time periods from the logs, or default to 'alltime' if no logs
+        $timePeriods = $activityLogs->isEmpty() ? ['alltime'] : $this->getTimePeriods($activityLogs);
         
         // Get active reputation categories (1=citizen, 2=mason, 3=sentinel) //@todo 4=senator is not yet active
         $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
@@ -101,7 +118,7 @@ class PopulatePointsByFilterEntries extends Command
             foreach ($categoryIds as $categoryId) {
                 foreach ($activityTypes as $activityType) {
                     $points = $this->calculatePointsForFilter($user->id, $categoryId, $activityType, $period, $activityLogs);
-                    $lastLoggedTotalPoints = $this->getLastLoggedTotalPoints($user->id, $activityLogs);
+                    $lastLoggedTotalPoints = $this->getLastLoggedTotalPoints($user->id, $activityLogs, $categoryId, $activityType, $period);
                     
                     if (!$dryRun) {
                         PointsByFilterEntry::updateOrCreate(
@@ -152,10 +169,10 @@ class PopulatePointsByFilterEntries extends Command
             
             // Filter by activity type
             if ($activityType === 'telegram_points') {
-                // You might need to adjust this based on how telegram activities are identified
-                // For now, assuming we need to check activity identifier or some other field
-                $activity = $log->activity;
-                if (!$activity || !str_contains(strtolower($activity->identifier ?? ''), 'telegram')) {
+                // Get the Telegram Points activity ID
+                $telegramActivity = QuestActivity::where('name', 'Telegram Points')->where('reputation_score_category_id', $categoryId)->first();
+                if (!$telegramActivity || $log->activity_id != $telegramActivity->id) {
+                    
                     return false;
                 }
             }
@@ -178,29 +195,25 @@ class PopulatePointsByFilterEntries extends Command
         return (int)$totalPoints;
     }
 
-    private function getLastLoggedTotalPoints(int $userId, $allLogs): int
+    private function getLastLoggedTotalPoints(int $userId, $allLogs, ?int $categoryId, string $activityType, string $period): ?int
     {
-        // Get the most recent total_points from all activity logs for this user
-        // This should match the "points" value when category_id is NULL, activity_type is 'all', and period is 'alltime'
-        $latestLog = $allLogs->sortByDesc('created_at')->first();
-        
-        if (!$latestLog) {
-            return 0; // @todo potentially simply set to NULL ? check db schema
+        // Only calculate for "alltime" period combinations
+        // @todo - confirm what "total_points" is. Is it for all categories, or per category?
+        if ($period !== 'alltime' || $activityType !== 'all') {
+            return null;
         }
 
-        // Sum all points from all activities for this user (equivalent to total_points from the latest log of each activity)
-        $totalPoints = 0;
-        $activitiesSeen = [];
-        
-        // Group by activity and get the latest total_points for each
-        // @todo actually just fetch the total_points from the latest log of each activity
-        foreach ($allLogs->sortByDesc('created_at') as $log) {
-            if (!in_array($log->activity_id, $activitiesSeen)) {
-                $totalPoints += (int)$log->total_points;
-                $activitiesSeen[] = $log->activity_id;
-            }
+        // Get the most recent total_points from activity logs for this user and category
+        // Filter logs by category if specified
+        $filteredLogs = $allLogs;
+        if ($categoryId !== null) {
+            $filteredLogs = $allLogs->filter(function ($log) use ($categoryId) {
+                return $log->reputation_score_category_id == $categoryId;
+            });
         }
-        
-        return $totalPoints;
+
+        // Get the latest log for this category
+        $latestLog = $filteredLogs->sortByDesc('created_at')->first();
+        return $latestLog ? (int)$latestLog->total_points : 0;
     }
 }
