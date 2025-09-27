@@ -20,6 +20,9 @@ This command should be executed only **once** in production.
 
 In essence, this command processes all entries from `quest_activity_logs` by filtering activities based on all applicable combinations of leaderboard filters, sums up the "points" field for those filtered activities, and stores them in `points_by_filter_entries` as an individual row. Each applicable combination of filters for each user has its own row created.
 
+@todo add more details on how the command works
+@todo - the command populates the table, however no further population happens when users complete quests
+
 ## Motivation
 The motivation behind the `points_by_filter_entries` table is to:
 - Optimize leaderboard queries without having to re-filter rows and re-calculate points from the `quest_activity_logs` table on each request
