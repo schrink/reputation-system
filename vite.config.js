@@ -52,14 +52,14 @@ export default defineConfig({
         'window.LIT_DEV_MODE': false,
         global: 'globalThis',
     },
-    server: {
+    /* server: {
         https: {
             key: process.env.VITE_DEV_SERVER_KEY,
             cert: process.env.VITE_DEV_SERVER_CERT,
         },
         host: true,
         port: 5173,
-    },
+    }, */
     optimizeDeps: {
         include: ['color', 'mersenne-twister', 'tslib'],
         allowNodeBuiltins: ['stream'],

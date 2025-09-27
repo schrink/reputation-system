@@ -11,10 +11,10 @@ class PointsByFilterEntry extends Model
 
     protected $fillable = [
         'points',
-        'last_logged_total_points',
+        'last_logged_total_points', // IMPORTANT: This is cumulative points for a specific user + activity combination ✅
         'user_id',
         'category_id',  // 1=citizen, 2=mason, 3=sentinel, 4=senator, NULL=all categories
-        'activity_type', // NULL if all activities, id if tied to an activity
+        'activity_id', // NULL if all activities, id if tied to an activity
         'date_period', // Fixed format, determined by filters in leaderboard page. So - 'alltime', '2025-09', '2025-10', '2025-11', '2025-12', etc.
     ];
 
@@ -26,6 +26,11 @@ class PointsByFilterEntry extends Model
     public function category()
     {
         return $this->belongsTo(ReputationScoreCategory::class);
+    }
+
+    public function activity()
+    {
+        return $this->belongsTo(QuestActivity::class);
     }
 
     /**

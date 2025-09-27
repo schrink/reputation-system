@@ -107,8 +107,14 @@ class PopulatePointsByFilterEntries extends Command
         // Get active reputation categories (1=citizen, 2=mason, 3=sentinel) //@todo 4=senator is not yet active
         $categories = ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
         
-        // Activity types to process
-        $activityTypes = ['all', 'telegram_points'];
+        // Activity IDs to process - null means all activities, specific ID means that activity only
+        $activityIds = [null]; // Start with null (all activities)
+        
+        // Add Telegram Points activity if it exists
+        $telegramActivity = QuestActivity::where('name', 'Telegram Points')->first();
+        if ($telegramActivity) {
+            $activityIds[] = $telegramActivity->id;
+        }
 
         foreach ($timePeriods as $period) {
             // Process for each category + all categories (null)
@@ -116,20 +122,20 @@ class PopulatePointsByFilterEntries extends Command
             $categoryIds[] = null; // Add "all categories"
             
             foreach ($categoryIds as $categoryId) {
-                foreach ($activityTypes as $activityType) {
-                    $points = $this->calculatePointsForFilter($user->id, $categoryId, $activityType, $period, $activityLogs);
-                    $lastLoggedTotalPoints = $this->getLastLoggedTotalPoints($user->id, $activityLogs, $categoryId, $activityType, $period);
+                foreach ($activityIds as $activityId) {
+                    $points = $this->calculatePointsForFilter($user->id, $categoryId, $activityId, $period, $activityLogs);
+                    $lastLoggedTotalPoints = $this->getLastLoggedTotalPoints($user->id, $activityLogs, $categoryId, $activityId, $period);
                     
                     if (!$dryRun) {
                         PointsByFilterEntry::updateOrCreate(
                             [
                                 'user_id' => $user->id,
                                 'category_id' => $categoryId,
-                                'activity_type' => $activityType,
-                                'date_period' => $period,
+                                'activity_id' => $activityId,
+                                'date_period' => $period === 'alltime' ? null : $period,
                             ],
                             [
-                                'points' => $points, // Will be multiplied by 100 due to accessor
+                                'points' => $points,
                                 'last_logged_total_points' => $lastLoggedTotalPoints,
                             ]
                         );
@@ -158,25 +164,20 @@ class PopulatePointsByFilterEntries extends Command
         return array_merge($periods, $monthlyPeriods);
     }
 
-    private function calculatePointsForFilter(int $userId, ?int $categoryId, string $activityType, string $period, $allLogs): int
+    private function calculatePointsForFilter(int $userId, ?int $categoryId, ?int $activityId, string $period, $allLogs): int
     {
         // Filter logs based on criteria
-        $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityType, $period) {
+        $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period) {
             // Filter by category
             if ($categoryId !== null && $log->reputation_score_category_id != $categoryId) {
                 return false;
             }
             
-            // Filter by activity type
-            if ($activityType === 'telegram_points') {
-                // Get the Telegram Points activity ID
-                $telegramActivity = QuestActivity::where('name', 'Telegram Points')->where('reputation_score_category_id', $categoryId)->first();
-                if (!$telegramActivity || $log->activity_id != $telegramActivity->id) {
-                    
-                    return false;
-                }
+            // Filter by activity ID
+            if ($activityId !== null && $log->activity_id != $activityId) {
+                return false;
             }
-            // 'all' activity type includes everything, so no filtering needed
+            // null activityId means all activities, so no filtering needed
             
             // Filter by time period
             if ($period !== 'alltime') {
@@ -195,15 +196,11 @@ class PopulatePointsByFilterEntries extends Command
         return (int)$totalPoints;
     }
 
-    private function getLastLoggedTotalPoints(int $userId, $allLogs, ?int $categoryId, string $activityType, string $period): ?int
+    private function getLastLoggedTotalPoints(int $userId, $allLogs, ?int $categoryId, ?int $activityId, string $period): ?int
     {
-        // Only calculate for "alltime" period combinations
-        // @todo - confirm what "total_points" is. Is it for all categories, or per category?
-        if ($period !== 'alltime' || $activityType !== 'all') {
-            return null;
-        }
-
-        // Get the most recent total_points from activity logs for this user and category
+        // total_points represents cumulative points for a specific user + activity combination
+        // We now calculate total_points for all cases, not just "alltime" + null activity
+        
         // Filter logs by category if specified
         $filteredLogs = $allLogs;
         if ($categoryId !== null) {
@@ -212,8 +209,32 @@ class PopulatePointsByFilterEntries extends Command
             });
         }
 
-        // Get the latest log for this category
-        $latestLog = $filteredLogs->sortByDesc('created_at')->first();
-        return $latestLog ? (int)$latestLog->total_points : 0;
+        // If specific activity is requested, get total_points for that activity only
+        if ($activityId !== null) {
+            $latestLogForActivity = $filteredLogs
+                ->where('activity_id', $activityId)
+                ->sortByDesc('created_at')
+                ->first();
+            
+            return $latestLogForActivity ? (int)$latestLogForActivity->total_points : 0;
+        }
+
+        // For all activities (activityId is null), sum up total_points from all activities
+        $activityIds = $filteredLogs->pluck('activity_id')->unique();
+        $totalPoints = 0;
+        
+        // For each activity, get the latest total_points (cumulative sum for that activity)
+        foreach ($activityIds as $actId) {
+            $latestLogForActivity = $filteredLogs
+                ->where('activity_id', $actId)
+                ->sortByDesc('created_at')
+                ->first();
+            
+            if ($latestLogForActivity) {
+                $totalPoints += (int)$latestLogForActivity->total_points;
+            }
+        }
+        
+        return $totalPoints;
     }
 }
