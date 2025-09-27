@@ -20,6 +20,16 @@ class PopulatePointsByFilterEntries extends Command
 {
     protected $signature = 'points:populate-filter-entries {--user=} {--dry-run} {--chunk-size=100}';
     protected $description = 'Populate the points_by_filter_entries table with initial data from quest activity logs';
+    
+    /**
+     * Allowed date periods for filtering (configurable)
+     * Only these periods will be processed for date-specific entries
+     */
+    private array $allowedDatePeriods = [
+        '2025-09', // September 2025
+        '2025-10', // October 2025
+        '2025-11', // November 2025
+    ];
 
     public function handle()
     {
@@ -52,6 +62,7 @@ class PopulatePointsByFilterEntries extends Command
         }
 
         $this->info('🚀 Starting to populate points_by_filter_entries table...');
+        $this->info('📅 Allowed date periods: ' . implode(', ', $this->allowedDatePeriods));
         
         $startTime = microtime(true);
         $totalEntries = 0;
@@ -161,7 +172,10 @@ class PopulatePointsByFilterEntries extends Command
             ->keys()
             ->toArray();
         
-        return array_merge($periods, $monthlyPeriods);
+        // Filter to only include allowed date periods
+        $allowedPeriods = array_intersect($monthlyPeriods, $this->allowedDatePeriods);
+        
+        return array_merge($periods, $allowedPeriods);
     }
 
     private function calculatePointsForFilter(int $userId, ?int $categoryId, ?int $activityId, string $period, $allLogs): int
@@ -199,7 +213,10 @@ class PopulatePointsByFilterEntries extends Command
     private function getLastLoggedTotalPoints(int $userId, $allLogs, ?int $categoryId, ?int $activityId, string $period): ?int
     {
         // total_points represents cumulative points for a specific user + activity combination
-        // We now calculate total_points for all cases, not just "alltime" + null activity
+        // Only calculate for "alltime" period - not for specific date periods
+        if ($period !== 'alltime') {
+            return null;
+        }
         
         // Filter logs by category if specified
         $filteredLogs = $allLogs;
@@ -236,5 +253,22 @@ class PopulatePointsByFilterEntries extends Command
         }
         
         return $totalPoints;
+    }
+    
+    /**
+     * Set the allowed date periods for filtering
+     * This method allows configuration of which date periods should be processed
+     */
+    public function setAllowedDatePeriods(array $periods): void
+    {
+        $this->allowedDatePeriods = $periods;
+    }
+    
+    /**
+     * Get the current allowed date periods
+     */
+    public function getAllowedDatePeriods(): array
+    {
+        return $this->allowedDatePeriods;
     }
 }

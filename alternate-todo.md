@@ -40,3 +40,4 @@ Example entries:
 
 NOTE:
 - likely that the total_points field in quest_activity_logs is tied to an activity.
+- i have rows where category_id total points is logged. not sure if this is what should be happening, if the above is true
