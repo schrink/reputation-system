@@ -13,9 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 // @todo still to test this. Not ready for deployment.
-// @todo make method/ command which will update this as necessary.
 // @todo QuestStateMachine - update score -> make a new method which will update the points_by_filter_entries table.
-// @todo check if you need this chukcing. Should be good since we have might to process a lot of data.
 class PopulatePointsByFilterEntries extends Command
 {
     protected $signature = 'points:populate-filter-entries {--user=} {--dry-run} {--chunk-size=100}';
@@ -23,7 +21,8 @@ class PopulatePointsByFilterEntries extends Command
     
     /**
      * Allowed date periods for filtering (configurable)
-     * Only these periods will be processed for date-specific entries
+     * Only these periods will be processed for date-specific entries.
+     * Relevant as timephramfilter on leaderboard page in which points were gained (get points gained in september2025, for example)
      */
     private array $allowedDatePeriods = [
         '2025-09', // September 2025
@@ -42,13 +41,16 @@ class PopulatePointsByFilterEntries extends Command
         if ($existingCount > 0) {
             $this->warn("⚠️  Table already contains {$existingCount} entries.");
             
+            if ($userId) {
+                $this->warn("⚠️  This operation will only affect entries for user ID: {$userId}.");
+            }
             if (!$this->confirm('Do you want to delete existing data and re-populate?', false)) {
                 $this->info('❌ Operation cancelled.');
                 return 0;
             }
             
             if ($userId) {
-                $this->info('🗑️  Deleting existing data of user '.$userId);
+                $this->info('🗑️  Deleting existing data of user ID: '.$userId);
                 PointsByFilterEntry::where('user_id', $userId)->delete();
             } else {
                 $this->info('🗑️  Deleting existing data of all users');
@@ -178,6 +180,19 @@ class PopulatePointsByFilterEntries extends Command
         return array_merge($periods, $allowedPeriods);
     }
 
+    /**
+     * Calculate the total points for a user, category, activity, and period from the provided activity logs.
+     *
+     * Filters the activity logs by the given category, activity, and time period, then sums the 'points' field
+     * for the matching logs. Returns the total as an integer.
+     *
+     * @param int $userId
+     * @param int|null $categoryId
+     * @param int|null $activityId
+     * @param string $period
+     * @param \Illuminate\Support\Collection $allLogs
+     * @return int
+     */
     private function calculatePointsForFilter(int $userId, ?int $categoryId, ?int $activityId, string $period, $allLogs): int
     {
         // Filter logs based on criteria
@@ -213,18 +228,15 @@ class PopulatePointsByFilterEntries extends Command
     private function getLastLoggedTotalPoints(int $userId, $allLogs, ?int $categoryId, ?int $activityId, string $period): ?int
     {
         // total_points represents cumulative points for a specific user + activity combination
-        // Only calculate for "alltime" period - not for specific date periods
+        // Only calculate for "alltime" period - not for specific date periods as the total_points is not updated for specific date periods.
         if ($period !== 'alltime') {
             return null;
         }
         
         // Filter logs by category if specified
-        $filteredLogs = $allLogs;
-        if ($categoryId !== null) {
-            $filteredLogs = $allLogs->filter(function ($log) use ($categoryId) {
-                return $log->reputation_score_category_id == $categoryId;
-            });
-        }
+        $filteredLogs = $categoryId !== null
+            ? $allLogs->where('reputation_score_category_id', $categoryId)
+            : $allLogs;
 
         // If specific activity is requested, get total_points for that activity only
         if ($activityId !== null) {
@@ -253,22 +265,5 @@ class PopulatePointsByFilterEntries extends Command
         }
         
         return $totalPoints;
-    }
-    
-    /**
-     * Set the allowed date periods for filtering
-     * This method allows configuration of which date periods should be processed
-     */
-    public function setAllowedDatePeriods(array $periods): void
-    {
-        $this->allowedDatePeriods = $periods;
-    }
-    
-    /**
-     * Get the current allowed date periods
-     */
-    public function getAllowedDatePeriods(): array
-    {
-        return $this->allowedDatePeriods;
     }
 }
