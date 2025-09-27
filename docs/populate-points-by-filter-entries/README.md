@@ -20,7 +20,59 @@ This command should be executed only **once** in production.
 
 In essence, this command processes all entries from `quest_activity_logs` by filtering activities based on all applicable combinations of leaderboard filters, sums up the "points" field for those filtered activities, and stores them in `points_by_filter_entries` as an individual row. Each applicable combination of filters for each user has its own row created.
 
-@todo add more details on how the command works
+## Command Details
+
+### Command Signature
+```bash
+php artisan points:populate-filter-entries [options]
+```
+
+### Available Options
+- `--user=ID` - Process only a specific user (optional)
+  - **Important**: When `--user` is specified, only that user's entries are affected
+  - Existing entries for other users remain untouched
+  - Only deletes and recreates entries for the specified user
+- `--dry-run` - Preview what would be created without making changes
+- `--chunk-size=N` - Process users in chunks of N (default: 100)
+
+### What the Command Does
+
+1. **Data Source**: Reads all entries from `quest_activity_logs` table
+2. **Filter Combinations**: Creates entries for all applicable filter combinations:
+   - **User**: Each unique user in the system
+   - **Category**: All categories (1=Citizen, 2=Mason, 3=Sentinel) + NULL (all categories)
+   - **Activity**: All activities + NULL (all activities) + specific "Telegram Points" activity
+   - **Date Period**: "alltime" (NULL) + allowed months (2025-09, 2025-10, 2025-11)
+3. **Point Calculation**: For each combination, sums the `points` field from filtered logs
+4. **Total Points Tracking**: For "alltime" entries, calculates `last_logged_total_points` from latest `total_points` values
+5. **Storage**: Creates/updates entries in `points_by_filter_entries` table
+
+### Allowed Date Periods
+The command is configured to only process specific date periods:
+- **Alltime** (stored as NULL)
+- **2025-09** (September 2025)
+- **2025-10** (October 2025) 
+- **2025-11** (November 2025)
+
+### Safety Features
+- **Confirmation Prompt**: If table contains data, asks before overwriting
+- **Dry Run Mode**: Preview changes without applying them
+- **Chunked Processing**: Handles large datasets efficiently
+- **Progress Tracking**: Shows progress bar during execution
+
+### Example Usage
+```bash
+# Dry run to preview changes
+php artisan points:populate-filter-entries --dry-run
+
+# Process specific user
+php artisan points:populate-filter-entries --user=123
+
+# Process with custom chunk size
+php artisan points:populate-filter-entries --chunk-size=50
+```
+
+
 @todo - the command populates the table, however no further population happens when users complete quests
 
 ## Motivation
