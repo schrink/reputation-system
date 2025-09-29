@@ -671,6 +671,28 @@ class QuestStepRetry extends Command
                 }
             }
 
+            // Persist console attempt into retry_debug for visibility in Nova Debug panel
+            if ($completion) {
+                $dbg = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                $entry = [
+                    'mode' => 'cli_retry',
+                    'request' => [
+                        'verifier_type' => $verifierType,
+                        'inputs' => $inputs,
+                    ],
+                    'response' => [
+                        'success' => $result->success,
+                        'status' => $result->status,
+                        'message' => $result->message,
+                        'proof' => $result->proof,
+                    ],
+                    'ts' => now()->toIso8601String(),
+                ];
+                $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                $completion->proofs = $dbg;
+                $completion->save();
+            }
+
             // Show updated completion info
             $completion->refresh();
             $this->line("Final Status: " . strtoupper($completion->status));
@@ -686,6 +708,22 @@ class QuestStepRetry extends Command
         }
 
         $this->line("");
+    }
+
+    private function appendRetryDebug($existing, array $entry)
+    {
+        if (is_array($existing)) {
+            $isAssoc = array_keys($existing) !== range(0, count($existing) - 1);
+            if ($isAssoc) {
+                return [$existing, $entry];
+            }
+            $existing[] = $entry;
+            return $existing;
+        }
+        if ($existing) {
+            return [$existing, $entry];
+        }
+        return [$entry];
     }
 
     protected function manualApproveStep(QuestStep $step, ?QuestStepCompletion $completion, User $user)

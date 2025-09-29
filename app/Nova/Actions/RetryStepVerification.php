@@ -64,8 +64,9 @@ class RetryStepVerification extends Action
             }
 
             if ($fields->mode === 'force_process') {
-                // Run through verifier directly
-                Auth::login($user);
+                // Run through verifier directly without breaking Nova admin session
+                $originalUser = Auth::user();
+                Auth::onceUsingId($user->id);
                 $verifierType = $this->mapToVerifierType($step);
                 $verifier = $this->verificationFactory->make($verifierType);
                 $inputs = $this->prepareInputsForRetry($step, $model);
@@ -75,7 +76,14 @@ class RetryStepVerification extends Action
                     continue;
                 }
 
-                $result = $verifier->verify($step->id, $inputs);
+                try {
+                    $result = $verifier->verify($step->id, $inputs);
+                } finally {
+                    // Restore the original admin user to avoid 403 in Nova
+                    if ($originalUser) {
+                        Auth::setUser($originalUser);
+                    }
+                }
 
                 $summary = [
                     'success' => $result->success,

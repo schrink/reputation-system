@@ -28,21 +28,58 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
             Log::info('ApiActionVerificationHandler: API response', ['response' => $response->json()]);
             $result = $response->successful() && $response->json('result') === 'success';
 
-            if ($response->json('message')) {
-                Log::info('This result has meeage', ['message' => $response->json('message')]);
-                //AI Case
-                $completion = QuestStepCompletion::find($stepId);
-                $completion->update([
-                    'proofs->comment' => $response->json('message'),
-                ]);
+            // Ensure a completion record exists (or fetch existing) for attaching debug
+            $completion = QuestStepCompletion::firstOrCreate([
+                'quest_step_id' => $stepId,
+                'user_id' => $user->id,
+            ], [
+                'status' => 'not_started',
+            ]);
 
-                Log::info('Updated completion with message', ['message' => $response->json('message')]);
+            // Append debug entry into proofs->retry_debug
+            $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+            $entry = [
+                'mode' => 'original_verification',
+                'type' => 'api_action',
+                'request' => [
+                    'url' => "{$scriptApiUrl}/api/scripts/{$scriptPath}",
+                    'params' => $params,
+                ],
+                'response' => [
+                    'status' => $response->status(),
+                    'body' => $response->json(),
+                ],
+                'ts' => now()->toIso8601String(),
+            ];
+            $proofs['retry_debug'] = self::appendRetryDebug($proofs['retry_debug'] ?? null, $entry);
+
+            // Preserve AI message into comment if present
+            if ($response->json('message')) {
+                $proofs['comment'] = $response->json('message');
             }
+            $completion->proofs = $proofs;
+            $completion->save();
 
             return $result;
         } catch (\Exception $e) {
             Log::error('ApiActionVerificationHandler: exception', ['error' => $e->getMessage()]);
             return false;
         }
+    }
+
+    private static function appendRetryDebug($existing, array $entry)
+    {
+        if (is_array($existing)) {
+            $isAssoc = array_keys($existing) !== range(0, count($existing) - 1);
+            if ($isAssoc) {
+                return [$existing, $entry];
+            }
+            $existing[] = $entry;
+            return $existing;
+        }
+        if ($existing) {
+            return [$existing, $entry];
+        }
+        return [$entry];
     }
 }
