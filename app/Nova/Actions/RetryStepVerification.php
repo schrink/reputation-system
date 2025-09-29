@@ -21,13 +21,21 @@ class RetryStepVerification extends Action
 {
     use InteractsWithQueue, Queueable;
 
-    public function __construct(protected VerificationFactory $verificationFactory)
+    protected ?VerificationFactory $verificationFactory = null;
+
+    public function __construct()
     {
+        // Nova constructs actions without DI; resolve lazily in handle()
     }
 
     public function handle(ActionFields $fields, Collection $models)
     {
         $messages = [];
+
+        // Lazy-resolve factory if not already set
+        if ($this->verificationFactory === null) {
+            $this->verificationFactory = app(VerificationFactory::class);
+        }
 
         foreach ($models as $model) {
             $step = $model->questStep; /** @var QuestStep $step */
