@@ -194,6 +194,9 @@ class QuestStateMachine
         // 2) Insert logs
         if (!empty($calculated['logEntries'])) {
             QuestActivityLog::insert($calculated['logEntries']);
+            
+            // Update points_by_filter_entries table
+            \App\Models\PointsByFilterEntry::updateFromLogEntries($calculated['logEntries']);
         }
 
         // 3) Update userCompletion->scores
@@ -309,4 +312,5 @@ class QuestStateMachine
             ->firstOrFail()
             ->proofs;
     }
+
 }
