@@ -11,12 +11,21 @@ use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\HasMany;
+use Laravel\Nova\Http\Requests\NovaRequest;
 class QuestUserCompletion extends Resource
 {
     public static $model = \App\Models\QuestUserCompletion::class;
 
     public static $title = 'id';
 
+    public static $search = [
+        'id', 'user_id', 'quest_id'
+    ];
+
+    public static $searchRelations = [
+        'user' => ['id', 'name', 'afns', 'wallet_address'],
+        'quest' => ['id', 'name'],
+    ];
 
       public static function label()
     {
@@ -39,6 +48,25 @@ class QuestUserCompletion extends Resource
             Code::make('Scores')->json(),
 
             HasMany::make('Step Completions', 'stepCompletions', QuestStepCompletion::class),
+        ];
+    }
+
+    public function filters(NovaRequest $request)
+    {
+        return [
+            new Filters\QuestCompletionUserFilter(),
+            new Filters\QuestCompletionQuestFilter(),
+            new Filters\QuestCompletionCompletedStatusFilter(),
+            new Filters\QuestCompletionCompletedFromFilter(),
+            new Filters\QuestCompletionCompletedToFilter(),
+        ];
+    }
+
+    public function lenses(NovaRequest $request)
+    {
+        return [
+            new Lenses\CompletionsByUser(),
+            new Lenses\CompletionsByQuest(),
         ];
     }
 }
