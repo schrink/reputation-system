@@ -53,7 +53,13 @@ class RetryStepVerification extends Action
             }
 
             if ($fields->mode === 'call_api') {
-                $messages[] = $this->callApiAndSummarize($step, $model, (bool) $fields->debug);
+                $messages[] = $this->callApiAndSummarize(
+                    $step,
+                    $model,
+                    (bool) $fields->debug,
+                    (bool) $fields->attach_response_to_proofs,
+                    $fields->admin_note ?? null
+                );
                 continue;
             }
 
@@ -120,7 +126,7 @@ class RetryStepVerification extends Action
         ];
     }
 
-    private function callApiAndSummarize(QuestStep $step, $completion, bool $debug): string
+    private function callApiAndSummarize(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote): string
     {
         if (!$completion->proofs) {
             return 'No proofs available for API call.';
@@ -176,6 +182,28 @@ class RetryStepVerification extends Action
                     'text' => $textResult,
                     'combined_success' => $combinedSuccess,
                 ];
+                if ($attach) {
+                    $dbg = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                    $entry = [
+                        'mode' => 'call_api',
+                        'type' => 'combined',
+                        'request' => [
+                            'script' => 'COMBINED_ANALYSIS',
+                            'params' => [
+                                'question' => $apiParams['params']['question'] ?? '',
+                                'imageUrl' => $imageUrl,
+                                'text' => $text,
+                                'original_ai_script' => $originalScript,
+                            ],
+                        ],
+                        'response' => $payload,
+                        'note' => $adminNote,
+                        'ts' => now()->toIso8601String(),
+                    ];
+                    $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                    $completion->proofs = $dbg;
+                    $completion->save();
+                }
                 return 'API combined → ' . ($debug ? json_encode($payload, JSON_PRETTY_PRINT) : json_encode($payload));
             }
 
@@ -184,11 +212,46 @@ class RetryStepVerification extends Action
                 'status' => $response->status(),
                 'response' => $response->json(),
             ];
+            if ($attach) {
+                $dbg = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                $entry = [
+                    'mode' => 'call_api',
+                    'type' => 'single',
+                    'request' => [
+                        'script' => $aiScript,
+                        'params' => $apiParams['params'],
+                    ],
+                    'response' => $payload,
+                    'note' => $adminNote,
+                    'ts' => now()->toIso8601String(),
+                ];
+                $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                $completion->proofs = $dbg;
+                $completion->save();
+            }
             return 'API single → ' . ($debug ? json_encode($payload, JSON_PRETTY_PRINT) : json_encode($payload));
         } catch (\Throwable $e) {
             Log::error('RetryStepVerification: API call failed', ['error' => $e->getMessage()]);
             return 'API error: ' . $e->getMessage();
         }
+    }
+
+    private function appendRetryDebug($existing, array $entry)
+    {
+        // Normalize to list of entries
+        if (is_array($existing)) {
+            $isAssoc = array_keys($existing) !== range(0, count($existing) - 1);
+            if ($isAssoc) {
+                // Wrap existing assoc into array
+                return [$existing, $entry];
+            }
+            $existing[] = $entry;
+            return $existing;
+        }
+        if ($existing) {
+            return [$existing, $entry];
+        }
+        return [$entry];
     }
 
     private function prepareApiParams(QuestStep $step, array $proofs): ?array
