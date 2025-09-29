@@ -3,6 +3,7 @@
 namespace App\Nova\Actions;
 
 use App\Models\QuestStep;
+use App\Models\Tweet;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Collection;
@@ -200,14 +201,41 @@ class RetryStepVerification extends Action
                 if (!$tweetUrl || !$prompt) {
                     return null;
                 }
-                // Minimal: do not fetch DB tweet content here; rely on provided proofs
+
+                if (!preg_match('/status\/(\d+)/', $tweetUrl, $matches)) {
+                    return null;
+                }
+                $tweetId = $matches[1];
+                $tweet = Tweet::where('tweet_id', $tweetId)->first();
+                $text = $tweet && $tweet->content ? $tweet->content : ($proofs['text'] ?? ($proofs['content'] ?? ''));
+
+                // If tweet has photo media, request combined analysis
+                if ($tweet && $tweet->media) {
+                    $media = is_array($tweet->media) ? $tweet->media : (json_decode($tweet->media, true) ?: []);
+                    foreach ($media as $mediaItem) {
+                        if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
+                            return [
+                                'script_name' => 'COMBINED_ANALYSIS',
+                                'params' => [
+                                    'question' => $prompt,
+                                    'imageUrl' => $mediaItem['url'],
+                                    'text' => $text,
+                                    'original_ai_script' => $originalAiScript,
+                                ],
+                            ];
+                        }
+                    }
+                }
+
+                // Fallback: text-only verification
                 return [
                     'script_name' => $originalAiScript,
                     'params' => [
                         'question' => $prompt,
-                        'text' => $proofs['text'] ?? ($proofs['content'] ?? ''),
+                        'text' => $text,
                     ],
                 ];
+
             default:
                 if (isset($proofs['inputs'])) {
                     return [
