@@ -25,6 +25,7 @@ use App\Nova\Filters\StepCompletionQuestFilter;
 use App\Nova\Filters\StepCompletionStatusFilter;
 use App\Nova\Filters\StepCompletionCreatedFromFilter;
 use App\Nova\Filters\StepCompletionCreatedToFilter;
+use App\Nova\Filters\StepCompletionLockFilter;
 
 class QuestStepCompletion extends Resource
 {
@@ -70,8 +71,29 @@ class QuestStepCompletion extends Resource
                     'rejected' => 'Rejected',
                 ])
                 ->rules('required')
-                ->displayUsingLabels()
-                ->sortable(),
+				->displayUsingLabels()
+				->sortable()
+				->hideFromIndex(),
+
+			// Computed Status for index that shows "Locked" when lock is active
+			Text::make('Status', function () {
+				$lockedAt = $this->locked_at;
+				if ($lockedAt && $lockedAt->gt(now()->subHours(24))) {
+					return 'Locked';
+				}
+				switch ($this->status) {
+					case 'not_started':
+						return 'Not Started';
+					case 'pending':
+						return 'Pending';
+					case 'completed':
+						return 'Completed';
+					case 'rejected':
+						return 'Rejected';
+					default:
+						return ucfirst((string) $this->status);
+				}
+			})->onlyOnIndex(),
 
             Boolean::make('Has Appeal')
                 ->sortable()
@@ -144,6 +166,7 @@ class QuestStepCompletion extends Resource
             new QuestCompletionUserFilter(),
             new StepCompletionQuestFilter(),
             new StepCompletionStatusFilter(),
+            new StepCompletionLockFilter(),
             new StepCompletionCreatedFromFilter(),
             new StepCompletionCreatedToFilter(),
         ];
