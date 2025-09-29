@@ -157,7 +157,7 @@ class QuestResource extends JsonResource
 
 //            }
 
-            return [
+                return [
                 'step_id' => $step->id,
                 'title' => $step->name,
                 'description' => $step->description,
@@ -167,6 +167,7 @@ class QuestResource extends JsonResource
                 'proofs' => $proofs,
                 'status' => $status,
                 'locked' => $isLocked,
+                    'lock_reason' => $isLocked ? ($proofs['comment'] ?? null) : null,
                 'finished' => $status === 'completed',
                 'locked_at' => $lockedAt,
             ];

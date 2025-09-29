@@ -97,6 +97,10 @@ class FormVerifier implements Verifier
                 $newStatus = 'locked';
                 $message = 'Form verification failed. Step locked.';
                 $success = false;
+                // Attach a human-readable lock reason into proofs so UI can display why it's locked
+                if (!isset($formInputs['comment'])) {
+                    $formInputs['comment'] = $message;
+                }
             }
         }
 

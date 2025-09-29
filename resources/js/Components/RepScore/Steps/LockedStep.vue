@@ -8,6 +8,12 @@
        
         <p class="text-center text-lg mb-4">This quest is temporarily locked for 24 hours following an failure in verification. Please try again later.</p>
     
+        <!-- Optional user-facing reason coming from backend proofs.comment / lock_reason -->
+        <div v-if="lockReason" class="bg-[#1D1D1D] px-4 py-2 mt-2 rounded-md border border-[#333] flex items-start w-full max-w-2xl">
+            <AlertOctagonIcon class="text-red-500 mr-2 mt-0.5" />
+            <div class="text-sm text-red-400 break-words">{{ lockReason }}</div>
+        </div>
+
         <div class="bg-[#1D1D1D] px-4 py-2 rounded-md border border-[#333] flex items-center">
             <WatchIcon class="text-[#F5841F] mr-2" />
             
@@ -55,6 +61,11 @@ const updateTimeRemaining = () => {
 };
 
 const formattedTimeRemaining = computed(() => timeRemaining.value);
+
+// Prefer explicit lock_reason provided by API; fallback to proofs.comment
+const lockReason = computed(() => {
+    return props.step?.lock_reason || props.step?.proofs?.comment || '';
+});
 
 onMounted(() => {
     updateTimeRemaining();

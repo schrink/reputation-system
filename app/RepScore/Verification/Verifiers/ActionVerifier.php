@@ -90,8 +90,13 @@ class ActionVerifier implements Verifier
         }
 
         // Delegate the step state update to the QuestStateMachine.
+        // Attach lock reason if locking
+        if ($newStatus === 'not_started') {
+            $params['comment'] = $params['comment'] ?? 'Verification failed. You can retry after the lock period.';
+        }
+
         $questStateMachine = app(QuestStateMachine::class);
-        $questStateMachine->moveToState($stepId, $user->id, $newStatus, $params);
+        $questStateMachine->moveToState($stepId, $user->id, $verified ? 'completed' : 'locked', $params);
 
         return new VerificationResult(
             success: $verified,

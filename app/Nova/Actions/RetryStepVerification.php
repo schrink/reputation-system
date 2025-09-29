@@ -58,7 +58,8 @@ class RetryStepVerification extends Action
                     $model,
                     (bool) $fields->debug,
                     (bool) $fields->attach_response_to_proofs,
-                    $fields->admin_note ?? null
+                    $fields->admin_note ?? null,
+                    (bool) ($fields->publish_to_user ?? false)
                 );
                 continue;
             }
@@ -129,12 +130,13 @@ class RetryStepVerification extends Action
             Boolean::make('Debug output', 'debug')->nullable(),
             Boolean::make('Unlock before run', 'unlock')->nullable(),
             Boolean::make('Attach response to proofs', 'attach_response_to_proofs')->nullable(),
+            Boolean::make('Publish note to user (lock reason)', 'publish_to_user')->nullable(),
 
             Textarea::make('Admin Note', 'admin_note')->nullable(),
         ];
     }
 
-    private function callApiAndSummarize(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote): string
+    private function callApiAndSummarize(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote, bool $publishToUser): string
     {
         if (!$completion->proofs) {
             return 'No proofs available for API call.';
@@ -209,6 +211,9 @@ class RetryStepVerification extends Action
                         'ts' => now()->toIso8601String(),
                     ];
                     $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                    if ($publishToUser && !empty($adminNote)) {
+                        $dbg['comment'] = $adminNote;
+                    }
                     $completion->proofs = $dbg;
                     $completion->save();
                 }
@@ -234,6 +239,9 @@ class RetryStepVerification extends Action
                     'ts' => now()->toIso8601String(),
                 ];
                 $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                if ($publishToUser && !empty($adminNote)) {
+                    $dbg['comment'] = $adminNote;
+                }
                 $completion->proofs = $dbg;
                 $completion->save();
             }
