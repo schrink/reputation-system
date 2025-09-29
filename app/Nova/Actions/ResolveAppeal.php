@@ -12,6 +12,8 @@ use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Illuminate\Http\Request;
 use App\Notifications\AppealResolved;
+use App\Services\QuestStateMachine;
+use App\Services\ReputationCalculator;
 
 class ResolveAppeal extends Action
 {
@@ -30,10 +32,26 @@ class ResolveAppeal extends Action
             $proofs['appeal']['admin_response'] = $fields->response;
             $proofs['appeal']['resolved_at'] = now();
 
+            // Always persist appeal resolution details
             $model->update([
                 'proofs' => $proofs,
-                'status' => $fields->decision === 'approved' ? 'not_started' : 'rejected'
             ]);
+
+            if ($fields->decision === 'approved') {
+                // Move to completed through the state machine to trigger full workflow
+                $stateMachine = new QuestStateMachine(new ReputationCalculator());
+                $stateMachine->moveToState(
+                    $model->quest_step_id,
+                    $model->user_id,
+                    'completed',
+                    $model->proofs ?? []
+                );
+            } else {
+                // Explicitly mark as rejected when appeal is not approved
+                $model->update([
+                    'status' => 'rejected'
+                ]);
+            }
 
             // Send notification to the user
             $model->user->notify(new AppealResolved(

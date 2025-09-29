@@ -17,6 +17,9 @@ use Whitecube\NovaFlexibleContent\Flexible;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Actions\Action;
 use App\Nova\Actions\ResolveAppeal;
+use App\Nova\Actions\CompleteStep;
+use App\Nova\Actions\RetryStepVerification;
+use Laravel\Nova\Panel;
 use App\Nova\Filters\QuestCompletionUserFilter;
 use App\Nova\Filters\StepCompletionQuestFilter;
 use App\Nova\Filters\StepCompletionStatusFilter;
@@ -84,6 +87,21 @@ class QuestStepCompletion extends Resource
                 ->json()
                 ->onlyOnDetail(),
 
+            new Panel('Debug', [
+                Code::make('Retry Debug', 'proofs->retry_debug')->json()->onlyOnDetail(),
+                Text::make('Detected Links', function () {
+                    $urls = $this->extractUrlsFromProofs($this->proofs ?? []);
+                    if (empty($urls)) {
+                        return '-';
+                    }
+                    $anchors = array_map(function ($u) {
+                        $clean = str_replace('\\/', '/', $u);
+                        return '<a href="' . e($clean) . '" target="_blank">' . e($clean) . '</a>';
+                    }, $urls);
+                    return implode('<br>', $anchors);
+                })->asHtml()->onlyOnDetail(),
+            ]),
+
             DateTime::make('Created At')
                 ->sortable()
                 ->readonly(),
@@ -106,6 +124,16 @@ class QuestStepCompletion extends Resource
                     return $this->has_appeal &&
                         $this->proofs['appeal']['status'] === 'pending';
                 }),
+            (new CompleteStep)
+                ->confirmText('Mark selected step(s) as Completed and trigger workflow?')
+                ->confirmButtonText('Complete Step(s)')
+                ->cancelButtonText('Cancel')
+                ->showOnTableRow(),
+            (new RetryStepVerification)
+                ->confirmText('Run retry/verification utilities on selected step(s)?')
+                ->confirmButtonText('Run Retry')
+                ->cancelButtonText('Cancel')
+                ->showOnTableRow(),
         ];
     }
 
@@ -119,5 +147,28 @@ class QuestStepCompletion extends Resource
             new StepCompletionCreatedFromFilter(),
             new StepCompletionCreatedToFilter(),
         ];
+    }
+
+    protected function extractUrlsFromProofs($proofs): array
+    {
+        $collected = [];
+        $walker = function ($value) use (&$walker, &$collected) {
+            if (is_array($value)) {
+                foreach ($value as $v) {
+                    $walker($v);
+                }
+                return;
+            }
+            if (is_string($value)) {
+                $clean = str_replace('\\/', '/', $value);
+                if (preg_match_all('/https?:\/\/[^\s"<>]+/i', $clean, $matches)) {
+                    foreach ($matches[0] as $url) {
+                        $collected[] = $url;
+                    }
+                }
+            }
+        };
+        $walker($proofs);
+        return array_values(array_unique($collected));
     }
 }
