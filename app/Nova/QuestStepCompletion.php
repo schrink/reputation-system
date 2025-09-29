@@ -17,6 +17,11 @@ use Whitecube\NovaFlexibleContent\Flexible;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Actions\Action;
 use App\Nova\Actions\ResolveAppeal;
+use App\Nova\Filters\QuestCompletionUserFilter;
+use App\Nova\Filters\StepCompletionQuestFilter;
+use App\Nova\Filters\StepCompletionStatusFilter;
+use App\Nova\Filters\StepCompletionCreatedFromFilter;
+use App\Nova\Filters\StepCompletionCreatedToFilter;
 
 class QuestStepCompletion extends Resource
 {
@@ -26,6 +31,11 @@ class QuestStepCompletion extends Resource
 
     public static $search = [
         'id', 'status'
+    ];
+
+    public static $searchRelations = [
+        'user' => ['id', 'name', 'afns', 'wallet_address'],
+        'questStep' => ['name'],
     ];
 
     public static function label()
@@ -103,6 +113,11 @@ class QuestStepCompletion extends Resource
     {
         return [
             new Filters\HasPendingAppeal,
+            new QuestCompletionUserFilter(),
+            new StepCompletionQuestFilter(),
+            new StepCompletionStatusFilter(),
+            new StepCompletionCreatedFromFilter(),
+            new StepCompletionCreatedToFilter(),
         ];
     }
 }

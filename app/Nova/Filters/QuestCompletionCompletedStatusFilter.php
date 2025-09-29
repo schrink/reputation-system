@@ -2,10 +2,10 @@
 
 namespace App\Nova\Filters;
 
-use Laravel\Nova\Filters\BooleanFilter;
+use Laravel\Nova\Filters\SelectFilter;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
-class QuestCompletionCompletedStatusFilter extends BooleanFilter
+class QuestCompletionCompletedStatusFilter extends SelectFilter
 {
     public function name()
     {
@@ -14,11 +14,14 @@ class QuestCompletionCompletedStatusFilter extends BooleanFilter
 
     public function apply(NovaRequest $request, $query, $value)
     {
-        if (isset($value['completed']) && $value['completed'] === true) {
-            $query->where('completed', true);
+        if ($value === null || $value === '') {
+            return $query;
         }
-        if (isset($value['not_completed']) && $value['not_completed'] === true) {
-            $query->orWhere('completed', false);
+        if ($value === 'completed') {
+            return $query->where('completed', true);
+        }
+        if ($value === 'not_completed') {
+            return $query->where('completed', false);
         }
         return $query;
     }
