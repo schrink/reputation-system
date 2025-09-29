@@ -2,11 +2,12 @@
 
 namespace App\Nova\Filters;
 
-use Laravel\Nova\Filters\DateFilter;
+use Laravel\Nova\Filters\Filter;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
-class StepCompletionCreatedToFilter extends DateFilter
+class StepCompletionCreatedToFilter extends Filter
 {
+    public $component = 'date-filter';
     public function name()
     {
         return 'Created To';
@@ -14,6 +15,9 @@ class StepCompletionCreatedToFilter extends DateFilter
 
     public function apply(NovaRequest $request, $query, $value)
     {
+        if (empty($value)) {
+            return $query;
+        }
         return $query->whereDate('created_at', '<=', $value);
     }
 }

@@ -2,11 +2,13 @@
 
 namespace App\Nova\Filters;
 
-use Laravel\Nova\Filters\TextFilter;
+use Laravel\Nova\Filters\Filter;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
-class QuestCompletionQuestFilter extends TextFilter
+class QuestCompletionQuestFilter extends Filter
 {
+    public $component = 'text-filter';
+
     public function name()
     {
         return 'Quest (Name or ID)';

@@ -2,11 +2,13 @@
 
 namespace App\Nova\Filters;
 
-use Laravel\Nova\Filters\SelectFilter;
+use Laravel\Nova\Filters\Filter;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
-class StepCompletionStatusFilter extends SelectFilter
+class StepCompletionStatusFilter extends Filter
 {
+    public $component = 'select-filter';
+
     public function name()
     {
         return 'Step Status';
