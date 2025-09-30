@@ -249,7 +249,7 @@ The filter entries are automatically updated when:
 - Manual point adjustments are made
 
 ### Data Consistency
-Regular reconciliation should be performed:
+Regular reconciliation can be performed:
 ```bash
 # Check for discrepancies
 php artisan points:populate-filter-entries --dry-run
@@ -257,85 +257,3 @@ php artisan points:populate-filter-entries --dry-run
 # Reconcile specific user
 php artisan points:populate-filter-entries --user=123
 ```
-
-### Monitoring Queries
-```sql
--- Check entry counts
-SELECT COUNT(*) FROM points_by_filter_entries;
-
--- Check for missing entries
-SELECT user_id, COUNT(*) as entry_count 
-FROM points_by_filter_entries 
-GROUP BY user_id 
-HAVING entry_count < expected_count;
-
--- Verify data consistency
-SELECT p.user_id, p.points as filter_points, 
-       SUM(q.points) as log_points
-FROM points_by_filter_entries p
-LEFT JOIN quest_activity_logs q ON p.user_id = q.user_id
-WHERE p.category_id = 1 AND p.date_period = '2025-09'
-GROUP BY p.user_id, p.points;
-```
-
-## Integration Points
-
-### With QuestStateMachine
-```php
-// In QuestStateMachine after quest completion
-$logEntries = $this->reputationCalculator->calculate($quest, $userId);
-PointsByFilterEntry::updateFromLogEntries($logEntries);
-```
-
-### With ReputationCalculator
-```php
-// After logging activity points
-$logData = $calculator->logActivityPoints($userId, $activityId, $points, $questId, 'quest');
-PointsByFilterEntry::updateFromLogEntries([$logData]);
-```
-
-### With Leaderboard Queries
-```php
-// Fast leaderboard query
-$leaderboard = PointsByFilterEntry::where('category_id', 1)
-    ->where('date_period', '2025-09')
-    ->orderBy('points', 'desc')
-    ->with('user')
-    ->get();
-```
-
-## Best Practices
-
-### Development
-1. **Always call updateFromLogEntries** after creating activity logs
-2. **Test with dry-run** before production updates
-3. **Monitor data consistency** regularly
-4. **Use proper indexing** on filter columns
-
-### Production
-1. **Regular reconciliation** with main logs
-2. **Monitor performance** of leaderboard queries
-3. **Backup strategy** for filter entries
-4. **Cache invalidation** when needed
-
-### Troubleshooting
-```bash
-# Common issues and solutions
-
-# Problem: Missing filter entries
-php artisan points:populate-filter-entries --user=123
-
-# Problem: Inconsistent data
-php artisan points:populate-filter-entries --dry-run
-
-# Problem: Performance issues
-# Check database indexes on filter columns
-```
-
-## Future Enhancements
-
-1. **Automatic reconciliation** - Background job to check consistency
-2. **Performance monitoring** - Track query performance improvements
-3. **Data validation** - Automated checks for data integrity
-4. **Cache optimization** - Further optimization of filter combinations
-5. **Analytics integration** - Track usage patterns and optimize accordingly
