@@ -419,8 +419,9 @@ class ProfileController extends Controller
                         $categoryActivities[$category->id][] = [
                             'activityId' => 'daily-streak', // Special virtual ID
                             'activityName' => 'Daily Streak',
-                            'questCount' => $this->getDailyStreakDays($userId), // Show cumulative streak days
+                            'questCount' => $this->getDailyStreakDays($userId), // Show cumulative streak days in Quests column
                             'totalPoints' => $dailyStreakPoints,
+                            'milestoneCount' => $this->getDailyStreakCount($userId), // Add milestone count for parentheses
                             'isVirtual' => true // Flag to indicate this is virtual
                         ];
                     }
