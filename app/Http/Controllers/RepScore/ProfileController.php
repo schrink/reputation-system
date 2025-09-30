@@ -293,8 +293,9 @@ class ProfileController extends Controller
                 
                 // Special handling for Daily Streak (only for Citizen category - ID 1)
                 if ($category->id === 1) {
-                    $dailyStreakPoints = $this->getDailyStreakPoints($userId);
-                    if ($dailyStreakPoints > 0) {
+                    $dailyStreakDays = $this->getDailyStreakDays($userId);
+                    if ($dailyStreakDays > 0) {
+                        $dailyStreakPoints = $this->getDailyStreakPoints($userId);
                         $categoryStats['totalPoints'] += $dailyStreakPoints;
                         $categoryStats['questCount'] += 1; // Count Daily Streak as 1 "quest"
                     }
@@ -420,15 +421,18 @@ class ProfileController extends Controller
                 
                 // Special handling for Daily Streak (only for Citizen category - ID 1)
                 if ($category->id === 1) {
-                    $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                    $dailyStreakDays = $this->getDailyStreakDays($userId);
                     
-                    if ($dailyStreakPoints > 0) {
+                    if ($dailyStreakDays > 0) {
+                        $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                        $milestoneCount = $this->getDailyStreakCount($userId);
+                        
                         $categoryActivities[$category->id][] = [
                             'activityId' => 'daily-streak', // Special virtual ID
                             'activityName' => 'Daily Streak',
-                            'questCount' => $this->getDailyStreakDays($userId), // Show cumulative streak days in Quests column
+                            'questCount' => $dailyStreakDays, // Show cumulative streak days in Quests column
                             'totalPoints' => $dailyStreakPoints,
-                            'milestoneCount' => $this->getDailyStreakCount($userId), // Add milestone count for parentheses
+                            'milestoneCount' => $milestoneCount, // Add milestone count for parentheses
                             'isVirtual' => true // Flag to indicate this is virtual
                         ];
                     }
