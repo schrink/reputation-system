@@ -1003,7 +1003,7 @@ const howItWorksSteps = [
         </a>
 
         <p class="flex-2 text-center font-secondary">
-          &copy;{{(new Date().getFullYear())}} Apex Fusion Reputation System. All Rights Reserved.
+          &copy;{{(new Date().getFullYear())}} Apex Fusion. All Rights Reserved.
         </p>
 
         <!-- mobile links -->
