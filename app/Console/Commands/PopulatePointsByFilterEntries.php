@@ -12,23 +12,17 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-// @todo still to test this. Not ready for deployment.
-// @todo QuestStateMachine - update score -> make a new method which will update the points_by_filter_entries table.
 class PopulatePointsByFilterEntries extends Command
 {
-    protected $signature = 'points:populate-filter-entries {--user=} {--dry-run} {--chunk-size=100}';
+    protected $signature = 'reputation:populate-filter-entries {--user=} {--dry-run} {--chunk-size=100}';
     protected $description = 'Populate the points_by_filter_entries table with initial data from quest activity logs';
     
     /**
-     * Allowed date periods for filtering (configurable)
-     * Only these periods will be processed for date-specific entries.
-     * Relevant as timephramfilter on leaderboard page in which points were gained (get points gained in september2025, for example)
+     * Minimum date period for filtering (configurable)
+     * Only periods from this date onwards will be processed for date-specific entries.
+     * Relevant as timeframe filter on leaderboard page in which points were gained (get points gained in september2025, for example)
      */
-    private array $allowedDatePeriods = [
-        '2025-09', // September 2025
-        '2025-10', // October 2025
-        '2025-11', // November 2025
-    ];
+    private string $minimumDatePeriod = '2025-09';
 
     public function handle()
     {
@@ -64,7 +58,7 @@ class PopulatePointsByFilterEntries extends Command
         }
 
         $this->info('🚀 Starting to populate points_by_filter_entries table...');
-        $this->info('📅 Allowed date periods: ' . implode(', ', $this->allowedDatePeriods));
+        $this->info('📅 Processing date periods from: ' . $this->minimumDatePeriod . ' onwards');
         
         $startTime = microtime(true);
         $totalEntries = 0;
@@ -174,8 +168,10 @@ class PopulatePointsByFilterEntries extends Command
             ->keys()
             ->toArray();
         
-        // Filter to only include allowed date periods
-        $allowedPeriods = array_intersect($monthlyPeriods, $this->allowedDatePeriods);
+        // Filter to only include periods from minimum date onwards
+        $allowedPeriods = array_filter($monthlyPeriods, function ($period) {
+            return $period >= $this->minimumDatePeriod;
+        });
         
         return array_merge($periods, $allowedPeriods);
     }

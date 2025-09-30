@@ -44,7 +44,8 @@ class PointsByFilterEntry extends Model
         }
 
         $userId = $logEntries[0]['user_id'];
-        $datePeriod = now()->format('Y-m'); // Current month for new entries
+        $datePeriod = now()->format('Y-m'); // Current month for new entries 
+        //@todo check if all date periods are allowed
         
         \Illuminate\Support\Facades\Log::info('PointsByFilterEntry: updating from log entries', [
             'user_id' => $userId,
@@ -52,10 +53,8 @@ class PointsByFilterEntry extends Model
             'log_entries_count' => count($logEntries)
         ]);
 
-        // Get all activity logs for this user to calculate totals
-        $allActivityLogs = \App\Models\QuestActivityLog::where('user_id', $userId)
-            ->orderBy('created_at')
-            ->get();
+        // We'll work with the new log entries passed to the function
+        // and increment existing filter entries rather than recalculating everything
 
         // Get active reputation categories
         $categories = \App\Models\ReputationScoreCategory::whereIn('id', [1, 2, 3])->get();
@@ -79,114 +78,123 @@ class PointsByFilterEntry extends Model
         foreach ($periods as $period) {
             foreach ($categoryIds as $categoryId) {
                 foreach ($activityIds as $activityId) {
-                    // Calculate points for this filter combination
-                    $points = static::calculatePointsForFilter($userId, $categoryId, $activityId, $period, $allActivityLogs);
-                    $lastLoggedTotalPoints = static::getLastLoggedTotalPoints($userId, $allActivityLogs, $categoryId, $activityId, $period);
+                    // Calculate points from new log entries only
+                    $newPoints = static::calculatePointsFromNewLogs($logEntries, $categoryId, $activityId, $period);
                     
-                    static::updateOrCreate(
-                        [
-                            'user_id' => $userId,
-                            'category_id' => $categoryId,
-                            'activity_id' => $activityId,
-                            'date_period' => $period === 'alltime' ? null : $period,
-                        ],
-                        [
-                            'points' => $points,
-                            'last_logged_total_points' => $lastLoggedTotalPoints,
-                        ]
-                    );
+                    if ($newPoints > 0) {
+                        // Get existing entry or create new one
+                        $existingEntry = static::where('user_id', $userId)
+                            ->where('category_id', $categoryId)
+                            ->where('activity_id', $activityId)
+                            ->where('date_period', $period === 'alltime' ? null : $period)
+                            ->first();
+                        
+                        if ($existingEntry) {
+                            // Increment existing points
+                            $existingEntry->increment('points', $newPoints);
+                            
+                            // Update total_points for alltime entries
+                            if ($period === 'alltime') {
+                                $existingEntry->update([
+                                    'last_logged_total_points' => static::getUpdatedTotalPoints($userId, $categoryId, $activityId)
+                                ]);
+                            }
+                        } else {
+                            // Create new entry
+                            static::create([
+                                'user_id' => $userId,
+                                'category_id' => $categoryId,
+                                'activity_id' => $activityId,
+                                'date_period' => $period === 'alltime' ? null : $period,
+                                'points' => $newPoints,
+                                'last_logged_total_points' => $period === 'alltime' ? static::getUpdatedTotalPoints($userId, $categoryId, $activityId) : null,
+                            ]);
+                        }
+                    }
                 }
             }
         }
     }
 
     /**
-     * Calculate the total points for a user, category, activity, and period from the provided activity logs.
+     * Calculate points from new log entries only (not all historical logs)
      */
-    private static function calculatePointsForFilter(int $userId, ?int $categoryId, ?int $activityId, string $period, $allLogs): int
+    private static function calculatePointsFromNewLogs(array $logEntries, ?int $categoryId, ?int $activityId, string $period): int
     {
-        // Filter logs based on criteria
-        $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period) {
+        $totalPoints = 0;
+        
+        foreach ($logEntries as $log) {
             // Filter by category
-            if ($categoryId !== null && $log->reputation_score_category_id != $categoryId) {
-                return false;
+            if ($categoryId !== null && $log['reputation_score_category_id'] != $categoryId) {
+                continue;
             }
             
             // Filter by activity ID
-            if ($activityId !== null && $log->activity_id != $activityId) {
-                return false;
+            if ($activityId !== null && $log['activity_id'] != $activityId) {
+                continue;
             }
             
             // Filter by time period
             if ($period !== 'alltime') {
-                $logDate = \Carbon\Carbon::parse($log->created_at)->format('Y-m');
+                $logDate = \Carbon\Carbon::parse($log['created_at'])->format('Y-m');
                 if ($logDate !== $period) {
-                    return false;
+                    continue;
                 }
             }
             
-            return true;
-        });
-
-        // Calculate total points
-        $totalPoints = $filteredLogs->sum('points');
-        
-        return (int)$totalPoints;
-    }
-
-    private static function getLastLoggedTotalPoints(int $userId, $allLogs, ?int $categoryId, ?int $activityId, string $period): ?int
-    {
-        // total_points represents cumulative points for a specific user + activity combination
-        // Only calculate for "alltime" period - not for specific date periods as the total_points is not updated for specific date periods.
-        if ($period !== 'alltime') {
-            return null;
-        }
-        
-        // Filter logs by category if specified
-        $filteredLogs = $categoryId !== null
-            ? $allLogs->where('reputation_score_category_id', $categoryId)
-            : $allLogs;
-
-        // If specific activity is requested, get total_points for that activity only
-        if ($activityId !== null) {
-            $latestLogForActivity = $filteredLogs
-                ->where('activity_id', $activityId)
-                ->sortByDesc('created_at')
-                ->first();
-            
-            return $latestLogForActivity ? (int)$latestLogForActivity->total_points : 0;
-        }
-
-        // For all activities (activityId is null), sum up total_points from all activities
-        $activityIds = $filteredLogs->pluck('activity_id')->unique();
-        $totalPoints = 0;
-        
-        // For each activity, get the latest total_points (cumulative sum for that activity)
-        foreach ($activityIds as $actId) {
-            $latestLogForActivity = $filteredLogs
-                ->where('activity_id', $actId)
-                ->sortByDesc('created_at')
-                ->first();
-            
-            if ($latestLogForActivity) {
-                $totalPoints += (int)$latestLogForActivity->total_points;
-            }
+            $totalPoints += (int)$log['points'];
         }
         
         return $totalPoints;
     }
 
+    
     /**
-     * Get/set the points attribute.
-     * Divides by 100 when getting (database stores as integer cents)
-     * Multiplies by 100 when setting (converts to integer cents for storage)
+     * Get updated total points for a user, category, and activity combination
+     * This method gets the latest total_points from quest_activity_logs
+     * Handles "all categories" and "all activities" by summing their total_points
      */
-    /* @todo remove this if we are not using it. Not sure why its necessary since points are stored regularly in db */
-    /* protected function points(): Attribute
+    private static function getUpdatedTotalPoints(int $userId, ?int $categoryId, ?int $activityId): int
     {
-        return Attribute::make(
-            get: fn (int $value) => $value / 100,
-            set: fn (int $value) => $value * 100,
-        );
-    } */
+        $query = \App\Models\QuestActivityLog::where('user_id', $userId);
+        
+        // Filter by category if specified
+        if ($categoryId !== null) {
+            $query->where('reputation_score_category_id', $categoryId);
+        }
+        
+        // If specific activity is requested, get total_points for that activity only
+        if ($activityId !== null) {
+            $latestLog = $query->where('activity_id', $activityId)
+                ->orderBy('created_at', 'desc')
+                ->first();
+            
+            return $latestLog ? (int)$latestLog->total_points : 0;
+        }
+
+        // For all activities (activityId is null), we need to sum total_points from all activities
+        // But we need to be careful: total_points is cumulative per activity, so we sum the latest
+        // total_points from each unique activity
+        $activityIds = $query->pluck('activity_id')->unique();
+        $totalPoints = 0;
+        
+        // For each activity, get the latest total_points (cumulative sum for that activity)
+        foreach ($activityIds as $actId) {
+            $latestLogForActivity = \App\Models\QuestActivityLog::where('user_id', $userId)
+                ->where('activity_id', $actId);
+            
+            // Apply category filter if specified
+            if ($categoryId !== null) {
+                $latestLogForActivity->where('reputation_score_category_id', $categoryId);
+            }
+            
+            $latestLog = $latestLogForActivity->orderBy('created_at', 'desc')->first();
+            
+            if ($latestLog) {
+                $totalPoints += (int)$latestLog->total_points;
+            }
+        }
+        
+        return $totalPoints;
+    }
 }

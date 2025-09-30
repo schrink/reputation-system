@@ -24,7 +24,7 @@ In essence, this command processes all entries from `quest_activity_logs` by fil
 
 ### Command Signature
 ```bash
-php artisan points:populate-filter-entries [options]
+php artisan reputation:populate-filter-entries [options]
 ```
 
 ### Available Options
@@ -42,17 +42,17 @@ php artisan points:populate-filter-entries [options]
    - **User**: Each unique user in the system
    - **Category**: All categories (1=Citizen, 2=Mason, 3=Sentinel) + NULL (all categories)
    - **Activity**: All activities + NULL (all activities) + specific "Telegram Points" activity
-   - **Date Period**: "alltime" (NULL) + allowed months (2025-09, 2025-10, 2025-11)
+   - **Date Period**: "alltime" (NULL) + all months from 2025-09 onwards (dynamically detected from activity logs)
 3. **Point Calculation**: For each combination, sums the `points` field from filtered logs
-4. **Total Points Tracking**: For "alltime" entries, calculates `last_logged_total_points` from latest `total_points` values
+4. **Total Points Tracking**: For "alltime" entries, sets `last_logged_total_points` by summing the latest `total_points` per activity (per category when filtered), correctly handling "all categories" and "all activities" combinations
 5. **Storage**: Creates/updates entries in `points_by_filter_entries` table
 
-### Allowed Date Periods
-The command is configured to only process specific date periods:
-- **Alltime** (stored as NULL)
-- **2025-09** (September 2025)
-- **2025-10** (October 2025) 
-- **2025-11** (November 2025)
+### Date Period Processing
+The command processes date periods dynamically based on activity logs:
+- **Alltime** (stored as NULL) - Always included
+- **Dynamic months** - All months from 2025-09 onwards that appear in activity logs
+- **Minimum date**: 2025-09 (September 2025) - Only periods from this date onwards are processed
+- **Future-proof**: New months are automatically included as they appear in activity logs
 
 ### Safety Features
 - **Confirmation Prompt**: If table contains data, asks before overwriting
@@ -63,17 +63,14 @@ The command is configured to only process specific date periods:
 ### Example Usage
 ```bash
 # Dry run to preview changes
-php artisan points:populate-filter-entries --dry-run
+php artisan reputation:populate-filter-entries --dry-run
 
 # Process specific user
-php artisan points:populate-filter-entries --user=123
+php artisan reputation:populate-filter-entries --user=123
 
 # Process with custom chunk size
-php artisan points:populate-filter-entries --chunk-size=50
+php artisan reputation:populate-filter-entries --chunk-size=50
 ```
-
-
-@todo - the command populates the table, however no further population happens when users complete quests
 
 ## Motivation
 The motivation behind the `points_by_filter_entries` table is to:
@@ -139,7 +136,7 @@ Essentially, whenever summing multiple `points` field is used to calculate a use
 ### Applicable filters for the Leaderboard (as of 26 September 2025):
 - reputation_score_category: All, 1, 2, 3
 - activity: "All" or "Telegram Points"
-- dateRange: "alltime", 2025-09, 2025-10, and 2025-11
+- dateRange: "alltime" + all months from 2025-09 onwards (dynamically detected)
 - source: The source of the log (source column, e.g. 'manual', 'api', etc.)
 
 Each filter can be combined with others, and "all" (NULL) is a valid value for each filter, representing no filtering on that dimension. For example, a row may represent points for a specific user, for a specific quest, in a specific month, or for all users in a given category, etc. The command generates all relevant combinations for efficient leaderboard queries.
