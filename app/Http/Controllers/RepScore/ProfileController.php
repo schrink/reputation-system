@@ -291,18 +291,22 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Special handling for Daily Streak (for all categories where it exists)
-                $dailyStreakPoints = $this->getDailyStreakPoints($userId);
-                if ($dailyStreakPoints > 0) {
-                    $categoryStats['totalPoints'] += $dailyStreakPoints;
-                    $categoryStats['questCount'] += 1; // Count Daily Streak as 1 "quest"
+                // Special handling for Daily Streak (only for Citizen category - ID 1)
+                if ($category->id === 1) {
+                    $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                    if ($dailyStreakPoints > 0) {
+                        $categoryStats['totalPoints'] += $dailyStreakPoints;
+                        $categoryStats['questCount'] += 1; // Count Daily Streak as 1 "quest"
+                    }
                 }
                 
-                // Special handling for Apex Universe (for all categories)
-                $universePoints = $this->getUniversePoints($userId);
-                if ($universePoints > 0) {
-                    $categoryStats['totalPoints'] += $universePoints;
-                    $categoryStats['questCount'] += $this->getUniverseCount($userId); // Count universe activities
+                // Special handling for Apex Universe (only for Citizen category - ID 1)
+                if ($category->id === 1) {
+                    $universePoints = $this->getUniversePoints($userId);
+                    if ($universePoints > 0) {
+                        $categoryStats['totalPoints'] += $universePoints;
+                        $categoryStats['questCount'] += $this->getUniverseCount($userId); // Count universe activities
+                    }
                 }
                 
                 if ($categoryStats['questCount'] > 0 || $categoryStats['totalPoints'] > 0) {
@@ -416,33 +420,37 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Special handling for Daily Streak (for all categories where it exists)
-                $dailyStreakPoints = $this->getDailyStreakPoints($userId);
-                if ($dailyStreakPoints > 0) {
-                    $dailyStreakDays = $this->getDailyStreakDays($userId);
-                    $milestoneCount = $this->getDailyStreakCount($userId);
-                    
-                    $categoryActivities[$category->id][] = [
-                        'activityId' => 'daily-streak', // Special virtual ID
-                        'activityName' => 'Daily Streak',
-                        'questCount' => $dailyStreakDays, // Show cumulative streak days in Quests column
-                        'totalPoints' => $dailyStreakPoints,
-                        'milestoneCount' => $milestoneCount, // Add milestone count for parentheses
-                        'isVirtual' => true // Flag to indicate this is virtual
-                    ];
+                // Special handling for Daily Streak (only for Citizen category - ID 1)
+                if ($category->id === 1) {
+                    $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                    if ($dailyStreakPoints > 0) {
+                        $dailyStreakDays = $this->getDailyStreakDays($userId);
+                        $milestoneCount = $this->getDailyStreakCount($userId);
+                        
+                        $categoryActivities[$category->id][] = [
+                            'activityId' => 'daily-streak', // Special virtual ID
+                            'activityName' => 'Daily Streak',
+                            'questCount' => $dailyStreakDays, // Show cumulative streak days in Quests column
+                            'totalPoints' => $dailyStreakPoints,
+                            'milestoneCount' => $milestoneCount, // Add milestone count for parentheses
+                            'isVirtual' => true // Flag to indicate this is virtual
+                        ];
+                    }
                 }
                 
-                // Special handling for Apex Universe (for all categories)
-                $universePoints = $this->getUniversePoints($userId);
-                
-                if ($universePoints > 0) {
-                    $categoryActivities[$category->id][] = [
-                        'activityId' => 'apex-universe', // Special virtual ID
-                        'activityName' => 'Apex Universe',
-                        'questCount' => $this->getUniverseCount($userId), // Show universe activities count
-                        'totalPoints' => $universePoints,
-                        'isVirtual' => true // Flag to indicate this is virtual
-                    ];
+                // Special handling for Apex Universe (only for Citizen category - ID 1)
+                if ($category->id === 1) {
+                    $universePoints = $this->getUniversePoints($userId);
+                    
+                    if ($universePoints > 0) {
+                        $categoryActivities[$category->id][] = [
+                            'activityId' => 'apex-universe', // Special virtual ID
+                            'activityName' => 'Apex Universe',
+                            'questCount' => $this->getUniverseCount($userId), // Show universe activities count
+                            'totalPoints' => $universePoints,
+                            'isVirtual' => true // Flag to indicate this is virtual
+                        ];
+                    }
                 }
                 
                 // Sort by total points descending and limit to top 5
@@ -1024,7 +1032,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Daily Streak points for a user from streak_milestone logs (all categories)
+     * Get Daily Streak points for a user from streak_milestone logs (Citizen category)
      */
     private function getDailyStreakPoints($userId): int
     {
@@ -1035,7 +1043,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Daily Streak milestone count for a user (all categories)
+     * Get Daily Streak milestone count for a user (Citizen category)
      */
     private function getDailyStreakCount($userId): int
     {
@@ -1055,7 +1063,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Apex Universe points for a user (all categories)
+     * Get Apex Universe points for a user (Citizen category)
      */
     private function getUniversePoints($userId): int
     {
@@ -1066,7 +1074,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Apex Universe activities count for a user (all categories)
+     * Get Apex Universe activities count for a user (Citizen category)
      */
     private function getUniverseCount($userId): int
     {
