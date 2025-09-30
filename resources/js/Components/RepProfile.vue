@@ -13,6 +13,7 @@ import { register } from 'swiper/element/bundle';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import { Stars } from 'lucide-vue-next';
 import backgroundImage from '../../assets/rep-score/afns-bg.webp';
 
 const {width} = useDimension()
@@ -831,8 +832,17 @@ register();
                                         class="grid grid-cols-12 gap-2 text-xs py-1"
                                     >
                                         <div class="col-span-6 text-white flex items-center">
-                                            <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                            <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                            <!-- Special handling for Daily Streak -->
+                                            <div v-if="activity.isVirtual && activity.activityName === 'Daily Streak'" class="flex items-center gap-2">
+                                                <Stars class="w-4 h-4 text-orange-500" />
+                                                <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                                <span class="text-xs text-gray-500">({{ activity.questCount }} milestones)</span>
+                                            </div>
+                                            <!-- Regular activities -->
+                                            <div v-else class="flex items-center">
+                                                <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
+                                                <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                            </div>
                                         </div>
                                         <div class="col-span-3 text-center text-white">
                                             {{ activity.questCount }}
@@ -942,8 +952,17 @@ register();
                                         class="grid grid-cols-12 gap-2 text-xs py-1"
                                     >
                                         <div class="col-span-6 text-white flex items-center">
-                                            <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
-                                            <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                            <!-- Special handling for Daily Streak -->
+                                            <div v-if="activity.isVirtual && activity.activityName === 'Daily Streak'" class="flex items-center gap-2">
+                                                <Stars class="w-4 h-4 text-orange-500" />
+                                                <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                                <span class="text-xs text-gray-500">({{ activity.questCount }} milestones)</span>
+                                            </div>
+                                            <!-- Regular activities -->
+                                            <div v-else class="flex items-center">
+                                                <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
+                                                <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                            </div>
                                         </div>
                                         <div class="col-span-3 text-center text-white">
                                             {{ activity.questCount }}

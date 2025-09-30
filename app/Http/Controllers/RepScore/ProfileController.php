@@ -402,6 +402,21 @@ class ProfileController extends Controller
                     }
                 }
                 
+                // Special handling for Daily Streak (only for Citizen category - ID 1)
+                if ($category->id === 1) {
+                    $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                    
+                    if ($dailyStreakPoints > 0) {
+                        $categoryActivities[$category->id][] = [
+                            'activityId' => 'daily-streak', // Special virtual ID
+                            'activityName' => 'Daily Streak',
+                            'questCount' => $this->getDailyStreakCount($userId),
+                            'totalPoints' => $dailyStreakPoints,
+                            'isVirtual' => true // Flag to indicate this is virtual
+                        ];
+                    }
+                }
+                
                 // Sort by total points descending and limit to top 5
                 usort($categoryActivities[$category->id], function($a, $b) {
                     return $b['totalPoints'] <=> $a['totalPoints'];
@@ -978,5 +993,27 @@ class ProfileController extends Controller
         $activeCategoryIds = ReputationScoreCategory::whereIn('id', [1, 2, 3])->pluck('id')->toArray();
         $activeScores = array_values(array_intersect_key($scores, array_flip($activeCategoryIds)));
         return count($activeScores) > 0 ? array_sum($activeScores) / count($activeScores) : 0;
+    }
+
+    /**
+     * Get Daily Streak points for a user from streak_milestone logs
+     */
+    private function getDailyStreakPoints($userId): int
+    {
+        return QuestActivityLog::where('user_id', $userId)
+            ->where('source', 'streak_milestone')
+            ->whereNull('revoked_at') // Exclude revoked logs
+            ->sum('points');
+    }
+
+    /**
+     * Get Daily Streak milestone count for a user
+     */
+    private function getDailyStreakCount($userId): int
+    {
+        return QuestActivityLog::where('user_id', $userId)
+            ->where('source', 'streak_milestone')
+            ->whereNull('revoked_at') // Exclude revoked logs
+            ->count();
     }
 }
