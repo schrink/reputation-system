@@ -300,6 +300,13 @@ class ProfileController extends Controller
                     }
                 }
                 
+                // Special handling for Apex Universe (for all categories)
+                $universePoints = $this->getUniversePoints($userId, $category->id);
+                if ($universePoints > 0) {
+                    $categoryStats['totalPoints'] += $universePoints;
+                    $categoryStats['questCount'] += $this->getUniverseCount($userId, $category->id); // Count universe activities
+                }
+                
                 if ($categoryStats['questCount'] > 0 || $categoryStats['totalPoints'] > 0) {
                     $stats[$category->id] = [
                         'questCount' => $categoryStats['questCount'],
@@ -425,6 +432,19 @@ class ProfileController extends Controller
                             'isVirtual' => true // Flag to indicate this is virtual
                         ];
                     }
+                }
+                
+                // Special handling for Apex Universe (for all categories)
+                $universePoints = $this->getUniversePoints($userId, $category->id);
+                
+                if ($universePoints > 0) {
+                    $categoryActivities[$category->id][] = [
+                        'activityId' => 'apex-universe', // Special virtual ID
+                        'activityName' => 'Apex Universe',
+                        'questCount' => $this->getUniverseCount($userId, $category->id), // Show universe activities count
+                        'totalPoints' => $universePoints,
+                        'isVirtual' => true // Flag to indicate this is virtual
+                    ];
                 }
                 
                 // Sort by total points descending and limit to top 5
@@ -1034,5 +1054,29 @@ class ProfileController extends Controller
     {
         $user = User::find($userId);
         return $user ? $user->login_streak : 0;
+    }
+
+    /**
+     * Get Apex Universe points for a user in specific category
+     */
+    private function getUniversePoints($userId, $categoryId): int
+    {
+        return QuestActivityLog::where('user_id', $userId)
+            ->where('source', 'universe')
+            ->where('reputation_score_category_id', $categoryId)
+            ->whereNull('revoked_at') // Exclude revoked logs
+            ->sum('points');
+    }
+
+    /**
+     * Get Apex Universe activities count for a user in specific category
+     */
+    private function getUniverseCount($userId, $categoryId): int
+    {
+        return QuestActivityLog::where('user_id', $userId)
+            ->where('source', 'universe')
+            ->where('reputation_score_category_id', $categoryId)
+            ->whereNull('revoked_at') // Exclude revoked logs
+            ->count();
     }
 }

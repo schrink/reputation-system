@@ -13,7 +13,7 @@ import { register } from 'swiper/element/bundle';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
-import { Stars } from 'lucide-vue-next';
+import { Stars, Globe } from 'lucide-vue-next';
 import backgroundImage from '../../assets/rep-score/afns-bg.webp';
 
 const {width} = useDimension()
@@ -838,6 +838,11 @@ register();
                                                 <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
                                                 <span class="text-xs text-gray-500">({{ activity.milestoneCount }} milestones)</span>
                                             </div>
+                                            <!-- Special handling for Apex Universe -->
+                                            <div v-else-if="activity.isVirtual && activity.activityName === 'Apex Universe'" class="flex items-center gap-2">
+                                                <Globe class="w-4 h-4 text-blue-500" />
+                                                <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
+                                            </div>
                                             <!-- Regular activities -->
                                             <div v-else class="flex items-center">
                                                 <div class="w-2 h-2 rounded-full mr-2" :style="{ backgroundColor: getCategoryColors(category.id).color }"></div>
@@ -957,6 +962,11 @@ register();
                                                 <Stars class="w-4 h-4 text-orange-500" />
                                                 <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
                                                 <span class="text-xs text-gray-500">({{ activity.milestoneCount }} milestones)</span>
+                                            </div>
+                                            <!-- Special handling for Apex Universe -->
+                                            <div v-else-if="activity.isVirtual && activity.activityName === 'Apex Universe'" class="flex items-center gap-2">
+                                                <Globe class="w-4 h-4 text-blue-500" />
+                                                <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
                                             </div>
                                             <!-- Regular activities -->
                                             <div v-else class="flex items-center">
