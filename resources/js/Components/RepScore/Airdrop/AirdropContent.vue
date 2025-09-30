@@ -23,10 +23,10 @@ const props = defineProps({
         <div class="grid grid-cols-12 pt-40 lg:pt-0">
             <div class="col-span-12 md:col-span-6 order-1 flex flex-col justify-center">
                 <h1 class="text-6xl font-[700]">
-                    Welcome to the AP3X Reward System!
+                    Welcome to the AP3X Airdrop!
                 </h1>
                 <p class="text-xl mt-[30px]">
-                    We introduce Rewards to celebrate the top contributors and achievers in our community.
+                    We introduce the first wave of Apex Fusion Airdrops to celebrate the top contributors and achievers in our community.
                 </p>
                 <div class="mt-[30px]">
                     <a class="px-4 py-2 inline-block text-white transition-colors border border-transparent appkit-connect-button-styles uppercase inline-block w-full md:w-[unset] text-center"
@@ -61,7 +61,7 @@ const props = defineProps({
 
                 <div>
                     <p>The first wave goes to the Cardano community, a huge thank you for building the technology that makes Apex Fusion possible. This is also our way of honoring the most dedicated early supporters of Apex Fusion.</p>
-                    <p class="mt-4">This first wave will be distributed in AP3X tokens, launched on Cardano (cAP3X).</p>
+                    <p class="mt-4">This first wave will be distributed in AP3X tokens available on Cardano (cAP3X).</p>
                 </div>
 
 
@@ -77,7 +77,7 @@ const props = defineProps({
         <div class="grid grid-cols-12 gap-[20px]">
             <div class="col-span-12 md:col-span-6 flex flex-col justify-center space-y-[32px] lg:pr-20">
                 <h2 class="text-3xl font-[600]">
-                    💰 Reward distribution
+                    💰 Apex Fusion Airdrop distribution
                 </h2>
                 
                 <p>
@@ -337,10 +337,10 @@ const props = defineProps({
                 
                 <div>
                     <p>
-                        The airdrop distribution will be made in cAP3X, AP3X token launched on Cardano network. Once you receive cAP3X, you can use the Skyline Bridge to convert it into AP3X tokens and back, unlocking full utility across the Apex Fusion ecosystem.
+                        The first wave of Apex Fusion Airdrop distribution will be made in cAP3X, AP3X token available on the Cardano network. In order to reach full utility across the Apex Fusion ecosystem, cAP3X can be converted into AP3X tokens available on the Prime network by utilising <a class="text-sky-600 hover:underline" href="https://skylinebridge.tech/landing" target="_blank">Skyline Bridge</a>.
                     </p>
                     <p class="mt-4">
-                        <strong>Skyline Bridge</strong> enables seamless bridging between Cardano and Apex Fusion.
+                        <strong><a class="text-sky-600 hover:underline" href="https://skylinebridge.tech/landing" target="_blank">Skyline Bridge</a></strong> enables seamless bridging between Cardano and Apex Fusion.
                     </p>
                     <a class="mt-6 inline-block text-sky-600 hover:underline" href="https://youtu.be/xpKucGAoPxI" target="_blank">
                         👉 Demo video
@@ -360,10 +360,10 @@ const props = defineProps({
         </h2>
         <div class="text-center">
             <p>
-                Your activity in Telegram and the Reputation System now counts toward claiming your cAP3X tokens. 
+                Apex Fusion wishes to acknowledge community members and early supporters! This is why Telegram and the Reputation System activities now count toward airdropped cAP3X tokens. 
             </p>
             <p>
-                Follow these simple steps to make sure you don't miss out:
+                See the Airdrop eligibility Criteria below:
             </p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-[25px] mt-[64px]">
@@ -373,10 +373,10 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">1</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Create a Reputation System Account
+                        Reputation System Account
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
-                        Sign up and complete the available quests. (Skip this step if you already have an account.)
+                        To be eligible for the Apex Fusion airdrop, community members must have a Reputation System Account.
                     </p>
                     <div class="pt-[20px] space-x-2">
                         <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
@@ -390,10 +390,10 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">2</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Set Up a Cardano mainnet wallet using Eternl
+                        Eternl wallet connected to Cardano mainnet
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
-                        Create an Eternl wallet on the Cardano mainnet and add some ADA to cover small transaction fees.
+                        Community members must have an Eternl wallet connected to the Cardano mainnet. In order to claim the airdrops, members will be required to have a small amount of ADA available to cover transaction fees. 
                     </p>
                     <div class="pt-[20px]">
                         <a class='text-[#1087C9] text-[12px] hover:underline' href="https://developers.apexfusion.org/documentation/how-to-set-up-a-cardano-mainnet-wallet-with-eternl" target="_blank">
@@ -425,7 +425,7 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">4</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Connect Your Wallet (Cardano) to the Reputation System
+                        Connect Your Cardano Wallet to the Reputation System
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
                         Complete the wallet connection quest to link your Cardano wallet with your Reputation System account.
@@ -441,11 +441,20 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">5</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Claim Your Tokens!
+                        Claim Your Airdrop Tokens!
                     </h3>
-                    <p class="text-[#A1B3A0] text-[12px]">
-                        Once everything is set up, claim your cAP3X rewards via DripDropz. A small ADA fee applies.
-                    </p>
+                    <div>
+                        <p class="text-[#A1B3A0] text-[12px]">
+                            Once everything is set up and eligibility is confirmed, cAP3X Airdrops will be ready for claiming via 
+                            <a class="text-sky-600 hover:underline" href="https://dripdropz.io/" target="_blank">
+                                DripDropz
+                            </a> 
+                            platform. 
+                        </p>
+                        <p class="mt-2 text-[#A1B3A0] text-[12px]">
+                            Note: A small ADA fee may be applied when claiming the Apex Fusion Airdrops.
+                        </p>
+                    </div>
                     <div class="pt-[20px]">
                         <!-- <a class='text-[#1087C9] text-[12px] hover:underline' href="#">Demo Video</a> -->
                     </div>
@@ -465,11 +474,11 @@ const props = defineProps({
             </p>
         </div>
         <p class="text-center max-w-[758px] mx-auto">
-            Tokens will be distributed monthly until the Airdrop bucket is emptied. This process will continue for 3 months, after which the rewarding system will be reviewed for performance and fairness.
+            Airdrops will be distributed monthly for 3 consecutive months, after which the Airdrop distribution system will be reviewed for performance and fairness.
         </p>
         <div class="text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight text-center mt-[64px]">
-            <p>On DripDropz airdrop distribution platform, if your reward amount is less than $100, no login or KYC is required.</p>
-            <p>For amounts above $100, DripDropz may ask you to complete login, KYC, or AML verification.</p>
+            <p>If your Airdropped tokens amount to less than $100, DripDropz may require no login or KYC.</p>
+            <p>If the Airdropped tokens amount to more than $100 in value, DripDropz may ask you to complete login, KYC, or AML verification.</p>
         </div>
     </section>
     
@@ -568,7 +577,7 @@ const props = defineProps({
         </a>
 
         <p class="flex-2 text-center font-secondary">
-          &copy;{{(new Date().getFullYear())}} Apex Fusion Reputation System. All Rights Reserved.
+          &copy;{{(new Date().getFullYear())}} Apex Fusion. All Rights Reserved.
         </p>
 
         <!-- mobile links -->
