@@ -39,7 +39,10 @@ class QuestActivityLog extends Model
         'score',
         'weighted_score',
         'sent_to_api_at',
-        'source'
+        'source',
+        'revoked_at',
+        'revoked_reason',
+        'revoked_by_admin'
     ];
 
     /**
@@ -48,7 +51,9 @@ class QuestActivityLog extends Model
      * @var array
      */
     protected $casts = [
-        'sent_to_api_at' => 'datetime'
+        'sent_to_api_at' => 'datetime',
+        'revoked_at' => 'datetime',
+        'revoked_by_admin' => 'boolean'
     ];
 
     public function user()
@@ -69,5 +74,11 @@ class QuestActivityLog extends Model
     public function category()
     {
         return $this->belongsTo(ReputationScoreCategory::class, 'reputation_score_category_id');
+    }
+
+    // Scope za ne-revoked logs
+    public function scopeNotRevoked($query)
+    {
+        return $query->whereNull('revoked_at');
     }
 }

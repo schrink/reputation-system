@@ -158,7 +158,8 @@ class PointsByFilterEntry extends Model
      */
     private static function getUpdatedTotalPoints(int $userId, ?int $categoryId, ?int $activityId): int
     {
-        $query = \App\Models\QuestActivityLog::where('user_id', $userId);
+        $query = \App\Models\QuestActivityLog::where('user_id', $userId)
+            ->whereNull('revoked_at'); // DODAJ OVO
         
         // Filter by category if specified
         if ($categoryId !== null) {

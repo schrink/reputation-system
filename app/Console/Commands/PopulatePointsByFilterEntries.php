@@ -195,6 +195,11 @@ class PopulatePointsByFilterEntries extends Command
     {
         // Filter logs based on criteria
         $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period) {
+            // DODAJ OVO - skip revoked logs
+            if ($log->revoked_at !== null) {
+                return false;
+            }
+            
             // Filter by category
             if ($categoryId !== null && $log->reputation_score_category_id != $categoryId) {
                 return false;
