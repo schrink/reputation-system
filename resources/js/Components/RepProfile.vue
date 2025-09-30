@@ -836,7 +836,7 @@ register();
                                             <div v-if="activity.isVirtual && activity.activityName === 'Daily Streak'" class="flex items-center gap-2">
                                                 <Stars class="w-4 h-4 text-orange-500" />
                                                 <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
-                                                <span class="text-xs text-gray-500">({{ activity.questCount }} milestones)</span>
+                                                <span class="text-xs text-gray-500">({{ activity.questCount }} days)</span>
                                             </div>
                                             <!-- Regular activities -->
                                             <div v-else class="flex items-center">
@@ -956,7 +956,7 @@ register();
                                             <div v-if="activity.isVirtual && activity.activityName === 'Daily Streak'" class="flex items-center gap-2">
                                                 <Stars class="w-4 h-4 text-orange-500" />
                                                 <span class="truncate" :title="activity.activityName">{{ activity.activityName }}</span>
-                                                <span class="text-xs text-gray-500">({{ activity.questCount }} milestones)</span>
+                                                <span class="text-xs text-gray-500">({{ activity.questCount }} days)</span>
                                             </div>
                                             <!-- Regular activities -->
                                             <div v-else class="flex items-center">

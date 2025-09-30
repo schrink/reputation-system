@@ -291,6 +291,15 @@ class ProfileController extends Controller
                     }
                 }
                 
+                // Special handling for Daily Streak (only for Citizen category - ID 1)
+                if ($category->id === 1) {
+                    $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                    if ($dailyStreakPoints > 0) {
+                        $categoryStats['totalPoints'] += $dailyStreakPoints;
+                        $categoryStats['questCount'] += 1; // Count Daily Streak as 1 "quest"
+                    }
+                }
+                
                 if ($categoryStats['questCount'] > 0 || $categoryStats['totalPoints'] > 0) {
                     $stats[$category->id] = [
                         'questCount' => $categoryStats['questCount'],
@@ -410,7 +419,7 @@ class ProfileController extends Controller
                         $categoryActivities[$category->id][] = [
                             'activityId' => 'daily-streak', // Special virtual ID
                             'activityName' => 'Daily Streak',
-                            'questCount' => $this->getDailyStreakCount($userId),
+                            'questCount' => $this->getDailyStreakDays($userId), // Show cumulative streak days
                             'totalPoints' => $dailyStreakPoints,
                             'isVirtual' => true // Flag to indicate this is virtual
                         ];
@@ -1015,5 +1024,14 @@ class ProfileController extends Controller
             ->where('source', 'streak_milestone')
             ->whereNull('revoked_at') // Exclude revoked logs
             ->count();
+    }
+
+    /**
+     * Get cumulative Daily Streak days for a user
+     */
+    private function getDailyStreakDays($userId): int
+    {
+        $user = User::find($userId);
+        return $user ? $user->login_streak : 0;
     }
 }
