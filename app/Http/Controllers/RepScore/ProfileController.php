@@ -453,12 +453,12 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Sort by total points descending and limit to top 5
+                // Sort by total points descending and limit to top 10 (increased to ensure virtual activities are visible)
                 usort($categoryActivities[$category->id], function($a, $b) {
                     return $b['totalPoints'] <=> $a['totalPoints'];
                 });
                 
-                $categoryActivities[$category->id] = array_slice($categoryActivities[$category->id], 0, 5);
+                $categoryActivities[$category->id] = array_slice($categoryActivities[$category->id], 0, 10);
             }
             
             return $categoryActivities;
