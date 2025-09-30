@@ -291,8 +291,8 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Special handling for Daily Streak (only for Citizen category - ID 1)
-                if ($category->id === 1) {
+                // Special handling for Daily Streak (only for Engagement category - ID 2)
+                if ($category->id === 2) {
                     $dailyStreakDays = $this->getDailyStreakDays($userId);
                     if ($dailyStreakDays > 0) {
                         $dailyStreakPoints = $this->getDailyStreakPoints($userId);
@@ -419,8 +419,8 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Special handling for Daily Streak (only for Citizen category - ID 1)
-                if ($category->id === 1) {
+                // Special handling for Daily Streak (only for Engagement category - ID 2)
+                if ($category->id === 2) {
                     $dailyStreakDays = $this->getDailyStreakDays($userId);
                     
                     if ($dailyStreakDays > 0) {
@@ -1030,23 +1030,25 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Daily Streak points for a user from streak_milestone logs
+     * Get Daily Streak points for a user from streak_milestone logs (Engagement category)
      */
     private function getDailyStreakPoints($userId): int
     {
         return QuestActivityLog::where('user_id', $userId)
             ->where('source', 'streak_milestone')
+            ->where('reputation_score_category_id', 2) // Engagement category
             ->whereNull('revoked_at') // Exclude revoked logs
             ->sum('points');
     }
 
     /**
-     * Get Daily Streak milestone count for a user
+     * Get Daily Streak milestone count for a user (Engagement category)
      */
     private function getDailyStreakCount($userId): int
     {
         return QuestActivityLog::where('user_id', $userId)
             ->where('source', 'streak_milestone')
+            ->where('reputation_score_category_id', 2) // Engagement category
             ->whereNull('revoked_at') // Exclude revoked logs
             ->count();
     }
