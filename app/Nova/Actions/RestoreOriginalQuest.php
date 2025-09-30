@@ -44,7 +44,7 @@ class RestoreOriginalQuest extends Action
             }
 
             // Execute command using Artisan facade
-            $exitCode = \Illuminate\Support\Facades\Artisan::call('quests:restore-original', $arguments);
+            $exitCode = \Illuminate\Support\Facades\Artisan::call('reputation:quests-restore-original', $arguments);
 
             if ($exitCode === 0) {
                 $message = $fields->dry_run ? 

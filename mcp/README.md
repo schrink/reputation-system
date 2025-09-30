@@ -372,7 +372,7 @@ Before using the API, you need to populate it with examples:
 
 2. For each step that should be used as an example, run the artisan command:
    ```bash
-   php artisan quest:dump-examples {step_id} [category_name]
+   php artisan reputation:quest-dump-examples {step_id} [category_name]
    ```
    - `step_id`: The ID of the step to use as an example
    - `category_name`: (Optional) A custom category name for the example (defaults to validation_type_layout_scriptpath)

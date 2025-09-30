@@ -37,7 +37,7 @@ class ProcessManualVerificationsTest extends TestCase
         ]);
         
         // Run the command
-        $this->artisan('quests:process-manual')
+        $this->artisan('reputation:quests-process-manual')
             ->expectsOutput("Found 1 pending manual verifications to process.")
             ->expectsOutput("Approved completion ID: {$completion->id}")
             ->expectsOutput("Completed processing 1 manual verifications.")

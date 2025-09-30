@@ -24,25 +24,25 @@ php artisan storage:link
 #### Enhance Existing Quests
 ```bash
 # Enhance all unenhanced quests
-php artisan quests:enhance
+php artisan reputation:quests-enhance
 
 # Enhance specific quests with images
-php artisan quests:enhance --quest=1,2,3 --generate-images
+php artisan reputation:quests-enhance --quest=1,2,3 --generate-images
 
 # Preview what would be enhanced
-php artisan quests:enhance --dry-run
+php artisan reputation:quests-enhance --dry-run
 ```
 
 #### Generate Daily Quest
 ```bash
 # Generate today's quest
-php artisan quests:generate-daily
+php artisan reputation:quests-generate-daily
 
 # Preview without saving
-php artisan quests:generate-daily --preview
+php artisan reputation:quests-generate-daily --preview
 
 # Generate specific type of quest
-php artisan quests:generate-daily --template=wallet --difficulty=2
+php artisan reputation:quests-generate-daily --template=wallet --difficulty=2
 ```
 
 ## 📋 Detailed Command Reference
@@ -53,7 +53,7 @@ php artisan quests:generate-daily --template=wallet --difficulty=2
 
 **Syntax**:
 ```bash
-php artisan quests:enhance [options]
+php artisan reputation:quests-enhance [options]
 ```
 
 **Options**:
@@ -66,13 +66,13 @@ php artisan quests:enhance [options]
 **Examples**:
 ```bash
 # Enhance the first 10 unenhanced quests
-php artisan quests:enhance --batch-size=10
+php artisan reputation:quests-enhance --batch-size=10
 
 # Force re-enhancement of all quests with image generation
-php artisan quests:enhance --force --generate-images
+php artisan reputation:quests-enhance --force --generate-images
 
 # Test run to see what would be enhanced
-php artisan quests:enhance --dry-run
+php artisan reputation:quests-enhance --dry-run
 ```
 
 **What Gets Enhanced**:
@@ -91,7 +91,7 @@ php artisan quests:enhance --dry-run
 
 **Syntax**:
 ```bash
-php artisan quests:generate-daily [options]
+php artisan reputation:quests-generate-daily [options]
 ```
 
 **Options**:
@@ -104,16 +104,16 @@ php artisan quests:generate-daily [options]
 **Examples**:
 ```bash
 # Generate random daily quest
-php artisan quests:generate-daily
+php artisan reputation:quests-generate-daily
 
 # Generate a social media quest
-php artisan quests:generate-daily --template=social --difficulty=2
+php artisan reputation:quests-generate-daily --template=social --difficulty=2
 
 # Preview what would be generated
-php artisan quests:generate-daily --preview
+php artisan reputation:quests-generate-daily --preview
 
 # Generate hard technical quest
-php artisan quests:generate-daily --template=technical --difficulty=4 --points=2000
+php artisan reputation:quests-generate-daily --template=technical --difficulty=4 --points=2000
 ```
 
 **Quest Templates**:

@@ -28,7 +28,7 @@ class QuestGenerationCard extends Card
                 [
                     'title' => 'Generate via Command',
                     'url' => '#',
-                    'description' => 'Use: php artisan quests:generate-daily --theme="Your Theme" --text',
+                    'description' => 'Use: php artisan reputation:quests-generate-daily --theme="Your Theme" --text',
                     'icon' => '⚡'
                 ]
             ]

@@ -36,7 +36,7 @@ class GenerateQuestJob implements ShouldQueue
             Log::info('GenerateQuestJob: Starting quest generation', $this->arguments);
 
             // Execute command using Artisan facade
-            $exitCode = Artisan::call('quests:generate-daily', $this->arguments);
+            $exitCode = Artisan::call('reputation:quests-generate-daily', $this->arguments);
             
             // Get command output
             $output = Artisan::output();

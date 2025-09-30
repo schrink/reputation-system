@@ -54,7 +54,7 @@ class EnhanceQuestContentJob implements ShouldQueue
             }
 
             // Execute the enhance command
-            $exitCode = Artisan::call('quests:enhance', $arguments);
+            $exitCode = Artisan::call('reputation:quests-enhance', $arguments);
             
             // Get command output
             $output = Artisan::output();

@@ -23,7 +23,7 @@ class QuestExamplesController extends Controller
         if (!File::exists($this->examplesPath)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Examples file not found. Please run quest:dump-examples command first.'
+                'message' => 'Examples file not found. Please run reputation:quest-dump-examples command first.'
             ], 404);
         }
 
@@ -50,7 +50,7 @@ class QuestExamplesController extends Controller
         if (!File::exists($this->examplesPath)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Examples file not found. Please run quest:dump-examples command first.'
+                'message' => 'Examples file not found. Please run reputation:quest-dump-examples command first.'
             ], 404);
         }
 
@@ -113,7 +113,7 @@ class QuestExamplesController extends Controller
         if (!File::exists($this->examplesPath)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Examples file not found. Please run quest:dump-examples command first.'
+                'message' => 'Examples file not found. Please run reputation:quest-dump-examples command first.'
             ], 404);
         }
 
@@ -133,7 +133,7 @@ class QuestExamplesController extends Controller
         if (!File::exists($this->examplesPath)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Examples file not found. Please run quest:dump-examples command first.'
+                'message' => 'Examples file not found. Please run reputation:quest-dump-examples command first.'
             ], 404);
         }
 
