@@ -42,7 +42,7 @@ class RevokeQuestCompletion extends Action
         return Action::message('Quest completion(s) have been revoked successfully.');
     }
 
-    public function fields()
+    public function fields(NovaRequest $request)
     {
         return [
             Text::make('Reason', 'reason')

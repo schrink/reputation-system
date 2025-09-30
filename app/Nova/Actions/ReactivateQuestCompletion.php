@@ -38,7 +38,7 @@ class ReactivateQuestCompletion extends Action
         return Action::message('Quest completion(s) have been reactivated successfully.');
     }
 
-    public function fields()
+    public function fields(NovaRequest $request)
     {
         return [
             Text::make('Reason', 'reason')
