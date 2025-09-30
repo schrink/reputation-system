@@ -130,15 +130,3 @@ Essentially, whenever summing multiple `points` field is used to calculate a use
     - In the event that the error was with the incrementation of the `total_points` field (if the activity was valid, but for some reason the value of points did not increment), the above solution is not a valid solution.
 
 - We could potentially check if there is a duplicate which is not allowed, for example an activity is part of a quest which can only be completed once. If we find such entries, we should be able to remove them. If the `total_points` in this case was not incremented, this can give us more confidence that this is in fact an invalid duplicate.
-
---- 
-@todo - underneath is still in progress
-### Applicable filters for the Leaderboard (as of 26 September 2025):
-- reputation_score_category: All, 1, 2, 3
-- activity: "All" or "Telegram Points"
-- dateRange: "alltime" + all months from 2025-09 onwards (dynamically detected)
-- source: The source of the log (source column, e.g. 'manual', 'api', etc.)
-
-Each filter can be combined with others, and "all" (NULL) is a valid value for each filter, representing no filtering on that dimension. For example, a row may represent points for a specific user, for a specific quest, in a specific month, or for all users in a given category, etc. The command generates all relevant combinations for efficient leaderboard queries.
-
-
