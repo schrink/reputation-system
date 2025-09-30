@@ -24,7 +24,9 @@ class QuestResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'description' => $this->description,
-            'completed' => $this->is_completed > 0,
+            'completed' => $this->is_completed > 0 && !$this->hasRevokedCompletion($userId),
+            'revoked' => $this->hasRevokedCompletion($userId),
+            'can_retry' => $this->canRetryQuest($userId),
             'partner' => $this->partner ?? null,
             'badge' => $this->formatBadgeData(),
             'activities' => $this->formatActivities($userId),
@@ -186,5 +188,23 @@ class QuestResource extends JsonResource
             }
         }
         return $scriptParams;
+    }
+
+    private function hasRevokedCompletion($userId)
+    {
+        return $this->userCompletions()
+            ->where('user_id', $userId)
+            ->where('completed', true)
+            ->whereNotNull('revoked_at')
+            ->exists();
+    }
+
+    private function canRetryQuest($userId)
+    {
+        return $this->userCompletions()
+            ->where('user_id', $userId)
+            ->where('completed', false)
+            ->whereNotNull('revoked_at')
+            ->exists();
     }
 }

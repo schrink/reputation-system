@@ -327,6 +327,16 @@ const isExpiringSoon = computed(() => {
                                     <CheckCircle class="w-3 h-3" />
                                     {{ displayStatus }}
                                 </div>
+                                <div v-else-if="quest.revoked && quest.can_retry"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize bg-orange-500/20 text-orange-400">
+                                    <AlertTriangle class="w-3 h-3" />
+                                    Revoked - Can Retry
+                                </div>
+                                <div v-else-if="quest.revoked"
+                                    class="px-2 py-0.5 text-xs rounded flex items-center gap-1 capitalize bg-red-500/20 text-red-400">
+                                    <AlertTriangle class="w-3 h-3" />
+                                    Revoked
+                                </div>
                                 <div v-else class="flex items-center gap-3">
                                     <div class="flex items-center gap-1" v-for="(activity, ind) in quest.activities"
                                         :key="ind">

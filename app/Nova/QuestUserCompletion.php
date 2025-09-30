@@ -12,6 +12,7 @@ use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\HasMany;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Actions\Action;
 class QuestUserCompletion extends Resource
 {
     public static $model = \App\Models\QuestUserCompletion::class;
@@ -47,6 +48,17 @@ class QuestUserCompletion extends Resource
 
             Code::make('Scores')->json(),
 
+            Boolean::make('Revoked', 'revoked_by_admin')
+                ->readonly(),
+                
+            DateTime::make('Revoked At', 'revoked_at')
+                ->readonly()
+                ->hideFromIndex(),
+                
+            Text::make('Revoked Reason', 'revoked_reason')
+                ->readonly()
+                ->hideFromIndex(),
+
             HasMany::make('Step Completions', 'stepCompletions', QuestStepCompletion::class),
         ];
     }
@@ -67,6 +79,14 @@ class QuestUserCompletion extends Resource
         return [
             new Lenses\CompletionsByUser(),
             new Lenses\CompletionsByQuest(),
+        ];
+    }
+
+    public function actions(Request $request)
+    {
+        return [
+            new \App\Nova\Actions\RevokeQuestCompletion,
+            new \App\Nova\Actions\ReactivateQuestCompletion,
         ];
     }
 }

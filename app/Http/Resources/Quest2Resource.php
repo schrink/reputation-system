@@ -117,7 +117,12 @@ class Quest2Resource extends JsonResource
 
     protected function getQuestStatus($quest)
     {
-        if ($quest->userCompletions && $quest->userCompletions->isNotEmpty()) return 'completed';
+        // Check for non-revoked completions
+        $nonRevokedCompletions = $quest->userCompletions ? 
+            $quest->userCompletions->where('completed', true)->whereNull('revoked_at') : 
+            collect();
+        
+        if ($nonRevokedCompletions->isNotEmpty()) return 'completed';
         if ($quest->steps && $quest->steps->isEmpty()) return 'not_started';
         
         // Since we can't directly call whereHas on a loaded relation collection
