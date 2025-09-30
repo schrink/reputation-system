@@ -117,8 +117,10 @@ class PopulatePointsByFilterEntries extends Command
         // Activity IDs to process - null means all activities, specific ID means that activity only
         $activityIds = [null]; // Start with null (all activities)
         
-        // Add Telegram Points activity if it exists
-        $telegramActivity = QuestActivity::where('name', 'Telegram Points')->first();
+        // Add Telegram Points activity if it exists in Citizen category (ID: 1)
+        $telegramActivity = QuestActivity::where('name', 'Telegram Points')
+            ->where('reputation_score_category_id', 1)
+            ->first();
         if ($telegramActivity) {
             $activityIds[] = $telegramActivity->id;
         }
