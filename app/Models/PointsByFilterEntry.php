@@ -62,8 +62,10 @@ class PointsByFilterEntry extends Model
         // Activity IDs to process - null means all activities, specific ID means that activity only
         $activityIds = [null]; // Start with null (all activities)
         
-        // Add Telegram Points activity if it exists
-        $telegramActivity = \App\Models\QuestActivity::where('name', 'Telegram Points')->first();
+        // Add Telegram Points activity if it exists in Citizen category (ID: 1)
+        $telegramActivity = \App\Models\QuestActivity::where('name', 'Telegram Points')
+            ->where('reputation_score_category_id', 1)
+            ->first();
         if ($telegramActivity) {
             $activityIds[] = $telegramActivity->id;
         }
@@ -165,11 +167,11 @@ class PointsByFilterEntry extends Model
         
         // If specific activity is requested, get total_points for that activity only
         if ($activityId !== null) {
-            $latestLog = $query->where('activity_id', $activityId)
-                ->orderBy('created_at', 'desc')
-                ->first();
-            
-            return $latestLog ? (int)$latestLog->total_points : 0;
+            $maxTotalPoints = $query
+                ->where('activity_id', $activityId)
+                ->max('total_points');
+
+            return $maxTotalPoints ? (int)$maxTotalPoints : 0;
         }
 
         // For all activities (activityId is null), we need to sum total_points from all activities
@@ -180,18 +182,16 @@ class PointsByFilterEntry extends Model
         
         // For each activity, get the latest total_points (cumulative sum for that activity)
         foreach ($activityIds as $actId) {
-            $latestLogForActivity = \App\Models\QuestActivityLog::where('user_id', $userId)
-                ->where('activity_id', $actId);
-            
-            // Apply category filter if specified
-            if ($categoryId !== null) {
-                $latestLogForActivity->where('reputation_score_category_id', $categoryId);
-            }
-            
-            $latestLog = $latestLogForActivity->orderBy('created_at', 'desc')->first();
-            
-            if ($latestLog) {
-                $totalPoints += (int)$latestLog->total_points;
+            // This logic is now consistent with the approach in PopulatePointsByFilterEntries
+            $maxTotalPoints = \App\Models\QuestActivityLog::where('user_id', $userId)
+                ->where('activity_id', $actId)
+                ->when($categoryId !== null, function ($query) use ($categoryId) {
+                    $query->where('reputation_score_category_id', $categoryId);
+                })
+                ->max('total_points');
+
+            if ($maxTotalPoints) {
+                $totalPoints += (int)$maxTotalPoints;
             }
         }
         

@@ -117,8 +117,10 @@ class PopulatePointsByFilterEntries extends Command
         // Activity IDs to process - null means all activities, specific ID means that activity only
         $activityIds = [null]; // Start with null (all activities)
         
-        // Add Telegram Points activity if it exists
-        $telegramActivity = QuestActivity::where('name', 'Telegram Points')->first();
+        // Add Telegram Points activity if it exists in Citizen category (ID: 1)
+        $telegramActivity = QuestActivity::where('name', 'Telegram Points')
+            ->where('reputation_score_category_id', 1)
+            ->first();
         if ($telegramActivity) {
             $activityIds[] = $telegramActivity->id;
         }
@@ -236,27 +238,25 @@ class PopulatePointsByFilterEntries extends Command
 
         // If specific activity is requested, get total_points for that activity only
         if ($activityId !== null) {
-            $latestLogForActivity = $filteredLogs
+            $maxTotalPoints = $filteredLogs
                 ->where('activity_id', $activityId)
-                ->sortByDesc('created_at')
-                ->first();
-            
-            return $latestLogForActivity ? (int)$latestLogForActivity->total_points : 0;
+                ->max('total_points');
+
+            return $maxTotalPoints ? (int)$maxTotalPoints : 0;
         }
 
         // For all activities (activityId is null), sum up total_points from all activities
         $activityIds = $filteredLogs->pluck('activity_id')->unique();
         $totalPoints = 0;
         
-        // For each activity, get the latest total_points (cumulative sum for that activity)
+        // For each activity, get the highest total_points (cumulative sum for that activity)
         foreach ($activityIds as $actId) {
-            $latestLogForActivity = $filteredLogs
+            $maxTotalPoints = $filteredLogs
                 ->where('activity_id', $actId)
-                ->sortByDesc('created_at')
-                ->first();
+                ->max('total_points');
             
-            if ($latestLogForActivity) {
-                $totalPoints += (int)$latestLogForActivity->total_points;
+            if ($maxTotalPoints) {
+                $totalPoints += (int)$maxTotalPoints;
             }
         }
         
