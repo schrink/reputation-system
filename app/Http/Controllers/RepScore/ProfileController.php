@@ -291,21 +291,18 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Special handling for Daily Streak (only for Citizen category - ID 1)
-                if ($category->id === 1) {
-                    $dailyStreakDays = $this->getDailyStreakDays($userId);
-                    if ($dailyStreakDays > 0) {
-                        $dailyStreakPoints = $this->getDailyStreakPoints($userId);
-                        $categoryStats['totalPoints'] += $dailyStreakPoints;
-                        $categoryStats['questCount'] += 1; // Count Daily Streak as 1 "quest"
-                    }
+                // Special handling for Daily Streak (for all categories where it exists)
+                $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                if ($dailyStreakPoints > 0) {
+                    $categoryStats['totalPoints'] += $dailyStreakPoints;
+                    $categoryStats['questCount'] += 1; // Count Daily Streak as 1 "quest"
                 }
                 
                 // Special handling for Apex Universe (for all categories)
-                $universePoints = $this->getUniversePoints($userId, $category->id);
+                $universePoints = $this->getUniversePoints($userId);
                 if ($universePoints > 0) {
                     $categoryStats['totalPoints'] += $universePoints;
-                    $categoryStats['questCount'] += $this->getUniverseCount($userId, $category->id); // Count universe activities
+                    $categoryStats['questCount'] += $this->getUniverseCount($userId); // Count universe activities
                 }
                 
                 if ($categoryStats['questCount'] > 0 || $categoryStats['totalPoints'] > 0) {
@@ -419,33 +416,30 @@ class ProfileController extends Controller
                     }
                 }
                 
-                // Special handling for Daily Streak (only for Citizen category - ID 1)
-                if ($category->id === 1) {
+                // Special handling for Daily Streak (for all categories where it exists)
+                $dailyStreakPoints = $this->getDailyStreakPoints($userId);
+                if ($dailyStreakPoints > 0) {
                     $dailyStreakDays = $this->getDailyStreakDays($userId);
+                    $milestoneCount = $this->getDailyStreakCount($userId);
                     
-                    if ($dailyStreakDays > 0) {
-                        $dailyStreakPoints = $this->getDailyStreakPoints($userId);
-                        $milestoneCount = $this->getDailyStreakCount($userId);
-                        
-                        $categoryActivities[$category->id][] = [
-                            'activityId' => 'daily-streak', // Special virtual ID
-                            'activityName' => 'Daily Streak',
-                            'questCount' => $dailyStreakDays, // Show cumulative streak days in Quests column
-                            'totalPoints' => $dailyStreakPoints,
-                            'milestoneCount' => $milestoneCount, // Add milestone count for parentheses
-                            'isVirtual' => true // Flag to indicate this is virtual
-                        ];
-                    }
+                    $categoryActivities[$category->id][] = [
+                        'activityId' => 'daily-streak', // Special virtual ID
+                        'activityName' => 'Daily Streak',
+                        'questCount' => $dailyStreakDays, // Show cumulative streak days in Quests column
+                        'totalPoints' => $dailyStreakPoints,
+                        'milestoneCount' => $milestoneCount, // Add milestone count for parentheses
+                        'isVirtual' => true // Flag to indicate this is virtual
+                    ];
                 }
                 
                 // Special handling for Apex Universe (for all categories)
-                $universePoints = $this->getUniversePoints($userId, $category->id);
+                $universePoints = $this->getUniversePoints($userId);
                 
                 if ($universePoints > 0) {
                     $categoryActivities[$category->id][] = [
                         'activityId' => 'apex-universe', // Special virtual ID
                         'activityName' => 'Apex Universe',
-                        'questCount' => $this->getUniverseCount($userId, $category->id), // Show universe activities count
+                        'questCount' => $this->getUniverseCount($userId), // Show universe activities count
                         'totalPoints' => $universePoints,
                         'isVirtual' => true // Flag to indicate this is virtual
                     ];
@@ -1030,25 +1024,23 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Daily Streak points for a user from streak_milestone logs (Citizen category)
+     * Get Daily Streak points for a user from streak_milestone logs (all categories)
      */
     private function getDailyStreakPoints($userId): int
     {
         return QuestActivityLog::where('user_id', $userId)
             ->where('source', 'streak_milestone')
-            ->where('reputation_score_category_id', 1) // Citizen category
             ->whereNull('revoked_at') // Exclude revoked logs
             ->sum('points');
     }
 
     /**
-     * Get Daily Streak milestone count for a user (Citizen category)
+     * Get Daily Streak milestone count for a user (all categories)
      */
     private function getDailyStreakCount($userId): int
     {
         return QuestActivityLog::where('user_id', $userId)
             ->where('source', 'streak_milestone')
-            ->where('reputation_score_category_id', 1) // Citizen category
             ->whereNull('revoked_at') // Exclude revoked logs
             ->count();
     }
@@ -1063,25 +1055,23 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get Apex Universe points for a user in specific category
+     * Get Apex Universe points for a user (all categories)
      */
-    private function getUniversePoints($userId, $categoryId): int
+    private function getUniversePoints($userId): int
     {
         return QuestActivityLog::where('user_id', $userId)
             ->where('source', 'universe')
-            ->where('reputation_score_category_id', $categoryId)
             ->whereNull('revoked_at') // Exclude revoked logs
             ->sum('points');
     }
 
     /**
-     * Get Apex Universe activities count for a user in specific category
+     * Get Apex Universe activities count for a user (all categories)
      */
-    private function getUniverseCount($userId, $categoryId): int
+    private function getUniverseCount($userId): int
     {
         return QuestActivityLog::where('user_id', $userId)
             ->where('source', 'universe')
-            ->where('reputation_score_category_id', $categoryId)
             ->whereNull('revoked_at') // Exclude revoked logs
             ->count();
     }
