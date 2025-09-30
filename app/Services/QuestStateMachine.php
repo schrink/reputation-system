@@ -149,12 +149,13 @@ class QuestStateMachine
             // 2) Attach completed steps to this quest_user_completions record
             $this->attachStepCompletions($quest, $userId, $userCompletion->id);
 
-            // 3) Idempotency guard: if logs for this user and quest already exist, skip awarding
+            // 3) Idempotency guard: if non-revoked logs for this user and quest already exist, skip awarding
             $alreadyAwarded = QuestActivityLog::where('user_id', $userId)
                 ->where('quest_id', $quest->id)
+                ->whereNull('revoked_at') // Only check non-revoked logs
                 ->exists();
             if ($alreadyAwarded) {
-                Log::info('QuestStateMachine: quest already awarded, skipping log insert', [
+                Log::info('QuestStateMachine: quest already awarded (non-revoked logs exist), skipping log insert', [
                     'quest_id' => $quest->id,
                     'user_id' => $userId,
                 ]);

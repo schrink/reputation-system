@@ -23,6 +23,7 @@ use App\Services\MvpApiService;
 use App\Services\LocalReputationScoreService;
 use Illuminate\Support\Facades\Cache;
 use App\Models\UserStreakEvent;
+use App\Models\PointsByFilterEntry;
 
 class QuestViewController extends Controller
 {
@@ -47,7 +48,8 @@ class QuestViewController extends Controller
         ])
             ->withCount(['userCompletions as is_completed' => function ($query) use ($user) {
                 $query->where('user_id', $user->id)
-                    ->where('completed', true);
+                    ->where('completed', true)
+                    ->whereNull('revoked_at'); // Exclude revoked completions
             }])
             ->orderBy('is_completed')
             ->get();
@@ -609,6 +611,10 @@ class QuestViewController extends Controller
                 // Create the log entry model instance from the data
                 if ($logData) {
                      $logEntryModel = QuestActivityLog::create($logData); // Create the model
+                     
+                     // DODATI: Update points_by_filter_entries
+                     PointsByFilterEntry::updateFromLogEntries([$logData]);
+                     
                      Log::info("Daily streak milestone points logged for user {$user->id}", ['log_id' => $logEntryModel->id, 'points' => $pointsAwarded]); // Added log context
                 } else {
                      Log::warning("ReputationCalculator::logActivityPoints returned empty data for user {$user->id} streak milestone.");

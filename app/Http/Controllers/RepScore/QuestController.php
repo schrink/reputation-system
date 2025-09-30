@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use App\Services\LocalReputationScoreService;
 use Illuminate\Support\Facades\Cache;
+use App\Models\PointsByFilterEntry;
 
 class QuestController extends Controller
 {
@@ -60,7 +61,8 @@ class QuestController extends Controller
         ])
             ->withCount(['userCompletions as is_completed' => function ($query) use ($user) {
                 $query->where('user_id', $user->id)
-                    ->where('completed', true);
+                    ->where('completed', true)
+                    ->whereNull('revoked_at'); // Exclude revoked completions
             }])
             ->orderBy('is_completed')
             ->get();
@@ -710,41 +712,47 @@ class QuestController extends Controller
             $logEntries = [];
             $activityScores = [];
 
-            foreach ($quest->questActivities as $activity) {
-                $currentPoints = (int)($activity->pivot->weight ?? 0);
+            // Use DB transaction to prevent race conditions
+            DB::transaction(function() use ($quest, $userId, &$logEntries, &$activityScores) {
+                foreach ($quest->questActivities as $activity) {
+                    $currentPoints = (int)($activity->pivot->weight ?? 0);
 
-                // Sum of previous activity points
-                $previousPoints = QuestActivityLog::where('user_id', $userId)
-                    ->where('activity_id', $activity->id)
-                    ->sum('points');
+                    // Get latest total_points instead of summing points to avoid race conditions
+                    $latestTotalPoints = QuestActivityLog::where('user_id', $userId)
+                        ->where('activity_id', $activity->id)
+                        ->max('total_points') ?? 0;
 
-                // Total points for this activity
-                $totalPoints = $previousPoints + $currentPoints;
+                    // Total points for this activity
+                    $totalPoints = $latestTotalPoints + $currentPoints;
 
-                $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 10000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
-                $weightedScore = round($calculatedScore * $activity->weight, 8);
+                    $calculatedScore = 1 + (9 * pow($totalPoints, 4)) / (pow($totalPoints, 4) + 10000 * pow($totalPoints, 3) + 100 * pow($totalPoints, 2));
+                    $weightedScore = round($calculatedScore * $activity->weight, 8);
 
-                $logEntries[] = [
-                    'user_id' => $userId,
-                    'quest_id' => $quest->id,
-                    'reputation_score_category_id' => $activity->reputation_score_category_id,
-                    'activity_id' => $activity->id,
-                    'weight' => $activity->weight,
-                    'points' => $currentPoints,
-                    'total_points' => $totalPoints,
-                    'score' => round($calculatedScore, 8),
-                    'weighted_score' => $weightedScore,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
+                    $logEntries[] = [
+                        'user_id' => $userId,
+                        'quest_id' => $quest->id,
+                        'reputation_score_category_id' => $activity->reputation_score_category_id,
+                        'activity_id' => $activity->id,
+                        'weight' => $activity->weight,
+                        'points' => $currentPoints,
+                        'total_points' => $totalPoints,
+                        'score' => round($calculatedScore, 8),
+                        'weighted_score' => $weightedScore,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
 
-                $activityScores[] = [
-                    'activity_id' => $activity->id,
-                    'points' => $currentPoints,
-                ];
-            }
+                    $activityScores[] = [
+                        'activity_id' => $activity->id,
+                        'points' => $currentPoints,
+                    ];
+                }
 
-            QuestActivityLog::insert($logEntries);
+                QuestActivityLog::insert($logEntries);
+                
+                // DODATI: Update points_by_filter_entries
+                PointsByFilterEntry::updateFromLogEntries($logEntries);
+            });
 
             $userCompletion->scores = json_encode($activityScores);
             $userCompletion->save();
@@ -895,6 +903,17 @@ class QuestController extends Controller
                 'source' => 'universe',
                 'created_at' => now(),
                 'updated_at' => now(),
+            ]);
+
+            // DODATI: Update points_by_filter_entries
+            PointsByFilterEntry::updateFromLogEntries([
+                [
+                    'user_id' => $user->id,
+                    'activity_id' => $activity->id,
+                    'reputation_score_category_id' => $activity->reputation_score_category_id,
+                    'points' => $currentPoints,
+                    'created_at' => now()->toDateTimeString()
+                ]
             ]);
 
             Log::info('External points processed, QuestActivityLog created', [
