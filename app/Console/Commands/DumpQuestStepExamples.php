@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class DumpQuestStepExamples extends Command
 {
-    protected $signature = 'quest:dump-examples 
+    protected $signature = 'reputation:quest-dump-examples 
                           {step_id : The ID of the step to use as an example}
                           {category? : Optional category name to organize examples}
                           {--add-comments : Add explanatory comments to the example}';

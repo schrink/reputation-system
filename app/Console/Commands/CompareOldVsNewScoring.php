@@ -17,7 +17,7 @@ class CompareOldVsNewScoring extends Command
      *
      * @var string
      */
-    protected $signature = 'scoring:compare
+    protected $signature = 'reputation:scoring-compare
                             {--user_id=* : Specific user IDs to compare (optional)}
                             {--limit=100 : Maximum number of users to process}
                             {--export=false : Export results to CSV}

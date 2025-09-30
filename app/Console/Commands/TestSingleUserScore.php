@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class TestSingleUserScore extends Command
 {
-    protected $signature = 'test:single-user-score {userId}';
+    protected $signature = 'reputation:test-single-user-score {userId}';
     protected $description = 'Test score calculation for a single user';
 
     public function handle()

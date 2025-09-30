@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 
 class FixDuplicateQuestAwards extends Command
 {
-    protected $signature = 'quests:fix-duplicates {--quest= : Quest ID to process} {--user= : User ID to limit} {--dry-run : Do not change data, only report}';
+    protected $signature = 'reputation:quests-fix-duplicates {--quest= : Quest ID to process} {--user= : User ID to limit} {--dry-run : Do not change data, only report}';
     protected $description = 'Removes duplicate step submissions and duplicate awards/logs for a quest, then recalculates activity totals and user scores.';
 
     public function handle()
@@ -156,7 +156,7 @@ class FixDuplicateQuestAwards extends Command
             return 0;
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('quests:fix-duplicates failed', ['error' => $e->getMessage()]);
+            Log::error('reputation:quests-fix-duplicates failed', ['error' => $e->getMessage()]);
             $this->error('Error: ' . $e->getMessage());
             return 1;
         }

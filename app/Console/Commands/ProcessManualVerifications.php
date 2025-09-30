@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessManualVerifications extends Command
 {
-    protected $signature = 'quests:process-manual';
+    protected $signature = 'reputation:quests-process-manual';
     protected $description = 'Automatically processes all pending manual verifications and marks them as completed';
 
     public function handle()

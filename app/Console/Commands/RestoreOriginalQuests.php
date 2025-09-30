@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class RestoreOriginalQuests extends Command
 {
-    protected $signature = 'quests:restore-original 
+    protected $signature = 'reputation:quests-restore-original 
                             {--quest=* : Specific quest IDs to restore}
                             {--all : Restore all quests that have backups}
                             {--dry-run : Show what would be restored without making changes}';

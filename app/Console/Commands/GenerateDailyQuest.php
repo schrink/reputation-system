@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Http;
 
 class GenerateDailyQuest extends Command
 {
-    protected $signature = 'quests:generate-daily 
+    protected $signature = 'reputation:quests-generate-daily 
                             {--template= : Use specific template type (wallet|staking|social|technical|general)}
                             {--difficulty= : Set difficulty level (1-5)}
                             {--points= : Set point reward value}

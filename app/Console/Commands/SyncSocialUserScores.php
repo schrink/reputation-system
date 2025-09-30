@@ -14,7 +14,7 @@ class SyncSocialUserScores extends Command
      *
      * @var string
      */
-    protected $signature = 'quests:sync-social-scores {userId}';
+    protected $signature = 'reputation:quests-sync-social-scores {userId}';
 
     /**
      * The console command description.

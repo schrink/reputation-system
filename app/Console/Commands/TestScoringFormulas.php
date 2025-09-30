@@ -17,7 +17,7 @@ class TestScoringFormulas extends Command
      *
      * @var string
      */
-    protected $signature = 'scoring:test-formulas
+    protected $signature = 'reputation:scoring-test-formulas
                             {--user_id=* : Specific user IDs to test (optional)}
                             {--limit=20 : Maximum number of users to test}';
 

@@ -18,7 +18,7 @@ use Carbon\Carbon;
 
 class QuestStepRetry extends Command
 {
-    protected $signature = 'quest:step-retry 
+    protected $signature = 'reputation:quest-step-retry 
                             {step_id : The ID of the quest step}
                             {user_id? : The ID of the user (optional, will prompt if not provided)}
                             {--unlock : Force unlock locked step}
@@ -141,7 +141,7 @@ class QuestStepRetry extends Command
         $this->info("=== QUEST STEP INFORMATION ===");
         $this->line("Step ID: {$step->id}");
         $this->line("Step Name: {$step->name}");
-        $this->line("Quest: {$step->quest->name} (ID: {$step->quest->id})");
+        $this->line("Quest: " . ($step->quest ? $step->quest->name . " (ID: " . $step->quest->id . ")" : "Unknown Quest"));
         $this->line("Validation Type: {$step->validation_type}");
         $this->line("Script Path: {$step->script_path}");
         $this->line("Would use verifier: " . $this->mapToVerifierType($step));

@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 class EnhanceQuestsWithAI extends Command
 {
-    protected $signature = 'quests:enhance 
+    protected $signature = 'reputation:quests-enhance 
                             {--quest=* : Specific quest IDs to enhance}
                             {--batch-size=5 : Number of quests to process in one batch}
                             {--text : Generate AI enhanced text content}
