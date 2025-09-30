@@ -850,7 +850,14 @@ register();
                                             </div>
                                         </div>
                                         <div class="col-span-3 text-center text-white">
-                                            {{ activity.questCount }}
+                                            <!-- Special handling for Daily Streak -->
+                                            <span v-if="activity.isVirtual && activity.activityName === 'Daily Streak'">
+                                                {{ activity.questCount }} days
+                                            </span>
+                                            <!-- Regular activities -->
+                                            <span v-else>
+                                                {{ activity.questCount }}
+                                            </span>
                                         </div>
                                         <div class="col-span-3 text-right text-white">
                                             {{ activity.totalPoints }}
@@ -975,7 +982,14 @@ register();
                                             </div>
                                         </div>
                                         <div class="col-span-3 text-center text-white">
-                                            {{ activity.questCount }}
+                                            <!-- Special handling for Daily Streak -->
+                                            <span v-if="activity.isVirtual && activity.activityName === 'Daily Streak'">
+                                                {{ activity.questCount }} days
+                                            </span>
+                                            <!-- Regular activities -->
+                                            <span v-else>
+                                                {{ activity.questCount }}
+                                            </span>
                                         </div>
                                         <div class="col-span-3 text-right text-white">
                                             {{ activity.totalPoints }}
