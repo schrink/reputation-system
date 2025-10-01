@@ -48,7 +48,12 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
 
-    Route::get('/airdrop-test-unreleased-$$$', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
+    // redirect of old hidden link in case it's still used by people who it was supplied to
+    Route::get('/airdrop-test-unreleased-$$$', function () {
+        return redirect('/airdrop');
+    })->name('rep.airdrop');
+
+    Route::get('/airdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
 
     Route::post('/login/wallet', [WalletLoginController::class, 'login']);
     Route::get('/login/session', [WalletLoginController::class, 'getSession']);

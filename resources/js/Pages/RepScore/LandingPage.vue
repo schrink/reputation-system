@@ -1207,7 +1207,8 @@ const howItWorksSteps = [
     </footer>
   </div>
 
-  <!-- <AirdropPopup /> -->
+  <!-- @todo this component can be removed after 15 December 2025 -->
+  <AirdropPopup />
 </template>
 
 <style scoped>

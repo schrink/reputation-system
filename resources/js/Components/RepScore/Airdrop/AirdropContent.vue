@@ -30,7 +30,7 @@ const props = defineProps({
                 </p>
                 <div class="mt-[30px]">
                     <a class="px-4 py-2 inline-block text-white transition-colors border border-transparent appkit-connect-button-styles uppercase inline-block w-full md:w-[unset] text-center"
-                        href="https://reputation.apexfusion.org"
+                        :href="route('rep.index')"
                     >
                         Start building your reputation
                     </a>
@@ -561,7 +561,7 @@ const props = defineProps({
         class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-y-6 lg:gap-y-0 justify-between items-center px-4"
       >
         <a
-          href="https://reputation.apexfusion.org"
+          :href="route('rep.index')"
           class="flex-1 text-white hover:text-rep_primary transition-colors"
         >
           <!-- Smaller logo -->
