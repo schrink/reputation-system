@@ -189,23 +189,20 @@ class LeaderboardController extends Controller
 
         /** 2. Query param handling */
 
-        /** 2.1 if no filters are applied, use pre-aggregated table for all-time, all-categories, all-activities */
+        /** 2.1 if no filters are applied, use users table directly (same as old leaderboard) */
         if((is_null($category) && is_null($activityFilter) && is_null($datePeriod))) {
-            $results = DB::table('points_by_filter_entries as p')
-                ->where('p.points', '>', 0) // don't show users with 0 points
-                ->join('users', 'users.id', '=', 'p.user_id')
+            $results = DB::table('users')
                 ->select([
                     'users.id',
                     'users.afns',
                     'users.profile',
                     'users.total_score',
-                    DB::raw('COALESCE(p.points, 0) as totalPoints'),
+                    DB::raw('0 as totalPoints'), // Keep for compatibility but not used for ranking
                 ])
-                ->whereNull('p.category_id')
-                ->whereNull('p.activity_id')
-                ->whereNull('p.date_period')
                 ->whereNotNull('users.afns')
-                ->orderByDesc('totalPoints')
+                ->whereNotNull('users.profile->preferredRole')
+                ->whereNotNull('users.profile->profile_address')
+                ->orderByDesc('users.total_score')
                 ->limit(1000)
                 ->get();
 
@@ -251,7 +248,7 @@ class LeaderboardController extends Controller
                     $q->whereNull('p.date_period');
                 })
                 ->whereNotNull('users.afns')
-                ->orderByDesc('totalPoints')
+                ->orderByDesc('users.total_score')
                 ->limit(1000)
                 ->get();
             
