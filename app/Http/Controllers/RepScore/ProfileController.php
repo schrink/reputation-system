@@ -241,10 +241,10 @@ class ProfileController extends Controller
         $cacheKey = self::CACHE_KEYS['completed_quests_count'] . $userId;
 
         return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
-            return QuestActivityLog::where('user_id', $userId)
-                ->whereNull('revoked_at') // Only count non-revoked logs
-                ->distinct('quest_id')
-                ->count('quest_id');
+            return QuestUserCompletion::where('user_id', $userId)
+                ->whereNotNull('completed_at')
+                ->whereNull('revoked_at') // Only count non-revoked completions
+                ->count();
         });
     }
 
