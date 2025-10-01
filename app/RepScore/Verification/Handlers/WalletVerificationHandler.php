@@ -6,6 +6,7 @@ use App\Models\SocialAccount;
 use App\Models\User;
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class WalletVerificationHandler implements ActionVerificationHandlerInterface
@@ -25,7 +26,8 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
             'network' => $network,
             'isTestnet' => $isTestnet,
             'isStakingAddress' => $isStakingAddress,
-            'step_id' => $stepId
+            'step_id' => $stepId,
+            'params' => $params
         ]);
 
         switch ($network) {
@@ -33,7 +35,27 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
                 return $this->verifyPrimeWallet($user, $isTestnet, $isStakingAddress);
                 
             case 'cardano':
-                return $this->verifyCardanoWallet($user, $isTestnet, $isStakingAddress);
+                // For Cardano, check if we have wallet connection data in params
+                if (isset($params['walletAddress']) && isset($params['signature']) && isset($params['message'])) {
+                    Log::info('WalletVerificationHandler: Found wallet connection data in params', [
+                        'user_id' => $user->id,
+                        'wallet_address' => $params['walletAddress']
+                    ]);
+                    return $this->verifyAndAddCardanoWallet(
+                        $user, 
+                        $params['walletAddress'], 
+                        $params['signature'], 
+                        $params['message'], 
+                        $isTestnet, 
+                        $isStakingAddress
+                    );
+                } else {
+                    // Fallback to checking existing wallet
+                    Log::info('WalletVerificationHandler: No wallet connection data, checking existing wallet', [
+                        'user_id' => $user->id
+                    ]);
+                    return $this->verifyCardanoWallet($user, $isTestnet, $isStakingAddress);
+                }
                 
             case 'nexus':
             case 'ethereum':
@@ -72,35 +94,107 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
     }
     
     /**
-     * Verify Cardano wallet
+     * Verify Cardano wallet - calls API for cryptographic verification and adds to social accounts
      */
     private function verifyCardanoWallet(User $user, bool $isTestnet, bool $isStakingAddress): bool
     {
-        $query = SocialAccount::where('user_id', $user->id)
-            ->where('provider', 'cardano');
-            
-        if ($isStakingAddress) {
-            $query->where('provider_id', 'like', 'stake%');
-        } else {
-            $query->where('provider_id', 'like', 'addr%');
-        }
+        // First check if user already has a Cardano wallet
+        $existingWallet = SocialAccount::where('user_id', $user->id)
+            ->where('provider', 'cardano')
+            ->first();
         
-        $wallet = $query->first();
-        
-        if ($wallet) {
-            Log::info('WalletVerificationHandler: Cardano wallet found', [
+        if ($existingWallet) {
+            Log::info('WalletVerificationHandler: Cardano wallet already exists', [
                 'user_id' => $user->id,
-                'address' => $wallet->provider_id,
+                'address' => $existingWallet->provider_id,
                 'isStakingAddress' => $isStakingAddress
             ]);
             return true;
         }
         
-        Log::info('WalletVerificationHandler: No Cardano wallet found', [
+        // If no existing wallet, we need wallet address and signature from the quest step
+        // This would come from the frontend when user connects their wallet
+        Log::info('WalletVerificationHandler: No Cardano wallet found, waiting for wallet connection', [
             'user_id' => $user->id,
             'isStakingAddress' => $isStakingAddress
         ]);
+        
         return false;
+    }
+    
+    /**
+     * Verify Cardano wallet with API call and add to social accounts
+     * This method should be called when we have wallet address and signature
+     */
+    public function verifyAndAddCardanoWallet(User $user, string $walletAddress, string $signature, string $message, bool $isTestnet = false, bool $isStakingAddress = false): bool
+    {
+        $scriptApiUrl = config('services.verification.base_url');
+        
+        $params = [
+            'walletAddress' => $walletAddress,
+            'network' => 'cardano',
+            'signature' => $signature,
+            'message' => $message,
+            'isTestnet' => $isTestnet,
+            'isStakingAddress' => $isStakingAddress
+        ];
+        
+        try {
+            Log::info('WalletVerificationHandler: Calling Cardano verification API', [
+                'user_id' => $user->id,
+                'wallet_address' => $walletAddress,
+                'api_url' => "{$scriptApiUrl}/api/scripts/WalletVerification"
+            ]);
+            
+            $response = Http::post("{$scriptApiUrl}/api/scripts/WalletVerification", $params);
+            
+            Log::info('WalletVerificationHandler: Cardano API response', [
+                'user_id' => $user->id,
+                'response' => $response->json(),
+                'status' => $response->status()
+            ]);
+            
+            if ($response->successful() && $response->json('result') === 'success') {
+                // Add/update wallet in social accounts with cardano_airdrop label
+                SocialAccount::updateOrCreate(
+                    [
+                        'user_id' => $user->id,
+                        'provider' => 'cardano'
+                    ],
+                    [
+                        'provider_id' => $walletAddress,
+                        'metadata' => json_encode([
+                            'label' => 'cardano_airdrop',
+                            'verified_at' => now()->toISOString(),
+                            'is_testnet' => $isTestnet,
+                            'is_staking_address' => $isStakingAddress
+                        ])
+                    ]
+                );
+                
+                Log::info('WalletVerificationHandler: Cardano wallet added successfully', [
+                    'user_id' => $user->id,
+                    'address' => $walletAddress,
+                    'label' => 'cardano_airdrop'
+                ]);
+                
+                return true;
+            } else {
+                Log::warning('WalletVerificationHandler: Cardano wallet verification failed', [
+                    'user_id' => $user->id,
+                    'wallet_address' => $walletAddress,
+                    'api_response' => $response->json()
+                ]);
+                return false;
+            }
+        } catch (\Exception $e) {
+            Log::error('WalletVerificationHandler: Cardano wallet verification error', [
+                'user_id' => $user->id,
+                'wallet_address' => $walletAddress,
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
     }
     
     /**

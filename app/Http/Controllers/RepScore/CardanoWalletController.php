@@ -1,0 +1,211 @@
+<?php
+
+namespace App\Http\Controllers\RepScore;
+
+use App\Http\Controllers\Controller;
+use App\Models\QuestStepCompletion;
+use App\RepScore\Verification\Handlers\WalletVerificationHandler;
+use App\Services\QuestStateMachine;
+use App\Services\ReputationCalculator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
+class CardanoWalletController extends Controller
+{
+    /**
+     * Connect and verify Cardano wallet for quest completion
+     */
+    public function connectWallet(Request $request)
+    {
+        $request->validate([
+            'wallet_address' => 'required|string',
+            'signature' => 'required|string',
+            'message' => 'required|string',
+            'step_id' => 'required|integer',
+            'is_testnet' => 'boolean',
+            'is_staking_address' => 'boolean'
+        ]);
+
+        $user = Auth::user();
+        $walletAddress = $request->input('wallet_address');
+        $signature = $request->input('signature');
+        $message = $request->input('message');
+        $stepId = $request->input('step_id');
+        $isTestnet = $request->input('is_testnet', false);
+        $isStakingAddress = $request->input('is_staking_address', false);
+
+        Log::info('CardanoWalletController: Wallet connection attempt', [
+            'user_id' => $user->id,
+            'wallet_address' => $walletAddress,
+            'step_id' => $stepId,
+            'is_testnet' => $isTestnet,
+            'is_staking_address' => $isStakingAddress,
+            'signature' => substr($signature, 0, 20) . '...',
+            'message' => $message
+        ]);
+
+        try {
+            $handler = new WalletVerificationHandler();
+            
+            // Verify and add Cardano wallet
+            $success = $handler->verifyAndAddCardanoWallet(
+                $user,
+                $walletAddress,
+                $signature,
+                $message,
+                $isTestnet,
+                $isStakingAddress
+            );
+
+            if ($success) {
+                // Use QuestStateMachine to properly handle quest completion and scoring
+                $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+                $questStateMachine->moveToState(
+                    $stepId,
+                    $user->id,
+                    'completed',
+                    ['wallet_address' => $walletAddress]
+                );
+
+                Log::info('CardanoWalletController: Wallet connected successfully', [
+                    'user_id' => $user->id,
+                    'wallet_address' => $walletAddress,
+                    'step_id' => $stepId
+                ]);
+
+                return response()->json([
+                    'status' => 'completed',
+                    'message' => 'Cardano wallet connected and verified successfully',
+                    'wallet_address' => $walletAddress,
+                    'label' => 'cardano_airdrop'
+                ]);
+            } else {
+                Log::warning('CardanoWalletController: Wallet verification failed', [
+                    'user_id' => $user->id,
+                    'wallet_address' => $walletAddress
+                ]);
+
+                return response()->json([
+                    'status' => 'failed',
+                    'message' => 'Wallet verification failed. Please check your signature and try again.',
+                    'error' => 'verification_failed'
+                ], 400);
+            }
+        } catch (\Exception $e) {
+            Log::error('CardanoWalletController: Error connecting wallet', [
+                'user_id' => $user->id,
+                'wallet_address' => $walletAddress,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'An error occurred while connecting your wallet.',
+                'error' => 'internal_error'
+            ], 500);
+        }
+    }
+
+    /**
+     * Check if user already has a Cardano wallet connected
+     */
+    public function checkExistingWallet(Request $request)
+    {
+        $user = Auth::user();
+        
+        $existingWallet = \App\Models\SocialAccount::where('user_id', $user->id)
+            ->where('provider', 'cardano')
+            ->first();
+
+        if ($existingWallet) {
+            $metadata = json_decode($existingWallet->provider_metadata ?? '{}', true);
+            
+            return response()->json([
+                'has_wallet' => true,
+                'wallet_address' => $existingWallet->provider_id,
+                'label' => $metadata['label'] ?? 'cardano',
+                'verified_at' => $metadata['verified_at'] ?? null
+            ]);
+        }
+
+        return response()->json([
+            'has_wallet' => false
+        ]);
+    }
+
+    /**
+     * Change Cardano wallet address (remove existing and allow re-verification)
+     */
+    public function changeWallet(Request $request)
+    {
+        $request->validate([
+            'step_id' => 'required|integer'
+        ]);
+
+        $user = Auth::user();
+        $stepId = $request->input('step_id');
+
+        Log::info('CardanoWalletController: Changing wallet address', [
+            'user_id' => $user->id,
+            'step_id' => $stepId
+        ]);
+
+        try {
+            // Remove existing Cardano wallet from social accounts
+            $deletedCount = \App\Models\SocialAccount::where('user_id', $user->id)
+                ->where('provider', 'cardano')
+                ->delete();
+
+            // Reset quest step completion status
+            QuestStepCompletion::where('user_id', $user->id)
+                ->where('quest_step_id', $stepId)
+                ->delete();
+
+            // Remove quest points using Artisan command (if quest was completed)
+            $questStep = \App\Models\QuestStep::find($stepId);
+            if ($questStep) {
+                $quest = \App\Models\Quest::find($questStep->quest_id);
+                if ($quest) {
+                    // Use Artisan command to revoke quest completion
+                    \Artisan::call('reputation:quest-revoke', [
+                        'user_id' => $user->id,
+                        'quest_id' => $quest->id,
+                        '--reason' => 'Cardano wallet address changed',
+                        '--confirmed' => true
+                    ]);
+                    
+                    Log::info('CardanoWalletController: Revoked quest using Artisan command', [
+                        'user_id' => $user->id,
+                        'quest_id' => $quest->id,
+                        'artisan_output' => \Artisan::output()
+                    ]);
+                }
+            }
+
+            Log::info('CardanoWalletController: Wallet changed successfully', [
+                'user_id' => $user->id,
+                'step_id' => $stepId,
+                'deleted_accounts' => $deletedCount
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Wallet address removed. You can now connect a new wallet.',
+                'quest_revoked' => $quest ? true : false
+            ]);
+        } catch (\Exception $e) {
+            Log::error('CardanoWalletController: Error changing wallet', [
+                'user_id' => $user->id,
+                'step_id' => $stepId,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'An error occurred while changing your wallet.',
+                'error' => 'internal_error'
+            ], 500);
+        }
+    }
+}

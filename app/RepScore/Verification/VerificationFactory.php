@@ -11,6 +11,7 @@ use App\RepScore\Verification\Verifiers\ManualVerifier;
 use App\RepScore\Verification\Verifiers\OAuthVerifier;
 use App\RepScore\Verification\Verifiers\QuizVerifier;
 use App\RepScore\Verification\Verifiers\SocialLoginVerifier;
+use App\RepScore\Verification\Verifiers\TelegramApiVerifier;
 use App\RepScore\Verification\Verifiers\VideoVerifier;
 use App\RepScore\Verification\Verifiers\WalletVerifier;
 
@@ -27,6 +28,7 @@ class VerificationFactory
         'execute_action' => ActionVerifier::class,
         'display_text' => DisplayTextVerifier::class,
         'generate_code' => GenerateCode::class,
+        'telegram_api' => TelegramApiVerifier::class,
         // Add new mappings here
     ];
 

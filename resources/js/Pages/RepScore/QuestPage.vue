@@ -25,7 +25,7 @@ import LockedStep from "@/Components/RepScore/Steps/LockedStep.vue";
 import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue";
 import WatchVideoStep from "@/Components/RepScore/Steps/WatchVideoStep.vue";
 import DisplayTextStep from "@/Components/RepScore/Steps/DisplayTextStep.vue";
-import GenerateCodeStep from "@/Components/RepScore/Steps/GenerateCodeStep.vue";
+import CardanoWalletStep from "@/Components/RepScore/Steps/CardanoWalletStep.vue";
 
 // Import the components we'll need for the page structure
 import QuestHeader from '@/Components/RepScore/Quest/QuestHeader.vue';
@@ -277,6 +277,19 @@ const currentStepComponent = computed(() => {
     } else if (step.script_params[0]?.layout === 'social_login') {
         return SocialLoginStep;
     } else if (step.script_params[0]?.layout === 'execute_action') {
+        // Check if this is a Cardano wallet verification step
+        console.log('Execute action step detected:', {
+            script_path: step.script_path,
+            network: step.script_params[0]?.attributes?.parameters?.network,
+            full_params: step.script_params[0]
+        });
+        
+        // Simplified check - if it's WalletVerification script, use CardanoWalletStep
+        if (step.script_path === 'WalletVerification') {
+            console.log('Using CardanoWalletStep for WalletVerification');
+            return CardanoWalletStep;
+        }
+        console.log('Using ExecuteActionStep');
         return ExecuteActionStep;
     } else if (step.script_params[0]?.layout === 'watch_video') {
         return WatchVideoStep;

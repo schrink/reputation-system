@@ -26,6 +26,17 @@ services:
             - '/home/vlelicanin/ssl:/etc/ssl/certs'
         networks:
             - sail
+            - proxy
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=proxy"
+            - "traefik.http.routers.developers.rule=Host(`developers.apexfusion.test`)"
+            - "traefik.http.routers.developers.tls=true"
+            - "traefik.http.services.developers.loadbalancer.server.port=80"
+            - "traefik.http.routers.reputation.rule=Host(`reputation.apexfusion.test`)"
+            - "traefik.http.routers.reputation.tls=true"
+            - "traefik.http.routers.apps.rule=Host(`apps.apexfusion.test`)"
+            - "traefik.http.routers.apps.tls=true"
         depends_on:
             - mysql
             - redis
@@ -106,31 +117,22 @@ services:
         networks:
             - sail
     hardhat-node:
-        image: node:20 # Ensures Node.js version is compatible
-        working_dir: /usr/src/app
-        command: >
-            sh -c "
-            if [ ! -f package.json ]; then
-              npm init -y &&
-              npm install --save-dev hardhat @nomicfoundation/hardhat-toolbox &&
-              echo 'module.exports = { solidity: \"0.8.17\", networks: { hardhat: { chainId: 9070 } } };' > hardhat.config.js &&
-              mkdir -p contracts scripts &&
-              touch contracts/Greeter.sol &&
-              echo '// SPDX-License-Identifier: MIT' > contracts/Greeter.sol &&
-              echo 'pragma solidity ^0.8.0; contract Greeter { string private greeting; constructor(string memory _greeting) { greeting = _greeting; } function greet() public view returns (string memory) { return greeting; } }' >> contracts/Greeter.sol
-            fi &&
-            npx hardhat node --hostname 0.0.0.0 --port 8545
-            "
+        image: trufflesuite/ganache:v7.9.1
         ports:
             - "3005:8545"
+        command:
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8545"
+            - --accounts
+            - "10"
+            - --defaultBalanceEther
+            - "1000"
+            - --mnemonic
+            - "test test test test test test test test test test test junk"
         networks:
             - sail
-        environment:
-            NODE_ENV: development
-        healthcheck:
-            test: [ "CMD", "curl", "-f", "http://localhost:8545" ]
-            interval: 5s
-            retries: 5
     afns:
         build:
             context: ../afns
@@ -214,13 +216,15 @@ services:
     #     networks:
     #         - sail
 
+
 networks:
     sail:
         driver: bridge
+    proxy:
+        external: true
+
 volumes:
     sail-mysql:
         driver: local
     sail-redis:
-        driver: local
-    sail-meilisearch:
         driver: local
