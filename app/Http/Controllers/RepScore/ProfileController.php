@@ -243,6 +243,7 @@ class ProfileController extends Controller
         return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
             return QuestActivityLog::where('user_id', $userId)
                 ->whereNull('revoked_at') // Only count non-revoked logs
+                ->whereNotNull('quest_id') // Must have a quest_id
                 ->distinct('quest_id')
                 ->count('quest_id');
         });
@@ -286,10 +287,16 @@ class ProfileController extends Controller
                             ->distinct('quest_id')
                             ->count('quest_id');
                         
-                        // Only include activities with at least 1 quest completed (same filter as getCachedCategoryActivities)
+                        // Only sum quest-source points for this activity (exclude special sources)
+                        $questPointsForActivity = QuestActivityLog::where('user_id', $userId)
+                            ->where('activity_id', $activity->id)
+                            ->where('source', 'quest')
+                            ->whereNull('revoked_at')
+                            ->sum('points');
+
+                        // Include activities only when there is at least 1 completed quest
                         if ($uniqueQuests > 0) {
-                            // Use total_points from latest log (contains cumulative sum)
-                            $categoryStats['totalPoints'] += $latestLog->total_points;
+                            $categoryStats['totalPoints'] += $questPointsForActivity;
                             $categoryStats['questCount'] += $uniqueQuests;
                         }
                     }
@@ -413,15 +420,19 @@ class ProfileController extends Controller
                             ->distinct('quest_id')
                             ->count('quest_id');
                         
-                        // Use total_points from latest log (contains cumulative sum)
-                        $totalPoints = $latestLog->total_points;
+                        // Sum quest-only points for this activity (exclude special sources)
+                        $totalPoints = QuestActivityLog::where('user_id', $userId)
+                            ->where('activity_id', $activity->id)
+                            ->where('source', 'quest')
+                            ->whereNull('revoked_at')
+                            ->sum('points');
                         
-                        // Only include activities with at least 1 quest completed
+                        // Include activities only when there is at least 1 quest completed
                         if ($uniqueQuests > 0) {
                             $categoryActivities[$category->id][] = [
                                 'activityId' => $activity->id,
                                 'activityName' => $activity->name,
-                                'questCount' => $uniqueQuests,
+                                'questCount' => max($uniqueQuests, 1), // At least 1 for special activities
                                 'totalPoints' => $totalPoints
                             ];
                         }

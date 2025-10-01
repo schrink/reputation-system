@@ -172,6 +172,7 @@ class DashboardController extends Controller
         $startOfWeek = Carbon::now()->startOfWeek();
         $weeklyQuestsCompleted = QuestActivityLog::where('user_id', $user->id)
             ->whereNull('revoked_at') // Only count non-revoked logs
+            ->whereNotNull('quest_id') // Must have a quest_id
             ->where('created_at', '>=', $startOfWeek)
             ->distinct('quest_id')
             ->count('quest_id');
