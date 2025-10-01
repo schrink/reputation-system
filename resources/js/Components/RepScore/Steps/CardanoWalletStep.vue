@@ -190,7 +190,7 @@ const connectWallet = async () => {
                 walletConnected.value = false;
                 connectedWalletAddress.value = '';
                 
-                toast.success(`Wallet removed successfully! ${response.data.quest_revoked ? '(Quest points revoked)' : ''}`, {
+                toast.success(`Wallet removed successfully! ${response.data.quest_deleted ? '(Quest points removed)' : ''}`, {
                     position: 'top-right',
                     autoClose: 5000
                 });
