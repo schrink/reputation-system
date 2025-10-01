@@ -13,9 +13,9 @@ import airdropPopup from "../../../../assets/rep-score/airdrop/airdrop-popup.png
 
 const localStorageKey = 'airdrop-popup-acknowledged'
 const dateLimit = '2025-12-15' // December 15th, 2025
-const cooldownDays = 3 // Days to wait before showing popup again
 
 const showUpdatedScoreCalc = ref(false);
+// localStorage.removeItem(localStorageKey); // for degug
 
 // Check if popup should be shown
 const shouldShowPopup = () => {
@@ -26,20 +26,8 @@ const shouldShowPopup = () => {
     
     const acknowledgedData = localStorage.getItem(localStorageKey);
     
-    // Show if never acknowledged
-    if (!acknowledgedData) {
-        return true;
-    }
-    
-    // Parse the acknowledged timestamp
-    const acknowledgedTime = parseInt(acknowledgedData);
-    if (isNaN(acknowledgedTime)) {
-        return true; // Invalid data, show popup
-    }
-    
-    // Check if 3 days have passed since acknowledgment
-    const threeDaysInMs = cooldownDays * 24 * 60 * 60 * 1000;
-    return Date.now() - acknowledgedTime >= threeDaysInMs;
+    // Show if never acknowledged (only show once per user)
+    return !acknowledgedData;
 };
 
 // Show the popup if conditions are met

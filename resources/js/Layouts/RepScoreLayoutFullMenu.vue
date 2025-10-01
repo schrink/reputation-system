@@ -279,6 +279,9 @@ onUnmounted(() => {
                             <RepNavLink :href="route('rep.leaderboard')" :active="page.url.startsWith('/hall-of-fame')">
                                 Hall of Fame
                             </RepNavLink>
+                            <RepNavLink :href="route('rep.airdrop')" :active="page.url.startsWith('/hall-of-fame')">
+                                Airdrop
+                            </RepNavLink>
                         </div>
 
 

@@ -59,7 +59,7 @@ onUnmounted(() => {
                 <li>
                 <a
                     class="px-4 py-2 inline-block text-white transition-colors border border-transparent appkit-connect-button-styles"
-                    href="https://reputation.apexfusion.org"
+                    :href="route('rep.index')"
                 >
                     Sign Up
                 </a>
