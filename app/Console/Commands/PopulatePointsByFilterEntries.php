@@ -108,6 +108,15 @@ class PopulatePointsByFilterEntries extends Command
             ->orderBy('created_at')
             ->get();
 
+        // DEBUG: Check for universe logs
+        $universeLogs = $activityLogs->where('source', 'universe');
+        if ($universeLogs->count() > 0) {
+            $this->info("🔍 User {$user->id} has {$universeLogs->count()} universe logs");
+            foreach ($universeLogs as $log) {
+                $this->info("  - Universe log: activity_id={$log->activity_id}, points={$log->points}, created_at={$log->created_at}");
+            }
+        }
+
         // Get all unique time periods from the logs, or default to 'alltime' if no logs
         $timePeriods = $activityLogs->isEmpty() ? ['alltime'] : $this->getTimePeriods($activityLogs);
         
@@ -193,6 +202,12 @@ class PopulatePointsByFilterEntries extends Command
      */
     private function calculatePointsForFilter(int $userId, ?int $categoryId, ?int $activityId, string $period, $allLogs): int
     {
+        // DEBUG: Check if we have universe logs in the input
+        $universeLogs = $allLogs->where('source', 'universe');
+        if ($universeLogs->count() > 0) {
+            $this->info("🔍 calculatePointsForFilter: Found {$universeLogs->count()} universe logs for user {$userId}, category {$categoryId}, activity {$activityId}, period {$period}");
+        }
+
         // Filter logs based on criteria
         $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period) {
             // DODAJ OVO - skip revoked logs
@@ -221,6 +236,12 @@ class PopulatePointsByFilterEntries extends Command
             
             return true;
         });
+
+        // DEBUG: Check if universe logs made it through the filter
+        $filteredUniverseLogs = $filteredLogs->where('source', 'universe');
+        if ($filteredUniverseLogs->count() > 0) {
+            $this->info("🔍 After filtering: {$filteredUniverseLogs->count()} universe logs remain");
+        }
 
         // Calculate total points
         $totalPoints = $filteredLogs->sum('points');
