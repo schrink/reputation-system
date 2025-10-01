@@ -216,6 +216,11 @@ class PopulatePointsByFilterEntries extends Command
                 return false;
             }
             
+            // DODAJ OVO - skip special sources that will be added separately
+            if (in_array($log->source, ['streak_milestone', 'universe'])) {
+                return false;
+            }
+            
             // Filter by category
             if ($categoryId !== null && $log->reputation_score_category_id != $categoryId) {
                 return false;
