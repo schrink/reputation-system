@@ -2,13 +2,15 @@
 import { ref, provide, computed, onMounted, watch } from 'vue';
 import { Head, usePage, router } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-import useCategoryColors from '@/Composables/useCategoryColors';
 import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import LeaderboardRow from "@/Components/RepScore/LeaderboardRow.vue";
 
 provide('backgroundImage', backgroundImage);
 
 const page = usePage();
+
+// Loading state
+const loadingLeaderboard = ref(false);
 
 // Data from the backend
 const topUsers = computed(() => page.props.topUsers);
@@ -21,7 +23,6 @@ const hasMoreAfterMiddle = computed(() => page.props.hasMoreAfterMiddle);
 const loggedInUserId = computed(() => page.props.auth.user.id);
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const repScoreCategories = ref(page.props.repScoreCategories);
-const { getCategoryColors } = useCategoryColors();
 
 // Lazy loading
 const isLoaded = ref(false);
@@ -36,18 +37,34 @@ const loadLeaderboardData = () => {
 };
 
 // Get the 'category' query parameter from the URL, default to 'all' if not present
-const urlParams = new URLSearchParams(window.location.search);
-const selectedCategory = ref(urlParams.get('category') || 'all');
-const selectedView = ref(urlParams.get('view') || 'total_score');
-const selectedMonth = ref(urlParams.get('month') || 'all_time');
+// Reactive refs for URL parameters
+const currentUrl = ref(window.location.search);
 
-watch(selectedCategory, (newVal, oldVal) => {
-    const params = new URLSearchParams(window.location.search);
+const selectedCategory = computed(() => {
+    const urlParams = new URLSearchParams(currentUrl.value);
+    return urlParams.get('category') || 'all';
+});
+const selectedView = computed(() => {
+    const urlParams = new URLSearchParams(currentUrl.value);
+    return urlParams.get('view') || 'total_score';
+});
+const selectedMonth = computed(() => {
+    const urlParams = new URLSearchParams(currentUrl.value);
+    return urlParams.get('month') || 'all_time';
+});
 
-    if (newVal === 'all') {
-        params.delete('category');
+const updateUrlParameter = (paramName, newValue, defaultValue) => {
+    loadingLeaderboard.value = true;
+    
+    // Track when the update started for debouncing
+    const startTime = Date.now();
+    
+    const params = new URLSearchParams(currentUrl.value);
+
+    if (newValue === defaultValue) {
+        params.delete(paramName);
     } else {
-        params.set('category', newVal);
+        params.set(paramName, newValue);
     }
 
     const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
@@ -55,42 +72,34 @@ watch(selectedCategory, (newVal, oldVal) => {
     router.visit(newUrl, {
         preserveScroll: true,
         preserveState: true,
+        onFinish: () => {            
+            // Debounce setting loadingLeaderboard.value = false by at least 500ms,
+            // or longer if the router actually takes more than 500ms to load
+            const now = Date.now();
+            const minDelay = 500;
+            const elapsed = now - startTime;
+            const delay = Math.max(minDelay - elapsed, 0);
+
+            setTimeout(() => {
+                loadingLeaderboard.value = false;
+                // Update the reactive URL ref
+                currentUrl.value = window.location.search;
+            }, delay);
+        }
     });
-});
+};
 
-watch(selectedView, (newVal, oldVal) => {
-    const params = new URLSearchParams(window.location.search);
+const onCategoryChange = (e) => {
+    updateUrlParameter('category', e.target.value, 'all');
+};
 
-    if (newVal === 'total_score') {
-        params.delete('view');
-    } else {
-        params.set('view', newVal);
-    }
+const onViewChange = (e) => {
+    updateUrlParameter('view', e.target.value, 'total_score');
+};
 
-    const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
-
-    router.visit(newUrl, {
-        preserveScroll: true,
-        preserveState: true,
-    });
-});
-
-watch(selectedMonth, (newVal, oldVal) => {
-    const params = new URLSearchParams(window.location.search);
-
-    if (newVal === 'all_time') {
-        params.delete('month');
-    } else {
-        params.set('month', newVal);
-    }
-
-    const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
-
-    router.visit(newUrl, {
-        preserveScroll: true,
-        preserveState: true,
-    });
-});
+const onMonthChange = (e) => {
+    updateUrlParameter('month', e.target.value, 'all_time');
+};
 
 onMounted(() => {
     // Load data immediately if not already loaded
@@ -117,7 +126,7 @@ onMounted(() => {
                     <select
                         id="category-filter"
                         class="bg-background_rep text-white rounded p-2 w-[105px]"
-                        v-model="selectedCategory"
+                        @change="onCategoryChange"
                     >
                         <option value="all" :selected="selectedCategory === 'all'">All</option>
                         <option value="citizen" :selected="selectedCategory === 'citizen'">Citizen</option>
@@ -132,7 +141,7 @@ onMounted(() => {
                     <select
                         id="view-filter"
                         class="bg-background_rep text-white rounded p-2 w-[140px]"
-                        v-model="selectedView"
+                        @change="onViewChange"
                     >
                         <option value="total_score" :selected="selectedView === 'total_score'">Total Score</option>
                         <option value="telegram" :selected="selectedView === 'telegram'">Telegram Points</option>
@@ -144,12 +153,13 @@ onMounted(() => {
                     <select
                         id="month-filter"
                         class="bg-background_rep text-white rounded p-2 w-[140px]"
-                        v-model="selectedMonth"
+                        @change="onMonthChange"
                     >
                         <option value="all_time" :selected="selectedMonth === 'all_time'">All Time</option>
-                        <option value="september" :selected="selectedMonth === 'september'">September 2025</option>
-                        <option value="october" :selected="selectedMonth === 'october'">October 2025</option>
-                        <option value="november" :selected="selectedMonth === 'november'">November 2025</option>
+                        <option value="2025-09" :selected="selectedMonth === '2025-09'">September 2025</option>
+                        <option value="2025-10" :selected="selectedMonth === '2025-10'">October 2025</option>
+                        <option value="2025-11" :selected="selectedMonth === '2025-11'">November 2025</option>
+                        <option value="2025-12" :selected="selectedMonth === '2025-12'">December 2025</option>
                     </select>
                 </div>
             </div>
@@ -171,20 +181,23 @@ onMounted(() => {
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
                     <div class="col-span-6 lg:col-span-7 py-3">Username</div>
-                    <div class="col-span-2 py-3 text-center">
-                        <template v-if="selectedCategory !== 'all' || selectedView !== 'total_score' || selectedMonth !== 'all_time'">
-                            Points
-                        </template>
-                    </div>
+                    <div class="col-span-2 py-3 text-center">Points</div>
                     <div class="col-span-2 py-3 text-center">
                         {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}
                     </div>
                 </div>
 
                 <!-- Loading state -->
-                <template v-if="topUsers.length === 0">
+                <template v-if="loadingLeaderboard === true">
                     <div class="col-span-12 flex justify-center p-8">
-                        <div class="animate-pulse text-gray-400">Loading leaderboard...</div>
+                        <div class="animate-pulse text-gray-400">Loading...</div>
+                    </div>
+                </template>
+                
+                <!-- No users available state -->
+                <template v-else-if="topUsers.length === 0 && middleUsers.length === 0 && lastUsers.length === 0">
+                    <div class="col-span-12 flex justify-center p-8">
+                        <div class="text-gray-400">No results found</div>
                     </div>
                 </template>
 
