@@ -22,6 +22,10 @@ const props = defineProps({
         type: Boolean,
         default: false, // Whether to override the selected role styling for the logged in user
     },
+    selectedCategory: {
+        type: String,
+        default: 'all', // Selected category filter ('all', 'citizen', 'mason', 'sentinel')
+    },
 });
 
 // Computed property to get the user's role name based on the category
@@ -94,7 +98,7 @@ const hover = ref(false);
                 </span>
             </div>
 
-            <div class="col-span-2 py-3 text-center">
+            <div v-if="props.selectedCategory !== 'all'" class="col-span-2 py-3 text-center">
                 {{ props.user.totalPoints }}
             </div>
 

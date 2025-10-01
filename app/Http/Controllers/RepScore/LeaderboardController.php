@@ -189,7 +189,7 @@ class LeaderboardController extends Controller
 
         /** 2. Query param handling */
 
-        /** 2.1 if no filters are applied, use users table directly (same as old leaderboard) */
+        /** 2.1 if no filters are applied OR Category All is selected, use users table directly (same as old leaderboard) */
         if((is_null($category) && is_null($activityFilter) && is_null($datePeriod))) {
             $results = DB::table('users')
                 ->select([
