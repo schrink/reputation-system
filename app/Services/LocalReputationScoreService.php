@@ -55,6 +55,7 @@ class LocalReputationScoreService
             $latestLog = QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $activity->id)
                 ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
                 ->first();
             
             // If no logs exist for this activity, use 0 points
