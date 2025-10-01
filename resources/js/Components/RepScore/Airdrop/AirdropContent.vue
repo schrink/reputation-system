@@ -81,12 +81,12 @@ const props = defineProps({
                 </h2>
                 
                 <p>
-                    We reward the Top 100 participants each month, with the first wave dedicated to the <span class="text-[#F25041] font-semibold">Citizen</span> category.
+                    The Airdrop goes out to everyone who reached a minimum of 4000 reputation points. In addition, Top 100 community members will receive extra drops each month, with the first wave dedicated specifically to the <span class="text-[#F25041] font-semibold">Citizen</span> category.
                 </p>
                 
                 <div>
                     <p>
-                        To qualify, users have multiple ways to meet the eligibility criteria. 
+                        To qualify, community members have multiple ways to meet the eligibility criteria. 
                     </p>
                     <p>
                         You must satisfy at least one of the following:
@@ -129,7 +129,7 @@ const props = defineProps({
             <!-- card -->
             <div class="bg-[#262626] reward-card py-[20px]">
                 <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
-                    <h3 class="text-2xl font-semibold">🗓️ Monthly Top Points*</h3>
+                    <h3 class="text-2xl font-semibold">🗓️ Monthly Top Points</h3>
                     <div class="pt-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">each month</div>
                     <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-red-500/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
                 </div>
@@ -476,10 +476,13 @@ const props = defineProps({
         <p class="text-center max-w-[758px] mx-auto">
             Airdrops will be distributed monthly for 3 consecutive months, after which the Airdrop distribution system will be reviewed for performance and fairness.
         </p>
-        <div class="text-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight text-center mt-[64px]">
-            <p>If your Airdropped tokens amount to less than $100, DripDropz may require no login or KYC.</p>
-            <p>If the Airdropped tokens amount to more than $100 in value, DripDropz may ask you to complete login, KYC, or AML verification.</p>
+
+        <!-- hidden box for extra info -->
+        <div class="hiddentext-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight text-center mt-[64px]">
+            <p></p>
+            <p></p>
         </div>
+
     </section>
     
     <!-- section 8 -->
