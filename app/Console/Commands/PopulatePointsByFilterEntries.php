@@ -254,6 +254,12 @@ class PopulatePointsByFilterEntries extends Command
         // Calculate total points
         $totalPoints = $filteredLogs->sum('points');
         
+        // ADD THIS: Include special points (Universe and Daily Streak) for category aggregates
+        if ($activityId === null) { // Only for category totals (not specific activities)
+            $specialPoints = $this->calculateSpecialPoints($userId, $categoryId, $period, $allLogs);
+            $totalPoints += $specialPoints;
+        }
+        
         return (int)$totalPoints;
     }
 
@@ -294,6 +300,61 @@ class PopulatePointsByFilterEntries extends Command
             }
         }
         
+        // ADD THIS: Include special points for consistency with calculatePointsForFilter
+        if ($categoryId !== null) {
+            $specialPoints = $this->calculateSpecialPoints($userId, $categoryId, $period, $allLogs);
+            $totalPoints += $specialPoints;
+        }
+        
         return $totalPoints;
+    }
+
+    /**
+     * Calculate special points (Universe and Daily Streak) for category totals
+     */
+    private function calculateSpecialPoints(int $userId, ?int $categoryId, string $period, $allLogs): int
+    {
+        $specialPoints = 0;
+        
+        // For specific categories, add Universe and Daily Streak points
+        // These should be added to ALL categories since ProfileController adds them to all
+        if ($categoryId !== null) {
+            
+            // 1. Add Universe points (source = 'universe')
+            $universePoints = $allLogs->filter(function ($log) use ($period) {
+                if ($log->revoked_at !== null) return false;
+                if ($log->source !== 'universe') return false;
+                
+                if ($period !== 'alltime') {
+                    $logDate = Carbon::parse($log->created_at)->format('Y-m');
+                    if ($logDate !== $period) return false;
+                }
+                
+                return true;
+            })->sum('points');
+            
+            $specialPoints += $universePoints;
+            
+            // 2. Add Daily Streak points (source = 'streak_milestone')  
+            $streakPoints = $allLogs->filter(function ($log) use ($period) {
+                if ($log->revoked_at !== null) return false;
+                if ($log->source !== 'streak_milestone') return false;
+                
+                if ($period !== 'alltime') {
+                    $logDate = Carbon::parse($log->created_at)->format('Y-m');
+                    if ($logDate !== $period) return false;
+                }
+                
+                return true;
+            })->sum('points');
+            
+            $specialPoints += $streakPoints;
+            
+            if ($specialPoints > 0) {
+                $this->info("🎯 Added {$specialPoints} special points to category {$categoryId} (Universe: {$universePoints}, Streak: {$streakPoints})");
+            }
+        }
+        
+        return $specialPoints;
     }
 }

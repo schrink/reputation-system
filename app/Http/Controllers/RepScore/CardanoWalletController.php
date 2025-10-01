@@ -68,6 +68,14 @@ class CardanoWalletController extends Controller
                     ['wallet_address' => $walletAddress]
                 );
 
+                // Clear all user-related caches to ensure frontend sees updated data
+                \Illuminate\Support\Facades\Cache::forget("user_profile_data_{$user->id}_heavy");
+                \Illuminate\Support\Facades\Cache::forget("user_category_stats_{$user->id}");
+                \Illuminate\Support\Facades\Cache::forget("user_category_activities_{$user->id}");
+                \Illuminate\Support\Facades\Cache::forget("user_category_quests_{$user->id}");
+                \Illuminate\Support\Facades\Cache::forget("user_completed_quests_count_{$user->id}");
+                \Illuminate\Support\Facades\Cache::forget("user_rank_{$user->id}");
+
                 Log::info('CardanoWalletController: Wallet connected successfully', [
                     'user_id' => $user->id,
                     'wallet_address' => $walletAddress,
@@ -190,6 +198,14 @@ class CardanoWalletController extends Controller
 
                     // Refresh user's total reputation score
                     app(\App\Services\LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($user->id);
+                    
+                    // Clear all user-related caches AFTER score refresh to ensure frontend sees updated data
+                    \Illuminate\Support\Facades\Cache::forget("user_profile_data_{$user->id}_heavy");
+                    \Illuminate\Support\Facades\Cache::forget("user_category_stats_{$user->id}");
+                    \Illuminate\Support\Facades\Cache::forget("user_category_activities_{$user->id}");
+                    \Illuminate\Support\Facades\Cache::forget("user_category_quests_{$user->id}");
+                    \Illuminate\Support\Facades\Cache::forget("user_completed_quests_count_{$user->id}");
+                    \Illuminate\Support\Facades\Cache::forget("user_rank_{$user->id}");
                     
                     Log::info('CardanoWalletController: Deleted quest completion logs', [
                         'user_id' => $user->id,
