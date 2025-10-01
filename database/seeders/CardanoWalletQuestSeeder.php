@@ -19,8 +19,8 @@ class CardanoWalletQuestSeeder extends Seeder
             // Create the quest
             $questId = DB::table('quests')->insertGetId([
                 'name' => 'Cardano Wallet Verification',
-                'description' => 'Verify that you own a Cardano wallet and connect it to your account. This quest demonstrates your participation in the Cardano ecosystem.',
-                'score' => 150,
+                'description' => 'Connect your Cardano wallet to receive airdrop rewards. This is the wallet address where your airdrop rewards will be sent.',
+                'score' => 100,
                 'quest_type_id' => null,
                 'badge_name' => 'Cardano Holder',
                 'badge_description' => 'Verified Cardano wallet owner',
@@ -54,7 +54,7 @@ class CardanoWalletQuestSeeder extends Seeder
                 'updated_at' => now()
             ]);
             
-            $this->command->info("✅ Quest created with ID: {$questId}");
+            $this->command->info("Quest created with ID: {$questId}");
             
             // Note: Activity linking can be done manually in production if needed
             
@@ -85,7 +85,7 @@ class CardanoWalletQuestSeeder extends Seeder
                 'updated_at' => now()
             ]);
             
-            $this->command->info("✅ Step 1 created with ID: {$step1Id}");
+            $this->command->info("Step 1 created with ID: {$step1Id}");
             
             // Add quest labels for categorization
             $questLabels = ['cardano', 'wallet', 'verification', 'mainnet'];
@@ -99,7 +99,7 @@ class CardanoWalletQuestSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now()
                     ]);
-                    $this->command->info("✅ Label '{$label}' created with ID: {$labelId}");
+                    $this->command->info("Label '{$label}' created with ID: {$labelId}");
                 }
                 
                 // Link quest to label (check if already linked first)
@@ -119,14 +119,14 @@ class CardanoWalletQuestSeeder extends Seeder
             DB::commit();
             
             $this->command->info('');
-            $this->command->info('🎉 Cardano Wallet Quest created successfully!');
+            $this->command->info('Cardano Wallet Quest created successfully!');
             $this->command->info("Quest ID: {$questId} (STATUS: DRAFT)");
             $this->command->info("Step 1 ID: {$step1Id} (Wallet Verification)");
-            $this->command->info("ℹ️  Quest is ready for use - activity linking can be done manually if needed");
+            $this->command->info("Quest is ready for use - activity linking can be done manually if needed");
             
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->command->error("❌ Error creating Cardano Wallet Quest: " . $e->getMessage());
+            $this->command->error("Error creating Cardano Wallet Quest: " . $e->getMessage());
             throw $e;
         }
     }

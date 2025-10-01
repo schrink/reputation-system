@@ -18,8 +18,8 @@ class TelegramMiniAppQuestSeeder extends Seeder
         try {
             // Create the quest
             $questId = DB::table('quests')->insertGetId([
-                'name' => 'Telegram Mini App Integration',
-                'description' => 'Connect your Telegram account and convert your TG Mini App points to Rep System points! This quest allows you to bridge your Telegram Mini App activity with the Apex Fusion Reputation System.',
+                'name' => 'Telegram Mini App Points Claim',
+                'description' => 'Claim your Telegram Mini App points based on the snapshot taken on September 30, 2025 at 8:59 AM UTC. By clicking the button below, you will claim your TG Mini App points according to the snapshot.',
                 'score' => 0,
                 'quest_type_id' => 1, // Social quest type
                 'badge_name' => 'TG Points Converter',
@@ -54,7 +54,7 @@ class TelegramMiniAppQuestSeeder extends Seeder
                 'updated_at' => now()
             ]);
             
-            $this->command->info("✅ Quest created with ID: {$questId}");
+            $this->command->info("Quest created with ID: {$questId}");
             
             // Create Step 1: Connect Telegram Account
             $step1Id = DB::table('quest_steps')->insertGetId([
@@ -78,7 +78,7 @@ class TelegramMiniAppQuestSeeder extends Seeder
                 'updated_at' => now()
             ]);
             
-            $this->command->info("✅ Step 1 created with ID: {$step1Id}");
+            $this->command->info("Step 1 created with ID: {$step1Id}");
             
             // Create Step 2: Convert TG Points
             $step2Id = DB::table('quest_steps')->insertGetId([
@@ -105,7 +105,7 @@ class TelegramMiniAppQuestSeeder extends Seeder
                 'updated_at' => now()
             ]);
             
-            $this->command->info("✅ Step 2 created with ID: {$step2Id}");
+            $this->command->info("Step 2 created with ID: {$step2Id}");
             
             // Link quest to Social Media activity (ID: 2)
             $activityExists = DB::table('quest_activity_quest')
@@ -121,7 +121,7 @@ class TelegramMiniAppQuestSeeder extends Seeder
                     'created_at' => now(),
                     'updated_at' => now()
                 ]);
-                $this->command->info("✅ Quest linked to Social Media activity (100 base points)");
+                $this->command->info("Quest linked to Social Media activity (100 base points)");
             }
             
             // Add quest labels for categorization
@@ -136,7 +136,7 @@ class TelegramMiniAppQuestSeeder extends Seeder
                         'created_at' => now(),
                         'updated_at' => now()
                     ]);
-                    $this->command->info("✅ Label '{$label}' created with ID: {$labelId}");
+                    $this->command->info("Label '{$label}' created with ID: {$labelId}");
                 }
                 
                 // Link quest to label (check if already linked first)
@@ -156,16 +156,16 @@ class TelegramMiniAppQuestSeeder extends Seeder
             DB::commit();
             
             $this->command->info('');
-            $this->command->info('🎉 Telegram Mini App Integration Quest created successfully!');
+            $this->command->info('Telegram Mini App Points Claim Quest created successfully!');
             $this->command->info("Quest ID: {$questId} (STATUS: PUBLISHED)");
             $this->command->info("Step 1 ID: {$step1Id} (Connect Telegram Account)");
             $this->command->info("Step 2 ID: {$step2Id} (Convert TG Points)");
             $this->command->info("Activity: Social Media (100 base points + converted TG points)");
-            $this->command->info("ℹ️  Quest is ready for use - users can now connect their Telegram accounts and convert TG points!");
+            $this->command->info("Quest is ready for use - users can now claim their TG points based on the snapshot!");
             
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->command->error("❌ Error creating Telegram Mini App Integration Quest: " . $e->getMessage());
+            $this->command->error("Error creating Telegram Mini App Points Claim Quest: " . $e->getMessage());
             throw $e;
         }
     }
