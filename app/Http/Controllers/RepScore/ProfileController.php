@@ -243,10 +243,12 @@ class ProfileController extends Controller
         $cacheKey = self::CACHE_KEYS['completed_quests_count'] . $userId;
 
         return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
-            return QuestUserCompletion::where('user_id', $userId)
-                ->whereNotNull('completed_at')
-                ->whereNull('revoked_at') // Only count non-revoked completions
-                ->count();
+            // Count unique quests from QuestActivityLog (same source of truth as category stats)
+            return QuestActivityLog::where('user_id', $userId)
+                ->whereNull('revoked_at') // Only count non-revoked logs
+                ->whereNotNull('quest_id') // Must have a quest_id
+                ->distinct('quest_id')
+                ->count('quest_id');
         });
     }
 
@@ -263,6 +265,7 @@ class ProfileController extends Controller
             foreach ($categories as $category) {
                 // Get all activities for this category
                 $activities = QuestActivity::where('reputation_score_category_id', $category->id)->get();
+                $activityIds = $activities->pluck('id');
                 
                 $categoryStats = [
                     'questCount' => 0,
@@ -270,38 +273,25 @@ class ProfileController extends Controller
                     'questIds' => []
                 ];
                 
-                foreach ($activities as $activity) {
-                    // Get the latest non-revoked log for this activity to get total_points
-                    $latestLog = QuestActivityLog::where('user_id', $userId)
-                        ->where('activity_id', $activity->id)
-                        ->whereNull('revoked_at') // Only count non-revoked logs
-                        ->orderBy('created_at', 'desc')
-                        ->orderBy('id', 'desc')
-                        ->first();
+                if ($activityIds->isNotEmpty()) {
+                    // Count UNIQUE quest_ids across all activities in this category (no double counting)
+                    $uniqueQuestCount = QuestActivityLog::where('user_id', $userId)
+                        ->whereIn('activity_id', $activityIds)
+                        ->whereNotNull('quest_id')
+                        ->where('source', 'quest') // Only count quest-source logs
+                        ->whereNull('revoked_at')
+                        ->distinct('quest_id')
+                        ->count('quest_id');
                     
-                    if ($latestLog) {
-                        // Count unique non-revoked quests for this activity
-                        $uniqueQuests = QuestActivityLog::where('user_id', $userId)
-                            ->where('activity_id', $activity->id)
-                            ->whereNotNull('quest_id')
-                            ->whereNull('revoked_at') // Only count non-revoked logs
-                            ->distinct('quest_id')
-                            ->count('quest_id');
-
-
-                        // Only sum quest-source points for this activity (exclude special sources)
-                        $questPointsForActivity = QuestActivityLog::where('user_id', $userId)
-                            ->where('activity_id', $activity->id)
-                            ->where('source', 'quest')
-                            ->whereNull('revoked_at')
-                            ->sum('points');
-
-                        // Include activities only when there is at least 1 completed quest
-                        if ($uniqueQuests > 0) {
-                            $categoryStats['totalPoints'] += $questPointsForActivity;
-                            $categoryStats['questCount'] += $uniqueQuests;
-                        }
-                    }
+                    // Sum all quest-source points for this category (exclude special sources)
+                    $totalCategoryPoints = QuestActivityLog::where('user_id', $userId)
+                        ->whereIn('activity_id', $activityIds)
+                        ->where('source', 'quest')
+                        ->whereNull('revoked_at')
+                        ->sum('points');
+                    
+                    $categoryStats['questCount'] = $uniqueQuestCount;
+                    $categoryStats['totalPoints'] = $totalCategoryPoints;
                 }
                 
                 // Special handling for Daily Streak (only for Citizen category - ID 1)
