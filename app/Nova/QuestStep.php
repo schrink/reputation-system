@@ -94,6 +94,7 @@ class QuestStep extends Resource
                         'tweet_verification' => 'Tweet Verification',
                         'faucet_verification' => 'Faucet Verification',
                         'event_code_verifier' => 'Event Code Verifier',
+                        'TelegramApiVerifier' => 'Telegram API Verifier',
 //                        'dev_portal_email_verification' => 'DevPortal Email Verification',
                     ];
 
