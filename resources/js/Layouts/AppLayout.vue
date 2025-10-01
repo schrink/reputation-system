@@ -12,13 +12,19 @@ import NavButtonMegaMenu from '@/Components/NavButtonMegaMenu.vue';
 import NavLinkMegaMenu from '@/Components/NavLinkMegaMenu.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 
-defineProps({
+const props = defineProps({
     title: String
 });
 
 const page = usePage()
 const menu = computed(() => page.props.mainMenu)
 const currentRoute = computed(() => page.url)
+
+// Add pencil icon to title when in local environment
+const computedTitle = computed(() => {
+    const isLocal = import.meta.env.VITE_APP_ENV === 'local';
+    return isLocal ? `🧪 ${props.title}` : props.title;
+});
 
 const showingNavigationDropdown = ref(false);
 
@@ -78,7 +84,7 @@ const toggleSubmenuIdsArray = (submenuIdsArray, id) => {
 <template>
     <div>
 
-        <Head :title="title" />
+        <Head :title="computedTitle" />
 
         <Banner />
 

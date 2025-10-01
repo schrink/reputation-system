@@ -384,9 +384,7 @@ function buildAxiosConfig() {
     return cfg;
 }
 
-const appName = import.meta.env.VITE_APP_ENV === 'local' 
-    ? '🧪 ' + (import.meta.env.VITE_APP_NAME || 'Laravel')
-    : (import.meta.env.VITE_APP_NAME || 'Laravel');
+const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const bugsnagApiKey = import.meta.env.VITE_BUGSNAG_API_KEY;
 
 let bugsnagVue = null;
@@ -406,7 +404,11 @@ function ensureCsrfCookie() {
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => {
+        const isLocal = import.meta.env.VITE_APP_ENV === 'local';
+        const baseTitle = `${title} - ${appName}`;
+        return isLocal ? `🧪 ${baseTitle}` : baseTitle;
+    },
     resolve: (name) =>
         resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({el, App, props, plugin}) {
