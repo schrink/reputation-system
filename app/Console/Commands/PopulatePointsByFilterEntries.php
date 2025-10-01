@@ -243,6 +243,13 @@ class PopulatePointsByFilterEntries extends Command
             $this->info("🔍 After filtering: {$filteredUniverseLogs->count()} universe logs remain");
         }
 
+        // @audit-issue DEBUG: Show total points in universe logs after filtering
+        $universePoints = $filteredUniverseLogs->sum('points');
+        if ($universePoints > 0) {
+            $this->info("🔢 Total points in universe logs after filtering: {$universePoints}");
+            $this->info("🔢 Total points in all logs after filtering: {$filteredLogs->sum('points')}");
+        }
+
         // Calculate total points
         $totalPoints = $filteredLogs->sum('points');
         
