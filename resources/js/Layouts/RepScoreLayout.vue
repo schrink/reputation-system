@@ -1,12 +1,28 @@
 <script setup>
-import {ref, onMounted, inject} from 'vue';
-import {Head, Link, usePage} from '@inertiajs/vue3';
-import Wallet from "@/Components/Wallet.vue";
+import {ref, onMounted, inject, computed} from 'vue';
+import {Link, usePage} from '@inertiajs/vue3';
+import WalletDesktop from "@/Components/Wallet/WalletDesktop/WalletDesktop.vue";
 import RepModal from "@/Components/RepModal.vue";
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import NavLink from '@/Components/NavLink.vue';
 
 const page = usePage();
+
+// Compute reputation score category color (same logic as RepScoreLayoutFullMenu)
+const reputationScoreCategoryColor = computed(() => {
+    return page.props.auth.user?.profile?.reputation_score_category_color || '#F25041';
+});
+
+/* if passed to repScoreLayout.vue and set to true
+the padding set around the container will be removed.
+From there the developer should add padding manually to all child elements found in <slot/> of this component, as necessary. */
+const {removeContainerPadding} = defineProps({
+    removeContainerPadding: {
+        type: Boolean,
+        required: false
+    },
+})
+
 const showingNavigationDropdown = ref(false);
 
 const isModalOpen = ref(false);
@@ -45,7 +61,7 @@ const backgroundImage = inject('backgroundImage', '')
             <!-- Authentication Links -->
             <div class="ml-3 relative">
                 <Link href="/profile" class="text-gray-600 hover:text-gray-800">
-                    <Wallet/>
+                    <WalletDesktop :reputationScoreCategoryColor="reputationScoreCategoryColor"/>
                 </Link>
             </div>
         </div>
@@ -55,7 +71,7 @@ const backgroundImage = inject('backgroundImage', '')
         </RepModal>
 
         <main class="">
-            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div :class="!removeContainerPadding && 'px-6 lg:px-8'" class="max-w-7xl mx-auto">
                 <slot/>
             </div>
         </main>

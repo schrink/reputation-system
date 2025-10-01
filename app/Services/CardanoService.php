@@ -77,6 +77,135 @@ class CardanoService
         }
     }
 
+    /**
+     * Retrieve pool details from Blockfrost.
+     *
+     * @param string $poolId
+     * @return array|null
+     */
+    public function getPoolData(string $poolId): ?array
+    {
+        try {
+            $response = Http::get("{$this->blockfrost}/pools/{$poolId}");
+            return $response->json();
+        } catch (\Exception $e) {
+            Log::error('Error fetching pool data: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Check if the pool is registered.
+     *
+     * @param string $poolId
+     * @return bool
+     */
+    public function isPoolRegistered(string $poolId): bool
+    {
+        $data = $this->getPoolData($poolId);
+        return $data && isset($data['registration']) && !empty($data['registration']);
+    }
+
+    /**
+     * Check if the pool has already received delegations.
+     *
+     * @param string $poolId
+     * @return bool
+     */
+    public function hasPoolReceivedDelegations(string $poolId): bool
+    {
+        $data = $this->getPoolData($poolId);
+        return $data && isset($data['live_stake']) && $data['live_stake'] > 199999900000;
+    }
+
+    /**
+     * Get the latest tip (block) information from Koios
+     * 
+     * @param string $network 'mainnet' or 'testnet'
+     * @return array|null
+     */
+    public function getTipInfo($network = 'mainnet')
+    {
+        $url = $network === 'mainnet' ? $this->koiosMainnet : $this->koiosTestnet;
+        try {
+      //      \Log::info('Attempting to fetch tip info from: ' . $url . '/tip');
+            $response = Http::get("{$url}/tip");
+            $data = $response->json();
+            
+        //    \Log::info('Koios tip response: ', ['data' => $data]);
+            
+            if (is_array($data) && count($data) > 0) {
+                return $data[0]; // Return the first tip object
+            }
+            
+            // If API call fails, return mock data for development
+            \Log::warning('No data returned from Koios, using mock data');
+            return $this->getMockTipInfo();
+            
+        } catch (\Exception $e) {
+            \Log::error('Error fetching tip info from Koios: ' . $e->getMessage());
+            // Return mock data on error
+            return $this->getMockTipInfo();
+        }
+    }
+    
+    /**
+     * Get the epoch parameters from Koios
+     * 
+     * @param string $network 'mainnet' or 'testnet'
+     * @return array|null
+     */
+    public function getEpochParams($network = 'mainnet')
+    {
+        $url = $network === 'mainnet' ? $this->koiosMainnet : $this->koiosTestnet;
+        try {
+          //  \Log::info('Attempting to fetch epoch params from: ' . $url . '/epoch_params');
+            $response = Http::get("{$url}/epoch_params");
+            $data = $response->json();
+            
+          //  \Log::info('Koios epoch params response: ', ['data' => $data]);
+            
+            if (is_array($data) && count($data) > 0) {
+                return $data[0]; // Return the first epoch params object
+            }
+            
+            // If API call fails, return mock data
+            \Log::warning('No epoch params data returned from Koios, using mock data');
+            return $this->getMockEpochParams();
+            
+        } catch (\Exception $e) {
+            \Log::error('Error fetching epoch parameters from Koios: ' . $e->getMessage());
+            // Return mock data on error
+            return $this->getMockEpochParams();
+        }
+    }
+    
+    /**
+     * Get mock tip info for development or when API fails
+     * 
+     * @return array
+     */
+    private function getMockTipInfo()
+    {
+        return [
+            'epoch_no' => 66,  // Updated to match current epoch
+            'abs_slot' => 27699516,
+            'epoch_slot' => 8316, // Seconds since start of epoch 66
+            'block_no' => 491332
+        ];
+    }
+    
+    /**
+     * Get mock epoch parameters for development or when API fails
+     * 
+     * @return array
+     */
+    private function getMockEpochParams()
+    {
+        return [
+            'epoch_length' => 432000 // 5 days in seconds
+        ];
+    }
 
     private function getBlockHash($blockNumber)
     {

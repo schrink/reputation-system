@@ -248,20 +248,23 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
 
                 form.profile_address = scAddress;
                 //steps[5].completed = true;
-                setTimeout(() => {
-                    router.post('/generate-identity', form);
-                }, 800);
+                router.visit('/select-role');
 
-            } catch (apiError) {
-                if (apiError.response) {
-                    console.error(`API error: ${apiError.response.data.message || 'Unknown error'}`);
-                    alert(`API Error: ${apiError.response.data.message || 'Unknown error'}`);
-                } else if (apiError.request) {
-                    console.error('No response received from the API');
-                    alert('No response from the API.');
+            } catch (e) {
+                loading.value = false;
+                if (e.response) {
+                    // The request was made and the server responded with a status code
+                    // that falls out of the range of 2xx
+                    console.error("API error response:", e.response.data);
+                    alert(`API error: ${e.response.data.error} - ${e.response.data.details || ''}`);
+                } else if (e.request) {
+                    // The request was made but no response was received
+                    console.error("API no response:", e.request);
+                    alert('API error: No response from server.');
                 } else {
-                    console.error('Error during request setup:', apiError.message);
-                    alert(`Request Error: ${apiError.message}`);
+                    // Something happened in setting up the request that triggered an Error
+                    console.error('API request setup error:', e.message);
+                    alert(`API error: ${e.message}`);
                 }
             }
         }

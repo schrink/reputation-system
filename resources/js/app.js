@@ -2,10 +2,16 @@ import './bootstrap';
 import '../css/fonts.css';
 import '../css/app.css';
 
-window.LIT_DEV_MODE = false;
+// Bugsnag imports
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
+import BugsnagPerformance from '@bugsnag/browser-performance';
 
+// ==========================================
+// OAUTH + WALLET CONNECT COEXISTENCE SOLUTION
+// ==========================================
+// Note: OAuth URL remembering is now handled in HTML head for early execution.
+// The backend is now the single source of truth for the final redirect URL.
 window.global = window;
 import {Buffer} from 'buffer';
 
@@ -18,17 +24,7 @@ import {ZiggyVue} from '../../vendor/tightenco/ziggy';
 import FloatingVue from 'floating-vue';
 import 'floating-vue/dist/style.css';
 import {register} from 'swiper/element/bundle';
-
-
-const ws = new WebSocket("wss://ws.reputation.apexfusion.org/app/bsts290awgm5sleshjvg?protocol=7&client=js&version=8.4.0-rc2&flash=false");
-
-ws.onerror = function(event) {
-    console.error("WebSocket error:", event);
-};
-
-ws.onopen = function() {
-    console.log("WebSocket connection established!");
-};
+import AppContainer from './Layouts/AppContainer.vue';
 
 register();
 
@@ -46,8 +42,8 @@ import 'vue3-toastify/dist/index.css';
 const metadata = {
     name: 'Apex Fusion',
     description: 'ApexFusion RepSys',
-    url: 'https://reputation.apexfusion.org',
-    icons: ['https://reputation.apexfusion.org/sample-profile.png'],
+    url: window.location.origin, // Use current domain (local or production)
+    icons: [window.location.origin + '/sample-profile.png'],
 };
 
 const nexusTestnet = defineChain({
@@ -78,66 +74,13 @@ const nexusTestnet = defineChain({
 const projectId = '8fc1d5803629addfa1302f5091d63b56';
 
 
-const siweConfig = createSIWEConfig({
-    getMessageParams: async () => {
-        return {
-            domain: window.location.host,
-            uri: window.location.origin,
-            chains: [nexusTestnet.id],
-            statement: 'Sign in to Apex Fusion Reputation System',
-        };
-    },
-    createMessage: ({address, ...args}) => formatMessage(args, address),
-    getNonce: async () => {
-        console.log('Fetching nonce');
-        const response = await fetch('/siwe/nonce', {method: 'GET'});
-        const {nonce} = await response.json();
-        console.log('Nonce:', nonce);
-        return nonce;
-    },
-    getSession: async () => {
-        const response = await fetch('/login/session', {method: 'GET'});
-
-        return response.ok ? response.json() : null;
-    },
-    verifyMessage: async ({message, signature}) => {
-        console.log('Verifying message');
-        const address = getAddressFromMessage(message);
-
-        const response = await axios.post('/login/wallet', {
-            message,
-            signature,
-            address
-        });
-        return response.data.status;
-
-    },
-    onSignIn: async (session) => {
-        console.log('Signing in');
-        const response = await axios.get('/login/session');
-        console.log(response.data.is_new_user);
-        if (response.data.is_new_user) {
-            window.location.href = '/login/create-account';
-        } else {
-
-            router.visit('/dashboard');
-          //  window.location.href = '/dashboard';
-        }
-    },
-    signOut: async () => {
-        console.log('Signing out');
-        // await axios.get('/logout/session');
-        // window.location.href = '/';
-    },
-});
-
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusTestnet],
     defaultNetwork: nexusTestnet,
     metadata,
     projectId,
-    siweConfig,
+    // siweConfig, // DISABLED - Using SIWX in version 1.7.x, cannot use both
     customWallets: [
         {
             desktop_link: "",
@@ -149,14 +92,15 @@ const appKit = createAppKit({
             app_store: "https://apps.apple.com/us/app/route3-wallet/id6737125674",
         },
     ],
-    debug: false,
+    debug: false, // Enable debug to see more info
     featuredWalletIds: [],
     privacyPolicyUrl: 'https://reputation.apexfusion.org/privacy-policy',
     termsConditionsUrl: 'https://reputation.apexfusion.org/terms-of-service',
+    enableNetworksView: false, // Disable network view which might help
     features: {
-        email: false,
-        socials: [],
-        emailShowWallets: false,
+        email: false, // No email login
+        socials: ['google', 'apple'], // Only Google and Apple social login
+        emailShowWallets: true,
         swaps: false,
         onramp: false,
         legalCheckbox: true,
@@ -167,6 +111,278 @@ const appKit = createAppKit({
     }
 });
 
+// Make AppKit globally accessible
+window.appKit = appKit;
+
+// Remove Reown/AppKit "UX by" branding that lives inside shadow DOM
+function hideAppKitBrandingOnce() {
+    try {
+        const selectors = ['wui-ux-by-reown', 'a[data-testid="ux-branding-reown"]'];
+
+        const hideInRoot = (root) => {
+            if (!root || !root.querySelectorAll) return false;
+            let removedAny = false;
+            for (const selector of selectors) {
+                const nodes = root.querySelectorAll(selector);
+                if (nodes && nodes.length) {
+                    nodes.forEach((el) => {
+                        try {
+                            el.remove();
+                        } catch (_) {
+                            try { el.style.setProperty('display', 'none', 'important'); } catch (__){/* ignore */}
+                        }
+                        removedAny = true;
+                    });
+                }
+            }
+            return removedAny;
+        };
+
+        let removed = false;
+        removed = hideInRoot(document) || removed;
+
+        const shadowHosts = Array.from(document.querySelectorAll('w3m-modal, appkit-modal'));
+        for (const host of shadowHosts) {
+            const root = host && (host.shadowRoot || host);
+            removed = hideInRoot(root) || removed;
+            // Also scan one level deeper for nested components with their own shadow roots
+            if (root && root.querySelectorAll) {
+                const nestedHosts = root.querySelectorAll('*');
+                nestedHosts.forEach((el) => {
+                    if (el && el.shadowRoot) {
+                        removed = hideInRoot(el.shadowRoot) || removed;
+                    }
+                });
+            }
+        }
+
+        return removed;
+    } catch (_) {
+        return false;
+    }
+}
+
+function scheduleHideAppKitBranding() {
+    let attempts = 0;
+    const maxAttempts = 100; // ~10s total
+    const intervalMs = 100;
+    const intervalId = setInterval(() => {
+        attempts += 1;
+        const removed = hideAppKitBrandingOnce();
+        if (removed || attempts >= maxAttempts) {
+            clearInterval(intervalId);
+        }
+    }, intervalMs);
+}
+
+// Run once on load in case modal is already present
+scheduleHideAppKitBranding();
+
+// ==========================================
+// CENTRALIZED EVENT HANDLING
+// ==========================================
+
+// This flag prevents duplicate event handling
+let loginInProgress = false;
+
+appKit.subscribeEvents((event) => {
+    try {
+        console.log('🔔 AppKit Event:', JSON.parse(JSON.stringify(event)));
+    } catch (_) {
+        console.log('🔔 AppKit Event (raw):', event);
+    }
+
+    const eventType = event?.data?.event || event?.type;
+    if (eventType === 'MODAL_OPEN') {
+        scheduleHideAppKitBranding();
+    }
+    const properties = event?.data?.properties || {};
+
+    // --- Primary Handler for Social Login ---
+    if (eventType === 'SOCIAL_LOGIN_SUCCESS') {
+        if (loginInProgress) return;
+        loginInProgress = true;
+        
+        const provider = properties.provider || 'unknown';
+        console.log(`🔥 SOCIAL_LOGIN_SUCCESS event detected for provider: ${provider}`);
+        handleSocialLoginSuccess(provider);
+        return;
+    }
+
+    // --- Handler for All Other Connection Types ---
+    if ((eventType === 'ACCOUNT_CONNECTED' || eventType === 'CONNECT_SUCCESS') && !loginInProgress) {
+        loginInProgress = true;
+        
+        const address = appKit.getAddress && appKit.getAddress();
+        if (!address) {
+            console.warn('Connection event fired, but no address found.');
+            loginInProgress = false;
+            return;
+        }
+
+        const connectorName = properties.connector?.name?.toLowerCase() || '';
+        const isGoogle = connectorName.includes('google');
+        const isApple = connectorName.includes('apple');
+        const isSocial = isGoogle || isApple;
+
+        if (isSocial) {
+            const provider = isGoogle ? 'google' : 'apple';
+            console.log(`✅ Fallback: Social login detected via connector: ${provider}`);
+            handleSocialLoginSuccess(provider);
+        } else {
+            console.log(`✅ Wallet connection detected via connector: ${connectorName || 'unknown'}`);
+            handleRegularWalletLogin(address);
+        }
+    }
+});
+
+// ==========================================
+// STANDARDIZED LOGIN FUNCTIONS
+// ==========================================
+
+/**
+ * Checks the current window URL to see if it's an OAuth authorization request.
+ * Laravel's intended URL system will handle session storage automatically.
+ * @returns {string|null} The full OAuth URL if it matches, otherwise null.
+ */
+function getIntendedRedirectUrl() {
+    if (window.location.pathname.startsWith('/oauth/authorize')) {
+        console.log('Found OAuth intent URL directly from window.location:', window.location.href);
+        return window.location.href;
+    }
+    return null;
+}
+
+async function handleSocialLoginSuccess(provider) {
+    try {
+        const address = appKit.getAddress && appKit.getAddress();
+        if (!address) {
+            console.warn('handleSocialLoginSuccess: no address found');
+            loginInProgress = false;
+            return;
+        }
+
+        console.log('🌟 Processing SOCIAL_LOGIN_SUCCESS for provider:', provider, 'address:', address);
+
+        const uniqueEmail = `social-${provider}-${address.slice(2, 8)}-${Date.now()}@universal.wallet`;
+        const intendedRedirect = getIntendedRedirectUrl();
+        
+        const requestData = {
+            email: uniqueEmail,
+            social_provider: provider,
+            universal_wallet_address: address,
+            auth_method: 'social'
+        };
+
+        // Attach client timezone diagnostics
+        try {
+            requestData.client_tz_offset_minutes = new Date().getTimezoneOffset();
+            requestData.client_local_date = (function () {
+                const d = new Date();
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            })();
+        } catch (_) {
+            // ignore tz capture failures
+        }
+
+        if (intendedRedirect) {
+            requestData.intended_redirect = intendedRedirect;
+            console.log('🎯 Adding intended_redirect to social login request:', intendedRedirect);
+        }
+
+        await ensureCsrfCookie();
+        const response = await axios.post('/login/social', requestData, buildAxiosConfig());
+
+        if (response.data.status && response.data.redirect_url) {
+            console.log('🎉 Social login successful! Redirecting to URL from backend:', response.data.redirect_url);
+            window.location.href = response.data.redirect_url;
+        } else {
+            loginInProgress = false;
+        }
+    } catch (error) {
+        console.error('❌ Error processing social login success:', error);
+        loginInProgress = false;
+    }
+}
+
+async function handleRegularWalletLogin(address) {
+    try {
+        console.log('🔐 Attempting SIWE verification for wallet:', address);
+        
+        const nonceResponse = await fetch('/siwe/nonce', {method: 'GET'});
+        const {nonce} = await nonceResponse.json();
+        
+        const message = `Apex Fusion wants you to sign in with your Ethereum account:\n${address}\n\nSign in to Apex Fusion Reputation System\n\nURI: ${window.location.origin}\nVersion: 1\nChain ID: 9070\nNonce: ${nonce}\nIssued At: ${new Date().toISOString()}`;
+        
+        const provider = appKit.getWalletProvider && appKit.getWalletProvider();
+        if (!provider) throw new Error('No wallet provider available');
+        
+        const signature = await provider.request({ method: 'personal_sign', params: [message, address] });
+        
+        const intendedRedirect = getIntendedRedirectUrl();
+        const requestData = { message, signature, address };
+
+        // Attach client timezone diagnostics
+        try {
+            requestData.client_tz_offset_minutes = new Date().getTimezoneOffset();
+            requestData.client_local_date = (function () {
+                const d = new Date();
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            })();
+        } catch (_) {
+            // ignore tz capture failures
+        }
+
+        if (intendedRedirect) {
+            requestData.intended_redirect = intendedRedirect;
+            console.log('🎯 Adding intended_redirect to wallet login request:', intendedRedirect);
+        }
+
+        await ensureCsrfCookie();
+        const verifyResponse = await axios.post('/login/wallet', requestData, buildAxiosConfig());
+        
+        if (verifyResponse.data.status && verifyResponse.data.redirect_url) {
+            console.log('🎉 Wallet login successful! Redirecting to URL from backend:', verifyResponse.data.redirect_url);
+            window.location.href = verifyResponse.data.redirect_url;
+        } else {
+            loginInProgress = false;
+        }
+    } catch (error) {
+        console.error('❌ Wallet login failed:', error);
+        loginInProgress = false;
+    }
+}
+
+// helper
+function buildAxiosConfig() {
+    let token = null;
+
+    const cookieMatch = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+    if (cookieMatch) {
+        try {
+            token = decodeURIComponent(cookieMatch[1]);
+        } catch (_) {
+            token = cookieMatch[1];
+        }
+    }
+
+    if (!token) {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        token = meta ? meta.getAttribute('content') : null;
+    }
+
+    const cfg = { withCredentials: true };
+    if (token) {
+        cfg.headers = { 'X-XSRF-TOKEN': token };
+    }
+    return cfg;
+}
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const bugsnagApiKey = import.meta.env.VITE_BUGSNAG_API_KEY;
@@ -179,15 +395,28 @@ if (bugsnagApiKey) {
         plugins: [new BugsnagPluginVue()],
     });
     bugsnagVue = Bugsnag.getPlugin('vue');
+    BugsnagPerformance.start(bugsnagApiKey)
 }
 
+// Dummy placeholder to prevent ReferenceError after rollback; does nothing.
+function ensureCsrfCookie() {
+    return Promise.resolve();
+}
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => {
+        const isLocal = import.meta.env.VITE_APP_ENV === 'local';
+        const baseTitle = `${title} - ${appName}`;
+        return isLocal ? `🧪 ${baseTitle}` : baseTitle;
+    },
     resolve: (name) =>
         resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({el, App, props, plugin}) {
-        const app = createApp({render: () => h(App, props)})
+        const app = createApp({
+            render: () => h(AppContainer, null, {
+                default: () => h(App, props)
+            })
+        })
             .use(plugin)
             .use(ZiggyVue)
             .use(FloatingVue, {
@@ -204,6 +433,7 @@ createInertiaApp({
                     // ...
                 }
             )
+            
 
         if (bugsnagVue) {
             bugsnagVue.installVueErrorHandler(app);
@@ -212,7 +442,8 @@ createInertiaApp({
         app.mount(el);
     },
     progress: {
-        color: '#4B5563',
+        // color: '#4B5563',
+        color: '#657285',
     },
 });
 

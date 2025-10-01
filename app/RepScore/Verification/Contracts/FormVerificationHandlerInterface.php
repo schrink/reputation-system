@@ -12,5 +12,5 @@ interface FormVerificationHandlerInterface
      *
      * @return bool True if the verification passes; false otherwise.
      */
-    public function verifyFormData(array $inputs, int $stepId, string $scriptPath): bool;
+    public function verifyFormData(array $inputs, int $stepId, string $scriptPath): mixed;
 }

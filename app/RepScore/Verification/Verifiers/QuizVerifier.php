@@ -7,6 +7,7 @@ use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\VerificationResult;
 use App\Services\QuestStateMachine;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -56,6 +57,11 @@ class QuizVerifier implements Verifier
         $allCorrect = collect($details)->every(fn($res) => $res['isCorrect'] === true);
 
         if ($allCorrect) {
+            Log::info('QuizVerifier: all answers are correct', [
+                'stepId' => $step->id,
+                'userId' => Auth::id(),
+                'details' => $details,
+            ]);
             // Move to 'completed' state
             $this->questStateMachine->moveToState(
                 stepId:   $step->id,

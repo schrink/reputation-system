@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+use Closure;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -40,6 +43,9 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
+            'auth' => [
+                'user' => $request->user()
+            ],
             'mainMenu' => nova_get_menu_by_slug('header'),
             'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
                 return ReputationScoreCategory::all()->map(function ($category) {
@@ -66,6 +72,7 @@ class HandleInertiaRequests extends Middleware
                     })
                 : [],
             'domain' => 'https://' . env('REP_DOMAIN'),
+            'rep_domain' => env('REP_DOMAIN'),
             'notifications' => fn() => auth()->check()
                 ? auth()->user()->unreadNotifications()->limit(5)->get()->map(function ($notification) {
                     return [
@@ -81,7 +88,13 @@ class HandleInertiaRequests extends Middleware
                 'status' => Session::get('status'),
                 'success' => Session::get('success'),
                 'error' => Session::get('error'),
+                'milestone' => Session::get('milestone'),
             ]
         ]);
+    }
+
+    public function rootView(Request $request): string
+    {
+        return 'app';
     }
 }

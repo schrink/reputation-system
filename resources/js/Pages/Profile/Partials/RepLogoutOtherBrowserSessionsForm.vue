@@ -90,9 +90,9 @@ const closeModal = () => {
                 </div>
             </div>
 
-            <div class="flex items-center mt-5 justify-end">
-                <RepPrimaryButton @click="confirmLogout" :color="reputationScoreCategory?.color">
-                    Log Out Other Browser Sessions
+            <div class="flex items-center mt-5 justify-end w-full">
+                <RepPrimaryButton @click="confirmLogout" :color="reputationScoreCategory?.color" :class="'w-full md:w-auto justify-center text-center'">
+                    Log out Other Browser Sessions
                 </RepPrimaryButton>
 
                 <ActionMessage :on="form.recentlySuccessful" class="ms-3">
@@ -114,7 +114,7 @@ const closeModal = () => {
                             ref="passwordInput"
                             v-model="form.password"
                             type="password"
-                            class="mt-1 block w-3/4"
+                            class="mt-1 block w-full sm:w-3/4"
                             placeholder="Password"
                             autocomplete="current-password"
                             @keyup.enter="logoutOtherBrowserSessions"

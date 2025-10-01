@@ -182,7 +182,7 @@ return [
   'defaults' => [
         'supervisor-1' => [
             'connection' => 'redis',
-            'queue' => ['default', 'faucet', 'faucet_batch', 'confirmations', 'faucet_nexus'],
+            'queue' => ['default', 'faucet', 'faucet_batch', 'confirmations', 'faucet_nexus', 'scores'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1, // Default for all queues in default supervisor

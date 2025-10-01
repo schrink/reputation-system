@@ -2,6 +2,7 @@
     <div class="relative z-0 chart-container">
         <v-chart
             ref="chartRef"
+            :autoresize="true"
             :option="chartOptions"
         />
     </div>
@@ -101,7 +102,7 @@ export default defineComponent({
                 {
                     type: 'text',
                     left: 'center',
-                    top: '40%',
+                    top: '37%',
                     style: {
                         text: props.userCount.toLocaleString(),
                         textAlign: 'center',
@@ -113,7 +114,7 @@ export default defineComponent({
                 {
                     type: 'text',
                     left: 'center',
-                    top: '55%',
+                    top: '49%',
                     style: {
                         text: 'Users',
                         textAlign: 'center',

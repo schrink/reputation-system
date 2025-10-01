@@ -5,7 +5,12 @@ namespace App\RepScore\Verification\Factories;
 use App\RepScore\Verification\Contracts\FormVerificationHandlerInterface;
 use App\RepScore\Verification\Handlers\ApiFormVerificationHandler;
 use App\RepScore\Verification\Handlers\DeveloperPortalAccountHandler;
+use App\RepScore\Verification\Handlers\EVMWalletVerificationHandler;
+use App\RepScore\Verification\Handlers\FaucetVerificationHandler;
 use App\RepScore\Verification\Handlers\PoolMetadataVerificationHandler;
+use App\RepScore\Verification\Handlers\SubmitTweetForVerificationHandler;
+use App\RepScore\Verification\Handlers\UTXOWalletVerificationHandler;
+use App\RepScore\Verification\Handlers\EventCodeVerifierHandler;
 use InvalidArgumentException;
 
 class FormVerificationHandlerFactory
@@ -23,7 +28,13 @@ class FormVerificationHandlerFactory
         // Map script paths to handler classes.
         $mappings = [
             'developer_portal_account' => DeveloperPortalAccountHandler::class,
-            'PoolMetadataVerification' => PoolMetadataVerificationHandler::class,
+            'PoolRegistrationVerification' => PoolMetadataVerificationHandler::class,
+            'tweet_verification' => SubmitTweetForVerificationHandler::class,
+            'faucet_verification' => FaucetVerificationHandler::class,
+            'evm_wallet_verification' => EVMWalletVerificationHandler::class,
+            'utxo_wallet_verification' => UTXOWalletVerificationHandler::class,
+            'event_code_verifier' => EventCodeVerifierHandler::class,
+
             // Add new mappings here.
         ];
 

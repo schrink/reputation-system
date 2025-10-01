@@ -3,6 +3,7 @@
 namespace App\RepScore\Verification\Verifiers;
 
 use App\Models\QuestStep;
+use App\Models\QuestStepCompletion;
 use App\Models\User;
 use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\VerificationResult;
@@ -55,6 +56,19 @@ class FormVerifier implements Verifier
         // Retrieve form inputs.
         $formInputs = $inputs['inputs'];
 
+        // Guard: if this step is already completed for this user, do not allow downgrades or re-submission loops
+        $existingCompletion = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $userId)
+            ->first();
+        if ($existingCompletion && $existingCompletion->status === 'completed') {
+            return new VerificationResult(
+                success: true,
+                status: 'completed',
+                proof: $existingCompletion->proofs ?? [],
+                message: 'Step already completed.'
+            );
+        }
+
         // If validation_type is manual, mark as pending.
         if ($step->validation_type === 'manual') {
             $newStatus = 'pending';
@@ -66,15 +80,27 @@ class FormVerifier implements Verifier
             $factory = app(FormVerificationHandlerFactory::class);
             $handler = $factory->make($scriptPath);
             $verified = $handler->verifyFormData($formInputs, $stepId, $scriptPath);
+            Log::info('FormVerifier: Verification result', ['verified' => $verified]);
 
-            if ($verified) {
+            if (is_bool($verified) && $verified === true) {
+                Log::info('FormVerifier: Verification result is boolean true');
                 $newStatus = 'completed';
                 $message = 'Form verified automatically. Step completed.';
                 $success = true;
+            } else if ($verified == "pending"){
+                Log::info('FormVerifier: Verification result is pending');
+                $newStatus = 'autopending';
+                $message = 'Form submitted. Awaiting verification.';
+                $success = false;
             } else {
+                Log::info('FormVerifier: Verification result is not boolean or pending');
                 $newStatus = 'locked';
                 $message = 'Form verification failed. Step locked.';
                 $success = false;
+                // Attach a human-readable lock reason into proofs so UI can display why it's locked
+                if (!isset($formInputs['comment'])) {
+                    $formInputs['comment'] = $message;
+                }
             }
         }
 

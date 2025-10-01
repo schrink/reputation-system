@@ -33,7 +33,9 @@ const emit = defineEmits(['update:selectedCategory']);
                 class="w-8 h-8 rounded-full overflow-hidden"
                 :style="{ background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${category.color_rgb}, 1))` }"
             >
-                <img :src="category.avatar" alt="" class="inline-block w-full h-full object-cover">
+                <div class="w-full h-full image-container">
+                    <img :src="category.avatar" alt="" class="inline-block w-full h-full object-contain">
+                </div>
             </div>
             <div>
                 <span class="ml-auto">{{ category.name }}</span>
@@ -50,8 +52,17 @@ const emit = defineEmits(['update:selectedCategory']);
     color: white;
 }
 
+.selected-category .image-container {
+    transition: background 0.9s;
+}
+
+.selected-category.selected-category-active .image-container {
+    background:rgba(var(--color-rgb),0.9);
+}
+
 .selected-category-active {
-    background: linear-gradient(to bottom, rgb(0, 0, 0), rgba(var(--color-rgb), 1));
+    /* background: linear-gradient(to bottom, rgb(0, 0, 0), rgba(var(--color-rgb), 1)); */
+    background:rgba(var(--color-rgb),1);
     color: white;
 }
 </style>

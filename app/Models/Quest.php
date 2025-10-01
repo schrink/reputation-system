@@ -14,16 +14,35 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Quest extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['name', 'description', 'score', 'media_embed', 'expiry_date', 'badge', 'badge_type'];
+    protected $fillable = [
+        'name', 
+        'partner_id', 
+        'description', 
+        'score', 
+        'media_embed', 
+        'expiry_date', 
+        'badge', 
+        'badge_type',
+        'quest_type_id',
+        'badge_name',
+        'badge_description',
+        'badge_benefits',
+        'is_team_quest',
+        'legacy_quest'
+    ];
 
     protected $casts = [
         'expiry_date' => 'datetime',
-        'badge' => 'array'
+        'badge' => 'array',
+        'badge_benefits' => 'array',
+        'is_team_quest' => 'boolean',
+        'legacy_quest' => 'boolean'
     ];
 
     protected $appends = ['display_name'];
@@ -79,6 +98,20 @@ class Quest extends Model implements HasMedia
         return $this->hasMany(QuestUserCompletion::class);
     }
 
+    public function questType()
+    {
+        return $this->belongsTo(QuestType::class);
+    }
+    
+    /**
+     * Get the partner that owns the quest.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
+    }
 
     public function generateBadge()
     {
@@ -122,14 +155,13 @@ class Quest extends Model implements HasMedia
 
                 if (file_exists($outputPath)) {
                     Log::info("Badge successfully created at: {$outputPath}");
-                    $this->addMedia($outputPath)->toMediaCollection('badge');
-
-                    // Ensure file is ready before deleting
-                    if (file_exists($outputPath)) {
-                        unlink($outputPath);
-                    } else {
-                        Log::warning("Badge file already missing before unlink: {$outputPath}");
-                    }
+                    
+                    // Add media to collection and let Media Library handle the file management
+                    // Media Library will copy/move the file to its destination and handle cleanup
+                    $this->addMedia($outputPath)
+                        ->toMediaCollection('badge');
+                        
+                    Log::info("Badge added to Media Library collection, file will be managed by Media Library");
                 } else {
                     Log::error("Badge image could not be created at: {$outputPath}");
                 }
@@ -144,9 +176,12 @@ class Quest extends Model implements HasMedia
     {
         $this->addMediaCollection('badge')
             ->singleFile(); // Ensures only one badge image is kept at a time
+            
+        $this->addMediaCollection('cover')
+            ->singleFile(); // Ensures only one cover image is kept at a time
     }
 
-    public function registerMediaConversions(Media $media = null): void
+    public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('large')
             ->width(200)
@@ -165,6 +200,25 @@ class Quest extends Model implements HasMedia
             ->height(50)
             ->keepOriginalImageFormat()
             ->performOnCollections('badge');
+
+        // Cover image conversions
+        $this->addMediaConversion('cover_large')
+            ->width(1536)
+            ->height(1024)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('cover');
+
+        $this->addMediaConversion('cover_medium')
+            ->width(768)
+            ->height(512)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('cover');
+
+        $this->addMediaConversion('cover_thumbnail')
+            ->width(384)
+            ->height(256)
+            ->keepOriginalImageFormat()
+            ->performOnCollections('cover');
     }
 
     public function parent()

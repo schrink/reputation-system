@@ -4,83 +4,367 @@ namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\QuestActivityLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class LeaderboardController extends Controller
 {
+    private const CACHE_KEY_LEADERBOARD = 'leaderboard_data';
+    private const CACHE_TTL_LEADERBOARD = 300; // 5 minutes
+
     public function index()
     {
-        $currentUser = Auth::user();
+        $startTime = microtime(true);
+        $currentUserId = Auth::id();
 
-        // Fetch and sort all users by total score in descending order
-        $users = User::with('socialAccounts')
-            ->where('afns', '!=', null)
-            ->where('profile->preferredRole', '!=', null)
-            ->where('profile->profile_address', '!=', null)
-            ->get()
-            ->map(function ($user) {
-                $scores = $user->getReputationScores();
-                $totalScore = array_sum($scores) / count($scores);
+        $usersQuery = User::whereNotNull('afns')
+            ->whereNotNull('profile->preferredRole')
+            ->whereNotNull('profile->profile_address')
+            ->orderBy('total_score', 'desc')
+            ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score');
 
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'afns' => $user->afns,
-                    'totalScore' => $totalScore,
-                    'scores' => $scores,
-                    'preferredRole' => $user->profile['preferredRole'] ?? null,
-                    'isFollowed' => Auth::user()->isFollowing($user),
-                    'socialAccounts' => $user->socialAccounts->map(function ($socialAccount) {
-                        return [
-                            'provider' => $socialAccount->provider,
-                            'provider_id' => $socialAccount->provider_id,
-                        ];
-                    }),
-                    'rank' => null,
-                ];
-            })
-            ->sortByDesc('totalScore')
-            ->values();
-
-        // Assign ranks to each user
-        $users = $users->map(function ($user, $index) {
-            $user['rank'] = $index + 1; // Assign the rank starting from 1
-            return $user;
+        // Fetch the entire sorted and ranked user list and map to the expected format
+        $users = $usersQuery->limit(1000)->get()->map(function ($user, $index) {
+            return [
+                'id' => $user->id,
+                'rank' => $index + 1,
+                'afns' => $user->afns, // Accessor handles the name logic
+                'preferredRole' => $user->profile['preferredRole'] ?? null,
+                'totalScore' => (float)$user->total_score,
+            ];
         });
 
-        $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUser->id);
+        // Fetch current user's specific rank if they exist
+        $currentUserRank = null;
+        if ($currentUserId) {
+             $currentUserData = DB::table('users')
+                ->select('total_score')
+                ->where('id', $currentUserId)
+                ->first();
+
+            if($currentUserData) {
+                $currentUserRank = DB::table('users')
+                    ->where('total_score', '>', $currentUserData->total_score)
+                    ->count() + 1;
+            }
+        }
+        
         $totalUsers = $users->count();
 
-        // Initialize the variables to return
-        $topUsers = $users->take(10);
+        // Find the current user's index in the fetched list
+        $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);
+        
+        // Initialize variables for slicing the leaderboard
+        $topUsers = collect();
         $middleUsers = collect();
+        $lastUsers = collect();
         $hasMoreBeforeMiddle = false;
         $hasMoreAfterMiddle = false;
-        $lastUsers = collect();
 
-        if ($currentUserIndex !== false) {
-            // Rule 1: If the user is in the top 10, show the first 15 and an indicator for more users
-            if ($currentUserIndex < 10) {
-                $topUsers = $users->take(15);
-                $hasMoreAfterMiddle = $totalUsers > 15;
+        // Logic to determine which sections of the leaderboard to show
+        if ($currentUserIndex !== false && $currentUserIndex < 10) {
+            // 1) User is in the top 10: Show top 15, bottom 5
+            $topUsers = $users->take(15);
+            $hasMoreAfterMiddle = $totalUsers > 15;
+            if ($totalUsers > 15) { // Only show last users if they don't overlap with top 15
                 $lastUsers = $users->slice(-5);
-                // Rule 2: If the user is in the middle, show the first 10, an indicator, the user's group, and another indicator
-            } elseif ($currentUserIndex >= 12 && $currentUserIndex < $totalUsers - 5) {
-                $middleUsers = $users->slice(max(0, $currentUserIndex - 2), 5);
-                $hasMoreBeforeMiddle = true;
-//                $hasMoreAfterMiddle = $currentUserIndex + 2 < $totalUsers - 1;
-                $hasMoreAfterMiddle = true;
+            }
+        } elseif ($currentUserIndex !== false && $currentUserIndex >= 10 && $currentUserIndex < 15) {
+            // 2) User is Rank 11-15: Show top 10, middle 5 (ranks 11-15), bottom 5
+            $topUsers = $users->take(10);
+            $middleUsers = $users->slice(10, 5);
+            $hasMoreBeforeMiddle = true; // Always true since top 10 exists
+            $hasMoreAfterMiddle = $totalUsers > 15;
+            if ($totalUsers > 15) { // Only show last users if they don't overlap with middle section
                 $lastUsers = $users->slice(-5);
-
-                // Rule 3: If the user is in the last 5, show the first 10, an indicator, and the last 5
-            } elseif ($currentUserIndex >= $totalUsers - 5) {
-                $lastUsers = $users->slice(-5);
-                $hasMoreBeforeMiddle = true;
+            }
+        } elseif ($currentUserIndex !== false && $currentUserIndex >= 15 && $currentUserIndex < $totalUsers - 5) {
+            // 3) User is in the middle (Rank 16 to Total-6): Show top 10, 5 users around current, bottom 5
+            $topUsers = $users->take(10);
+            $middleUsers = $users->slice(max(10, $currentUserIndex - 2), 5); // Ensure middle starts after top 10
+            $hasMoreBeforeMiddle = true; // Always true since top 10 exists
+            $hasMoreAfterMiddle = true; // Always true since bottom 5 exists and is separate
+            $lastUsers = $users->slice(-5);
+        } elseif ($currentUserIndex !== false) { // User is in the last 5 or $totalUsers <= 15 etc.
+            // 4) User is in the bottom 5: Show top 10, bottom 5
+            $topUsers = $users->take(10);
+            $hasMoreBeforeMiddle = $totalUsers > 10; // True if there are users between top 10 and bottom 5
+            $lastUsers = $users->slice(-5);
+        } else {
+            // Fallback if user not found or not ranked (e.g., doesn't meet criteria)
+            $topUsers = $users->take(15);
+            $hasMoreAfterMiddle = $totalUsers > 15;
+            if ($totalUsers > 15) {
+                 $lastUsers = $users->slice(-5);
             }
         }
 
+        $endTime = microtime(true);
+        $executionTime = round($endTime - $startTime, 2);
+
+        if($executionTime >= 1.0){ // Lowered threshold for logging warning
+            Log::warning('Slow Leaderboard load time', [
+                'route' => '/hall-of-fame',
+                'method' => 'LeaderboardController@index',
+                'execution_time_seconds' => $executionTime
+            ]);
+        }
+
         return Inertia::render('RepScore/Leaderboard', [
+            'title' => 'Hall of Fame',
+            'topUsers' => $topUsers->values(),
+            'middleUsers' => $middleUsers->values(),
+            'lastUsers' => $lastUsers->values(),
+            'hasMoreBeforeMiddle' => $hasMoreBeforeMiddle,
+            'hasMoreAfterMiddle' => $hasMoreAfterMiddle,
+        ]);
+    }
+    
+
+    // @note implemented in production at a secret url: /hall-of-fame-unreleased-test-$$$
+    public function indexUpdated()
+    {
+        $startTime = microtime(true);
+        $currentUserId = Auth::id();
+
+        // sleep(1);
+
+        /** 
+         * Getting 'category' filter based on queryParameter
+         * - showing either for all categories, or just for citizen, mason, or sentinel */
+        $categoryQueryParam = trim((string) request()->query('category', ''));
+        
+        $categoryOptions = [
+            'citizen' => 1,
+            'mason' => 2,
+            'sentinel' => 3,
+            // 'senator' => 4, // @todo 4 is the id of the senator role. include this when senator role is active on system
+        ];
+        $category = array_key_exists($categoryQueryParam, $categoryOptions) ? $categoryOptions[$categoryQueryParam] : null;
+        
+        
+        /** Getting 'view' filter based on queryParameter
+         * - showing either for all activities, or just for TG Mini App points */
+        $activityQueryParam = trim((string) request()->query('view', ''));
+
+        // Fetch the id of the activity that has telegram points and category of citizen
+        // @todo update query when we wish to update the filter to an activity, such as 'Telegram Points' for mason category
+        $telegramActivity = \App\Models\QuestActivity::where('name', 'Telegram Points')
+        ->where('reputation_score_category_id', 1)
+        ->first();
+
+        $telegramActivityId = $telegramActivity ? $telegramActivity->id : null;
+        $activityFilterOptions = [
+            // Only include 'telegram' if $telegramActivityId is not null, meaning it is available in the system as a filter parameter
+            ...($telegramActivityId !== null ? ['telegram' => $telegramActivityId] : [])
+        ];
+        $activityFilter = array_key_exists($activityQueryParam, $activityFilterOptions) ? $activityFilterOptions[$activityQueryParam] : null;
+
+
+        /** 
+         * Getting date range based on queryParameter
+         * - showing either for all time, or just for a specific month */
+        $dateRangeQueryParam = trim(strtolower((string) request()->query('month', '')));
+        
+        $dateRangeOptions = [
+            '2025-09', // September 2025
+            '2025-10', // October 2025
+            '2025-11', // November 2025
+            '2025-12', // December 2025
+        ];
+
+        $datePeriod = in_array($dateRangeQueryParam, $dateRangeOptions) ? $dateRangeQueryParam : null;
+
+
+
+        /** 1. Get users - un-ordered */
+        $userQuery = User::whereNotNull('afns')
+            ->whereNotNull('profile->preferredRole')
+            ->whereNotNull('profile->profile_address')
+            ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score');
+
+        /** 2. Query param handling */
+
+        /** 2.1 if no filters are applied, use pre-aggregated table for all-time, all-categories, all-activities */
+        if((is_null($category) && is_null($activityFilter) && is_null($datePeriod))) {
+            $results = DB::table('points_by_filter_entries as p')
+                ->where('p.points', '>', 0) // don't show users with 0 points
+                ->join('users', 'users.id', '=', 'p.user_id')
+                ->select([
+                    'users.id',
+                    'users.afns',
+                    'users.profile',
+                    'users.total_score',
+                    DB::raw('COALESCE(p.points, 0) as totalPoints'),
+                ])
+                ->whereNull('p.category_id')
+                ->whereNull('p.activity_id')
+                ->whereNull('p.date_period')
+                ->whereNotNull('users.afns')
+                ->orderByDesc('totalPoints')
+                ->limit(1000)
+                ->get();
+
+            $users = $results->map(function ($user, $index) {
+                $profile = json_decode($user->profile, true);
+                return [
+                    'id' => $user->id,
+                    'afns' => $user->afns,
+                    'preferredRole' => $profile['preferredRole'] ?? 1,
+                    'totalPoints' => (float)$user->totalPoints,
+                    'totalScore' => (float)$user->total_score,
+                    'rank' => $index + 1,
+                ];
+            });
+        } else {
+            /** 2.2 if any filters are applied, use pre-aggregated points_by_filter_entries for efficient processing */
+            $results = DB::table('points_by_filter_entries as p')
+                ->where('p.points', '>', 0) // don't show users with 0 points
+                ->join('users', 'users.id', '=', 'p.user_id')
+                ->select([
+                    'users.id',
+                    'users.afns',
+                    'users.profile',
+                    'users.total_score',
+                    DB::raw('COALESCE(p.points, 0) as totalPoints'),
+                ])
+                // Category filter: specific id or all (NULL)
+                ->when(!is_null($category), function ($q) use ($category) {
+                    $q->where('p.category_id', $category);
+                }, function ($q) {
+                    $q->whereNull('p.category_id');
+                })
+                // Activity filter: specific id or all (NULL)
+                ->when(!is_null($activityFilter), function ($q) use ($activityFilter) {
+                    $q->where('p.activity_id', $activityFilter);
+                }, function ($q) {
+                    $q->whereNull('p.activity_id');
+                })
+                // Date period: 'YYYY-MM' or all-time (NULL)
+                ->when(!is_null($datePeriod), function ($q) use ($datePeriod) {
+                    $q->where('p.date_period', $datePeriod);
+                }, function ($q) {
+                    $q->whereNull('p.date_period');
+                })
+                ->whereNotNull('users.afns')
+                ->orderByDesc('totalPoints')
+                ->limit(1000)
+                ->get();
+            
+            // Get user IDs for batch reputation score loading (if category filter is applied)
+            $categoryScores = [];
+            if($category && $results->isNotEmpty()) {
+                $userIds = $results->pluck('id')->toArray();
+                
+                // Batch load reputation scores for all users at once
+                $users = User::whereIn('id', $userIds)->get();
+                foreach($users as $user) {
+                    $scores = $user->getReputationScores();
+                    $categoryScores[$user->id] = $scores[$category] ?? 0;
+                }
+            }
+            
+            // Transform results and add ranking
+            $users = $results->map(function ($user, $index) use ($category, $categoryScores) {
+                $profile = json_decode($user->profile, true);
+                
+                $result = [
+                    'id' => $user->id,
+                    'afns' => $user->afns,
+                    'preferredRole' => $category ? $category : ($profile['preferredRole'] ?? 1),
+                    'totalPoints' => (float)$user->totalPoints,
+                    'rank' => $index + 1,
+                ];
+                
+                // Add conditional fields without N+1 queries
+                if (!$category) {
+                    $result['totalScore'] = (float)$user->total_score;
+                } else {
+                    $result['categoryScore'] = $categoryScores[$user->id] ?? 0;
+                }
+                
+                return $result;
+            });
+        }
+
+        
+        // return $users; //@note debug line
+
+        // @todo check this works when there are no filters applied
+        // Fetch current user's specific rank if they exist
+        $currentUserRank = null;
+        if ($currentUserId) {
+            // Find the current user in the filtered/sorted users collection
+            $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);
+            
+            if ($currentUserIndex !== false) {
+                $currentUserRank = $currentUserIndex + 1;
+            }
+        }
+        
+        $totalUsers = $users->count();
+
+        // Initialize variables for slicing the leaderboard
+        $topUsers = collect();
+        $middleUsers = collect();
+        $lastUsers = collect();
+        $hasMoreBeforeMiddle = false;
+        $hasMoreAfterMiddle = false;
+
+        // Logic to determine which sections of the leaderboard to show
+        if ($currentUserIndex !== false && $currentUserIndex < 10) {
+            // 1) User is in the top 10: Show top 15, bottom 5
+            $topUsers = $users->take(15);
+            $hasMoreAfterMiddle = $totalUsers > 15;
+            if ($totalUsers > 15) { // Only show last users if they don't overlap with top 15
+                $lastUsers = $users->slice(-5);
+            }
+        } elseif ($currentUserIndex !== false && $currentUserIndex >= 10 && $currentUserIndex < 15) {
+            // 2) User is Rank 11-15: Show top 10, middle 5 (ranks 11-15), bottom 5
+            $topUsers = $users->take(10);
+            $middleUsers = $users->slice(10, 5);
+            $hasMoreBeforeMiddle = true; // Always true since top 10 exists
+            $hasMoreAfterMiddle = $totalUsers > 15;
+            if ($totalUsers > 15) { // Only show last users if they don't overlap with middle section
+                $lastUsers = $users->slice(-5);
+            }
+        } elseif ($currentUserIndex !== false && $currentUserIndex >= 15 && $currentUserIndex < $totalUsers - 5) {
+            // 3) User is in the middle (Rank 16 to Total-6): Show top 10, 5 users around current, bottom 5
+            $topUsers = $users->take(10);
+            $middleUsers = $users->slice(max(10, $currentUserIndex - 2), 5); // Ensure middle starts after top 10
+            $hasMoreBeforeMiddle = true; // Always true since top 10 exists
+            $hasMoreAfterMiddle = true; // Always true since bottom 5 exists and is separate
+            $lastUsers = $users->slice(-5);
+        } elseif ($currentUserIndex !== false) { // User is in the last 5 or $totalUsers <= 15 etc.
+            // 4) User is in the bottom 5: Show top 10, bottom 5
+            $topUsers = $users->take(10);
+            $hasMoreBeforeMiddle = $totalUsers > 10; // True if there are users between top 10 and bottom 5
+            $lastUsers = $users->slice(-5);
+        } else {
+            // Fallback if user not found or not ranked (e.g., doesn't meet criteria)
+            $topUsers = $users->take(15);
+            $hasMoreAfterMiddle = $totalUsers > 15;
+            if ($totalUsers > 15) {
+                 $lastUsers = $users->slice(-5);
+            }
+        }
+
+        $endTime = microtime(true);
+        $executionTime = round($endTime - $startTime, 2);
+
+        if($executionTime >= 1.0){ // Lowered threshold for logging warning
+            Log::warning('Slow Leaderboard load time', [
+                'route' => '/hall-of-fame-unreleased-test-$$$',
+                'method' => 'LeaderboardController@indexUpdated',
+                'execution_time_seconds' => $executionTime
+            ]);
+        }
+
+        return Inertia::render('RepScore/LeaderboardNew', [
             'title' => 'Hall of Fame',
             'topUsers' => $topUsers->values(),
             'middleUsers' => $middleUsers->values(),

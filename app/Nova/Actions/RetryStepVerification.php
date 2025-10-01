@@ -1,0 +1,410 @@
+<?php
+
+namespace App\Nova\Actions;
+
+use App\Models\QuestStep;
+use App\Models\Tweet;
+use Illuminate\Bus\Queueable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Laravel\Nova\Actions\Action;
+use Laravel\Nova\Fields\ActionFields;
+use Laravel\Nova\Fields\Boolean;
+use Laravel\Nova\Fields\Select;
+use Laravel\Nova\Fields\Textarea;
+use Laravel\Nova\Http\Requests\NovaRequest;
+use App\RepScore\Verification\VerificationFactory;
+
+class RetryStepVerification extends Action
+{
+    use InteractsWithQueue, Queueable;
+
+    protected ?VerificationFactory $verificationFactory = null;
+
+    public function __construct()
+    {
+        // Nova constructs actions without DI; resolve lazily in handle()
+    }
+
+    public function handle(ActionFields $fields, Collection $models)
+    {
+        $messages = [];
+
+        // Lazy-resolve factory if not already set
+        if ($this->verificationFactory === null) {
+            $this->verificationFactory = app(VerificationFactory::class);
+        }
+
+        foreach ($models as $model) {
+            $step = $model->questStep; /** @var QuestStep $step */
+            $user = $model->user;
+
+            if (!$step || !$user) {
+                $messages[] = "Missing step or user on completion ID {$model->id}";
+                continue;
+            }
+
+            if ($fields->unlock && $model->locked_at) {
+                $model->locked_at = null;
+                $model->save();
+            }
+
+            if ($fields->mode === 'call_api') {
+                $messages[] = $this->callApiAndSummarize(
+                    $step,
+                    $model,
+                    (bool) $fields->debug,
+                    (bool) $fields->attach_response_to_proofs,
+                    $fields->admin_note ?? null,
+                    (bool) ($fields->publish_to_user ?? false)
+                );
+                continue;
+            }
+
+            if ($fields->mode === 'force_process') {
+                // Run through verifier directly without breaking Nova admin session
+                $originalUser = Auth::user();
+                Auth::onceUsingId($user->id);
+                $verifierType = $this->mapToVerifierType($step);
+                $verifier = $this->verificationFactory->make($verifierType);
+                $inputs = $this->prepareInputsForRetry($step, $model);
+
+                if (!$inputs) {
+                    $messages[] = "Cannot prepare inputs for verifier ({$verifierType}) on completion ID {$model->id}";
+                    continue;
+                }
+
+                try {
+                    $result = $verifier->verify($step->id, $inputs);
+                } finally {
+                    // Restore the original admin user to avoid 403 in Nova
+                    if ($originalUser) {
+                        Auth::setUser($originalUser);
+                    }
+                }
+
+                $summary = [
+                    'success' => $result->success,
+                    'status' => $result->status,
+                    'message' => $result->message,
+                ];
+                if ($fields->attach_response_to_proofs && $result->proof) {
+                    $proofs = is_array($model->proofs) ? $model->proofs : (json_decode($model->proofs, true) ?: []);
+                    $proofs['retry_debug'] = [
+                        'verifier_type' => $verifierType,
+                        'result' => $result->proof,
+                        'note' => $fields->admin_note ?? null,
+                        'ts' => now()->toIso8601String(),
+                    ];
+                    $model->proofs = $proofs;
+                    $model->save();
+                }
+
+                $messages[] = 'Force process → ' . json_encode($summary);
+                continue;
+            }
+
+            $messages[] = "No mode selected for completion ID {$model->id}";
+        }
+
+        $joined = implode("\n\n", array_map(function ($m) {
+            return is_string($m) ? $m : json_encode($m);
+        }, $messages));
+
+        return Action::message($joined);
+    }
+
+    public function fields(NovaRequest $request)
+    {
+        return [
+            Select::make('Mode', 'mode')
+                ->options([
+                    'call_api' => 'Call API (show response)',
+                    'force_process' => 'Force process via Verifier',
+                ])
+                ->rules('required'),
+
+            Boolean::make('Debug output', 'debug')->nullable(),
+            Boolean::make('Unlock before run', 'unlock')->nullable(),
+            Boolean::make('Attach response to proofs', 'attach_response_to_proofs')->nullable(),
+            Boolean::make('Publish note to user (lock reason)', 'publish_to_user')->nullable(),
+
+            Textarea::make('Admin Note', 'admin_note')->nullable(),
+        ];
+    }
+
+    private function callApiAndSummarize(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote, bool $publishToUser): string
+    {
+        if (!$completion->proofs) {
+            return 'No proofs available for API call.';
+        }
+
+        $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+        $scriptApiUrl = config('services.verification.base_url');
+        if (!$scriptApiUrl) {
+            return 'Verification service base_url is not configured.';
+        }
+
+        try {
+            $apiParams = $this->prepareApiParams($step, $proofs);
+            if (!$apiParams) {
+                return 'Could not prepare API parameters for this step type.';
+            }
+
+            $aiScript = $apiParams['script_name'];
+            if ($aiScript === 'COMBINED_ANALYSIS') {
+                // emulate combined analysis minimal
+                $imageUrl = $apiParams['params']['imageUrl'] ?? null;
+                $text = $apiParams['params']['text'] ?? null;
+                $originalScript = $apiParams['params']['original_ai_script'] ?? 'OpenAIQueryScript';
+
+                $imageResult = null;
+                $textResult = null;
+
+                if ($imageUrl) {
+                    $imageResponse = Http::post("{$scriptApiUrl}/api/scripts/OpenAIImageQueryScript", [
+                        'question' => $apiParams['params']['question'] ?? '',
+                        'imageUrl' => $imageUrl,
+                    ]);
+                    if ($imageResponse->successful()) {
+                        $imageResult = $imageResponse->json();
+                    }
+                }
+
+                if ($text) {
+                    $textResponse = Http::post("{$scriptApiUrl}/api/scripts/{$originalScript}", [
+                        'question' => $apiParams['params']['question'] ?? '',
+                        'text' => $text,
+                    ]);
+                    if ($textResponse->successful()) {
+                        $textResult = $textResponse->json();
+                    }
+                }
+
+                $combinedSuccess = ($imageResult && ($imageResult['result'] === true || $imageResult['result'] === 'success'))
+                    || ($textResult && ($textResult['result'] === true || $textResult['result'] === 'success'));
+
+                $payload = [
+                    'image' => $imageResult,
+                    'text' => $textResult,
+                    'combined_success' => $combinedSuccess,
+                ];
+                if ($attach) {
+                    $dbg = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                    $entry = [
+                        'mode' => 'call_api',
+                        'type' => 'combined',
+                        'request' => [
+                            'script' => 'COMBINED_ANALYSIS',
+                            'params' => [
+                                'question' => $apiParams['params']['question'] ?? '',
+                                'imageUrl' => $imageUrl,
+                                'text' => $text,
+                                'original_ai_script' => $originalScript,
+                            ],
+                        ],
+                        'response' => $payload,
+                        'note' => $adminNote,
+                        'ts' => now()->toIso8601String(),
+                    ];
+                    $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                    if ($publishToUser && !empty($adminNote)) {
+                        $dbg['comment'] = $adminNote;
+                    }
+                    $completion->proofs = $dbg;
+                    $completion->save();
+                }
+                return 'API combined → ' . ($debug ? json_encode($payload, JSON_PRETTY_PRINT) : json_encode($payload));
+            }
+
+            $response = Http::post("{$scriptApiUrl}/api/scripts/{$aiScript}", $apiParams['params']);
+            $payload = [
+                'status' => $response->status(),
+                'response' => $response->json(),
+            ];
+            if ($attach) {
+                $dbg = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                $entry = [
+                    'mode' => 'call_api',
+                    'type' => 'single',
+                    'request' => [
+                        'script' => $aiScript,
+                        'params' => $apiParams['params'],
+                    ],
+                    'response' => $payload,
+                    'note' => $adminNote,
+                    'ts' => now()->toIso8601String(),
+                ];
+                $dbg['retry_debug'] = $this->appendRetryDebug($dbg['retry_debug'] ?? null, $entry);
+                if ($publishToUser && !empty($adminNote)) {
+                    $dbg['comment'] = $adminNote;
+                }
+                $completion->proofs = $dbg;
+                $completion->save();
+            }
+            return 'API single → ' . ($debug ? json_encode($payload, JSON_PRETTY_PRINT) : json_encode($payload));
+        } catch (\Throwable $e) {
+            Log::error('RetryStepVerification: API call failed', ['error' => $e->getMessage()]);
+            return 'API error: ' . $e->getMessage();
+        }
+    }
+
+    private function appendRetryDebug($existing, array $entry)
+    {
+        // Normalize to list of entries
+        if (is_array($existing)) {
+            $isAssoc = array_keys($existing) !== range(0, count($existing) - 1);
+            if ($isAssoc) {
+                // Wrap existing assoc into array
+                return [$existing, $entry];
+            }
+            $existing[] = $entry;
+            return $existing;
+        }
+        if ($existing) {
+            return [$existing, $entry];
+        }
+        return [$entry];
+    }
+
+    private function prepareApiParams(QuestStep $step, array $proofs): ?array
+    {
+        switch ($step->script_path) {
+            case 'tweet_verification':
+                $tweetUrl = $proofs['tweet_url'] ?? '';
+                $prompt = $proofs['prompt'] ?? '';
+                $originalAiScript = $proofs['ai_script'] ?? 'OpenAIQueryScript';
+                if (!$tweetUrl || !$prompt) {
+                    return null;
+                }
+
+                if (!preg_match('/status\/(\d+)/', $tweetUrl, $matches)) {
+                    return null;
+                }
+                $tweetId = $matches[1];
+                $tweet = Tweet::where('tweet_id', $tweetId)->first();
+                $text = $tweet && $tweet->content ? $tweet->content : ($proofs['text'] ?? ($proofs['content'] ?? ''));
+
+                // If tweet has photo media, request combined analysis
+                if ($tweet && $tweet->media) {
+                    $media = is_array($tweet->media) ? $tweet->media : (json_decode($tweet->media, true) ?: []);
+                    foreach ($media as $mediaItem) {
+                        if (($mediaItem['type'] ?? '') === 'photo' && !empty($mediaItem['url'])) {
+                            return [
+                                'script_name' => 'COMBINED_ANALYSIS',
+                                'params' => [
+                                    'question' => $prompt,
+                                    'imageUrl' => $mediaItem['url'],
+                                    'text' => $text,
+                                    'original_ai_script' => $originalAiScript,
+                                ],
+                            ];
+                        }
+                    }
+                }
+
+                // Fallback: text-only verification
+                return [
+                    'script_name' => $originalAiScript,
+                    'params' => [
+                        'question' => $prompt,
+                        'text' => $text,
+                    ],
+                ];
+
+            default:
+                if (isset($proofs['inputs'])) {
+                    return [
+                        'script_name' => $step->script_path,
+                        'params' => $proofs['inputs'],
+                    ];
+                }
+                return [
+                    'script_name' => $step->script_path,
+                    'params' => $proofs,
+                ];
+        }
+    }
+
+    private function mapToVerifierType(QuestStep $step): string
+    {
+        $scriptPath = $step->script_path;
+
+        $formBasedScripts = [
+            'developer_portal_account', 'PoolRegistrationVerification', 'tweet_verification',
+            'faucet_verification', 'evm_wallet_verification', 'utxo_wallet_verification',
+            'event_code_verifier'
+        ];
+
+        $actionScripts = [
+            'WalletVerification', 'PrimeBalanceCheck', 'PrimeDelegationCheck',
+            'TxNumNexusVerification', 'PoolPerformanceVerification', 'PoolTotalBlocksVerification',
+            'TelegramGroupVerification', 'TwitterFollowVerification', 'TwitterLikeRetweetVerification',
+            'DiscordJoinVerification', 'YoutubeSubscriptionVerification',
+            'streak_verification', 'referral_verification'
+        ];
+
+        if (in_array($scriptPath, $formBasedScripts)) {
+            return 'input_fields';
+        }
+        if (in_array($scriptPath, $actionScripts)) {
+            return 'execute_action';
+        }
+        if (stripos($scriptPath, 'quiz') !== false) {
+            return 'quiz';
+        }
+        if (stripos($scriptPath, 'video') !== false) {
+            return 'watch_video';
+        }
+        if ($step->validation_type === 'script') {
+            return 'input_fields';
+        }
+        return 'manual';
+    }
+
+    private function prepareInputsForRetry(QuestStep $step, $completion): ?array
+    {
+        $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+        $verifierType = $this->mapToVerifierType($step);
+
+        switch ($verifierType) {
+            case 'input_fields':
+                if (isset($proofs['inputs'])) {
+                    return [
+                        'inputs' => $proofs['inputs'],
+                        'script_path' => $step->script_path,
+                    ];
+                }
+                if ($proofs && !isset($proofs['inputs'])) {
+                    return [
+                        'inputs' => $proofs,
+                        'script_path' => $step->script_path,
+                    ];
+                }
+                return null;
+            case 'execute_action':
+                return [
+                    'step_id' => $step->id,
+                    'script_path' => $step->script_path,
+                ];
+            case 'display_text':
+                return [
+                    'step_id' => $step->id,
+                ];
+            case 'watch_video':
+                return [
+                    'step_id' => $step->id,
+                    'video_watched' => true,
+                ];
+            case 'manual':
+                return null;
+            default:
+                return null;
+        }
+    }
+}
+
+

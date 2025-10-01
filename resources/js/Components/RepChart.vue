@@ -2,6 +2,7 @@
     <div class="relative z-0 chart-container">
         <v-chart
             ref="chartRef"
+            :autoresize="true"
             :option="chartOptions"
         />
     </div>
@@ -11,11 +12,12 @@
 import {defineComponent, ref, computed, onMounted} from 'vue';
 import {use} from 'echarts/core';
 import {PieChart} from 'echarts/charts';
-import {TooltipComponent, GraphicComponent} from 'echarts/components';
+import {TooltipComponent, GraphicComponent, LegendComponent} from 'echarts/components';
 import {CanvasRenderer} from 'echarts/renderers';
 import VChart from 'vue-echarts';
+import { tooltip } from 'leaflet';
 
-use([PieChart, TooltipComponent, CanvasRenderer, GraphicComponent]);
+use([PieChart, TooltipComponent, LegendComponent, CanvasRenderer, GraphicComponent]);
 
 export default defineComponent({
     components: {
@@ -33,16 +35,16 @@ export default defineComponent({
     },
     setup(props, {emit}) {
         const chartRef = ref(null);
-
+    
         const chartOptions = computed(() => ({
             tooltip: {
-                show: false,
+                show: true,
             },
             series: [
                 {
                     type: 'pie',
-                    radius: ['45%', '60%'],
-                    // center: ['50%', '45%'],
+                    radius: ['60%', '80%'],
+                    center: ['50%', '50%'],  
                     avoidLabelOverlap: true,
 
                     itemStyle: {
@@ -66,19 +68,6 @@ export default defineComponent({
                         fill: '#fff',
                         fontSize: 40,
                         fontWeight: 'bold',
-                    },
-                    z: 100,
-                },
-                {
-                    type: 'text',
-                    left: 'center',
-                    top: '55%',
-                    style: {
-                        text: 'REPUTATION SCORE',
-                        textAlign: 'center',
-                        fill: '#fff',
-                        fontSize: 8,
-                        fontWeight: 'normal',
                     },
                     z: 100,
                 },
@@ -143,13 +132,14 @@ export default defineComponent({
 
 <style scoped>
 .chart-container {
-    margin-top: -30px;
+    margin-top: -15px;
     width: 100%;
-    height: 300px;
+    height: 180px;
     padding: 0;
 }
 
 .v-chart {
     padding: 0;
+    height: 180px;
 }
 </style>

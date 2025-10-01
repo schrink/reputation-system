@@ -253,3 +253,15 @@ html {
 .kustomer-feedback-component .kustomer-popup .kustomer-container section.kustomer-feedbacks .kustomer-feedback p {
     color: rgba(0, 0, 0, 0.88);
 }
+
+
+
+/* Hide Reown AppKit "UX by" branding tab */
+wui-ux-by-reown {
+    display: none !important;
+}
+
+a[data-testid="ux-branding-reown"] {
+    display: none !important;
+}
+

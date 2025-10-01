@@ -12,6 +12,12 @@ class RepRedirectIfAuthenticated
         if (Auth::check()) {
             $user = Auth::user();
 
+            // Check if this is an OAuth authorization request
+            if ($request->is('oauth/authorize') || $request->path() === 'oauth/authorize') {
+                // Allow OAuth authorization to proceed for authenticated users
+                return $next($request);
+            }
+
             if (empty($user->afns)) {
                 return redirect('/name-service');
             }

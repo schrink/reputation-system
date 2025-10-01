@@ -1,1 +1,0 @@
-import{d as a,o as t,t as s,p as l,n as o}from"./app-DaGJ9mdl.js";const r={key:0},i={key:1},u={__name:"InputLabel",props:{value:String,inline:Boolean},setup(e){return(n,c)=>(t(),a("label",{class:o(e.inline===!1?"block":" font-medium text-sm text-gray-700 dark:text-gray-300")},[e.value?(t(),a("span",r,s(e.value),1)):(t(),a("span",i,[l(n.$slots,"default")]))],2))}};export{u as _};

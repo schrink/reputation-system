@@ -74,7 +74,8 @@ const submitWalletAddress = async () => {
         if (response.data.status === 'completed') {
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            alert('Step was rejected.');
+            // alert('Step was rejected.');
+            router.reload(); // Reload page using Inertia router
         }
     } catch (error) {
         console.error('Error submitting wallet address:', error);

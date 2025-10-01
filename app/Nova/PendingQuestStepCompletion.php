@@ -15,6 +15,9 @@ class PendingQuestStepCompletion extends Resource
 {
     public static $model = \App\Models\QuestStepCompletion::class;
 
+    public static $search = [
+        'questStep.name', 'user.name'
+    ];
     public static function indexQuery(NovaRequest $request, $query)
     {
         return $query->where('status', 'pending');
@@ -49,7 +52,7 @@ class PendingQuestStepCompletion extends Resource
                 ->valueLabel('Value') // Label for the value column
                 ->sortable()
                 ->resolveUsing(function ($value) {
-                    return json_decode($value, true); // Decode JSON for display
+                    return !is_array($value) ? json_decode($value, true) : $value;  // Decode JSON for display
                 })->readonly(),
 
 

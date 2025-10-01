@@ -51,7 +51,7 @@ class TxNumNexusVerificationHandler implements ActionVerificationHandlerInterfac
                     'response' => $response->json()
                 ]);
 
-                if ($response->successful() && $response->json('success') === true) {
+                if ($response->successful() && $response->json('result') === "success") {
                     $verified = true;
                     // Stop further requests if one address verifies successfully.
                     break;

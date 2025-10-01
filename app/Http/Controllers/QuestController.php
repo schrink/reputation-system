@@ -50,7 +50,7 @@ class QuestController extends Controller
 
         if ($allCorrect) {
             $stepCompletion->status = 'completed';
-            $stepCompletion->proofs = json_encode($submittedAnswers); // Save correct answers to proofs field
+            $stepCompletion->proofs = $submittedAnswers; // Save correct answers to proofs field
             $stepCompletion->locked_at = null; // Clear locked_at if previously set
             $stepCompletion->save();
 
@@ -61,7 +61,7 @@ class QuestController extends Controller
         } else {
             // Lock the quiz for 24 hours
             $stepCompletion->locked_at = now();
-            $stepCompletion->proofs = json_encode($submittedAnswers);
+            $stepCompletion->proofs = $submittedAnswers;
             $stepCompletion->save();
 
             return response()->json([

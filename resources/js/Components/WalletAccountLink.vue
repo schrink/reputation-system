@@ -137,13 +137,13 @@ const goBackHome = () => {
             </p>
 
             <!-- Action Buttons -->
-            <div class="flex justify-center space-x-4">
+            <div class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4">
                 <!-- Button to create a new account -->
 
                 <RepPrimaryButton
                     @click="showAccountLinkForm = true"
                     color="#ff3d00"
-                    class="bg-rep_primary hover:bg-opacity-80"
+                    class="bg-rep_primary hover:bg-opacity-80 justify-center sm:justify-[unset]"
                 >
                     Link Existing Account
 
@@ -153,7 +153,7 @@ const goBackHome = () => {
                 <RepPrimaryButton
                     @click="proceedToCreateNewAccount"
                     color="#F5841F"
-                    class="bg-rep_primary_accent hover:bg-opacity-80"
+                    class="bg-rep_primary_accent hover:bg-opacity-80 justify-center sm:justify-[unset]"
                 >
                     Create New Account
                 </RepPrimaryButton>
@@ -170,13 +170,13 @@ const goBackHome = () => {
                         class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
                         type="email" v-model="email" required/>
                 </div>
-                <div>
+                <div class="pb-6">
                     <label class="block font-medium text-sm mb-1" for="password">Password:</label>
                     <input
                         class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
                         type="password" v-model="password" required/>
                 </div>
-                <div class="flex justify-between items-center py-2">
+                <div class="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-4">
                     <RepPrimaryButton type="submit">Link Account</RepPrimaryButton>
                     <RepPrimaryButton color="transparent" @click="proceedToCreateNewAccount" type="button">
                         Create New Account Instead
@@ -191,7 +191,7 @@ const goBackHome = () => {
         <!-- Create new account if user chooses not to link -->
         <div v-if="creatingNewAccount" class="space-y-4">
             <h2 class="text-2xl font-semibold mb-4 ">Create a New Account</h2>
-            <p>
+            <p class="pb-6">
                 Your current wallet will be used to create a new account. Proceed to set
                 up your profile and select your preferred role. If you loose the access to your wallet, you will loose
                 ability to access your account (and we can't help you with that).

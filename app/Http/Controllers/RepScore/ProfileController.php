@@ -145,12 +145,14 @@ class ProfileController extends Controller
         $categoryId = 1; // only for citizen tasks
         $timephrame = 'september_2025'; // september_2025
 
+
         $cacheKey = self::CACHE_KEYS['user_monthly_rank'] . $userId;
         
         return Cache::remember($cacheKey, self::CACHE_TTL['user_monthly_rank'], function () use ($userId, $categoryId, $timephrame) {
             return $this->calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame);
         });
     } */
+
 
     private function getCachedCompletedQuests($userId)
     {
@@ -286,6 +288,7 @@ class ProfileController extends Controller
                             ->distinct('quest_id')
                             ->count('quest_id');
 
+
                         // Only sum quest-source points for this activity (exclude special sources)
                         $questPointsForActivity = QuestActivityLog::where('user_id', $userId)
                             ->where('activity_id', $activity->id)
@@ -330,6 +333,7 @@ class ProfileController extends Controller
             return $stats;
         });
     }
+
 
     private function getCachedCategoryQuests($userId)
     {
@@ -419,6 +423,7 @@ class ProfileController extends Controller
                             ->distinct('quest_id')
                             ->count('quest_id');
                         
+
                         // Sum quest-only points for this activity (exclude special sources)
                         $totalPoints = QuestActivityLog::where('user_id', $userId)
                             ->where('activity_id', $activity->id)
@@ -427,6 +432,7 @@ class ProfileController extends Controller
                             ->sum('points');
                         
                         // Include activities only when there is at least 1 quest completed
+
                         if ($uniqueQuests > 0) {
                             $categoryActivities[$category->id][] = [
                                 'activityId' => $activity->id,

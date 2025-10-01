@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RepScore;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Http;
@@ -21,6 +22,7 @@ class HomeController extends Controller
 {
     public function index()
     {
+
         return redirect()->route('rep.index');
 //        return Inertia::render('RepScore/HomePage', [
 //            'title' => 'Reputation System',
@@ -29,6 +31,9 @@ class HomeController extends Controller
 
     public function landing(Request $request){
 
+        if(Auth::check()){
+            return redirect()->route('rep.dashboard');
+        }
 
         if($request->has('re')) {
             Cookie::queue('re', $request->get('re'), 60 * 24 * 30, null, null, false, false);
@@ -46,11 +51,11 @@ class HomeController extends Controller
         });
 
         return Inertia::render('RepScore/LandingPage', [
-            'title' => 'Reputation System - Apex Fusion',
+            'title' => env('APP_ENV') === 'local' ? '🧪 Reputation System - Apex Fusion' : 'Reputation System - Apex Fusion',
             'repSysFAQ' => $repSysFAQ,
             'meta'=>[
                 'description'=>'The Reputation System measures your contributions and influence within the Apex Fusion community. By participating in quests and engaging with others, you can build a profile that showcases your expertise and commitment, highlighting your achievements and value to the community.',
-                'title'=>'Reputation System - Apex Fusion',
+                'title'=> env('APP_ENV') === 'local' ? '🧪 Reputation System - Apex Fusion' : 'Reputation System - Apex Fusion',
                 'og:image'=> asset('reputation-system-thumbnail.png'),
                 'og:url'=> URL::to('/'),
             ]
@@ -98,22 +103,22 @@ class HomeController extends Controller
             return abort(400, 'URL parameter is missing.');
         }
 
-        Log::info('Fetching SVG from URL: ' . $fileUrl);
+        //Log::info('Fetching SVG from URL: ' . $fileUrl);
 
         try {
             // Parse the URL to extract the path
             $urlPath = parse_url($fileUrl, PHP_URL_PATH);
-            Log::info('Parsed URL Path:', ['urlPath' => $urlPath]);
+           // Log::info('Parsed URL Path:', ['urlPath' => $urlPath]);
 
             // Check if the path starts with '/storage/'
             if (strpos($urlPath, '/storage/') !== 0) {
-                Log::error('URL path does not start with /storage/', ['urlPath' => $urlPath]);
+            //    Log::error('URL path does not start with /storage/', ['urlPath' => $urlPath]);
                 return abort(404, 'Invalid SVG path.');
             }
 
             // Remove '/storage/' from the beginning of the path
             $storagePath = substr($urlPath, strlen('/storage/'));
-            Log::info('Storage Path after removing /storage/ prefix:', ['storagePath' => $storagePath]);
+           // Log::info('Storage Path after removing /storage/ prefix:', ['storagePath' => $storagePath]);
 
             // Determine the appropriate disk based on the path
             if (strpos($storagePath, 'badge-elements/backgrounds/') === 0) {
@@ -127,7 +132,7 @@ class HomeController extends Controller
                 return abort(404, 'Invalid SVG path.');
             }
 
-            Log::info('Determined Storage Disk and Path:', ['disk' => $disk, 'relativePath' => $relativePath]);
+          //  Log::info('Determined Storage Disk and Path:', ['disk' => $disk, 'relativePath' => $relativePath]);
 
             if (Storage::disk($disk)->exists($relativePath)) {
                 $svgContent = Storage::disk($disk)->get($relativePath);

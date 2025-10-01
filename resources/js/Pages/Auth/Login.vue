@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import AuthenticationCard from '@/Components/AuthenticationCard.vue';
 import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
 import Checkbox from '@/Components/Checkbox.vue';
@@ -7,10 +7,18 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { onMounted, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+
+
+
+// Add a loading state
+const isCheckingDomain = ref(true);
 
 defineProps({
     canResetPassword: Boolean,
     status: String,
+    rep_domain: String,
 });
 
 const form = useForm({
@@ -27,12 +35,28 @@ const submit = () => {
         onFinish: () => form.reset('password'),
     });
 };
+
+onMounted(() => {
+    const $page = usePage();
+    const props = $page.props;
+    
+    // Check if user came from OAuth authorization URL
+    const referrer = document.referrer;
+    const isFromOAuth = referrer && referrer.includes('/oauth/authorize');
+    
+    if (props.rep_domain && window.location.hostname === props.rep_domain && !isFromOAuth) {
+        router.replace('/?connect=true', {});
+    } else {
+        isCheckingDomain.value = false;
+    }
+});
 </script>
 
 <template>
     <Head title="Log in" />
 
-    <AuthenticationCard>
+    <!-- Only show content when not checking/redirecting -->
+    <AuthenticationCard v-if="!isCheckingDomain">
         <template #logo>
             <AuthenticationCardLogo />
         </template>
@@ -87,4 +111,8 @@ const submit = () => {
             </div>
         </form>
     </AuthenticationCard>
+    <!-- Optional: You could add a simple loading indicator here -->
+    <!-- <div v-else class="flex justify-center items-center min-h-screen">
+        <p>Loading...</p>
+    </div> -->
 </template>

@@ -1,105 +1,119 @@
 <script setup>
-import { ref, onMounted, watch, onBeforeUnmount } from 'vue';
+import {ref, onMounted, watch, onBeforeUnmount} from 'vue';
 import videojs from 'video.js';
 import 'videojs-youtube';
 import 'video.js/dist/video-js.css';
+import { current } from 'tailwindcss/colors';
 
+// Define props
 const props = defineProps({
-  items: Array, // Array of videos
+    items: {
+        type: Array,
+        required: true,
+    },
 });
 
-const currentVideo = ref(props.items[0]?.tv_item.source); // Current video source
-const selectedIndex = ref(0); // Index of the currently selected video
-let player = null; // Reference to the Video.js player
+// Reactive references
+const currentVideo = ref(props.items[0]?.tv_item.source || '');
+const selectedIndex = ref(0);
+const player = ref(null);
+const videoElement = ref(null); // Reference to the video element
 
+// Function to play selected video
 const playVideo = (source, index) => {
-  currentVideo.value = source;
-  selectedIndex.value = index;
-
-  if (player) {
-    // Update the source of the existing player without reinitializing
-    player.src({ type: 'video/youtube', src: source });
-    player.play();
-  }
+    currentVideo.value = source;
+    selectedIndex.value = index;
+    if (player.value) {
+        player.value.src({type: 'video/youtube', src: source});
+        player.value.play();
+    }
 };
 
+// Initialize Video.js player on component mount
 onMounted(() => {
-  // Initialize the Video.js player only once
-  if (!player) {
-    player = videojs('main-video', {}, function () {
-      this.src({ type: 'video/youtube', src: currentVideo.value });
-
-      this.on('ready', () => {
-        this.play();
-      });
-
-      // Ensure poster is hidden when the video starts playing
-      this.on('play', () => {
-        const videoElement = document.querySelector('#main-video');
-        if (videoElement) {
-          videoElement.removeAttribute('poster');
-        }
-      });
-    });
-  }
+    // console.log(props.items)
+    if (videoElement.value) {
+        player.value = videojs(videoElement.value, {}, function () {
+            this.src({type: 'video/youtube', src: currentVideo.value});
+            this.on('play', () => {
+                videoElement.value.removeAttribute('poster');
+            });
+        });
+    }
 });
 
+// Watch for changes in currentVideo to update player source
 watch(currentVideo, (newSource) => {
-  // Update player source if the video changes
-  if (player) {
-    player.src({ type: 'video/youtube', src: newSource });
-    player.play();
-  }
+    if (player.value) {
+        player.value.src({type: 'video/youtube', src: newSource});
+        player.value.play();
+    }
 });
 
+const formatDate = (dateString) => {
+    if(!dateString) return null;
+
+    const options = { year: 'numeric', month: 'long', day: '2-digit' };
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', options);
+}
+
+// Dispose of the player when the component is unmounted
 onBeforeUnmount(() => {
-  // Dispose of the Video.js player when the component is unmounted
-  if (player) {
-    player.dispose(); // Releases all resources and detaches the player from the DOM
-    player = null;
-  }
+    if (player.value) {
+        player.value.dispose();
+        player.value = null;
+    }
 });
 </script>
 
 <template>
-  <div class="lg:w-2/3 border-[#353535] border lg:mr-10 mb-10 lg:mb-0 p-8 relative">
-    <h2 class="text-white text-xl">Guide to Trust and Rewards</h2>
-    <h3 class="mb-4 text-sm text-[#A1B3A0]">
-      Discover how to build and leverage your reputation across multiple platforms.
-    </h3>
-    <div class="sm:grid grid-cols-8">
-      <!-- Main Video Player -->
-      <div class="col-span-6">
-        <video
-          id="main-video"
-          class="video-js vjs-default-skin"
-          controls
-          fluid="true"
-          preload="auto"
-          poster=""
-        ></video>
-      </div>
+    <div class="mx-4 lg:mx-0 col-span-12 lg:col-span-8 border-[#353535] border rounded-md lg:mb-0 p-4 sm:p-6 relative bg-[#1B1B1B]">
+        <div>
+            <h2 class="text-white text-xl">{{ props.items[selectedIndex].tv_item.title }}</h2>
+            <p class="text-[#A1B3A0] text-[12px]">{{formatDate(props.items[selectedIndex].tv_item.updated_at)}}</p>
+            <div class="sm:grid grid-cols-12 gap-x-5 mt-2">
+                <!-- Main Video Player -->
+                <div class="col-span-9">
+                    <video
+                        ref="videoElement"
+                        class="video-js vjs-default-skin mb-3"
+                        controls
+                        preload="auto"
+                        fluid="true"
+                        poster=""
+                    ></video>
+                </div>
 
-      <!-- Playlist -->
-      <div class="col-span-2">
-        <ul class="ml-4">
-          <li
-            v-for="(item, index) in items"
-            :key="item.id"
-            :class="{ 'text-primary': selectedIndex === index }"
-            class="cursor-pointer mb-6"
-            @click="playVideo(item.tv_item.source, index)"
-          >
-            <h3>{{ item.tv_item.title }}</h3>
-          </li>
-        </ul>
-      </div>
+                <!-- Playlist -->
+                <div class="col-span-3">
+                    <ul>
+                        <li
+                            v-for="(item, index) in props.items"
+                            :key="item.id"
+                            :class="'video-link', { 'active-video-link': selectedIndex === index }"
+                            class="cursor-pointer mb-2 sm:mb-4 md:mb-6"
+                        >
+                            <button @click="playVideo(item.tv_item.source, index)">
+                                {{ item.tv_item.title }}
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 </template>
 
 <style scoped>
-.text-primary {
-  color: #F25041;
+.video-link:hover {
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
+    filter: brightness(120%);
+}
+
+.video-link.active-video-link,
+.video-link.active-video-link:hover {
+    color: var(--nav-link-btn-color); /** set in RepScoreLayoutFullMenu.vue */
+    filter: brightness(100%);
 }
 </style>

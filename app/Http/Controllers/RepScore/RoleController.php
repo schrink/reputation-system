@@ -13,7 +13,23 @@ class RoleController extends Controller
     public function select()
     {
         $categories = ReputationScoreCategory::all()->map(function ($category) {
-            $category->avatar_urls = $category->getAvatarConversionUrls(); // Use default avatar or specify a range if needed
+            $avatarUrls = $category->getAvatarConversionUrls();
+            
+            // Provide fallback URLs if no media found
+            if (!$avatarUrls) {
+                $avatarUrls = [
+                    '30px' => '/placeholder-role.png',
+                    '40px' => '/placeholder-role.png',
+                    '146px' => '/placeholder-role.png',
+                    '180px' => '/placeholder-role.png',
+                    '240px' => '/placeholder-role.png',
+                    '400px' => '/placeholder-role.png',
+                    '422px' => '/placeholder-role.png',
+                    'original' => '/placeholder-role.png'
+                ];
+            }
+            
+            $category->avatar_urls = $avatarUrls;
             return $category;
         });
         return Inertia::render('RepScore/SelectRole', [

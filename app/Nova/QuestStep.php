@@ -21,6 +21,7 @@ use Outl1ne\NovaSortable\Traits\HasSortableRows;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Preset;
 use ZiffMedia\NovaSelectPlus\SelectPlus;
+use Laravel\Nova\Fields\Markdown;
 
 class QuestStep extends Resource
 {
@@ -34,6 +35,10 @@ class QuestStep extends Resource
     {
         return "Steps";
     }
+
+    public static $search = [
+        'id', 'quest.name', 'name', 'description', 'validation_type', 'script_path'
+    ];
 
     public function fields(Request $request)
     {
@@ -69,10 +74,10 @@ class QuestStep extends Resource
                         $response = Http::get(config('services.verification.base_url') . '/api/scripts');
                         if ($response->successful()) {
                             $scripts = $response->json();
-                            Log::info('Scripts fetched', $scripts);
+                            //Log::info('Scripts fetched', $scripts);
                             // Assuming scripts are returned as an array of script names
                             $fetchedOptions = collect($scripts['scripts'])->mapWithKeys(function ($script) {
-                                return [$script['name'] => ['label' => $script['name'] , 'group' => $script['description']]];
+                                return [$script['name'] => ['label' => $script['name'], 'group' => $script['description']]];
                             })->toArray();
                         } else {
                             $fetchedOptions = [];
@@ -86,6 +91,10 @@ class QuestStep extends Resource
                         'developer_portal_account' => 'DevPortal Account',
                         'streak_verification' => 'Streak Verification',
                         'referral_verification' => 'Referral Verification',
+                        'tweet_verification' => 'Tweet Verification',
+                        'faucet_verification' => 'Faucet Verification',
+                        'event_code_verifier' => 'Event Code Verifier',
+                        'TelegramApiVerifier' => 'Telegram API Verifier',
 //                        'dev_portal_email_verification' => 'DevPortal Email Verification',
                     ];
 
@@ -203,6 +212,10 @@ class QuestStep extends Resource
 
                         $field->addLayout('Display Text', 'display_text', [
                             Trix::make('Description')->rules('nullable')->fullWidth(),
+                            Textarea::make('Info')
+                                ->rules('nullable')
+                                ->help('Optional info message that will be displayed in an info box below the description')
+                                ->fullWidth(),
                         ]);
 
                         $field->addLayout('Generate Code', 'generate_code', [
@@ -241,4 +254,5 @@ class QuestStep extends Resource
             Media::make('Media File')->rules('nullable'), // Optional media field
         ];
     }
+
 }

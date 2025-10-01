@@ -22,14 +22,14 @@ defineProps({
     <RepScoreLayoutFullMenu title="Header">
 
 
-        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[130px] rounded-sm pb-24 font-secondary"
+        <div class="relative bg-[#1B1B1B] border-t border-1 mt-[40px] rounded-sm font-secondary"
              :style="{
-          boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
-          borderColor: reputationScoreCategory.color,
-
+        //   boxShadow: `0 -24px 54px -16px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
+            boxShadow: `0px -15px 20px -12px rgba(${reputationScoreCategory.color_rgb}, 0.49)`,
+            borderColor: reputationScoreCategory.color,
         }"
         >
-            <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto p-4 sm:p-6">
 
                 <div class="mb-8">
                     <UpdateProfileInformationForm :user="$page.props.auth.user"

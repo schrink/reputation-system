@@ -14,6 +14,7 @@ use App\RepScore\Verification\Verifiers\ReferralVerifier;
 use App\RepScore\Verification\Verifiers\ScriptVerifier;
 use App\RepScore\Verification\Verifiers\SocialLoginVerifier;
 use App\RepScore\Verification\Verifiers\StreakVerifier;
+use App\RepScore\Verification\Verifiers\TelegramApiVerifier;
 use App\RepScore\Verification\Verifiers\VideoVerifier;
 use App\RepScore\Verification\Verifiers\WalletVerifier;
 use Illuminate\Support\ServiceProvider;
@@ -42,6 +43,7 @@ class VerificationServiceProvider extends ServiceProvider
         $this->app->bind(ScriptVerifier::class);
         $this->app->bind(SocialLoginVerifier::class);
         $this->app->bind(StreakVerifier::class);
+        $this->app->bind(TelegramApiVerifier::class);
         $this->app->bind(VideoVerifier::class);
         $this->app->bind(WalletVerifier::class);
     }

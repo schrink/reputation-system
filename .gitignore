@@ -22,3 +22,8 @@ yarn-error.log
 /ethereum-sender/node_modules/
 /qodana.yaml
 /node-scripts/mvpw-utilities/node_modules
+/public/build
+.cursor
+/mcp/node_modules
+.rnd
+/storage/logs/*

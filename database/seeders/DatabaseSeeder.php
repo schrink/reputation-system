@@ -21,5 +21,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $user->assignRole('super-admin');
+        
+        // Seed quests
+        $this->call([
+            TelegramMiniAppQuestSeeder::class,
+        ]);
     }
 }

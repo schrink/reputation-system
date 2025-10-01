@@ -1,36 +1,96 @@
 <script setup>
 
-import {onMounted, ref} from "vue"
+import {onMounted, onUnmounted, ref} from "vue"
 // import {Head} from '@inertiajs/vue3';
 
-import heroImageUrl from '../../../assets/landingpage/hero-image.png'
+// Import necessary hooks/functions from AppKit
+import { useAppKit, useAppKitAccount } from "@reown/appkit/vue"; 
+
+import heroImageUrl from '../../../assets/landingpage/hero-image.webp'
 import heroMobileImageUrl from '../../../assets/landingpage/hero-mobile.png'
 import macbookDemo from '../../../assets/landingpage/macbook.webp'
 
 // role images
-import citizenImgUrl from '../../../assets/landingpage/roles/citizen.webp'
-import masonImgUrl from '../../../assets/landingpage/roles/mason.webp'
-import senatorImgUrl from '../../../assets/landingpage/roles/senator.webp'
-import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.webp'
+import citizenImgUrl from '../../../assets/landingpage/roles/citizen.png'
+import masonImgUrl from '../../../assets/landingpage/roles/mason.png'
+import senatorImgUrl from '../../../assets/landingpage/roles/senator.png'
+import sentinelImgUrl from '../../../assets/landingpage/roles/sentinel.png'
 
 // steps images
-import step1 from '../../../assets/landingpage/steps/1.png'
-import step2 from '../../../assets/landingpage/steps/2.png'
-import step3 from '../../../assets/landingpage/steps/3.png'
-import step4 from '../../../assets/landingpage/steps/4.png'
+import step1 from '../../../assets/landingpage/steps/step1.png'
+import step2 from '../../../assets/landingpage/steps/step2.png'
+import step3 from '../../../assets/landingpage/steps/step3.png'
+import step4 from '../../../assets/landingpage/steps/step4.png'
+import step5 from '../../../assets/landingpage/steps/step5.png'
+
 import ApplicationMark from "@/Components/ApplicationMark.vue";
 
-import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
+//import {useAppKit, useAppKitAccount, useDisconnect} from "@reown/appkit/vue"
 import PrimaryButton from "@/Components/PrimaryButton.vue";
 import RepNavLink from "@/Components/RepNavLink.vue";
 import RepButton from "@/Components/RepButton.vue";
-const accountData = useAppKitAccount()
+import Loader from '@/Components/RepScore/Widgets/Loader.vue';
+import { isNonMetamaskMobileBrowser } from "@/Composables/RepScore/isNonMetamaskMobileBrowser";
+import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
+import MetamaskMobileBugPopup from "@/Components/RepScore/Widgets/MetamaskMobileBugPopup.vue";
+import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
+
+const {isConnected} = useAppKitAccount()
+
+const shouldShowMobileBugBox = isNonMetamaskMobileBrowser() // tells us if we will need to show the metamask bug warning upon first click of "sign up"
+
+const hasShowMobileBugBoxOnce = ref(false); // false if we have not shown the metamask mobile bug. As soon as we do, this is fixed to true
+const renderMobileBugBox = ref(false)
+
+const triggerShowMetamaskBugBox = () => {
+  document.body.style.overflow = 'hidden';
+  if(hasShowMobileBugBoxOnce.value === false){
+    hasShowMobileBugBoxOnce.value = true
+    renderMobileBugBox.value = true;
+  }
+}
+
+const closeMetamaskBugPopup = () =>{
+  document.body.style.overflow = 'auto';
+  renderMobileBugBox.value = false
+}
+
+const appKit = useAppKit(); 
 
 const props = defineProps({
     repSysFAQ: {
         type: Array
     },
 });
+
+// Fixed header hide/show on scroll (with near-top threshold)
+const isNavHidden = ref(false)
+const isNearTop = ref(true)
+const isNavHover = ref(false)
+let lastScrollY = 0
+
+const handleScroll = () => {
+  const currentY = window.scrollY || window.pageYOffset
+  // set near-top background state
+  isNearTop.value = currentY <= 80
+
+  if (currentY <= 80) {
+    if (isNavHidden.value) isNavHidden.value = false
+  } else if (currentY > lastScrollY) {
+    if (!isNavHidden.value) isNavHidden.value = true
+  } else {
+    if (isNavHidden.value) isNavHidden.value = false
+  }
+  lastScrollY = currentY
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 
 const repSysFAQ = props.repSysFAQ
 
@@ -40,21 +100,50 @@ const startBuildingLink = '#' // the link the "sign up" or "start" button with l
 const isMobile = ref(false)
 
 onMounted(() => {
-
-    if (window.innerWidth < 1200) {
+    /* if (window.innerWidth < 1200) {
         isMobile.value = true
     }
 
     if(/Mobi|Android/i.test(navigator.userAgent)) {
         isMobile.value = true
-    }
+    } */
 
     // swiper element
     const stepsSliderEl = document.querySelector('swiper-container');
     const rolesSliderEl = document.querySelector('#role-slider-container');
 
     // swiper parameters
-    const swiperParams = {
+    const swiperParamsSteps = {
+        slidesPerView: 1.1,
+        breakpoints: {
+          580: {
+            spaceBetween:0,
+            slidesPerView: 1.1
+          },
+          640: {
+            slidesPerView: 2,
+            spaceBetween:30,
+          },
+          1024: {
+            spaceBetween:15,
+            slidesPerView: 4.1,
+          },
+          1120:{
+              slidesPerView: 5
+            }
+        },
+        pagination:true,
+        navigation:true,
+        injectStyles:[`
+          .swiper-pagination-bullet {background-color:rgb(79,78,78)}
+          .swiper-button-prev {color: #fff; left:0;}
+          .swiper-button-next {color: #fff; right:0;}
+        `]
+        // This could be used to have slider scroll as user scrolls down, and release when all slides end
+        /* mousewheel: { enabled: true, releaseOnEdges: true }, */
+    };
+    
+    const swiperParamsRoles = {
         slidesPerView: 1.3,
         breakpoints: {
             580: {
@@ -67,14 +156,57 @@ onMounted(() => {
                 slidesPerView: 4,
             },
         },
+        pagination:true,
+        injectStyles:[`.swiper-pagination-bullet {background-color:rgb(79,78,78)}`]
         // This could be used to have slider scroll as user scrolls down, and release when all slides end
         /* mousewheel: { enabled: true, releaseOnEdges: true }, */
     };
 
-    Object.assign(stepsSliderEl, swiperParams);
-    Object.assign(rolesSliderEl, swiperParams);
+    Object.assign(stepsSliderEl, swiperParamsSteps);
+    Object.assign(rolesSliderEl, swiperParamsRoles);
     stepsSliderEl.initialize();
     rolesSliderEl.initialize();
+
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const shouldConnect = urlParams.get('connect');
+
+    if (shouldConnect === 'true' && !isConnected) { // Check if not already connected
+        console.log('Opening AppKit connect modal due to query parameter...');
+        
+        // Wait for AppKit to be ready before opening
+        const waitForAppKitAndOpen = async () => {
+            let attempts = 0;
+            const maxAttempts = 50; // 5 seconds max
+            
+            while (attempts < maxAttempts) {
+                if (appKit && typeof appKit.open === 'function') {
+                    try {
+                        console.log('✅ AppKit is ready, opening modal');
+                        // Add a small delay to ensure components are fully rendered
+                        await new Promise(resolve => setTimeout(resolve, 300));
+                        appKit.open();
+                        break;
+                    } catch (error) {
+                        console.log('AppKit not ready yet, waiting...', error);
+                    }
+                }
+                
+                attempts++;
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            if (attempts >= maxAttempts) {
+                console.warn('⚠️ AppKit initialization timeout');
+            }
+        };
+        
+        waitForAppKitAndOpen();
+
+        // Clean up the URL by removing the query parameter without reloading the page
+        const newUrl = window.location.pathname;
+        window.history.replaceState({}, '', newUrl);
+    }
 })
 
 function hexToRgba(hex, opacity) {
@@ -96,10 +228,7 @@ function toggleAnswer(index) {
     const questions = document.querySelectorAll('.answerBox')
     questions.forEach((questionBox, boxIndex) => {
         const svgIcon = questionBox.parentElement.querySelector('svg')
-        if (boxIndex !== index) {
-            questionBox.style.height = '0px'
-            svgIcon.classList.remove('rotate-180')
-        } else {
+        if (boxIndex === index) {
             if (questionBox.style.height === '0px') {
                 svgIcon.classList.add('rotate-180')
                 questionBox.style.height = questionBox.scrollHeight + 13 + 'px'
@@ -147,25 +276,41 @@ const roles = [
 ]
 
 const howItWorksSteps = [
-    {title: 'Choose Your Role', description: 'Choose between Citizen, Sentinel, Mason or Senator', imgUrl: step1},
-    {title: 'Engage', description: 'Participate in activities that build your reputation.', imgUrl: step2},
-    {title: 'Earn Reputation', description: 'Track your progress and access rewards.', imgUrl: step3},
-    {title: 'Unlock Rewards', description: 'Enjoy benefits tied to your reputation status.', imgUrl: step4}
+    { 
+      title: 'Connect to Nexus', 
+      description: 'You\'ll need an EVM-compatible connected to Nexus. We recommend MetaMask', 
+      imgUrl: step1, 
+      // optional - if 'link' attribute is included like this, it's automatically added
+      link: {
+        url: 'https://developers.apexfusion.org/documentation/l2-nexus-wallet-integration', 
+        text:"How to Connect",
+        openInNewTab: true // optional
+      }
+    },
+    {title: 'Choose Your Role', description: 'Choose between Citizen, Sentinel, Mason or Senator', imgUrl: step2},
+    {title: 'Engage', description: 'Participate in activities that build your reputation.', imgUrl: step3},
+    {title: 'Earn Reputation', description: 'Track your progress and access rewards.', imgUrl: step4},
+    {title: 'Unlock Rewards', description: 'Enjoy benefits tied to your reputation status.', imgUrl: step5}
 ]
 
 </script>
 
 <template>
+  <Loader/>
+  
   <div class="bg-[#161616]">
+
+    <!-- The popup for the mobile browser login bug. -->
+    <MetamaskMobileBugPopup v-if="renderMobileBugBox" @closeMetamaskBugPopup="closeMetamaskBugPopup"/>
 
     <!-- Hero section -->
     <section class="bg-landing bg-cover bg-center relative">
       <!-- navigation -->
-      <nav class="relative" style="z-index:22">
+      <nav class="fixed-header" :class="{ 'nav-hidden': isNavHidden, 'near-top': !isNearTop }" style="z-index:22">
         <div class="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-6 lg:px-8 py-3">
-          <a href="/" class="text-white hover:text-rep_primary transition-colors flex items-center">
+          <a href="/" class="text-white hover:text-rep_primary transition-colors flex items-center pr-4 py-2">
             <ApplicationMark class="block h-5 w-auto"/>
-                                <span class="ml-3 text-sm font-mono">Reputation System</span>
+            <span class="ml-3 text-sm font-mono">Reputation System</span>
           </a>
           <!-- Main nav links -->
           <ul class="flex font-secondary text-[14px]">
@@ -206,11 +351,15 @@ const howItWorksSteps = [
                  If mobile => hidden.
             -->
             <li v-if="userSignupReady && !isMobile" >
-                <RepButton href="/dashboard" v-if="accountData.isConnected" >
+                <RepButton href="/dashboard" v-if="isConnected" >
                     Dashboard
                 </RepButton>
 
-               <appkit-connect-button label="Sign Up" v-else/>
+               <AppkitConnectButton v-else 
+                  label="Sign Up" 
+                  @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                  :shouldShowMobileBugBox="shouldShowMobileBugBox" 
+                  :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
             </li>
 
             <!-- If userSignupReady is NOT true => show Apex Fusion link -->
@@ -226,10 +375,12 @@ const howItWorksSteps = [
           </ul>
         </div>
       </nav>
+      <!-- spacer to offset fixed nav height -->
+      <div class="h-[58px]"></div>
 
       <!-- Hero content -->
       <div class="max-w-7xl mx-auto text-white">
-        <div class="flex items-center min-h-screen">
+        <div class="flex items-center custom-section-height">
           <div class="md:w-1/2">
             <div class="relative z-10">
               <!-- If mobile => show "desktop-only" text, else show original hero text -->
@@ -244,7 +395,7 @@ const howItWorksSteps = [
                   Our Reputation Score app is currently available only on desktop.
                   Please visit us from your computer to start building your score.
                   <br><br>
-                  Stay tuned—we’re working on bringing it to mobile soon!
+                  Stay tuned—we're working on bringing it to mobile soon!
                 </p>
               </template>
               <template v-else>
@@ -280,7 +431,13 @@ const howItWorksSteps = [
                   v-if="userSignupReady"
                   class="md:block flex justify-center translate-y-[-140%] md:translate-y-0 px-4 sm:px-6 lg:px-8"
                 >
-                   <appkit-connect-button label="START BUILDING YOUR REPUTATION"/>
+                   <AppkitConnectButton 
+                    label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreenWithShadow"
+                    class="bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
+                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                    :showMobileBugBox="shouldShowMobileBugBox" 
+                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
                 </div>
               </template>
             </div>
@@ -301,7 +458,7 @@ const howItWorksSteps = [
     <!-- Section 2 -->
     <section class="bg-lines bg-cover bg-center pt-[100px] gradient-red">
       <div class="sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen flex flex-col lg:flex-row lg:items-center">
+        <div class="custom-section-height flex flex-col lg:flex-row lg:items-center">
           <div class="lg:w-1/2 lg:order-1 order-2 lg:mt-0 mt-[60px]">
             <img
               class="lg:float-right lg:max-w-[900px] mr-[0px] px-4 md:px-0"
@@ -312,9 +469,9 @@ const howItWorksSteps = [
           </div>
           <div class="lg:w-1/2 lg:order-2 order-1 z-10">
             <div class="lg:max-w-[454px] lg:ml-[30px]">
-              <h3 class="text-4xl text-left px-4 md:px-0">
+              <h2 class="text-4xl text-left px-4 md:px-0">
                 Maximize Your Potential with the Reputation System
-              </h3>
+              </h2>
               <p class="mt-8 text-white font-secondary mt-[32px] px-4 md:px-0">
                 The Reputation System measures your contributions and influence within
                 the Apex Fusion community. By participating in quests and engaging
@@ -331,8 +488,12 @@ const howItWorksSteps = [
               <div class="text-center lg:text-left px-4 md:px-0">
 
 
-                  <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
-                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
+                  <AppkitConnectButton 
+                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreen"
+                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                    :showMobileBugBox="shouldShowMobileBugBox" 
+                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
               </div>
             </div>
           </div>
@@ -343,76 +504,104 @@ const howItWorksSteps = [
     <!-- Section 3: How it works -->
     <section id="how-it-works">
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] min-h-screen"
+        class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-[100px] pb-[110px] custom-section-height"
       >
-        <h3 class="text-4xl text-center">How it works?</h3>
+        <h2 class="text-4xl text-center">How it works?</h2>
         <!-- Using Swiper -->
         <swiper-container init="false" class="mt-16">
           <swiper-slide
             v-for="(step, index) in howItWorksSteps"
             :key="index"
-            class="px-4 pt-20"
+            class="px-4 pt-20 h-auto flex flex-col justify-between pb-10"
           >
-            <h4 class="relative">
-              <span class="text-2xl font-bold">{{ step.title }}</span>
-              <span
-                class="step-number absolute bottom-0 font-secondary leading-none left-0
-                       text-[120px] text-semibold leading-[100px]"
-              >
+            <!-- top section of swiper slide -->
+            <div class="relative">
+              <span class="step-number absolute top-[-90px] font-secondary leading-none left-0 text-[120px] text-semibold leading-[100px]">
                 0{{ index + 1 }}
               </span>
-            </h4>
-            <p class="min-h-[50px]">{{ step.description }}</p>
-            <div class="mt-[30px] flex justify-end">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="132"
-                height="21"
-                viewBox="0 0 132 21"
-                fill="none"
-              >
-                <path
-                  d="M0 10.357L131.001 10.357"
-                  stroke="white"
-                  stroke-opacity="0.1"
-                  stroke-width="0.863095"
-                />
-                <path
-                  d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z"
-                  fill="white"
-                  fill-opacity="0.1"
-                />
-                <path
-                  d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z"
-                  fill="white"
-                  fill-opacity="0.6"
-                />
-              </svg>
+              <h3 class="text-2xl font-bold">{{ step.title }}</h3>
+              <p class="min-h-[50px]">{{ step.description }}</p>
             </div>
-            <div class="mt-[34px] rounded-md w-full">
-              <img
-                class="w-full h-full object-contain"
+            
+            <!-- bottom section of swiper slide -->
+            <div class="mt-[30px]">
+
+              <!-- arrow -->
+              <div class="mb-[30px] flex items-center justify-end relative">
+                <a v-if="step.link" 
+                  :href="step.link.url" 
+                  :target="step.link.openInNewTab ? '_blank' : '_self'" 
+                  class="underline text-[#F25041] hover:text-[#f26d61] absolute left-0">{{ step.link.text }}
+                </a> <!-- custom url div -->
+                <div v-else><!-- phantom div --></div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="132"
+                  height="21"
+                  viewBox="0 0 132 21"
+                  fill="none"
+                >
+                  <path
+                    d="M0 10.357L131.001 10.357"
+                    stroke="white"
+                    stroke-opacity="0.1"
+                    stroke-width="0.863095"
+                  />
+                  <path
+                    d="M114.714 10.3572L99.1782 1.38761L99.1782 19.3267L114.714 10.3572Z"
+                    fill="white"
+                    fill-opacity="0.1"
+                  />
+                  <path
+                    d="M131.117 10.3572L115.581 1.38761L115.581 19.3267L131.117 10.3572Z"
+                    fill="white"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+
+              <!-- slide image -->
+              <div>
+                <img
+                class="w-full h-full inline-block object-contain"
                 :src="step.imgUrl"
                 loading="lazy"
                 :alt="`Apex Res System ${step.title}`"
-              />
+                />
+              </div>
             </div>
           </swiper-slide>
         </swiper-container>
 
         <div class="text-center">
 
-                  <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
-                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
+                  <AppkitConnectButton
+                    class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" 
+                    v-if="userSignupReady && !isMobile" 
+                    label="START BUILDING YOUR REPUTATION"
+                    variant="mobileFullScreen"
+                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                    :showMobileBugBox="shouldShowMobileBugBox" 
+                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
         </div>
+
+        
+        <p class="text-center mt-8 text-[16px]">
+          Don't have Nexus network?
+          <a href="https://developers.apexfusion.org/documentation/l2-nexus-wallet-integration"
+            target="_blank"
+            class="block sm:inline underline text-[#F25041] hover:text-[#f26d61]">Here's how to connect.
+          </a>
+        </p>
+        
       </div>
     </section>
 
     <!-- Section 4: Key Features -->
     <section class="bg-landing bg-cover bg-center gradient-red" id="features">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen pt-[100px] pb-[180px] relative z-10">
-          <h3 class="text-4xl text-center pb-[80px]">Key Features</h3>
+        <div class="custom-section-height pt-[100px] pb-[180px] relative z-10">
+          <h2 class="text-4xl text-center pb-[80px]">Key Features</h2>
 
           <div class="grid grid-cols-12 gap-[24px] text-center">
             <div
@@ -434,9 +623,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Cross-Platform Integration via API
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Universal Reputation System. Seamless integration and consistent
                 trust metrics.
@@ -462,9 +651,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Dynamic Reputation and Conditional Perks
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Reputation decay and real-time benefits.
               </p>
@@ -489,9 +678,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Privacy-Focused Solutions
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Zero-knowledge proofs for secure interactions.
               </p>
@@ -516,9 +705,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 NFT and SBT-Backed Reputation
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Earn digital badges and showcase achievements.
               </p>
@@ -543,9 +732,9 @@ const howItWorksSteps = [
                   />
                 </g>
               </svg>
-              <h4 class="my-[32px] text-2xl font-semibold md:text-left">
+              <h3 class="my-[32px] text-2xl font-semibold md:text-left">
                 Seasonal Challenges and AI Insights
-              </h4>
+              </h3>
               <p class="text-base md:text-left">
                 Participate in competitions and leverage analytics for growth.
               </p>
@@ -558,9 +747,9 @@ const howItWorksSteps = [
     <!-- Section 5: Categories & Roles -->
     <section id="categories" class="pb-20 gradient-red">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen">
+        <div>
           <div class="text-center pt-[100px] pb-[80px]">
-            <h3 class="text-4xl">Categories & Roles</h3>
+            <h2 class="text-4xl">Categories & Roles</h2>
             <p class="mt-[40px] max-w-[686px] mx-auto">
               Choosing your role helps customize your experience, ensuring you receive
               quests that are more relevant to your interests and skills.
@@ -572,20 +761,20 @@ const howItWorksSteps = [
             <swiper-slide
               v-for="(role,index) in roles"
               :key="index"
-              class="p-[10px] xl:p-[32px]"
+              class="p-[10px] xl:p-[32px] pb-10"
             >
               <!-- Shown from lg size and above -->
               <div class="desktop-role hidden lg:block">
                 <!-- If index is odd, we hide the top title on desktop, etc.
                      (Your original code logic remains the same)
                 -->
-                <h4
+                <h3
                   class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mb-[24px] text-center"
                   :class="index % 2 === 1 && 'block md:hidden'"
                   :style="`background-color:${role.backgroundColor}`"
                 >
                   {{ role.title }}
-                </h4>
+                </h3>
                 <div
                   class="rounded-sm border border-[#2E2E2E] bg-[#1B1B1B] relative min-h-[320px]"
                 >
@@ -625,13 +814,13 @@ const howItWorksSteps = [
                 </div>
 
                 <!-- Bottom heading for index%2===1 only from md up -->
-                <h4
+                <h3
                   v-if="index % 2 === 1"
                   class="text-2xl font-medium rounded-sm font-mono uppercase py-[36px] mt-[24px] text-center hidden md:block"
                   :style="`background-color:${role.backgroundColor}`"
                 >
                   {{ role.title }}
-                </h4>
+                </h3>
               </div>
 
               <!-- Shown on below lg -->
@@ -660,12 +849,12 @@ const howItWorksSteps = [
                       :style="role.commingSoon && 'filter:grayscale(100%)'"
                     />
                     <div class="absolute bottom-0 w-full">
-                      <h4
+                      <h3
                         class="text-2xl font-medium rounded-md font-mono uppercase py-[8px] text-center mx-6 translate-y-2/4"
                         :style="`background-color:${role.backgroundColor}`"
                       >
                         {{ role.title }}
-                      </h4>
+                    </h3>
                     </div>
                   </div>
                   <div
@@ -686,6 +875,15 @@ const howItWorksSteps = [
             </swiper-slide>
           </swiper-container>
         </div>
+        
+        <div class="flex justify-center">
+          <AppkitConnectButton 
+          class="relative z-[22] px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+          variant="mobileFullScreen"
+          @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+          :showMobileBugBox="shouldShowMobileBugBox" 
+          :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+        </div>
       </div>
     </section>
 
@@ -696,9 +894,9 @@ const howItWorksSteps = [
       style="background: linear-gradient(180deg, #161616 54.3%, #262626 100%);"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
-        <div class="min-h-screen font-secondary">
+        <div class="custom-section-height font-secondary">
           <div class="text-center pt-[100px] pb-[80px]">
-            <h3 class="text-4xl">Frequently Asked Questions</h3>
+            <h2 class="text-4xl">Frequently Asked Questions</h2>
           </div>
 
           <div class="max-w-[800px] mx-auto p-4">
@@ -711,7 +909,7 @@ const howItWorksSteps = [
                 @click="toggleAnswer(index)"
                 class="flex justify-between items-center w-full text-left font-extrabold text-[18px]"
               >
-                <span class="text-lg font-semibold">{{ faq.question }}</span>
+                <h3 class="text-lg font-semibold">{{ faq.question }}</h3>
                 <svg
                   class="w-5 h-5 transition-transform duration-200"
                   fill="none"
@@ -726,11 +924,11 @@ const howItWorksSteps = [
                   />
                 </svg>
               </button>
-              <div
+              <p
                 class="answerBox overflow-hidden mt-3 font-regular transition-height duration-200 px-3"
                 style="height:0px;"
                 v-html="faq.answer"
-              ></div>
+              ></p>
             </div>
           </div>
         </div>
@@ -742,7 +940,7 @@ const howItWorksSteps = [
       class="bg-lines bg-cover bg-center pt-[100px] border-b border-dashed border-[#077368] border-opacity-20"
     >
       <div class="text-white">
-        <div class="min-h-screen lg:flex lg:items-center">
+        <div class="custom-section-height lg:flex lg:items-center">
           <div class="lg:w-1/2">
             <div class="lg:float-right lg:max-w-[454px] lg:mr-[30px] px-4 lg:px-0">
               <div
@@ -752,18 +950,20 @@ const howItWorksSteps = [
               >
                 Coming soon!
               </div>
-              <h3 class="text-6xl text-left leading-[69px]">
+              <h2 class="text-6xl text-left leading-[69px]">
                 Activity brings credibility
-              </h3>
+              </h2>
               <p class="mt-8 text-white font-secondary mt-[32px] text-2xl">
                 Enhance your blockchain experience with a dynamic, privacy-focused
                 reputation system.
               </p>
 
-              <!-- desktop button -->
-
-                  <appkit-connect-button class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg
-                  rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"/>
+              <AppkitConnectButton 
+                class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
+                variant="mobileFullScreen"
+                @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
+                :showMobileBugBox="shouldShowMobileBugBox" 
+                :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
             </div>
           </div>
           <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
@@ -772,16 +972,6 @@ const howItWorksSteps = [
               :src="macbookDemo"
               alt="Apex Fusion Reputation System Demo"
             />
-          </div>
-
-          <!-- mobile button -->
-          <div class="mx-2 block lg:hidden mt-8 text-center">
-            <!-- Hide this on mobile by checking !isMobile.
-                 If you do want a button on mobile you can remove the condition
-            -->
-            <!-- In this example, we do NOT show the sign-up button for mobile,
-                 so nothing here.
-            -->
           </div>
         </div>
       </div>
@@ -794,14 +984,14 @@ const howItWorksSteps = [
       >
         <a
           href="https://apexfusion.org"
-          class="text-white hover:text-rep_primary transition-colors"
+          class="flex-1 text-white hover:text-rep_primary transition-colors"
           target="_blank"
         >
           <!-- Smaller logo -->
           <svg
-            width="129"
+            width="24"
             height="24"
-            viewBox="0 0 129 24"
+            viewBox="0 0 24 24"
             fill="currentColor"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -812,12 +1002,12 @@ const howItWorksSteps = [
           </svg>
         </a>
 
-        <p class="font-secondary">
-          &copy; 2024 Apex Fusion Reputation System. All Rights Reserved.
+        <p class="flex-2 text-center font-secondary">
+          &copy;{{(new Date().getFullYear())}} Apex Fusion. All Rights Reserved.
         </p>
 
         <!-- mobile links -->
-        <ul class="font-secondary text-[14px] lg:hidden flex">
+        <ul class="font-secondary text-[14px] lg:hidden flex flex-col items-center sm:flex-row">
           <li>
             <a
               class="px-4 py-2 inline-block text-white hover:text-[#F25041] transition-colors border border-transparent"
@@ -834,7 +1024,7 @@ const howItWorksSteps = [
           </li>
         </ul>
 
-        <div class="flex justify-end items-center gap-x-2">
+        <div class="flex flex-1 justify-end items-center gap-x-2">
           <a href="x.com/apexfusion" target="_blank">
             <svg
               width="32"
@@ -1016,9 +1206,22 @@ const howItWorksSteps = [
       </ul>
     </footer>
   </div>
+
+  <!-- @todo this component can be removed after 15 December 2025 -->
+  <AirdropPopup />
 </template>
 
 <style scoped>
+.custom-section-height {
+  min-height: 100vh;
+}
+
+html.matomoHeatmap .custom-section-height { 
+  min-height: unset!important;
+  height: 100vh;
+  max-height: 1000px; 
+}
+
 .image-container {
     position: relative;
 }
@@ -1052,5 +1255,24 @@ const howItWorksSteps = [
 
 html {
     scroll-behavior: smooth;
+}
+
+/* Fixed header with hide/show animation */
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  transform: translateY(0);
+  transition: transform 0.25s ease-in-out, background-color 0.25s ease-in-out;
+}
+
+.fixed-header.nav-hidden {
+  transform: translateY(-100%);
+}
+
+.fixed-header.near-top {
+  background: rgba(22,22,22,0.95);
 }
 </style>

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Aiman\NestTool\NestTool;
 use App\Nova\Feedback;
+use App\Nova\Partner;
 use App\Nova\PendingQuestStepCompletion;
 use App\Nova\RepSysFAQ;
 use App\Nova\TVItem;
@@ -11,6 +12,7 @@ use App\Nova\Activity;
 use App\Nova\BadgeElement;
 use App\Nova\Quest;
 use App\Nova\QuestActivity;
+use App\Nova\QuestType;
 
 use App\Nova\QuestActivityLog;
 use App\Nova\QuestLabel;
@@ -95,11 +97,11 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                 }),
 
                 MenuSection::make('Rep System', [
-
                     MenuItem::resource(PendingQuestStepCompletion::class),
                     MenuItem::resource(ReputationScoreCategory::class),
                     MenuItem::resource(QuestActivity::class),
                     MenuItem::resource(Quest::class),
+                    MenuItem::resource(QuestType::class),
                     MenuItem::resource(QuestStep::class),
                     MenuItem::resource(Activity::class),
                     MenuItem::resource(QuestLabel::class),
@@ -109,7 +111,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(QuestActivityLog::class),
                     MenuItem::resource(ReputationUser::class),
                     MenuItem::resource(RepSysFAQ::class),
-
+                    MenuItem::resource(Partner::class),
                 ])->icon('document-text')->collapsable()->canSee(function ($request) {
                     return $request->user()->hasRole('admin') || $request->user()->isSuperAdmin();
                 }),

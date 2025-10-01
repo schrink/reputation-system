@@ -24,11 +24,53 @@ class QuestResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'description' => $this->description,
-            'completed' => $this->is_completed > 0,
+            'completed' => $this->is_completed > 0 && !$this->hasRevokedCompletion($userId),
+            'revoked' => $this->hasRevokedCompletion($userId),
+            'can_retry' => $this->canRetryQuest($userId),
+            'partner' => $this->partner ?? null,
             'badge' => $this->formatBadgeData(),
             'activities' => $this->formatActivities($userId),
             'steps' => $this->formatSteps($userId),
+            'media_embed' => $this->media_embed,
+            'media' => $this->whenLoaded('media', function () {
+                return $this->media->map(function ($media) {
+                    return [
+                        'id' => $media->id,
+                        'name' => $media->name,
+                        'file_name' => $media->file_name,
+                        'collection_name' => $media->collection_name,
+                        'mime_type' => $media->mime_type,
+                        'original_url' => $media->getUrl(),
+                        'size' => $media->size,
+                        'custom_properties' => $media->custom_properties,
+                    ];
+                });
+            }, []),
+            'badge_type' => $this->badge_type,
+            'badge_name' => $this->badge_name,
+            'badge_description' => $this->badge_description,
+            'badge_benefits' => $this->formatBadgeBenefits(),
+            'is_team_quest' => $this->is_team_quest,
+            'labels' => $this->whenLoaded('questLabels', function() {
+                return $this->questLabels->map(fn($label) => [
+                    'name' => $label->name,
+                    'slug' => $label->slug
+                ]);
+            }, []),
+            'created_at' => $this->created_at,
+            'expires_at' => $this->expiry_date,
+            'is_expired' => $this->expiry_date && $this->expiry_date->isPast(),
         ];
+    }
+
+    private function formatBadgeBenefits()
+    {
+        if (!$this->badge_benefits) {
+            return [];
+        }
+
+        $benefits = $this->badge_benefits;
+        return collect($benefits)->pluck('attributes.description')->values()->all();
     }
 
     private function formatBadgeData()
@@ -100,24 +142,36 @@ class QuestResource extends JsonResource
 
                 $status = 'not_started';
                 $isLocked = false;
+                $lockedAt = null;
+                $hasAppeal = false;
+                $proofs = [];
                 if ($completion) {
                     $status = $completion->status;
                     if ($completion->locked_at && $completion->locked_at->diffInHours(now()) < 24) {
                         $status = 'locked';
                         $isLocked = true;
                     }
+                    $lockedAt = $completion->locked_at;
+                    $hasAppeal = $completion->has_appeal;
+                    $proofs = $completion->proofs;
                 }
+
+
 //            }
 
-            return [
+                return [
                 'step_id' => $step->id,
                 'title' => $step->name,
                 'description' => $step->description,
                 'script_params' => $this->sanitizeScriptParams($step->script_params),
                 'script_path' => $step->script_path,
+                'has_appeal' => $hasAppeal,
+                'proofs' => $proofs,
                 'status' => $status,
                 'locked' => $isLocked,
+                    'lock_reason' => $isLocked ? ($proofs['comment'] ?? null) : null,
                 'finished' => $status === 'completed',
+                'locked_at' => $lockedAt,
             ];
         });
     }
@@ -134,5 +188,23 @@ class QuestResource extends JsonResource
             }
         }
         return $scriptParams;
+    }
+
+    private function hasRevokedCompletion($userId)
+    {
+        return $this->userCompletions()
+            ->where('user_id', $userId)
+            ->where('completed', true)
+            ->whereNotNull('revoked_at')
+            ->exists();
+    }
+
+    private function canRetryQuest($userId)
+    {
+        return $this->userCompletions()
+            ->where('user_id', $userId)
+            ->where('completed', false)
+            ->whereNotNull('revoked_at')
+            ->exists();
     }
 }

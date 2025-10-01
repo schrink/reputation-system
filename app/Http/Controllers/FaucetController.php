@@ -9,6 +9,7 @@ use App\Jobs\ProcessTurboNexusTransaction;
 use App\Jobs\ProcessVectorFaucetRequest;
 use App\Models\DelegationRequest;
 use App\Models\FaucetRequest;
+use App\Services\CardanoService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Request;
@@ -17,6 +18,13 @@ use Illuminate\Support\Facades\Log;
 
 class FaucetController extends Controller
 {
+    protected CardanoService $cardanoService;
+
+    public function __construct(CardanoService $cardanoService)
+    {
+        $this->cardanoService = $cardanoService;
+    }
+
     private function processRequestTokens($address, $isApi = false)
     {
         $isBlocked = DB::table('blocked_ips')->where('ip', request()->ip())->exists();
@@ -163,11 +171,14 @@ class FaucetController extends Controller
             'delegation_amount' => 'required|in:1000000,2000000,200000',
         ]);
 
+        $poolId = $request->input('pool_id');
 
-        // Check if the pool_id has already received a delegation
+        if (!$this->cardanoService->isPoolRegistered($poolId)) {
+            return back()->with('error', 'The pool is not registered. Please make sure you are providing a valid pool ID.');
+        }
 
         if (!auth()->user()->hasRole('admin') && !auth()->user()->isSuperAdmin()) {
-            if (DelegationRequest::where('pool_id', $request->input('pool_id'))->exists()) {
+            if (DelegationRequest::where('pool_id', $request->input('pool_id'))->exists() && $this->cardanoService->hasPoolReceivedDelegations($poolId)) {
                 // If it has, abort the operation and return a flash message
                 return back()->with('error', 'This pool has already received a delegation!');
             }

@@ -18,10 +18,25 @@ services:
             XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
             XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
             IGNITION_LOCAL_SITES_PATH: '${PWD}'
+            VITE_DEV_SERVER_URL: '${VITE_DEV_SERVER_URL}'
+            VITE_DEV_SERVER_KEY: '${VITE_DEV_SERVER_KEY}'
+            VITE_DEV_SERVER_CERT: '${VITE_DEV_SERVER_CERT}'
         volumes:
             - '.:/var/www/html'
+            - '/home/vlelicanin/ssl:/etc/ssl/certs'
         networks:
             - sail
+            - proxy
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=proxy"
+            - "traefik.http.routers.developers.rule=Host(`developers.apexfusion.test`)"
+            - "traefik.http.routers.developers.tls=true"
+            - "traefik.http.services.developers.loadbalancer.server.port=80"
+            - "traefik.http.routers.reputation.rule=Host(`reputation.apexfusion.test`)"
+            - "traefik.http.routers.reputation.tls=true"
+            - "traefik.http.routers.apps.rule=Host(`apps.apexfusion.test`)"
+            - "traefik.http.routers.apps.tls=true"
         depends_on:
             - mysql
             - redis
@@ -102,31 +117,22 @@ services:
         networks:
             - sail
     hardhat-node:
-        image: node:20 # Ensures Node.js version is compatible
-        working_dir: /usr/src/app
-        command: >
-            sh -c "
-            if [ ! -f package.json ]; then
-              npm init -y &&
-              npm install --save-dev hardhat @nomicfoundation/hardhat-toolbox &&
-              echo 'module.exports = { solidity: \"0.8.17\", networks: { hardhat: { chainId: 9070 } } };' > hardhat.config.js &&
-              mkdir -p contracts scripts &&
-              touch contracts/Greeter.sol &&
-              echo '// SPDX-License-Identifier: MIT' > contracts/Greeter.sol &&
-              echo 'pragma solidity ^0.8.0; contract Greeter { string private greeting; constructor(string memory _greeting) { greeting = _greeting; } function greet() public view returns (string memory) { return greeting; } }' >> contracts/Greeter.sol
-            fi &&
-            npx hardhat node --hostname 0.0.0.0 --port 8545
-            "
+        image: trufflesuite/ganache:v7.9.1
         ports:
-            - "9545:8545"
+            - "3005:8545"
+        command:
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8545"
+            - --accounts
+            - "10"
+            - --defaultBalanceEther
+            - "1000"
+            - --mnemonic
+            - "test test test test test test test test test test test junk"
         networks:
             - sail
-        environment:
-            NODE_ENV: development
-        healthcheck:
-            test: [ "CMD", "curl", "-f", "http://localhost:8545" ]
-            interval: 5s
-            retries: 5
     afns:
         build:
             context: ../afns
@@ -149,7 +155,7 @@ services:
             npm start
             "
         ports:
-            - "8888:8888"
+            - "3006:8888"
         networks:
             - sail
     repscore-services:
@@ -174,7 +180,7 @@ services:
             npm start
             "
         ports:
-            - "8889:8889"
+            - "3007:8889"
         networks:
             - sail
     verification-service:
@@ -183,6 +189,7 @@ services:
             dockerfile: Dockerfile
         volumes:
             - ../verification-service:/usr/src/app
+            - /usr/src/app/node_modules
         depends_on:
             - hardhat-node
         environment:
@@ -191,17 +198,33 @@ services:
         command: >
             sh -c "npm start"
         ports:
-            - "8890:8890"
+            - "3008:8890"
         networks:
             - sail
+
+
+    # nginx:
+    #     image: nginx:alpine
+    #     ports:
+    #         - "80:80"
+    #         - "443:443"
+    #     volumes:
+    #         - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+    #         - ./docker/ssl:/etc/ssl/certs
+    #     depends_on:
+    #         - laravel.test
+    #     networks:
+    #         - sail
+
 
 networks:
     sail:
         driver: bridge
+    proxy:
+        external: true
+
 volumes:
     sail-mysql:
         driver: local
     sail-redis:
-        driver: local
-    sail-meilisearch:
         driver: local

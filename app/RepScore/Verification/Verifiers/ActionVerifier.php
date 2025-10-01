@@ -2,9 +2,11 @@
 
 namespace App\RepScore\Verification\Verifiers;
 
+use App\Models\QuestStepCompletion;
 use App\Models\QuestStep;
 use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\Factories\ActionVerificationHandlerFactory;
+use App\RepScore\Verification\Factories\SocialUserVerificationHandlerFactory;
 use App\RepScore\Verification\VerificationResult;
 use App\Services\QuestStateMachine;
 use Illuminate\Support\Facades\Auth;
@@ -48,14 +50,31 @@ class ActionVerifier implements Verifier
         $scriptPath = $inputs['script_path'];
         $step = QuestStep::findOrFail($stepId);
 
+        // Guard: if already completed, avoid re-processing and re-awarding
+        $existingCompletion = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $user->id)
+            ->first();
+        if ($existingCompletion && $existingCompletion->status === 'completed') {
+            return new VerificationResult(
+                success: true,
+                status: 'completed',
+                proof: $existingCompletion->proofs ?? [],
+                message: 'Step already completed.'
+            );
+        }
+
         // Extract parameters from the step's script_params.
         $params = [];
         $this->extractParameters($step->script_params, $params);
         // Inject the script_path into the parameters so that the handler (if needed) can use it.
         $params['script_path'] = $scriptPath;
 
-        // Obtain the proper handler using the factory.
-        $factory = app(ActionVerificationHandlerFactory::class);
+        // Obtain the proper handler using the factory (social or API based on wallet).
+        if (!$user->wallet_address) {
+            $factory = app(SocialUserVerificationHandlerFactory::class);
+        } else {
+            $factory = app(ActionVerificationHandlerFactory::class);
+        }
         $handler = $factory->make($scriptPath);
 
         // Execute the handler.
@@ -71,8 +90,13 @@ class ActionVerifier implements Verifier
         }
 
         // Delegate the step state update to the QuestStateMachine.
+        // Attach lock reason if locking
+        if ($newStatus === 'not_started') {
+            $params['comment'] = $params['comment'] ?? 'Verification failed. You can retry after the lock period.';
+        }
+
         $questStateMachine = app(QuestStateMachine::class);
-        $questStateMachine->moveToState($stepId, $user->id, $newStatus, $params);
+        $questStateMachine->moveToState($stepId, $user->id, $verified ? 'completed' : 'locked', $params);
 
         return new VerificationResult(
             success: $verified,

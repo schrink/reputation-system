@@ -53,7 +53,7 @@ const currentStepComponent = computed(() => {
 
     if (step.status === 'completed') {
         return QuestCompleted;
-    } else if (step.status === 'pending') {
+    } else if (step.status === 'pending' || step.status === 'autopending') {
         return StepVerificationPending;
     } else if (step.status === 'rejected') {
         return RejectedStep;
@@ -83,14 +83,7 @@ const firstIncompleteStepIndex = computed(() => {
 
 // Open modal method
 const openModal = (quest) => {
-    selectedQuest.value = quest;
-    currentStepIndex.value = firstIncompleteStepIndex.value;
-    window.dispatchEvent(new CustomEvent('open-modal', {
-        detail: {
-            hasOverlay: true,
-            hasClose: true,
-        },
-    }));
+    router.visit(`/rep/quests/${quest.id}`);
 };
 
 // Function to go to the next step
@@ -131,7 +124,7 @@ const goToNextStep = () => {
             <title>Reputation Score</title>
         </Head>
         <div class="flex justify-start items-end ml-1 mb-6">
-            <h2 class="mt-[130px] text-xl font-semibold mr-2">Your Available Quests:</h2>
+            <h2 class="mt-[40px] text-xl font-semibold mr-2">Your Available Quests:</h2>
             <!-- Your SVG icon -->
         </div>
         <div class="relative rounded-sm" :style="{
@@ -139,8 +132,7 @@ const goToNextStep = () => {
       borderColor: reputationScoreCategory.color,
     }">
             <div v-for="(quest, index) in quests" :key="index">
-                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"
-                             :selected="selectedQuest?.id == quest.id"/>
+                <RepQuestRow :quest="quest" :index="index" @openModal="openModal"/>
             </div>
         </div>
 
@@ -159,8 +151,7 @@ const goToNextStep = () => {
       borderColor: reputationScoreCategory.color,
     }">
             <div v-for="(quest, ind) in lockedQuests" :key="`locked-${ind}`">
-                <RepQuestRow :quest="quest" :index="ind" :locked="true"
-                />
+                <RepQuestRow :quest="quest" :index="ind" :locked="true"/>
             </div>
         </div>
 
@@ -176,6 +167,7 @@ const goToNextStep = () => {
                 <div class="min-h-48">
                     <component
                         :is="currentStepComponent"
+                        :key="selectedQuest.steps[currentStepIndex]?.step_id"
                         :step="selectedQuest.steps[currentStepIndex]"
                         :selectedQuest="selectedQuest"
                         @stepCompleted="goToNextStep"

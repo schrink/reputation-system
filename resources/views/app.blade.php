@@ -48,16 +48,9 @@
         <meta property="twitter:title" content="{{config('app.name', 'Laravel') }}">
     @endif
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Montserrat:wght@200..800&display=swap"
-        rel="stylesheet">
-
-
     <link rel="icon" href="/logo-icon-red.svg" type="image/svg">
-    {{--    <link href="{{ asset('css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
+    <link href="{{ asset('storage/css/category-colors.css') }}" rel="stylesheet">
+    {{--    <link href="{{ asset('storage/css/videojs.min.css') }}" rel="stylesheet" type="text/css" />--}}
 
     <!-- Scripts -->
     @routes
@@ -70,7 +63,7 @@
     class="font-sans antialiased text-white {{ request()->routeIs('rep.badge') ? 'bg-transparent' : 'bg-[#1B1B1B]' }}">
 @inertia
 </body>
-@inertia
+{{-- @inertia --}}
 @if(env('APP_ENV') === 'production')
     <script>
         var _paq = window._paq = window._paq || [];
@@ -88,15 +81,16 @@
             _paq.push(['setSiteId', '1']);
             var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
             g.async = true;
-            g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js';
+            // g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/matomo.js'; // old url
+            g.src = 'https://cdn.matomo.cloud/apexfusion.matomo.cloud/container_tHPyG8JF.js';
             s.parentNode.insertBefore(g, s);
         })();
     </script>
-    @endif
+@endif
 
-        <script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
-    @if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']) && !Str::endsWith(request()->getPathInfo(), '/fetch-svg') && !Str::contains(request()->getPathInfo(), '/badge/render'))
-        @include('kustomer::kustomer')
-    @endif
-    </body>
+<script src="{{ asset('vendor/kustomer/js/kustomer.js') }}" defer></script>
+@if (Str::startsWith(request()->getHost(), ['reputation.', 'rep.']) && !Str::endsWith(request()->getPathInfo(), '/fetch-svg') && !Str::contains(request()->getPathInfo(), '/badge/render'))
+    @include('kustomer::kustomer')
+@endif
+</body>
 </html>

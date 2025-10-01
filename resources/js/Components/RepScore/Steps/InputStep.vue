@@ -61,9 +61,9 @@
 </template>
 
 <script setup>
-import {ref, computed, inject} from 'vue';
+import {ref, computed, inject, onMounted} from 'vue';
 import RepPrimaryButton from '@/Components/RepPrimaryButton.vue';
-import {usePage} from '@inertiajs/vue3';
+import {usePage, router} from '@inertiajs/vue3';
 import useCategoryColors from '@/Composables/useCategoryColors';
 
 const {getCategoryColors} = useCategoryColors();
@@ -93,17 +93,26 @@ const scriptParams = props.step.script_params[0];
 const currentScreenIndex = ref(0);
 const formData = ref({});
 
-const urlRegex = /(https?:\/\/[^\s]+)/g;
-
-const parsedDescription = computed(() => {
-    return props.step.description?.replace(urlRegex, '<a href="$1" target="_blank" class="text-rep_primary hover:text-rep_primary_accent" rel="noopener noreferrer">$1</a>');
-});
-
 // Initialize formData with keys from all fields across screens
 screens.value.forEach(screen => {
     screen.attributes.fields.forEach(field => {
         formData.value[field.attributes.key] = ''; // Empty initial value for each field
     });
+});
+
+onMounted(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    Object.keys(formData.value).forEach(key => {
+        if (urlParams.has(key)) {
+            formData.value[key] = urlParams.get(key);
+        }
+    });
+});
+
+const urlRegex = /(https?:\/\/[^\s]+)/g;
+
+const parsedDescription = computed(() => {
+    return props.step.description?.replace(urlRegex, '<a href="$1" target="_blank" class="text-rep_primary hover:text-rep_primary_accent" rel="noopener noreferrer">$1</a>');
 });
 
 const currentFields = computed(() => screens.value[currentScreenIndex.value].attributes.fields);
@@ -135,10 +144,11 @@ const submitAllData = async () => {
             inputs: formData.value
         });
 
-        if (response.data.status === 'completed' || response.data.status === 'pending') {
+        if (response.data.status === 'completed' || response.data.status === 'pending' || response.data.status === 'autopending') {
             emit('stepCompleted'); // Emit to notify parent
         } else {
-            alert('Step was rejected.');
+            // alert('Step was rejected.');
+            router.reload(); // Reload page using Inertia router
         }
 
     } catch (error) {

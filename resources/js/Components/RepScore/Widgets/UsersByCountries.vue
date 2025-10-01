@@ -2,15 +2,16 @@
 import RepCountriesMap from '@/Components/RepScore/RepCountriesMap.vue';
 
 const props = defineProps({
-    countriesData: Array
+    countriesData: Array,
+    preferredCategory: Object
 });
 </script>
 
 <template>
-    <div class="border-[#353535] border p-8 relative ">
-        <h2 class="text-white text-xl mb-4">Users by Countries</h2>
-        <div class="map-wrapper w-full h-full">
-            <RepCountriesMap :countriesData="countriesData"/>
+    <div class="border-[#353535] border relative rounded-md bg-[#161616]">
+        <h2 class="text-white text-xl px-4 py-4 sm:px-6 sm:py-6">Users by Countries</h2>
+        <div class="map-wrapper">
+            <RepCountriesMap :countriesData="countriesData" :preferredCategory="preferredCategory"/>
         </div>
     </div>
 </template>

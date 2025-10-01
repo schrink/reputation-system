@@ -9,8 +9,10 @@ use App\Models\QuestActivityLog;
 use App\Models\QuestUserCompletion;
 use App\Models\User;
 use App\Services\ReputationCalculator;
+use App\Services\LocalReputationScoreService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 
 class QuestStateMachine
 {
@@ -28,6 +30,11 @@ class QuestStateMachine
         array  $proofs = []
     ): void
     {
+        Log::info('QuestStateMachine: moving step to state', [
+            'step_id' => $stepId,
+            'user_id' => $userId,
+            'new_status' => $newStatus,
+        ]);
         $completion = QuestStepCompletion::firstOrCreate(
             [
                 'quest_step_id' => $stepId,
@@ -37,7 +44,22 @@ class QuestStateMachine
         );
 
         // Store user-submitted proofs (e.g. quiz answers with correct/incorrect info)
-        $completion->proofs = json_encode($proofs);
+        $completion->proofs = $proofs;
+
+        // Guard: Do not downgrade a completed step or re-trigger awarding for it
+        if ($completion->status === 'completed') {
+            if ($newStatus !== 'completed') {
+                Log::info('QuestStateMachine: ignoring status downgrade on already completed step', [
+                    'step_id' => $stepId,
+                    'user_id' => $userId,
+                    'requested_status' => $newStatus,
+                ]);
+                return;
+            }
+            // If it's already completed and requested status is completed, just persist proofs and exit
+            $completion->save();
+            return;
+        }
 
         // Handle each status case
         switch ($newStatus) {
@@ -56,8 +78,15 @@ class QuestStateMachine
                 break;
 
             case 'pending':
-                // Possibly waiting for manual or automated verification to switch to completed or rejected later.
+                // Possibly waiting for manual verification to switch to completed or rejected later.
                 $completion->status = 'pending';
+                $completion->locked_at = null;
+//                $completion->completed_at = null;
+                break;
+
+            case 'autopending':
+                // Possibly waiting  automated verification to switch to completed or rejected later.
+                $completion->status = 'autopending';
                 $completion->locked_at = null;
 //                $completion->completed_at = null;
                 break;
@@ -105,7 +134,7 @@ class QuestStateMachine
 
         if ($totalSteps > 0 && $completedSteps === $totalSteps) {
             // 1) Mark the quest as completed in quest_user_completions
-            $userCompletion = QuestUserCompletion::firstOrCreate(
+            $userCompletion = QuestUserCompletion::updateOrCreate(
                 [
                     'quest_id' => $quest->id,
                     'user_id' => $userId,
@@ -119,6 +148,19 @@ class QuestStateMachine
 
             // 2) Attach completed steps to this quest_user_completions record
             $this->attachStepCompletions($quest, $userId, $userCompletion->id);
+
+            // 3) Idempotency guard: if non-revoked logs for this user and quest already exist, skip awarding
+            $alreadyAwarded = QuestActivityLog::where('user_id', $userId)
+                ->where('quest_id', $quest->id)
+                ->whereNull('revoked_at') // Only check non-revoked logs
+                ->exists();
+            if ($alreadyAwarded) {
+                Log::info('QuestStateMachine: quest already awarded (non-revoked logs exist), skipping log insert', [
+                    'quest_id' => $quest->id,
+                    'user_id' => $userId,
+                ]);
+                return;
+            }
 
             // 3) Calculate and store scoring logs
             $this->handleQuestActivities($quest, $userId, $userCompletion);
@@ -153,11 +195,26 @@ class QuestStateMachine
         // 2) Insert logs
         if (!empty($calculated['logEntries'])) {
             QuestActivityLog::insert($calculated['logEntries']);
+            
+            // Update points_by_filter_entries table
+            \App\Models\PointsByFilterEntry::updateFromLogEntries($calculated['logEntries']);
         }
 
         // 3) Update userCompletion->scores
         $userCompletion->scores = json_encode($calculated['activityScores']);
         $userCompletion->save();
+
+        // 3.1) Keep DB total_score in sync and clear related caches
+        try {
+            app(LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($userId);
+        } catch (\Throwable $e) {
+            Log::error('QuestStateMachine: failed to persist total_score after bulk insert', [
+                'user_id' => $userId,
+                'error' => $e->getMessage(),
+            ]);
+        }
+        // Invalidate per-user caches
+        Cache::forget("dashboard_data_user_{$userId}");
 
         // 4) call external MVP API
         $this->sendScoresToMvp($quest, $userId, $calculated['logEntries'], $userCompletion);
@@ -169,9 +226,24 @@ class QuestStateMachine
      */
     protected function sendScoresToMvp(Quest $quest, int $userId, array $logEntries, QuestUserCompletion $userCompletion): void
     {
-        $walletAddress = User::find($userId)->wallet_address;
+        $user = User::find($userId);
+        $walletAddress = $user->wallet_address;
+
         if (!$walletAddress) {
-            return; // nothing to do if user doesn't have a wallet
+            // KEY CHANGE: Check if user has wallet
+            Log::info("User {$userId} has no wallet address - storing scores locally only", [
+                'quest_id' => $quest->id,
+                'user_id' => $userId,
+                'scores' => $logEntries
+            ]);
+            
+            // Mark logs as "locally_stored" instead of "sent_to_api_at"
+            QuestActivityLog::where('user_id', $userId)
+                ->where('quest_id', $quest->id)
+                ->whereNull('sent_to_api_at')
+                ->update(['locally_stored_at' => now()]);
+                
+            return; // Stop without sending to MVP API
         }
 
         // Build array for external API
@@ -198,7 +270,9 @@ class QuestStateMachine
                     ->whereNull('sent_to_api_at')
                     ->update(['sent_to_api_at' => now()]);
 
-                Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
+                $user->getReputationScores(true); // Refresh scores from cache
+
+                Log::info("Successfully posted score to MVP API, user {$userId}", ['data' => $apiData]);
             } else {
                 // Optionally revert userCompletion if external call fails
                 $userCompletion->completed = false;
@@ -217,8 +291,15 @@ class QuestStateMachine
      * Checks if the step is locked for the user.
      * We lock a step for 24h after a failed attempt.
      */
-    public function isLocked($stepCompletion)
+    public function isLocked($stepId, $userId)
     {
+
+        $stepCompletion = QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $userId)
+            ->first();
+        if ($stepCompletion == null) {
+            return false;
+        }
         return $stepCompletion->locked_at && $stepCompletion->locked_at->addHours(24) > now();
     }
 
@@ -232,4 +313,5 @@ class QuestStateMachine
             ->firstOrFail()
             ->proofs;
     }
+
 }

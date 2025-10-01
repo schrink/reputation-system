@@ -4,13 +4,23 @@ import {Head, Link, usePage} from '@inertiajs/vue3';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import NavLink from '@/Components/NavLink.vue';
 
+const props = defineProps({
+    title: String
+});
+
 const page = usePage();
 const showingNavigationDropdown = ref(false);
+
+// Add pencil icon to title when in local environment
+const computedTitle = computed(() => {
+    const isLocal = import.meta.env.VITE_APP_ENV === 'local';
+    return isLocal ? `🧪 ${props.title}` : props.title;
+});
 </script>
 
 <template>
     <div>
-        <Head :title="title"/>
+        <Head :title="computedTitle"/>
 
         <nav class="border-b border-gray-100">
             <div class="mx-auto px-4 sm:px-6 lg:px-8">

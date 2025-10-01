@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 
+use App\Models\ReputationScoreCategory;
 use App\Models\User;
 use Bugsnag\BugsnagLaravel\Facades\Bugsnag;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -25,15 +27,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The Artisan command to generate category colors is now handled in the model boot method
+
+        // Add CSRF token to meta tags for broadcasting
+        if (request()->hasSession()) {
+            $token = request()->session()->token();
+            view()->share('csrf_token', $token);
+        }
 
 
         if (app()->environment('local')) {
             URL::forceScheme('https');
         }
 
-        Gate::define('viewPulse', function (User $user) {
-            return $user->isSuperAdmin();
-        });
+        // Gate::define('viewPulse', function (User $user) {
+        //     return $user->isSuperAdmin();
+        // });
 
         Bugsnag::registerCallback(function ($report) {
             if (request()) {
