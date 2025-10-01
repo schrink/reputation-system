@@ -29,7 +29,9 @@ class RebuildActivityTotals extends Command
 
             $activityIds = $activityId
                 ? collect([(int)$activityId])
-                : QuestActivityLog::where('user_id', $userIdInt)->distinct()->pluck('activity_id');
+                : QuestActivityLog::where('user_id', $userIdInt)
+                    ->whereNull('revoked_at') // Only process non-revoked logs
+                    ->distinct()->pluck('activity_id');
 
             foreach ($activityIds as $actId) {
                 $actId = (int)$actId;
@@ -45,6 +47,7 @@ class RebuildActivityTotals extends Command
 
                 $logs = QuestActivityLog::where('user_id', $userIdInt)
                     ->where('activity_id', $actId)
+                    ->whereNull('revoked_at') // Only process non-revoked logs
                     ->orderBy('created_at')
                     ->orderBy('id')
                     ->get();

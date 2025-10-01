@@ -162,23 +162,39 @@ class CardanoWalletController extends Controller
                 ->where('quest_step_id', $stepId)
                 ->delete();
 
-            // Remove quest points using Artisan command (if quest was completed)
+            // Remove quest points by revoking activity logs (if quest was completed)
             $questStep = \App\Models\QuestStep::find($stepId);
+            $quest = null;
             if ($questStep) {
                 $quest = \App\Models\Quest::find($questStep->quest_id);
                 if ($quest) {
-                    // Use Artisan command to revoke quest completion
-                    \Artisan::call('reputation:quest-revoke', [
-                        'user_id' => $user->id,
-                        'quest_id' => $quest->id,
-                        '--reason' => 'Cardano wallet address changed',
-                        '--confirmed' => true
-                    ]);
+                    // Delete activity logs for this quest (hard delete instead of soft delete)
+                    $deletedLogsCount = \App\Models\QuestActivityLog::where('user_id', $user->id)
+                        ->where('quest_id', $quest->id)
+                        ->whereNull('revoked_at')
+                        ->delete();
+
+                    // Mark quest completion as revoked
+                    $completion = \App\Models\QuestUserCompletion::where('user_id', $user->id)
+                        ->where('quest_id', $quest->id)
+                        ->first();
                     
-                    Log::info('CardanoWalletController: Revoked quest using Artisan command', [
+                    if ($completion) {
+                        $completion->update([
+                            'completed' => false,
+                            'revoked_at' => now(),
+                            'revoked_reason' => 'Cardano wallet address changed',
+                            'revoked_by_admin' => false
+                        ]);
+                    }
+
+                    // Refresh user's total reputation score
+                    app(\App\Services\LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($user->id);
+                    
+                    Log::info('CardanoWalletController: Deleted quest completion logs', [
                         'user_id' => $user->id,
                         'quest_id' => $quest->id,
-                        'artisan_output' => \Artisan::output()
+                        'deleted_logs' => $deletedLogsCount
                     ]);
                 }
             }
@@ -192,7 +208,7 @@ class CardanoWalletController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Wallet address removed. You can now connect a new wallet.',
-                'quest_revoked' => $quest ? true : false
+                'quest_deleted' => $quest ? true : false
             ]);
         } catch (\Exception $e) {
             Log::error('CardanoWalletController: Error changing wallet', [

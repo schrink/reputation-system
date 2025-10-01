@@ -242,6 +242,7 @@ class ProfileController extends Controller
 
         return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
             return QuestActivityLog::where('user_id', $userId)
+                ->whereNull('revoked_at') // Only count non-revoked logs
                 ->distinct('quest_id')
                 ->count('quest_id');
         });
@@ -268,17 +269,20 @@ class ProfileController extends Controller
                 ];
                 
                 foreach ($activities as $activity) {
-                    // Get the latest log for this activity to get total_points
+                    // Get the latest non-revoked log for this activity to get total_points
                     $latestLog = QuestActivityLog::where('user_id', $userId)
                         ->where('activity_id', $activity->id)
+                        ->whereNull('revoked_at') // Only count non-revoked logs
                         ->orderBy('created_at', 'desc')
+                        ->orderBy('id', 'desc')
                         ->first();
                     
                     if ($latestLog) {
-                        // Count unique quests for this activity
+                        // Count unique non-revoked quests for this activity
                         $uniqueQuests = QuestActivityLog::where('user_id', $userId)
                             ->where('activity_id', $activity->id)
                             ->whereNotNull('quest_id')
+                            ->whereNull('revoked_at') // Only count non-revoked logs
                             ->distinct('quest_id')
                             ->count('quest_id');
                         
@@ -328,8 +332,9 @@ class ProfileController extends Controller
         return Cache::remember($cacheKey, 600, function () use ($userId) {
             $categoryQuests = [];
             
-            // Get completed quests with their category information
+            // Get completed non-revoked quests with their category information
             $questLogs = QuestActivityLog::where('user_id', $userId)
+                ->whereNull('revoked_at') // Only count non-revoked logs
                 ->with(['quest:id,name'])
                 ->select('quest_id', 'reputation_score_category_id', 'points')
                 ->get();
@@ -391,17 +396,20 @@ class ProfileController extends Controller
                 $categoryActivities[$category->id] = [];
                 
                 foreach ($activities as $activity) {
-                    // Get the latest log for this activity to get total_points
+                    // Get the latest non-revoked log for this activity to get total_points
                     $latestLog = QuestActivityLog::where('user_id', $userId)
                         ->where('activity_id', $activity->id)
+                        ->whereNull('revoked_at') // Only count non-revoked logs
                         ->orderBy('created_at', 'desc')
+                        ->orderBy('id', 'desc')
                         ->first();
                     
                     if ($latestLog) {
-                        // Count unique quests for this activity
+                        // Count unique non-revoked quests for this activity
                         $uniqueQuests = QuestActivityLog::where('user_id', $userId)
                             ->where('activity_id', $activity->id)
                             ->whereNotNull('quest_id')
+                            ->whereNull('revoked_at') // Only count non-revoked logs
                             ->distinct('quest_id')
                             ->count('quest_id');
                         
@@ -600,8 +608,9 @@ class ProfileController extends Controller
         }
 
         
-        // Query to get quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
+        // Query to get non-revoked quest activity logs for a specific user. Joining quest_activities and reputation_score_categories as well.
         $ungroupedData = QuestActivityLog::where('quest_activity_logs.user_id', $user->id)
+            ->whereNull('quest_activity_logs.revoked_at') // Only count non-revoked logs
             ->join('quests', 'quests.id', '=', 'quest_activity_logs.quest_id')
             ->when($badgeType !== null, function ($query) use ($badgeType) {
                 if (count($badgeType) > 1) {

@@ -103,8 +103,9 @@ class PopulatePointsByFilterEntries extends Command
     {
         $entriesCreated = 0;
         
-        // Get all activity logs for this user
+        // Get all non-revoked activity logs for this user
         $activityLogs = QuestActivityLog::where('user_id', $user->id)
+            ->whereNull('revoked_at') // Only count non-revoked logs
             ->orderBy('created_at')
             ->get();
 

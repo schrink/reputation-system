@@ -75,9 +75,10 @@ class ReputationCalculator
             throw new \Exception("QuestActivity not found for ID: {$activityId}");
         }
 
-        // Sum previous points for this specific activity and user
+        // Sum previous non-revoked points for this specific activity and user
         $previousPoints = QuestActivityLog::where('user_id', $userId)
             ->where('activity_id', $activityId)
+            ->whereNull('revoked_at') // Only count non-revoked logs
             ->sum('points');
 
         $totalPoints = $previousPoints + $pointsAwarded;

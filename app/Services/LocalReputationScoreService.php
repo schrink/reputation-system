@@ -51,14 +51,15 @@ class LocalReputationScoreService
         $totalWeightedPoints = 0;
         
         foreach ($activities as $activity) {
-            // Get the latest log for this activity to get total_points (cumulative sum)
+            // Get the latest non-revoked log for this activity to get total_points (cumulative sum)
             $latestLog = QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $activity->id)
+                ->whereNull('revoked_at') // Only count non-revoked logs
                 ->orderBy('created_at', 'desc')
                 ->orderBy('id', 'desc')
                 ->first();
             
-            // If no logs exist for this activity, use 0 points
+            // If no non-revoked logs exist for this activity, use 0 points
             $totalPoints = $latestLog ? $latestLog->total_points : 0;
             
             // Apply activity weight to the points (no category weight - all categories equal)

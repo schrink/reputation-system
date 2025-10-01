@@ -186,6 +186,7 @@ class PointsByFilterEntry extends Model
             // This logic is now consistent with the approach in PopulatePointsByFilterEntries
             $maxTotalPoints = \App\Models\QuestActivityLog::where('user_id', $userId)
                 ->where('activity_id', $actId)
+                ->whereNull('revoked_at') // Only count non-revoked logs
                 ->when($categoryId !== null, function ($query) use ($categoryId) {
                     $query->where('reputation_score_category_id', $categoryId);
                 })

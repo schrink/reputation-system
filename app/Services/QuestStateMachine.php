@@ -134,7 +134,7 @@ class QuestStateMachine
 
         if ($totalSteps > 0 && $completedSteps === $totalSteps) {
             // 1) Mark the quest as completed in quest_user_completions
-            $userCompletion = QuestUserCompletion::firstOrCreate(
+            $userCompletion = QuestUserCompletion::updateOrCreate(
                 [
                     'quest_id' => $quest->id,
                     'user_id' => $userId,
