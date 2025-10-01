@@ -576,7 +576,7 @@ register();
                             </div>
                             
                             <div>
-                                <div class="text-[#A1B3A0] text-sm mb-1">Quests Completed</div>
+                                <div class="text-[#A1B3A0] text-sm mb-1">Unique Quests Completed</div>
                                 <div class="text-white text-2xl font-medium">{{ profileData.completedQuestsCount || 0 }}</div>
                             </div>
                         </div>
