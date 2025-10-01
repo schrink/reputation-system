@@ -241,11 +241,26 @@ class ProfileController extends Controller
         $cacheKey = self::CACHE_KEYS['completed_quests_count'] . $userId;
 
         return Cache::remember($cacheKey, self::CACHE_TTL['user_completed_quests'], function () use ($userId) {
-            return QuestActivityLog::where('user_id', $userId)
+            // 1. Count unique quest_id completed across all categories (deduplicated)
+            $uniqueQuestsCount = QuestActivityLog::where('user_id', $userId)
                 ->whereNull('revoked_at') // Only count non-revoked logs
                 ->whereNotNull('quest_id') // Must have a quest_id
                 ->distinct('quest_id')
                 ->count('quest_id');
+            
+            // 2. Add 1 for Daily Streak (if any)
+            $dailyStreakCount = QuestActivityLog::where('user_id', $userId)
+                ->where('source', 'streak_milestone')
+                ->whereNull('revoked_at')
+                ->exists() ? 1 : 0;
+            
+            // 3. Add Universe count (count of universe logs)
+            $universeCount = QuestActivityLog::where('user_id', $userId)
+                ->where('source', 'universe')
+                ->whereNull('revoked_at')
+                ->count();
+            
+            return $uniqueQuestsCount + $dailyStreakCount + $universeCount;
         });
     }
 

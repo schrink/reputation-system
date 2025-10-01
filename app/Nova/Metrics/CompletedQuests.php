@@ -9,14 +9,22 @@ class CompletedQuests extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        // Count unique completed quests using QuestActivityLog (same as ProfileController)
-        // This ensures we count unique quests, not completion records
-        return $this->result(
-            QuestActivityLog::whereNull('revoked_at')
-                ->whereNotNull('quest_id')
-                ->distinct('quest_id')
-                ->count('quest_id')
-        );
+        // Count completed quests using same logic as ProfileController:
+        // Unique quest_id + Daily Streak (1 if any) + Universe count
+        $uniqueQuestsCount = QuestActivityLog::whereNull('revoked_at')
+            ->whereNotNull('quest_id')
+            ->distinct('quest_id')
+            ->count('quest_id');
+        
+        $dailyStreakCount = QuestActivityLog::where('source', 'streak_milestone')
+            ->whereNull('revoked_at')
+            ->exists() ? 1 : 0;
+        
+        $universeCount = QuestActivityLog::where('source', 'universe')
+            ->whereNull('revoked_at')
+            ->count();
+        
+        return $this->result($uniqueQuestsCount + $dailyStreakCount + $universeCount);
     }
 
     public function name()

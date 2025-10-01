@@ -25,12 +25,22 @@ class StatsController extends Controller
 
         $publishedQuestsCount = Quest::where('status', 'published')->count();
         
-        // Count unique completed quests using QuestActivityLog (same as ProfileController)
-        // This ensures we count unique quests, not completion records
-        $finishedQuestsCount = QuestActivityLog::whereNull('revoked_at')
+        // Count completed quests using same logic as ProfileController:
+        // Unique quest_id + Daily Streak (1 if any) + Universe count
+        $uniqueQuestsCount = QuestActivityLog::whereNull('revoked_at')
             ->whereNotNull('quest_id')
             ->distinct('quest_id')
             ->count('quest_id');
+        
+        $dailyStreakCount = QuestActivityLog::where('source', 'streak_milestone')
+            ->whereNull('revoked_at')
+            ->exists() ? 1 : 0;
+        
+        $universeCount = QuestActivityLog::where('source', 'universe')
+            ->whereNull('revoked_at')
+            ->count();
+        
+        $finishedQuestsCount = $uniqueQuestsCount + $dailyStreakCount + $universeCount;
 
         return response()->json([
             'users' => $userCount,

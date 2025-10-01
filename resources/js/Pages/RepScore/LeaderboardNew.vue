@@ -174,15 +174,15 @@ onMounted(() => {
             }"
         >
             <!-- Table Grid Container -->
-            <div :class="selectedCategory === 'all' ? 'grid grid-cols-10 min-w-[400px]' : 'grid grid-cols-12 min-w-[400px]'">
+            <div class="grid grid-cols-12 min-w-[400px]">
                 <!-- Table Header Row -->
                 <div
-                    :class="selectedCategory === 'all' ? 'col-span-10 grid grid-cols-10 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]' : 'col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]'"
+                    class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
-                    <div :class="selectedCategory === 'all' ? 'col-span-2 lg:col-span-1 py-3 text-center' : 'col-span-2 lg:col-span-1 py-3 text-center'">#</div>
-                    <div :class="selectedCategory === 'all' ? 'col-span-6 lg:col-span-7 py-3' : 'col-span-6 lg:col-span-7 py-3'">Username</div>
-                    <div v-if="selectedCategory !== 'all'" class="col-span-2 py-3 text-center">Points</div>
-                    <div :class="selectedCategory === 'all' ? 'col-span-2 py-3 text-center' : 'col-span-2 py-3 text-center'">
+                    <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
+                    <div class="col-span-6 lg:col-span-7 py-3">Username</div>
+                    <div class="col-span-2 py-3 text-center" :class="selectedCategory === 'all' ? 'invisible' : ''">Points</div>
+                    <div class="col-span-2 py-3 text-center">
                         {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}
                     </div>
                 </div>

@@ -167,15 +167,30 @@ class DashboardController extends Controller
             ->whereIn('id', $questIds)
             ->get();
 
-        // Count weekly completed quests using QuestActivityLog (same as ProfileController)
-        // This ensures we count unique quests, not completion records
+        // Count weekly completed quests using same logic as ProfileController:
+        // Unique quest_id + Daily Streak (1 if any) + Universe count (for this week only)
         $startOfWeek = Carbon::now()->startOfWeek();
-        $weeklyQuestsCompleted = QuestActivityLog::where('user_id', $user->id)
+        
+        $weeklyUniqueQuestsCount = QuestActivityLog::where('user_id', $user->id)
             ->whereNull('revoked_at') // Only count non-revoked logs
             ->whereNotNull('quest_id') // Must have a quest_id
             ->where('created_at', '>=', $startOfWeek)
             ->distinct('quest_id')
             ->count('quest_id');
+        
+        $weeklyDailyStreakCount = QuestActivityLog::where('user_id', $user->id)
+            ->where('source', 'streak_milestone')
+            ->whereNull('revoked_at')
+            ->where('created_at', '>=', $startOfWeek)
+            ->exists() ? 1 : 0;
+        
+        $weeklyUniverseCount = QuestActivityLog::where('user_id', $user->id)
+            ->where('source', 'universe')
+            ->whereNull('revoked_at')
+            ->where('created_at', '>=', $startOfWeek)
+            ->count();
+        
+        $weeklyQuestsCompleted = $weeklyUniqueQuestsCount + $weeklyDailyStreakCount + $weeklyUniverseCount;
             
         return [
             $allQuestsCompleted,

@@ -98,7 +98,7 @@ const hover = ref(false);
                 </span>
             </div>
 
-            <div v-if="props.selectedCategory !== 'all'" class="col-span-2 py-3 text-center">
+            <div class="col-span-2 py-3 text-center" :class="props.selectedCategory === 'all' ? 'invisible' : ''">
                 {{ props.user.totalPoints }}
             </div>
 
