@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RepScore;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QuestResource;
 use App\Models\Quest;
+use App\Models\QuestActivityLog;
 use App\Models\QuestUserCompletion;
 use App\Models\TVPlaylist;
 use App\Models\User;
@@ -166,10 +167,14 @@ class DashboardController extends Controller
             ->whereIn('id', $questIds)
             ->get();
 
+        // Count weekly completed quests using QuestActivityLog (same as ProfileController)
+        // This ensures we count unique quests, not completion records
         $startOfWeek = Carbon::now()->startOfWeek();
-        $weeklyQuestsCompleted = $allQuestsCompleted
-            ->where('completed_at', '>=', $startOfWeek)
-            ->count();
+        $weeklyQuestsCompleted = QuestActivityLog::where('user_id', $user->id)
+            ->whereNull('revoked_at') // Only count non-revoked logs
+            ->where('created_at', '>=', $startOfWeek)
+            ->distinct('quest_id')
+            ->count('quest_id');
             
         return [
             $allQuestsCompleted,
