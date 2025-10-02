@@ -53,11 +53,17 @@ const selectedMonth = computed(() => {
     return urlParams.get('month') || 'all_time';
 });
 
-// To determine if points field should be shown. Points are only shown if any of the filters are applied.
-const shouldShowPoints = computed(() => {
-    return selectedCategory.value !== 'all' || 
-           selectedView.value !== 'total_score' || 
-           selectedMonth.value !== 'all_time';
+// To determine if points field should be hidden. Points are hidden if no filters are applied.
+const shouldHidePoints = computed(() => {
+    return selectedCategory.value === 'all' && 
+           selectedView.value === 'total_score' && 
+           selectedMonth.value === 'all_time';
+});
+
+// To determine if score field should be shown. Score is only shown if view is "total_score" and month is "all_time",
+// in other words, if neither the view nor month filter is applied (i.e., both at their default values).
+const shouldHideScore = computed(() => {
+    return selectedView.value !== 'total_score' || selectedMonth.value !== 'all_time';
 });
 
 function buildUpdatedUrl(paramName, newValue, defaultValue) {
@@ -185,9 +191,10 @@ onMounted(() => {
                     class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
-                    <div class="col-span-6 lg:col-span-7 py-3">Username</div>
-                    <div class="col-span-2 py-3 text-center" :class="shouldShowPoints ? '' : 'invisible'">Points</div>
-                    <div class="col-span-2 py-3 text-center">
+                    <div class="col-span-6 lg:col-span-7 py-3" :class="shouldHideScore || shouldHidePoints ? 'col-span-8 lg:col-span-9' : ''">Username</div>
+                    <div class="col-span-2 py-3 text-center" :class="shouldHidePoints ? 'hidden' : ''">Points</div>
+                    
+                    <div class="col-span-2 py-3 text-center" :class="shouldHideScore ? 'hidden' : ''">
                         {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}
                     </div>
                 </div>
@@ -216,7 +223,8 @@ onMounted(() => {
                         :repScoreCategories="repScoreCategories"
                         :selectedCategory="selectedCategory"
                         :isLoggedInUser="user.id === loggedInUserId"
-                        :shouldShowPoints="shouldShowPoints"
+                        :shouldHidePoints="shouldHidePoints"
+                        :shouldHideScore="shouldHideScore"
                     />
 
                     
@@ -231,7 +239,8 @@ onMounted(() => {
                         :repScoreCategories="repScoreCategories"
                         :selectedCategory="selectedCategory"
                         :isLoggedInUser="user.id === loggedInUserId"
-                        :shouldShowPoints="shouldShowPoints"
+                        :shouldHidePoints="shouldHidePoints"
+                        :shouldHideScore="shouldHideScore"
                     />
 
                     <!-- More Indicator After Middle -->
@@ -245,7 +254,8 @@ onMounted(() => {
                         :repScoreCategories="repScoreCategories"
                         :selectedCategory="selectedCategory"
                         :isLoggedInUser="user.id === loggedInUserId"
-                        :shouldShowPoints="shouldShowPoints"
+                        :shouldHidePoints="shouldHidePoints"
+                        :shouldHideScore="shouldHideScore"
                     />
                 </template>
             </div>
