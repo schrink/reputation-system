@@ -36,10 +36,10 @@ const loadLeaderboardData = () => {
     });
 };
 
-// Get the 'category' query parameter from the URL, default to 'all' if not present
 // Reactive refs for URL parameters
 const currentUrl = ref(window.location.search);
 
+// Get the query parameters from the URL. Set defaults if not present.
 const selectedCategory = computed(() => {
     const urlParams = new URLSearchParams(currentUrl.value);
     return urlParams.get('category') || 'all';
@@ -53,38 +53,43 @@ const selectedMonth = computed(() => {
     return urlParams.get('month') || 'all_time';
 });
 
-const updateUrlParameter = (paramName, newValue, defaultValue) => {
-    loadingLeaderboard.value = true;
-    
-    // Track when the update started for debouncing
-    const startTime = Date.now();
-    
-    const params = new URLSearchParams(currentUrl.value);
+// To determine if points field should be shown. Points are only shown if any of the filters are applied.
+const shouldShowPoints = computed(() => {
+    return selectedCategory.value !== 'all' || 
+           selectedView.value !== 'total_score' || 
+           selectedMonth.value !== 'all_time';
+});
 
+function buildUpdatedUrl(paramName, newValue, defaultValue) {
+    const params = new URLSearchParams(currentUrl.value);
     if (newValue === defaultValue) {
         params.delete(paramName);
     } else {
         params.set(paramName, newValue);
     }
+    return window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+}
 
-    const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+function debounceLoading(startTime, callback) {
+    const minDelay = 500;
+    const elapsed = Date.now() - startTime;
+    const delay = Math.max(minDelay - elapsed, 0);
+    setTimeout(callback, delay);
+}
+
+const updateUrlParameter = (paramName, newValue, defaultValue) => {
+    loadingLeaderboard.value = true;
+    const startTime = Date.now();
+    const newUrl = buildUpdatedUrl(paramName, newValue, defaultValue);
 
     router.visit(newUrl, {
         preserveScroll: true,
         preserveState: true,
-        onFinish: () => {            
-            // Debounce setting loadingLeaderboard.value = false by at least 500ms,
-            // or longer if the router actually takes more than 500ms to load
-            const now = Date.now();
-            const minDelay = 500;
-            const elapsed = now - startTime;
-            const delay = Math.max(minDelay - elapsed, 0);
-
-            setTimeout(() => {
+        onFinish: () => {
+            debounceLoading(startTime, () => {
                 loadingLeaderboard.value = false;
-                // Update the reactive URL ref
                 currentUrl.value = window.location.search;
-            }, delay);
+            });
         }
     });
 };
@@ -181,7 +186,7 @@ onMounted(() => {
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
                     <div class="col-span-6 lg:col-span-7 py-3">Username</div>
-                    <div class="col-span-2 py-3 text-center" :class="selectedCategory === 'all' ? 'invisible' : ''">Points</div>
+                    <div class="col-span-2 py-3 text-center" :class="shouldShowPoints ? '' : 'invisible'">Points</div>
                     <div class="col-span-2 py-3 text-center">
                         {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}
                     </div>
@@ -205,14 +210,13 @@ onMounted(() => {
                 <template v-else>
                     <!-- Top Users -->
                     <LeaderboardRow
-                        v-for="(user, index) in topUsers"
+                        v-for="user in topUsers"
                         :key="user.id"
                         :user="user"
-                        :index="index"
-                        :loggedInUserId="loggedInUserId"
-                        :overrideLoggedInUserStyling="selectedCategory !== null"
                         :repScoreCategories="repScoreCategories"
                         :selectedCategory="selectedCategory"
+                        :isLoggedInUser="user.id === loggedInUserId"
+                        :shouldShowPoints="shouldShowPoints"
                     />
 
                     
@@ -221,14 +225,13 @@ onMounted(() => {
 
                     <!-- Middle Users -->
                     <LeaderboardRow
-                        v-for="(user, index) in middleUsers"
+                        v-for="user in middleUsers"
                         :key="user.id"
                         :user="user"
-                        :index="index + topUsers.length"
-                        :loggedInUserId="loggedInUserId"
-                        :overrideLoggedInUserStyling="selectedCategory !== null"
                         :repScoreCategories="repScoreCategories"
                         :selectedCategory="selectedCategory"
+                        :isLoggedInUser="user.id === loggedInUserId"
+                        :shouldShowPoints="shouldShowPoints"
                     />
 
                     <!-- More Indicator After Middle -->
@@ -236,14 +239,13 @@ onMounted(() => {
 
                     <!-- Last Users -->
                     <LeaderboardRow
-                        v-for="(user, index) in lastUsers"
+                        v-for="user in lastUsers"
                         :key="user.id"
                         :user="user"
-                        :index="index + topUsers.length + (middleUsers.length || 0)"
-                        :loggedInUserId="loggedInUserId"
-                        :overrideLoggedInUserStyling="selectedCategory !== null"
                         :repScoreCategories="repScoreCategories"
                         :selectedCategory="selectedCategory"
+                        :isLoggedInUser="user.id === loggedInUserId"
+                        :shouldShowPoints="shouldShowPoints"
                     />
                 </template>
             </div>

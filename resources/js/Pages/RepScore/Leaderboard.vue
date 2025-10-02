@@ -21,7 +21,6 @@ const hasMoreAfterMiddle = computed(() => page.props.hasMoreAfterMiddle);
 const loggedInUserId = computed(() => page.props.auth.user.id);
 const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1]);
 const repScoreCategories = ref(page.props.repScoreCategories);
-const { getCategoryColors } = useCategoryColors();
 
 // Lazy loading
 const isLoaded = ref(false);
@@ -84,12 +83,11 @@ onMounted(() => {
                 <template v-else>
                     <!-- Top Users -->
                     <LeaderboardRow
-                        v-for="(user, index) in topUsers"
+                        v-for="user in topUsers"
                         :key="user.id"
                         :user="user"
-                        :index="index"
-                        :loggedInUserId="loggedInUserId"
                         :repScoreCategories="repScoreCategories"
+                        :isLoggedInUser="user.id === loggedInUserId"
                     />
 
                     
@@ -98,12 +96,11 @@ onMounted(() => {
 
                     <!-- Middle Users -->
                     <LeaderboardRow
-                        v-for="(user, index) in middleUsers"
+                        v-for="user in middleUsers"
                         :key="user.id"
                         :user="user"
-                        :index="index + topUsers.length"
-                        :loggedInUserId="loggedInUserId"
                         :repScoreCategories="repScoreCategories"
+                        :isLoggedInUser="user.id === loggedInUserId"
                     />
 
                     <!-- More Indicator After Middle -->
@@ -111,12 +108,11 @@ onMounted(() => {
 
                     <!-- Last Users -->
                     <LeaderboardRow
-                        v-for="(user, index) in lastUsers"
+                        v-for="user in lastUsers"
                         :key="user.id"
                         :user="user"
-                        :index="index + topUsers.length + (middleUsers.length || 0)"
-                        :loggedInUserId="loggedInUserId"
                         :repScoreCategories="repScoreCategories"
+                        :isLoggedInUser="user.id === loggedInUserId"
                     />
                 </template>
             </div>

@@ -10,37 +10,29 @@ const { getCategoryColors } = useCategoryColors();
 
 const props = defineProps({
     user: Object, // User data for the row, including rank
-    loggedInUserId: {
-        type: Number,
-        default: null, // ID of the logged-in user for comparison
-    },
     repScoreCategories: {
         type: Array,
         required: true, // Reputation score categories for rendering roles
-    },
-    overrideLoggedInUserStyling: {
-        type: Boolean,
-        default: false, // Whether to override the selected role styling for the logged in user
     },
     selectedCategory: {
         type: String,
         default: 'all', // Selected category filter ('all', 'citizen', 'mason', 'sentinel')
     },
+    isLoggedInUser: {
+        type: Boolean,
+        default: false, // Whether this row represents the logged-in user
+    },
+    shouldShowPoints: {
+        type: Boolean,
+        default: false, // Whether to show the points column
+    },
 });
 
-// Computed property to get the user's role name based on the category
-/* const roleName = computed(() => {
-    const category = props.repScoreCategories[props.user.preferredRole - 1];
-    return category ? category.name : "Unknown";
-}); */
-
-// Check if the value of user is the logged in user, or another user
-const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
 
 /*
  * Determine the preferred category for styling the leaderboard row.
  *
- * - If `overrideLoggedInUserStyling` is true:
+ * - If `selectedCategory` is not 'all':
  *     Use the preferred role set in `props.user.preferredRole`
  *      - This is not necessarily the logged-in user's preferred role.
  *      - When filtering by category, the leaderboard controller may manually set this.
@@ -50,7 +42,8 @@ const isLoggedInUser = computed(() => props.loggedInUserId === props.user.id);
  *     (`page.props.auth.user.profile['preferredRole']`).
  */
 const loggedInUserCategory = computed(()=>{
-    const selectedCategory = props.overrideLoggedInUserStyling ? props.repScoreCategories[props.user.preferredRole - 1] : page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
+    const shouldOverride = props.selectedCategory !== 'all';
+    const selectedCategory = shouldOverride ? props.repScoreCategories[props.user.preferredRole - 1] : page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
     return selectedCategory;
 })
 
@@ -98,7 +91,7 @@ const hover = ref(false);
                 </span>
             </div>
 
-            <div class="col-span-2 py-3 text-center" :class="props.selectedCategory === 'all' ? 'invisible' : ''">
+            <div class="col-span-2 py-3 text-center" :class="shouldShowPoints ? '' : 'invisible'">
                 {{ props.user.totalPoints }}
             </div>
 
