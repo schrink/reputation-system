@@ -215,6 +215,12 @@ class QuestStateMachine
         }
         // Invalidate per-user caches
         Cache::forget("dashboard_data_user_{$userId}");
+        Cache::forget("profile_data_user_{$userId}");
+        Cache::forget("reputation_scores_user_{$userId}");
+        Cache::forget("quest_completions_user_{$userId}");
+        
+        // Clear all user-related caches
+        Cache::flush(); // Nuclear option - clear all cache
 
         // 4) call external MVP API
         $this->sendScoresToMvp($quest, $userId, $calculated['logEntries'], $userCompletion);

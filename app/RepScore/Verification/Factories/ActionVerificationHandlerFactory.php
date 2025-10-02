@@ -12,6 +12,7 @@ use App\RepScore\Verification\Handlers\TxNumNexusVerificationHandler;
 use App\RepScore\Verification\Handlers\PrimeDelegationCheckHandler;
 use App\RepScore\Verification\Handlers\PrimeBalanceCheckHandler;
 use App\RepScore\Verification\Handlers\WalletVerificationHandler;
+use App\RepScore\Verification\Handlers\TelegramApiVerificationHandler;
 use InvalidArgumentException;
 
 class ActionVerificationHandlerFactory
@@ -34,6 +35,7 @@ class ActionVerificationHandlerFactory
             'PrimeDelegationCheck'        => PrimeDelegationCheckHandler::class,
             'PrimeBalanceCheck'           => PrimeBalanceCheckHandler::class,
             'WalletVerification'          => WalletVerificationHandler::class,
+            'TelegramApiVerifier'         => TelegramApiVerificationHandler::class,
             // Add additional mappings as needed.
         ];
 

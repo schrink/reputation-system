@@ -7,14 +7,19 @@ use App\RepScore\Verification\Contracts\Verifier;
 use App\RepScore\Verification\VerificationResult;
 use App\Services\QuestStateMachine;
 use App\Services\TelegramApiService;
+use App\Services\ReputationCalculator;
+use App\Models\QuestActivityLog;
+use App\Models\PointsByFilterEntry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class TelegramApiVerifier implements Verifier
 {
     public function __construct(
-        private TelegramApiService $telegramApiService
+        private TelegramApiService $telegramApiService,
+        private ReputationCalculator $reputationCalculator
     ) {}
 
     /**
@@ -78,6 +83,9 @@ class TelegramApiVerifier implements Verifier
         // Convert TG points to Rep System points
         $repPoints = $this->telegramApiService->convertTgPointsToRepPoints($tgPoints);
 
+        // Log the converted points immediately to Social Media activity
+        $this->logConvertedPoints($userId, $repPoints, $stepId);
+
         // Use the QuestStateMachine to mark the step as completed
         $questStateMachine = app(QuestStateMachine::class);
         $questStateMachine->moveToState(
@@ -101,5 +109,89 @@ class TelegramApiVerifier implements Verifier
             ],
             message: "Successfully converted {$tgPoints} TG points to {$repPoints} Rep System points!"
         );
+    }
+
+    /**
+     * Logs the converted TG points to the configured activity immediately
+     */
+    private function logConvertedPoints(int $userId, int $repPoints, int $stepId): void
+    {
+        try {
+            // Get the step and its script_params
+            $step = \App\Models\QuestStep::find($stepId);
+            $quest = $step->quest;
+            
+            // Get the TG activity ID from script_params
+            $tgActivityId = null;
+            
+            // Try to get from parameters array first (new format)
+            if (isset($step->script_params[0]['attributes']['parameters'])) {
+                foreach ($step->script_params[0]['attributes']['parameters'] as $param) {
+                    if ($param['attributes']['key'] === 'tg_activity_id') {
+                        $tgActivityId = (int) $param['attributes']['value'];
+                        break;
+                    }
+                }
+            }
+            
+            // Fallback to direct attribute (old format)
+            if (!$tgActivityId) {
+                $tgActivityId = $step->script_params[0]['attributes']['tg_activity_id'] ?? null;
+            }
+            
+            if (!$tgActivityId) {
+                Log::error('TelegramApiVerifier: tg_activity_id not configured in script_params');
+                return;
+            }
+            
+            // Find the TG activity
+            $tgActivity = \App\Models\QuestActivity::find($tgActivityId);
+            if (!$tgActivity) {
+                Log::error("TelegramApiVerifier: TG activity not found for ID: {$tgActivityId}");
+                return;
+            }
+
+            // Use ReputationCalculator to log the points
+            $logData = $this->reputationCalculator->logActivityPoints(
+                userId: $userId,
+                activityId: $tgActivity->id,
+                pointsAwarded: $repPoints,
+                questId: $quest->id,
+                source: 'quest'
+            );
+
+            // Insert the log entry
+            $logEntry = QuestActivityLog::create($logData);
+            
+            // Update points_by_filter_entries table
+            PointsByFilterEntry::updateFromLogEntries([$logData]);
+            
+            // Refresh user's total score
+            app(\App\Services\LocalReputationScoreService::class)->refreshAndPersistUserTotalScore($userId);
+            
+            // Clear dashboard cache
+            \Illuminate\Support\Facades\Cache::forget("dashboard_data_user_{$userId}");
+            \Illuminate\Support\Facades\Cache::forget("profile_data_user_{$userId}");
+            \Illuminate\Support\Facades\Cache::forget("reputation_scores_user_{$userId}");
+            \Illuminate\Support\Facades\Cache::forget("quest_completions_user_{$userId}");
+            
+            // Clear all user-related caches
+            \Illuminate\Support\Facades\Cache::flush(); // Nuclear option - clear all cache
+            
+            Log::info("TelegramApiVerifier: Logged {$repPoints} points to TG activity", [
+                'user_id' => $userId,
+                'activity_id' => $tgActivity->id,
+                'activity_name' => $tgActivity->name,
+                'log_id' => $logEntry->id,
+                'points' => $repPoints
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('TelegramApiVerifier: Failed to log converted points', [
+                'user_id' => $userId,
+                'points' => $repPoints,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 }

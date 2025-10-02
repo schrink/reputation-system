@@ -54,6 +54,12 @@ docker exec apex-faucet-laravel.test-1 php artisan db:seed
   - 5000 TG points → 906 Rep points
   - 25000 TG points → 3161 Rep points
 
+### Konfiguracija TG Aktivnosti:
+- Konvertovani poeni se upisuju u aktivnost definisanu u `tg_activity_id` parametru
+- Lokalno: koristi se Social Media aktivnost (ID: 2)
+- Produkcija: treba kreirati "TG Mini App" aktivnost i postaviti njen ID u `tg_activity_id`
+- Quest završavanje: Social Media aktivnost dobija poene definisane u quest_activity_quest tabeli (100 poena)
+
 ## ✅ Testiranje
 
 Quest je testiran i potvrđeno da radi kako treba:
