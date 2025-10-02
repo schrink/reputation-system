@@ -248,13 +248,7 @@ class LeaderboardController extends Controller
                     $q->whereNull('p.date_period');
                 })
                 ->whereNotNull('users.afns')
-                ->when(!is_null($category), function($q) {
-                    // order by points for the specific category
-                    $q->orderByDesc('p.points');
-                }, function($q) {
-                    // order by total score for all categories
-                    $q->orderByDesc('users.total_score');
-                })
+                ->orderByDesc('p.points') // order by points when filter is applied
                 ->limit(1000)
                 ->get();
             
