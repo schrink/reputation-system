@@ -30,30 +30,11 @@ import PrimaryButton from "@/Components/PrimaryButton.vue";
 import RepNavLink from "@/Components/RepNavLink.vue";
 import RepButton from "@/Components/RepButton.vue";
 import Loader from '@/Components/RepScore/Widgets/Loader.vue';
-import { isNonMetamaskMobileBrowser } from "@/Composables/RepScore/isNonMetamaskMobileBrowser";
 import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
-import MetamaskMobileBugPopup from "@/Components/RepScore/Widgets/MetamaskMobileBugPopup.vue";
 import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
 
 const {isConnected} = useAppKitAccount()
 
-const shouldShowMobileBugBox = isNonMetamaskMobileBrowser() // tells us if we will need to show the metamask bug warning upon first click of "sign up"
-
-const hasShowMobileBugBoxOnce = ref(false); // false if we have not shown the metamask mobile bug. As soon as we do, this is fixed to true
-const renderMobileBugBox = ref(false)
-
-const triggerShowMetamaskBugBox = () => {
-  document.body.style.overflow = 'hidden';
-  if(hasShowMobileBugBoxOnce.value === false){
-    hasShowMobileBugBoxOnce.value = true
-    renderMobileBugBox.value = true;
-  }
-}
-
-const closeMetamaskBugPopup = () =>{
-  document.body.style.overflow = 'auto';
-  renderMobileBugBox.value = false
-}
 
 const appKit = useAppKit(); 
 
@@ -300,9 +281,6 @@ const howItWorksSteps = [
   
   <div class="bg-[#161616]">
 
-    <!-- The popup for the mobile browser login bug. -->
-    <MetamaskMobileBugPopup v-if="renderMobileBugBox" @closeMetamaskBugPopup="closeMetamaskBugPopup"/>
-
     <!-- Hero section -->
     <section class="bg-landing bg-cover bg-center relative">
       <!-- navigation -->
@@ -356,10 +334,7 @@ const howItWorksSteps = [
                 </RepButton>
 
                <AppkitConnectButton v-else 
-                  label="Sign Up" 
-                  @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                  :shouldShowMobileBugBox="shouldShowMobileBugBox" 
-                  :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+                  label="Sign Up" />
             </li>
 
             <!-- If userSignupReady is NOT true => show Apex Fusion link -->
@@ -434,10 +409,7 @@ const howItWorksSteps = [
                    <AppkitConnectButton 
                     label="START BUILDING YOUR REPUTATION"
                     variant="mobileFullScreenWithShadow"
-                    class="bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"
-                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                    :showMobileBugBox="shouldShowMobileBugBox" 
-                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+                    class="bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase"/>
                 </div>
               </template>
             </div>
@@ -490,10 +462,7 @@ const howItWorksSteps = [
 
                   <AppkitConnectButton 
                     class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
-                    variant="mobileFullScreen"
-                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                    :showMobileBugBox="shouldShowMobileBugBox" 
-                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+                    variant="mobileFullScreen"/>
               </div>
             </div>
           </div>
@@ -579,10 +548,7 @@ const howItWorksSteps = [
                     class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" 
                     v-if="userSignupReady && !isMobile" 
                     label="START BUILDING YOUR REPUTATION"
-                    variant="mobileFullScreen"
-                    @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                    :showMobileBugBox="shouldShowMobileBugBox" 
-                    :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+                    variant="mobileFullScreen"/>
         </div>
 
         
@@ -879,10 +845,7 @@ const howItWorksSteps = [
         <div class="flex justify-center">
           <AppkitConnectButton 
           class="relative z-[22] px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase inline-block" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
-          variant="mobileFullScreen"
-          @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-          :showMobileBugBox="shouldShowMobileBugBox" 
-          :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+          variant="mobileFullScreen"/>
         </div>
       </div>
     </section>
@@ -960,10 +923,7 @@ const howItWorksSteps = [
 
               <AppkitConnectButton 
                 class="px-8 py-[6px] mt-[40px] bg-rep_primary text-white text-lg rounded-lg hover:bg-rep_primary hover:saturate-150 transition uppercase" v-if="userSignupReady && !isMobile" label="START BUILDING YOUR REPUTATION"
-                variant="mobileFullScreen"
-                @triggerShowMetamaskBugBox="triggerShowMetamaskBugBox"
-                :showMobileBugBox="shouldShowMobileBugBox" 
-                :hasShownMobileBugBoxOnce="hasShowMobileBugBoxOnce"/>
+                variant="mobileFullScreen"/>
             </div>
           </div>
           <div class="lg:w-1/2 overflow-hidden mt-0 mt-8">
@@ -1208,7 +1168,7 @@ const howItWorksSteps = [
   </div>
 
   <!-- @todo this component can be removed after 15 December 2025 -->
-  <AirdropPopup />
+  <!-- <AirdropPopup /> -->
 </template>
 
 <style scoped>

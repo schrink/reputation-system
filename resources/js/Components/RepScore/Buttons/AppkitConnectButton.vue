@@ -10,15 +10,15 @@
  * does not apply, clicking the button will open the appkit modal for connecting/login.
  */
 
-import { computed } from 'vue';
-
+import { computed, ref } from 'vue';
 import { useAppKit } from '@reown/appkit/vue';
-const { open } = useAppKit()
+import MetamaskMobileBugPopup from '@/Components/RepScore/Widgets/MetamaskMobileBugPopup.vue';
+import { isNonMetamaskMobileBrowser } from "@/Composables/RepScore/isNonMetamaskMobileBrowser";
+
+const { open: appKitOpen } = useAppKit()
 
 const props = defineProps({
   label: String,
-  shouldShowMobileBugBox: Boolean,
-  hasShownMobileBugBoxOnce: Boolean,
   variant: {
     type: String,
     default: 'regular',
@@ -26,21 +26,49 @@ const props = defineProps({
   }
 })
 
-// This computed property determines whether to show the real <appkit-connect-button> or not.
+const shouldShowMobileBugBox = isNonMetamaskMobileBrowser() // tells us if we will need to show the metamask bug warning upon first click of "sign up"
+const hasShowMobileBugBoxOnce = ref(false); // false if we have not shown the metamask mobile bug. As soon as we do, this is fixed to true
+const renderMobileBugBox = ref(false)
+
+// This computed property determines whether to allow login or show the mobile bug popup
 // It returns true if either:
-//   1. The mobile MetaMask bug warning should be shown AND it has already been shown once (so it's safe to show the real button now), OR
-//   2. The mobile MetaMask bug warning does not apply at all (so we can always show the real button).
-const showAppkitButton = computed(() => {
-    return (
-        (props.shouldShowMobileBugBox === true && props.hasShownMobileBugBoxOnce === true) ||
-        props.shouldShowMobileBugBox === false
-    );
+//   1. The mobile MetaMask bug warning does not apply at all (so we can always allow login).
+//   2. The mobile MetaMask bug warning should be shown AND it has already been shown once (so it's safe to allow login now), OR
+const allowLogin = computed(() => {
+    if(shouldShowMobileBugBox === false) {
+        return true;
+    }
+    if(shouldShowMobileBugBox === true && hasShowMobileBugBoxOnce.value === true) {
+        return true;
+    }
+    return false;
 });
 
+// Handle button click - either show popup or open appkit
+const handleButtonClick = () => {
+    allowLogin.value ? appKitOpen() : showMetamaskBugBox();
+};
+
+// Shows metamask mobile bug popup and prevents the user from logging in with this button click
+// also update the internal state to prevent the popup from being shown again
+const showMetamaskBugBox = () => {
+    document.body.style.overflow = 'hidden';
+    hasShowMobileBugBoxOnce.value = true;
+    renderMobileBugBox.value = true;
+}
+
+// Handle closing the popup
+const closeMetamaskBugPopup = () => {
+    document.body.style.overflow = 'auto';
+    renderMobileBugBox.value = false;
+};
 </script>
+
 <template>
-    <button :class="['appkit-connect-button-styles', variant]" @click="open" v-if="showAppkitButton">{{ label }}</button>
-    <button :class="['appkit-connect-button-styles', variant]" v-else @click="$emit('triggerShowMetamaskBugBox')">{{ label }}</button>
+    <!-- The popup for the mobile browser login bug. -->
+    <MetamaskMobileBugPopup v-if="renderMobileBugBox" @closeMetamaskBugPopup="closeMetamaskBugPopup"/>
+    
+    <button :class="['appkit-connect-button-styles', variant]" @click="handleButtonClick">{{ label }}</button>
 </template>
 
 <style scoped>
