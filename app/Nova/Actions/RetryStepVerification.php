@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Laravel\Nova\Actions\Action;
@@ -17,6 +18,8 @@ use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use App\RepScore\Verification\VerificationFactory;
+use App\Services\QuestStateMachine;
+use App\Services\ReputationCalculator;
 
 class RetryStepVerification extends Action
 {
@@ -52,6 +55,7 @@ class RetryStepVerification extends Action
                 $model->save();
             }
 
+            // 1) Run verification (debug only; does NOT change status)
             if ($fields->mode === 'call_api') {
                 $messages[] = $this->callApiUsingHandlers(
                     $step,
@@ -64,6 +68,49 @@ class RetryStepVerification extends Action
                 continue;
             }
 
+            // 2) Apply verification result (re-verify AND update status based on outcome)
+            if ($fields->mode === 'apply_verification') {
+                $summaryJson = $this->callApiUsingHandlers(
+                    $step,
+                    $model,
+                    (bool) $fields->debug,
+                    (bool) $fields->attach_response_to_proofs,
+                    $fields->admin_note ?? null,
+                    (bool) ($fields->publish_to_user ?? false)
+                );
+
+                // Parse summary to decide new status
+                $status = null;
+                try {
+                    $decoded = json_decode(str_replace('Handler verification → ', '', $summaryJson), true);
+                    $status = $decoded['status'] ?? null;
+                } catch (\Throwable $e) {
+                    // ignore parsing failure; fall back to no-op
+                }
+
+                if ($status) {
+                    $stateMachine = new QuestStateMachine(new ReputationCalculator());
+                    $newStatus = match ($status) {
+                        'completed' => 'completed',
+                        'failed', 'locked', 'rejected', 'not_started' => 'locked',
+                        default => null,
+                    };
+                    if ($newStatus) {
+                        $proofs = is_array($model->proofs) ? $model->proofs : (json_decode($model->proofs, true) ?: []);
+                        if (!empty($fields->admin_note)) {
+                            $proofs['admin_note'] = $fields->admin_note;
+                        }
+                        $stateMachine->moveToState($model->quest_step_id, $model->user_id, $newStatus, $proofs);
+                        $messages[] = 'Applied verification result → ' . $newStatus;
+                        continue;
+                    }
+                }
+
+                $messages[] = 'Applied verification result → no status change (unrecognized response)';
+                continue;
+            }
+
+            // 3) Force process via Verifier (legacy) – kept for compatibility
             if ($fields->mode === 'force_process') {
                 // Run through verifier directly without breaking Nova admin session
                 $originalUser = Auth::user();
@@ -107,7 +154,44 @@ class RetryStepVerification extends Action
                 continue;
             }
 
-            $messages[] = "No mode selected for completion ID {$model->id}";
+            // 4) Force complete
+            if ($fields->mode === 'force_complete') {
+                $stateMachine = new QuestStateMachine(new ReputationCalculator());
+                $proofs = is_array($model->proofs) ? $model->proofs : (json_decode($model->proofs, true) ?: []);
+                if (!empty($fields->admin_note)) {
+                    $proofs['admin_note'] = $fields->admin_note;
+                }
+                $stateMachine->moveToState($model->quest_step_id, $model->user_id, 'completed', $proofs);
+                $messages[] = "Forced complete for completion ID {$model->id}";
+                continue;
+            }
+
+            // 5) Force reject
+            if ($fields->mode === 'force_reject') {
+                $stateMachine = new QuestStateMachine(new ReputationCalculator());
+                $proofs = is_array($model->proofs) ? $model->proofs : (json_decode($model->proofs, true) ?: []);
+                if (!empty($fields->admin_note)) {
+                    $proofs['admin_note'] = $fields->admin_note;
+                }
+                $stateMachine->moveToState($model->quest_step_id, $model->user_id, 'rejected', $proofs);
+                $messages[] = "Forced reject for completion ID {$model->id}";
+                continue;
+            }
+
+            // 6) Revoke quest completion (cascade revoke using existing command)
+            if ($fields->mode === 'revoke_quest') {
+                $exit = Artisan::call('reputation:quest-revoke', [
+                    'user_id' => $model->user_id,
+                    'quest_id' => $model->quest_id,
+                    '--reason' => $fields->admin_note ?? 'Revoked via Nova Retry action',
+                ]);
+                $messages[] = $exit === 0
+                    ? "Revoked quest for completion ID {$model->id}"
+                    : "Failed to revoke quest for completion ID {$model->id}";
+                continue;
+            }
+
+            $messages[] = "No or unknown mode selected for completion ID {$model->id}";
         }
 
         $joined = implode("\n\n", array_map(function ($m) {
@@ -122,8 +206,12 @@ class RetryStepVerification extends Action
         return [
             Select::make('Mode', 'mode')
                 ->options([
-                    'call_api' => 'Call API (show response)',
-                    'force_process' => 'Force process via Verifier',
+                    'call_api' => '1) Run verification (debug only)',
+                    'apply_verification' => '2) Apply verification result (update status)',
+                    'force_complete' => '3) Force complete',
+                    'force_reject' => '4) Force reject',
+                    'revoke_quest' => '5) Revoke quest completion',
+                    'force_process' => 'Legacy: Force process via Verifier',
                 ])
                 ->rules('required'),
 
