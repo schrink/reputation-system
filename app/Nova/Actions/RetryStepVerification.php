@@ -146,16 +146,53 @@ class RetryStepVerification extends Action
 
             // Map to verifier type and get the appropriate handler
             $verifierType = $this->mapToVerifierType($step);
-            $verifier = $this->verificationFactory->make($verifierType);
             
-            // Prepare inputs based on step type
-            $inputs = $this->prepareInputsForRetry($step, $completion);
-            if (!$inputs) {
-                return 'Could not prepare inputs for verifier type: ' . $verifierType;
+            // For action-based scripts, call handler directly
+            if ($verifierType === 'execute_action') {
+                Log::info('Nova Retry: Using direct handler for action script', [
+                    'script_path' => $step->script_path,
+                    'verifier_type' => $verifierType,
+                    'user_id' => $user->id,
+                    'step_id' => $step->id
+                ]);
+                
+                $handler = $this->getActionHandler($step->script_path);
+                if ($handler) {
+                    $params = $this->prepareActionParams($step, $completion);
+                    
+                    Log::info('Nova Retry: Calling handler with params', [
+                        'handler' => get_class($handler),
+                        'params' => $params,
+                        'step_id' => $step->id,
+                        'user_id' => $user->id
+                    ]);
+                    
+                    $success = $handler->verifyAction($params, $step->id, $user);
+                    
+                    Log::info('Nova Retry: Handler result', [
+                        'success' => $success,
+                        'handler' => get_class($handler)
+                    ]);
+                    
+                    $result = (object) [
+                        'success' => $success,
+                        'status' => $success ? 'completed' : 'failed',
+                        'message' => $success ? 'Verification successful' : 'Verification failed',
+                        'proof' => []
+                    ];
+                } else {
+                    Log::error('Nova Retry: No handler found for script', ['script_path' => $step->script_path]);
+                    return 'No handler found for script: ' . $step->script_path;
+                }
+            } else {
+                // Use verifier factory for other types
+                $verifier = $this->verificationFactory->make($verifierType);
+                $inputs = $this->prepareInputsForRetry($step, $completion);
+                if (!$inputs) {
+                    return 'Could not prepare inputs for verifier type: ' . $verifierType;
+                }
+                $result = $verifier->verify($step->id, $inputs);
             }
-
-            // Run verification through the handler (this will use our RetryDebugTrait)
-            $result = $verifier->verify($step->id, $inputs);
             
             $summary = [
                 'success' => $result->success,
@@ -190,6 +227,60 @@ class RetryStepVerification extends Action
             Log::error('RetryStepVerification: Handler verification failed', ['error' => $e->getMessage()]);
             return 'Handler verification error: ' . $e->getMessage();
         }
+    }
+
+    private function getActionHandler(string $scriptPath)
+    {
+        switch ($scriptPath) {
+            case 'PrimeBalanceCheck':
+                return app(\App\RepScore\Verification\Handlers\PrimeBalanceCheckHandler::class);
+            case 'PrimeDelegationCheck':
+                return app(\App\RepScore\Verification\Handlers\PrimeDelegationCheckHandler::class);
+            case 'WalletVerification':
+                return app(\App\RepScore\Verification\Handlers\WalletVerificationHandler::class);
+            case 'TxNumNexusVerification':
+                return app(\App\RepScore\Verification\Handlers\TxNumNexusVerificationHandler::class);
+            case 'PoolPerformanceVerification':
+                return app(\App\RepScore\Verification\Handlers\PoolPerformanceVerificationHandler::class);
+            case 'PoolTotalBlocksVerification':
+                return app(\App\RepScore\Verification\Handlers\PoolTotalBlocksVerificationHandler::class);
+            case 'TelegramGroupVerification':
+                return app(\App\RepScore\Verification\Handlers\TelegramGroupVerificationHandler::class);
+            case 'TwitterFollowVerification':
+                return app(\App\RepScore\Verification\Handlers\TwitterFollowVerificationHandler::class);
+            case 'TwitterLikeRetweetVerification':
+                return app(\App\RepScore\Verification\Handlers\TwitterLikeRetweetVerificationHandler::class);
+            case 'DiscordJoinVerification':
+                return app(\App\RepScore\Verification\Handlers\DiscordJoinVerificationHandler::class);
+            case 'YoutubeSubscriptionVerification':
+                return app(\App\RepScore\Verification\Handlers\YoutubeSubscriptionVerificationHandler::class);
+            default:
+                return null;
+        }
+    }
+
+    private function prepareActionParams(QuestStep $step, $completion): array
+    {
+        $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+        
+        // Extract parameters from proofs or use defaults
+        $params = [
+            'script_path' => $step->script_path,
+        ];
+        
+        // Add specific parameters based on script type
+        switch ($step->script_path) {
+            case 'PrimeBalanceCheck':
+                $params['minimumBalance'] = $proofs['minimumBalance'] ?? 1000000;
+                $params['network'] = $proofs['network'] ?? 'mainnet';
+                break;
+            case 'PrimeDelegationCheck':
+                $params['network'] = $proofs['network'] ?? 'prime';
+                break;
+            // Add more cases as needed
+        }
+        
+        return $params;
     }
 
     private function callApiAndSummarize(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote, bool $publishToUser): string

@@ -175,7 +175,7 @@ class User extends Authenticatable implements MustVerifyEmail
             }
         }
         
-        Log::info('Retrieved reputation scores locally for ' . count($allScores) . ' users');
+        // Log::info('Retrieved reputation scores locally for ' . count($allScores) . ' users');
         
         return $allScores;
     }
@@ -197,7 +197,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $responseData = $response->json(); // Decode the JSON response
         $scores = array_map(fn($scoreItem) => $scoreItem['score'], $responseData['scores'] ?? []);
-        Log::info("Fetched reputation scores: address {$walletAddress}, scores: " . implode(', ', $scores));
+        // Log::info("Fetched reputation scores: address {$walletAddress}, scores: " . implode(', ', $scores));
 
         $apiScores = $response->json()['scores'] ?? [];
         $scores = [1 => 1, 2 => 1, 3 => 1]; // Default scores
