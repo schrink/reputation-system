@@ -4,11 +4,13 @@ namespace App\RepScore\Verification\Handlers;
 
 use App\Models\SocialAccount;
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
+use App\RepScore\Verification\Traits\RetryDebugTrait;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class PrimeDelegationCheckHandler implements ActionVerificationHandlerInterface
 {
+    use RetryDebugTrait;
     /**
      * Verifies if the user has a Prime social account with an addr1 address
      * and sends it to the verification API.
@@ -41,10 +43,38 @@ class PrimeDelegationCheckHandler implements ActionVerificationHandlerInterface
             ]);
 
             $response = Http::post("{$scriptApiUrl}/api/scripts/{$scriptPath}", $apiParams);
+            
+            // Log to retry_debug field for debugging
+            $this->logApiCallToRetryDebug(
+                $stepId,
+                $user->id,
+                "{$scriptApiUrl}/api/scripts/{$scriptPath}",
+                $apiParams,
+                $response,
+                'original_verification',
+                'prime_delegation_check',
+                'Prime delegation verification'
+            );
+            
             Log::info('PrimeDelegationCheckHandler: API response', ['response' => $response->json()]);
             
             return $response->successful() && $response->json('result') === 'success';
         } catch (\Exception $e) {
+            // Log exception to retry_debug field
+            $this->logExceptionToRetryDebug(
+                $stepId,
+                $user->id,
+                $e,
+                [
+                    'prime_address' => $primeAccount->provider_id ?? 'N/A',
+                    'verification_service_url' => $scriptApiUrl,
+                    'script_path' => $scriptPath,
+                    'api_params' => $apiParams ?? []
+                ],
+                'original_verification',
+                'prime_delegation_check_exception'
+            );
+            
             Log::error('PrimeDelegationCheckHandler: exception', ['error' => $e->getMessage()]);
             return false;
         }

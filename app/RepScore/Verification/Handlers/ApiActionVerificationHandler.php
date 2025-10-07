@@ -5,11 +5,13 @@ namespace App\RepScore\Verification\Handlers;
 use App\Models\User;
 use App\Models\QuestStepCompletion;
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
+use App\RepScore\Verification\Traits\RetryDebugTrait;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
 {
+    use RetryDebugTrait;
     /**
      * Calls an external API to verify the action.
      * Assumes that the $params contain a key 'script_path' used to build the API endpoint.
@@ -25,61 +27,51 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
                 'params' => $params,
             ]);
             $response = Http::post("{$scriptApiUrl}/api/scripts/{$scriptPath}", $params);
+            
+            // Log to retry_debug field for debugging
+            $this->logApiCallToRetryDebug(
+                $stepId,
+                $user->id,
+                "{$scriptApiUrl}/api/scripts/{$scriptPath}",
+                $params,
+                $response,
+                'original_verification',
+                'api_action',
+                'API action verification'
+            );
+            
             Log::info('ApiActionVerificationHandler: API response', ['response' => $response->json()]);
-            $result = $response->successful() && $response->json('result') === 'success';
-
-            // Ensure a completion record exists (or fetch existing) for attaching debug
-            $completion = QuestStepCompletion::firstOrCreate([
-                'quest_step_id' => $stepId,
-                'user_id' => $user->id,
-            ], [
-                'status' => 'not_started',
-            ]);
-
-            // Append debug entry into proofs->retry_debug
-            $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
-            $entry = [
-                'mode' => 'original_verification',
-                'type' => 'api_action',
-                'request' => [
-                    'url' => "{$scriptApiUrl}/api/scripts/{$scriptPath}",
-                    'params' => $params,
-                ],
-                'response' => [
-                    'status' => $response->status(),
-                    'body' => $response->json(),
-                ],
-                'ts' => now()->toIso8601String(),
-            ];
-            $proofs['retry_debug'] = self::appendRetryDebug($proofs['retry_debug'] ?? null, $entry);
-
+            
             // Preserve AI message into comment if present
-            if ($response->json('message')) {
+            $completion = QuestStepCompletion::where('quest_step_id', $stepId)
+                ->where('user_id', $user->id)
+                ->first();
+            
+            if ($completion && $response->json('message')) {
+                $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
                 $proofs['comment'] = $response->json('message');
+                $completion->proofs = $proofs;
+                $completion->save();
             }
-            $completion->proofs = $proofs;
-            $completion->save();
-
-            return $result;
+            
+            return $response->successful() && $response->json('result') === 'success';
         } catch (\Exception $e) {
+            // Log exception to retry_debug field
+            $this->logExceptionToRetryDebug(
+                $stepId,
+                $user->id,
+                $e,
+                [
+                    'verification_service_url' => $scriptApiUrl,
+                    'script_path' => $scriptPath,
+                    'api_params' => $params ?? []
+                ],
+                'original_verification',
+                'api_action_exception'
+            );
+            
             Log::error('ApiActionVerificationHandler: exception', ['error' => $e->getMessage()]);
             return false;
         }
-    }
-
-    private static function appendRetryDebug($existing, array $entry)
-    {
-        if (is_array($existing)) {
-            $isAssoc = array_keys($existing) !== range(0, count($existing) - 1);
-            if ($isAssoc) {
-                return [$existing, $entry];
-            }
-            $existing[] = $entry;
-            return $existing;
-        }
-        if ($existing) {
-            return [$existing, $entry];
-        }
-        return [$entry];
     }
 }
