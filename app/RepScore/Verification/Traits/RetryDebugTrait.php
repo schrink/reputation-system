@@ -40,13 +40,20 @@ trait RetryDebugTrait
                     'params' => $requestParams,
                     'json_params' => json_encode($requestParams),
                 ],
-                'response' => [
+                'response' => $response ? [
                     'status' => $response->status(),
                     'successful' => $response->successful(),
                     'headers' => $response->headers(),
                     'body_raw' => $response->body(),
                     'json_response' => $response->json(),
                     'response_size' => strlen($response->body()),
+                ] : [
+                    'status' => null,
+                    'successful' => false,
+                    'headers' => [],
+                    'body_raw' => 'No API call made',
+                    'json_response' => null,
+                    'response_size' => 0,
                 ],
                 'note' => $note,
                 'ts' => now()->toIso8601String(),

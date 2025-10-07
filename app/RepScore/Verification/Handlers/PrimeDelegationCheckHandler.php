@@ -81,6 +81,25 @@ class PrimeDelegationCheckHandler implements ActionVerificationHandlerInterface
                 'comment_set' => $comment,
                 'timestamp' => now()->toISOString()
             ]);
+            
+            // Log to retry_debug field even when no valid address is found
+            $this->logApiCallToRetryDebug(
+                $stepId,
+                $user->id,
+                "{$scriptApiUrl}/api/scripts/{$scriptPath}",
+                [
+                    'address' => 'NO_VALID_ADDRESS_FOUND',
+                    'network' => $params['network'] ?? 'prime',
+                    'required_address_prefix' => $addressPrefix,
+                    'available_addresses' => $allPrimeAccounts->pluck('provider_id')->toArray(),
+                    'reason' => 'No valid Prime address found for required network'
+                ],
+                null, // No response since we didn't make API call
+                'original_verification',
+                'prime_delegation_check_no_address',
+                'No valid Prime address found for required network'
+            );
+            
             return false;
         }
 
