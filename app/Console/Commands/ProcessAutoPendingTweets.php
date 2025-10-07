@@ -13,16 +13,35 @@ use Illuminate\Support\Facades\Http;
 
 class ProcessAutoPendingTweets extends Command
 {
-    protected $signature = 'tweets:process-autopending';
+    protected $signature = 'tweets:process-autopending {--completion-id= : Process specific completion ID}';
     protected $description = 'Processes autopending QuestStepCompletions related to tweet verification';
 
     public function handle()
     {
-        $completions = QuestStepCompletion::where('status', 'autopending')
-            ->whereHas('questStep', function ($query) {
-                $query->where('script_path', 'tweet_verification');
-            })
-            ->get();
+        $completionId = $this->option('completion-id');
+        
+        if ($completionId) {
+            // Process specific completion ID
+            $completions = QuestStepCompletion::where('id', $completionId)
+                ->whereHas('questStep', function ($query) {
+                    $query->where('script_path', 'tweet_verification');
+                })
+                ->get();
+                
+            if ($completions->isEmpty()) {
+                $this->error("No tweet verification completion found with ID: {$completionId}");
+                return 1;
+            }
+            
+            $this->info("Processing specific completion ID: {$completionId}");
+        } else {
+            // Process all autopending tweet verifications
+            $completions = QuestStepCompletion::where('status', 'autopending')
+                ->whereHas('questStep', function ($query) {
+                    $query->where('script_path', 'tweet_verification');
+                })
+                ->get();
+        }
 
         foreach ($completions as $completion) {
             // Decode proofs if necessary.

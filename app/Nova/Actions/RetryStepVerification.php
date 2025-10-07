@@ -193,16 +193,18 @@ class RetryStepVerification extends Action
                 }
                 $result = $verifier->verify($step->id, $inputs);
                 
-                // Special handling for tweet verification - trigger immediate processing
+                // Special handling for tweet verification - process specific completion
                 if ($step->script_path === 'tweet_verification' && $result->status === 'autopending') {
-                    Log::info('Nova Retry: Tweet verification returned autopending, triggering immediate processing', [
+                    Log::info('Nova Retry: Tweet verification returned autopending, processing specific completion', [
                         'step_id' => $step->id,
                         'completion_id' => $completion->id,
                         'user_id' => $user->id
                     ]);
                     
-                    // Run the ProcessAutoPendingTweets command immediately
-                    \Artisan::call('tweets:process-autopending');
+                    // Run the ProcessAutoPendingTweets command for specific completion
+                    \Artisan::call('tweets:process-autopending', [
+                        '--completion-id' => $completion->id
+                    ]);
                     
                     // Refresh the completion to get updated status
                     $completion->refresh();
@@ -584,6 +586,7 @@ class RetryStepVerification extends Action
                 return null;
         }
     }
+
 }
 
 
