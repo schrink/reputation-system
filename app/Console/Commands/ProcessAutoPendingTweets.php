@@ -39,6 +39,18 @@ class ProcessAutoPendingTweets extends Command
                 continue;
             }
 
+            if (!$prompt) {
+                Log::warning("No prompt found for completion ID: {$completion->id}, moving to locked state");
+                $questStateMachine = new QuestStateMachine(new ReputationCalculator());
+                $questStateMachine->moveToState(
+                    $completion->quest_step_id,
+                    $completion->user_id,
+                    'locked',
+                    array_merge($proofs, ['comment' => 'Missing prompt parameter for verification.'])
+                );
+                continue;
+            }
+
             $tweetId = $this->extractTweetId($tweetUrl);
 
             if (!$tweetId) {
@@ -98,6 +110,11 @@ class ProcessAutoPendingTweets extends Command
 
                                 // 1. Image Analysis
                                 try {
+                                    if (empty($mediaItem['url'])) {
+                                        Log::warning("Empty image URL for completion ID: {$completion->id}");
+                                        continue;
+                                    }
+                                    
                                     $imageParams = [
                                         'question' => $prompt,
                                         'imageUrl' => $mediaItem['url']
@@ -124,6 +141,11 @@ class ProcessAutoPendingTweets extends Command
 
                                 // 2. Text Analysis
                                 try {
+                                    if (empty($tweet->content)) {
+                                        Log::warning("Empty tweet content for completion ID: {$completion->id}");
+                                        continue;
+                                    }
+                                    
                                     $textParams = [
                                         'question' => $prompt,
                                         'text' => $tweet->content
