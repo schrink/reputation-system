@@ -192,6 +192,38 @@ class RetryStepVerification extends Action
                     return 'Could not prepare inputs for verifier type: ' . $verifierType;
                 }
                 $result = $verifier->verify($step->id, $inputs);
+                
+                // Special handling for tweet verification - trigger immediate processing
+                if ($step->script_path === 'tweet_verification' && $result->status === 'autopending') {
+                    Log::info('Nova Retry: Tweet verification returned autopending, triggering immediate processing', [
+                        'step_id' => $step->id,
+                        'completion_id' => $completion->id,
+                        'user_id' => $user->id
+                    ]);
+                    
+                    // Run the ProcessAutoPendingTweets command immediately
+                    \Artisan::call('tweets:process-autopending');
+                    
+                    // Refresh the completion to get updated status
+                    $completion->refresh();
+                    
+                    // Update result based on new status
+                    if ($completion->status === 'completed') {
+                        $result = (object) [
+                            'success' => true,
+                            'status' => 'completed',
+                            'message' => 'Tweet verification completed successfully',
+                            'proof' => $completion->proofs ?? []
+                        ];
+                    } else if ($completion->status === 'locked') {
+                        $result = (object) [
+                            'success' => false,
+                            'status' => 'locked',
+                            'message' => 'Tweet verification failed',
+                            'proof' => $completion->proofs ?? []
+                        ];
+                    }
+                }
             }
             
             $summary = [

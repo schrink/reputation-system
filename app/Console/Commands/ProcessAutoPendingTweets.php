@@ -125,6 +125,18 @@ class ProcessAutoPendingTweets extends Command
                                         $imageParams
                                     );
                                     
+                                    // Log image analysis to retry_debug
+                                    $handler->logApiCallToRetryDebug(
+                                        $completion->quest_step_id,
+                                        $completion->user_id,
+                                        config('services.verification.base_url') . '/api/scripts/OpenAIImageQueryScript',
+                                        $imageParams,
+                                        $imageResponse,
+                                        'original_verification',
+                                        'tweet_image_analysis',
+                                        'Tweet image analysis for combined verification'
+                                    );
+                                    
                                     if ($imageResponse->successful()) {
                                         $imageResult = $imageResponse->json();
                                         Log::info("Image analysis result", [
@@ -154,6 +166,18 @@ class ProcessAutoPendingTweets extends Command
                                     $textResponse = Http::post(
                                         config('services.verification.base_url') . '/api/scripts/' . $aiScript, 
                                         $textParams
+                                    );
+                                    
+                                    // Log text analysis to retry_debug
+                                    $handler->logApiCallToRetryDebug(
+                                        $completion->quest_step_id,
+                                        $completion->user_id,
+                                        config('services.verification.base_url') . '/api/scripts/' . $aiScript,
+                                        $textParams,
+                                        $textResponse,
+                                        'original_verification',
+                                        'tweet_text_analysis',
+                                        'Tweet text analysis for combined verification'
                                     );
                                     
                                     if ($textResponse->successful()) {
@@ -231,7 +255,7 @@ class ProcessAutoPendingTweets extends Command
                     ]);
                     
                     // Use original handler logic
-                    $result = $handler->verifyAction($params, $completion->id, $completion->user);
+                    $result = $handler->verifyAction($params, $completion->quest_step_id, $completion->user);
                 }
                 
                 Log::info("Processing tweet for completion ID: {$completion->id}");
@@ -239,7 +263,7 @@ class ProcessAutoPendingTweets extends Command
 
                 // Only call handler if we didn't already get result from combined analysis
                 if (!$hasCombinedAnalysis) {
-                    $result = $handler->verifyAction($params, $completion->id, $completion->user);
+                    $result = $handler->verifyAction($params, $completion->quest_step_id, $completion->user);
                 } else {
                     // For combined analysis, we already determined the result
                     // Store the combined analysis message in completion
