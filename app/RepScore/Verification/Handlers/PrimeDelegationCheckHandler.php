@@ -20,14 +20,67 @@ class PrimeDelegationCheckHandler implements ActionVerificationHandlerInterface
         $scriptApiUrl = config('services.verification.base_url');
         $scriptPath = $params['script_path'] ?? 'default';
 
-        // Get Prime social account that starts with addr1
+        // Determine network type from params
+        $network = $params['network'] ?? 'prime';
+        $isTestnet = $network === 'testnet' || $network === 'prime_testnet';
+        
+        // Get appropriate Prime social account based on network
+        $addressPrefix = $isTestnet ? 'addr_test1' : 'addr1';
         $primeAccount = SocialAccount::where('user_id', $user->id)
             ->where('provider', 'prime')
-            ->where('provider_id', 'like', 'addr1%')
+            ->where('provider_id', 'like', $addressPrefix . '%')
             ->first();
 
         if (!$primeAccount) {
-            Log::info('No valid Prime account found for delegation check');
+            // Check what Prime accounts exist for this user
+            $allPrimeAccounts = SocialAccount::where('user_id', $user->id)
+                ->where('provider', 'prime')
+                ->get();
+            
+            // Determine the issue and set appropriate comment
+            $hasTestnetAddress = $allPrimeAccounts->contains(function($acc) {
+                return str_starts_with($acc->provider_id, 'addr_test1');
+            });
+            
+            $hasMainnetAddress = $allPrimeAccounts->contains(function($acc) {
+                return str_starts_with($acc->provider_id, 'addr1');
+            });
+            
+            if ($isTestnet) {
+                // Quest requires testnet, but user has mainnet
+                $comment = $hasMainnetAddress 
+                    ? 'Please connect a testnet Prime wallet address (starting with addr_test1) instead of mainnet address (addr1). This quest requires testnet verification.'
+                    : 'No testnet Prime wallet address found. Please connect your testnet Prime wallet to complete this verification.';
+            } else {
+                // Quest requires mainnet, but user has testnet
+                $comment = $hasTestnetAddress 
+                    ? 'Please connect a mainnet Prime wallet address (starting with addr1) instead of testnet address (addr_test1). This quest requires mainnet verification.'
+                    : 'No mainnet Prime wallet address found. Please connect your mainnet Prime wallet to complete this verification.';
+            }
+            
+            // Set comment in completion proofs
+            $completion = \App\Models\QuestStepCompletion::where('quest_step_id', $stepId)
+                ->where('user_id', $user->id)
+                ->first();
+            
+            if ($completion) {
+                $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                $proofs['comment'] = $comment;
+                $completion->proofs = $proofs;
+                $completion->save();
+            }
+            
+            Log::info('PrimeDelegationCheckHandler: NO VALID PRIME ACCOUNT FOUND', [
+                'user_id' => $user->id,
+                'step_id' => $stepId,
+                'required_network' => $network,
+                'is_testnet_quest' => $isTestnet,
+                'required_address_prefix' => $addressPrefix,
+                'has_testnet_address' => $hasTestnetAddress,
+                'has_mainnet_address' => $hasMainnetAddress,
+                'comment_set' => $comment,
+                'timestamp' => now()->toISOString()
+            ]);
             return false;
         }
 
