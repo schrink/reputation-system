@@ -84,7 +84,7 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
                 'required_network' => $network,
                 'is_testnet_quest' => $isTestnet,
                 'required_address_prefix' => $addressPrefix,
-                'all_prime_accounts' => $allPrimeAccounts->map(function($acc) {
+                'all_prime_accounts' => $allPrimeAccounts->map(function($acc) use ($addressPrefix) {
                     return [
                         'id' => $acc->id,
                         'provider_id' => $acc->provider_id,
