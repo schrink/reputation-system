@@ -29,7 +29,7 @@ class CalculateReputationScores extends Command
     public function handle()
     {
         $this->info('Starting reputation score calculation for all users...');
-        Log::info('Starting reputation:calculate-scores command.');
+        // Log::info('Starting reputation:calculate-scores command.');
 
         $startTime = microtime(true);
         $scoreService = app(LocalReputationScoreService::class);
@@ -47,6 +47,6 @@ class CalculateReputationScores extends Command
 
         $executionTime = round(microtime(true) - $startTime, 2);
         $this->info("\nReputation score calculation completed in {$executionTime} seconds.");
-        Log::info("reputation:calculate-scores command finished. Execution time: {$executionTime} seconds.");
+        // Log::info("reputation:calculate-scores command finished. Execution time: {$executionTime} seconds.");
     }
 }

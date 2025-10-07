@@ -57,11 +57,11 @@ class MvpApiService
             ])->post($this->baseUrl . '/score', $payload);
 
             if ($response->successful()) {
-                Log::info("MVP API: Successfully posted score.", [
-                    'log_id' => $logId,
-                    'wallet' => $walletAddress,
-                    'activity' => $activityIdentifier
-                ]);
+                // Log::info("MVP API: Successfully posted score.", [
+                //     'log_id' => $logId,
+                //     'wallet' => $walletAddress,
+                //     'activity' => $activityIdentifier
+                // ]);
                 return true;
             } else {
                 Log::error("MVP API: Failed to post score.", [

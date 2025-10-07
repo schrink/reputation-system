@@ -100,7 +100,7 @@ class LocalReputationScoreService
         $cacheKey = 'local_reputation_scores_all_users';
         
         return Cache::remember($cacheKey, 3600, function () {
-            Log::info('Calculating all user scores locally - cache miss');
+            // Log::info('Calculating all user scores locally - cache miss');
             
             $allScores = [];
             
@@ -149,7 +149,7 @@ class LocalReputationScoreService
             Cache::forget("local_reputation_scores_user_{$userId}");
         }
         
-        Log::info('Cleared all local reputation score caches');
+        // Log::info('Cleared all local reputation score caches');
     }
 
     /**
@@ -201,7 +201,7 @@ class LocalReputationScoreService
         // Also invalidate the all users cache since this user's scores changed
         Cache::forget('local_reputation_scores_all_users');
         
-        Log::info("Invalidated reputation score cache for user {$userId}");
+        // Log::info("Invalidated reputation score cache for user {$userId}");
     }
 
     /**

@@ -497,7 +497,7 @@ class WalletLoginController extends Controller
         // Synchronize local scores with MVP API
         try {
             Artisan::call('reputation:quests-sync-social-scores', ['userId' => $user->id]);
-            Log::info('Triggered score synchronization for user', ['user_id' => $user->id]);
+            // Log::info('Triggered score synchronization for user', ['user_id' => $user->id]);
         } catch (\Exception $e) {
             Log::error('Failed to trigger score synchronization', [
                 'user_id' => $user->id,

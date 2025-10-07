@@ -232,7 +232,7 @@ class User extends Authenticatable implements MustVerifyEmail
         // Fallback to default scores if user has no activity logs
         if (empty($scores)) {
             $scores = $localScoreService->getDefaultScores();
-            Log::info('Using default scores for user ' . $this->id . ' - no activity logs found');
+            // Log::info('Using default scores for user ' . $this->id . ' - no activity logs found');
         }
         
         return $scores;

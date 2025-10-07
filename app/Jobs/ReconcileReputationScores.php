@@ -74,10 +74,10 @@ class ReconcileReputationScores implements ShouldQueue
             $this->reportDiscrepancies($discrepancies);
         }
 
-        Log::info('Reputation score reconciliation completed', [
-            'user_id' => $this->userId,
-            'discrepancies_found' => count($discrepancies)
-        ]);
+        // Log::info('Reputation score reconciliation completed', [
+        //     'user_id' => $this->userId,
+        //     'discrepancies_found' => count($discrepancies)
+        // ]);
     }
 
     /**

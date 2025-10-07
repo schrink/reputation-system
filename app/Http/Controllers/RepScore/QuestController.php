@@ -791,7 +791,7 @@ class QuestController extends Controller
 
                     $user = User::find($userId);
                     $user->getReputationScores(true); // Refresh scores from cache
-                    Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
+                    // Log::info('Successfully posted score to MVP API', ['data' => $apiData]);
                 } else {
                     $userCompletion->completed = false;
                     $userCompletion->save();
@@ -944,7 +944,7 @@ class QuestController extends Controller
                 if ($response->successful()) {
                     $newLogEntry->sent_to_api_at = now();
                     $newLogEntry->save();
-                    Log::info('Successfully posted score to MVP API for external submission', ['log_id' => $newLogEntry->id, 'data' => $apiData]);
+                    // Log::info('Successfully posted score to MVP API for external submission', ['log_id' => $newLogEntry->id, 'data' => $apiData]);
                     $user->getReputationScores(true); // Refresh scores from cache
                 } else {
                     Log::error('Failed to post score to MVP API for external submission', ['log_id' => $newLogEntry->id, 'response_status' => $response->status(), 'response_body' => $response->body()]);

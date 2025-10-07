@@ -69,7 +69,7 @@ class ResendScores extends Command
             );
 
             if ($response->successful()) {
-                Log::info('Successfully posted scores to MVP API', ['data' => $allScores]);
+                // Log::info('Successfully posted scores to MVP API', ['data' => $allScores]);
             } else {
                 Log::error('Failed to post scores to MVP API', ['response' => $response->body()]);
             }
