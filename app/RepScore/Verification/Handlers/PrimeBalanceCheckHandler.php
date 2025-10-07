@@ -155,6 +155,9 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
                     'prime_address' => $primeAccount->provider_id ?? 'N/A',
                     'verification_service_url' => $scriptApiUrl,
                     'script_path' => $scriptPath,
+                    'required_network' => $network ?? 'unknown',
+                    'is_testnet_quest' => $isTestnet ?? false,
+                    'required_address_prefix' => $addressPrefix ?? 'unknown',
                     'api_params' => $apiParams ?? []
                 ],
                 'original_verification',
@@ -172,6 +175,9 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
                 'prime_address' => $primeAccount->provider_id ?? 'N/A',
                 'verification_service_url' => $scriptApiUrl,
                 'script_path' => $scriptPath,
+                'required_network' => $network ?? 'unknown',
+                'is_testnet_quest' => $isTestnet ?? false,
+                'required_address_prefix' => $addressPrefix ?? 'unknown',
                 'timestamp' => now()->toISOString()
             ]);
             return false;
