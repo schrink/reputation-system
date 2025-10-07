@@ -10,7 +10,7 @@ trait RetryDebugTrait
     /**
      * Log API request/response to retry_debug field in QuestStepCompletion
      */
-    protected function logApiCallToRetryDebug(
+    public function logApiCallToRetryDebug(
         int $stepId,
         int $userId,
         string $url,
@@ -76,7 +76,7 @@ trait RetryDebugTrait
     /**
      * Log exception to retry_debug field
      */
-    protected function logExceptionToRetryDebug(
+    public function logExceptionToRetryDebug(
         int $stepId,
         int $userId,
         \Exception $exception,
