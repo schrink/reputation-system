@@ -53,7 +53,7 @@ class RetryStepVerification extends Action
             }
 
             if ($fields->mode === 'call_api') {
-                $messages[] = $this->callApiAndSummarize(
+                $messages[] = $this->callApiUsingHandlers(
                     $step,
                     $model,
                     (bool) $fields->debug,
@@ -134,6 +134,62 @@ class RetryStepVerification extends Action
 
             Textarea::make('Admin Note', 'admin_note')->nullable(),
         ];
+    }
+
+    private function callApiUsingHandlers(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote, bool $publishToUser): string
+    {
+        try {
+            $user = $completion->user;
+            if (!$user) {
+                return 'No user found for completion ID ' . $completion->id;
+            }
+
+            // Map to verifier type and get the appropriate handler
+            $verifierType = $this->mapToVerifierType($step);
+            $verifier = $this->verificationFactory->make($verifierType);
+            
+            // Prepare inputs based on step type
+            $inputs = $this->prepareInputsForRetry($step, $completion);
+            if (!$inputs) {
+                return 'Could not prepare inputs for verifier type: ' . $verifierType;
+            }
+
+            // Run verification through the handler (this will use our RetryDebugTrait)
+            $result = $verifier->verify($step->id, $inputs);
+            
+            $summary = [
+                'success' => $result->success,
+                'status' => $result->status,
+                'message' => $result->message,
+                'proof' => $result->proof,
+            ];
+
+            // Add admin note to retry_debug if requested
+            if ($attach && $adminNote) {
+                $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
+                $entry = [
+                    'mode' => 'nova_admin_retry',
+                    'type' => 'admin_note',
+                    'note' => $adminNote,
+                    'verifier_type' => $verifierType,
+                    'ts' => now()->toIso8601String(),
+                ];
+                $proofs['retry_debug'] = $this->appendRetryDebug($proofs['retry_debug'] ?? null, $entry);
+                
+                if ($publishToUser) {
+                    $proofs['comment'] = $adminNote;
+                }
+                
+                $completion->proofs = $proofs;
+                $completion->save();
+            }
+
+            return 'Handler verification → ' . ($debug ? json_encode($summary, JSON_PRETTY_PRINT) : json_encode($summary));
+            
+        } catch (\Throwable $e) {
+            Log::error('RetryStepVerification: Handler verification failed', ['error' => $e->getMessage()]);
+            return 'Handler verification error: ' . $e->getMessage();
+        }
     }
 
     private function callApiAndSummarize(QuestStep $step, $completion, bool $debug, bool $attach, ?string $adminNote, bool $publishToUser): string
