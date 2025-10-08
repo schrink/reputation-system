@@ -159,7 +159,7 @@ Route::post('/cardano-wallet/change', [CardanoWalletController::class, 'changeWa
         });
     });
 
-    Route::middleware('auth')->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');
+    Route::middleware(['auth', 'can:superadmin'])->get('/quests/{quest}/preview', [QuestViewController::class, 'previewQuest'])->name('quests.preview');
 
     Route::middleware('auth')->get('/wallet-sign', [WalletAddController::class, 'sign'])->name('wallet.sign');
 });

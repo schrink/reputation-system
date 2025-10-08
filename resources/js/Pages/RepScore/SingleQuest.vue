@@ -20,7 +20,8 @@ import DisplayTextStepModal from "@/Components/RepScore/Steps/DisplayTextStepMod
 import GenerateCodeStepModal from "@/Components/RepScore/Steps/GenerateCodeStepModal.vue";
 
 const props = defineProps({
-    quest: Object
+    quest: Object,
+    readOnly: { type: Boolean, default: false }
 });
 
 const { getCategoryColors } = useCategoryColors();
@@ -98,6 +99,7 @@ const currentStepComponent = computed(() => {
 });
 
 const claim = (stepIndex) => {
+    if (props.readOnly) return; // Disable interactions in read-only mode
     currentStepIndex.value = stepIndex;
     activeStep.value = props.quest.data.steps[stepIndex];
 };
@@ -242,7 +244,7 @@ const resetActiveStep = () => {
                                         }}</span>
                                     <p class="text-sm text-rep_ash">{{ step.description }}</p>
                                 </div>
-                                <button v-if="stepIndex === firstIncompleteStepIndex"
+                                <button v-if="!props.readOnly && stepIndex === firstIncompleteStepIndex"
                                         @click="claim(stepIndex)"
                                         class="border border-primary hover:bg-rep_primary transition-all text-white text-sm font-mono px-6 py-1.5 rounded-sm w-full sm:w-auto mt-2 sm:mt-0">
                                     Start Quest

@@ -34,7 +34,8 @@ import QuestSteps from '@/Components/RepScore/Quest/QuestSteps.vue';
 import QuestSidebar from '@/Components/RepScore/Quest/QuestSidebar.vue';
 
 const props = defineProps({
-    quest: Object
+    quest: Object,
+    readOnly: { type: Boolean, default: false }
 });
 
 const { getCategoryColors } = useCategoryColors();
@@ -77,6 +78,7 @@ function extractYouTubeId(url) {
 }
 
 const toggleVideo = () => {
+    if (props.readOnly) return;
     if (hasEmbeddedVideo.value) {
         showVideo.value = !showVideo.value;
         if (showVideo.value) {
@@ -88,6 +90,7 @@ const toggleVideo = () => {
 
 // New function to toggle video AND scroll
 const toggleVideoAndScroll = async () => {
+    if (props.readOnly) return;
     const shouldShow = !showVideo.value;
     toggleVideo(); // Toggle the state
 
@@ -337,6 +340,7 @@ const setActiveStep = (stepId) => {
 
 // Claim a step to start working on it
 const claim = (stepIndex) => {
+    if (props.readOnly) return;
     showVideo.value = false;
     currentStepIndex.value = stepIndex;
     activeStep.value = props.quest.data.steps[stepIndex];
@@ -476,7 +480,7 @@ const handleSendInvite = () => {
                                 <span v-else>{{ activeStep.title }}</span>
 
                                 <button
-                                    v-if="hasEmbeddedVideo && !activeStep"
+                                    v-if="!props.readOnly && hasEmbeddedVideo && !activeStep"
                                     @click="toggleVideoAndScroll"
                                     class="ml-2 rounded-full text-[#F5841F] hover:bg-[#F5841F]/20 transition-colors"
                                     :aria-label="showVideo ? 'Hide Video' : 'Show Video'"
@@ -547,7 +551,7 @@ const handleSendInvite = () => {
                                             <div class="flex-1">
                                                 <h4 :class="['font-semibold', step.status === 'completed' ? 'line-through text-gray-400' : 'text-white']">{{ step.title }}</h4>
                                                 <p class="text-sm text-gray-400 mt-1">{{ step.description }}</p>
-                                                <button v-if="step.status !== 'completed' && !step.locked && step.status != 'pending' && step.status != 'rejected' && stepIndex === firstIncompleteStepIndex"
+                                                <button v-if="!props.readOnly && step.status !== 'completed' && !step.locked && step.status != 'pending' && step.status != 'rejected' && stepIndex === firstIncompleteStepIndex"
                                                         @click="claim(stepIndex)"
                                                         class="mt-3 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-[#F5841F] hover:bg-opacity-80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F5841F]">
                                                     Start Step

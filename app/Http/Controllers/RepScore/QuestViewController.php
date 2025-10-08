@@ -83,6 +83,9 @@ class QuestViewController extends Controller
 
     public function previewQuest(Quest $quest)
     {
+        if (!Auth::user() || !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
 
         // Ensure all necessary relationships are loaded
         $quest->load([
@@ -484,8 +487,11 @@ class QuestViewController extends Controller
             }])
             ->findOrFail($id);
 
+        $readOnly = $quest->expiry_date && $quest->expiry_date->isPast();
+
         return Inertia::render('RepScore/SingleQuest', [
             'quest' => new QuestResource($quest),
+            'readOnly' => $readOnly,
         ]);
     }
 
@@ -531,8 +537,11 @@ class QuestViewController extends Controller
 
         // return new QuestResource($quest);
 
+        $readOnly = $quest->expiry_date && $quest->expiry_date->isPast();
+
         return Inertia::render('RepScore/QuestPage', [
             'quest' => new QuestResource($quest),
+            'readOnly' => $readOnly,
         ]);
     }
 

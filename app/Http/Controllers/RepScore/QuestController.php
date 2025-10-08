@@ -118,12 +118,16 @@ class QuestController extends Controller
 
     public function socialLogin(Request $request)
     {
+        $this->validatePreviewMode($request);
+
         $request->validate([
             'step_id' => 'required|integer',
             'user' => 'required|array',
             'show_on_profile_name' => 'required|boolean',
             'network' => 'required|string',
         ]);
+
+        $this->ensureQuestIsAvailableForStep($request->input('step_id'));
 
         $userId = Auth::id();
         $stepId = $request->input('step_id');
@@ -171,6 +175,8 @@ class QuestController extends Controller
             'answers.*' => 'string',
         ]);
 
+        $this->ensureQuestIsAvailableForStep($request->input('step_id'));
+
         $step = QuestStep::findOrFail($request->input('step_id'));
         $correctAnswers = $this->getCorrectAnswers($step);
         $submittedAnswers = array_combine(array_keys($correctAnswers), $request->input('answers'));
@@ -213,6 +219,8 @@ class QuestController extends Controller
             'step_id' => 'required|integer',
             'inputs' => 'required|array',
         ]);
+
+        $this->ensureQuestIsAvailableForStep($request->input('step_id'));
 
         $userId = Auth::id();
         $step = QuestStep::findOrFail($request->input('step_id'));
@@ -418,6 +426,8 @@ class QuestController extends Controller
             'step_id' => 'required|integer',
         ]);
 
+        $this->ensureQuestIsAvailableForStep($request->input('step_id'));
+
         $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
         $stepCompletion->status = 'completed';
         $stepCompletion->save();
@@ -440,6 +450,8 @@ class QuestController extends Controller
             'step_id' => 'required|integer',
         ]);
 
+        $this->ensureQuestIsAvailableForStep($request->input('step_id'));
+
         $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
         $stepCompletion->status = 'completed';
         $stepCompletion->save();
@@ -456,6 +468,8 @@ class QuestController extends Controller
 
     public function executeAction(Request $request)
     {
+        $this->validatePreviewMode($request);
+
         $request->validate([
             'step_id' => 'required|integer',
             'script_path' => 'required|string',
@@ -467,6 +481,8 @@ class QuestController extends Controller
         $scriptPath = $request->input('script_path');
         $scriptApiUrl = config('services.verification.base_url');
         Log::info('Script API URL', ['url' => $scriptApiUrl]);
+
+        $this->ensureQuestIsAvailableForStep($stepId);
 
         $step = QuestStep::findOrFail($stepId);
 
@@ -604,6 +620,8 @@ class QuestController extends Controller
             'wallet_address' => 'required|string',
         ]);
 
+        $this->ensureQuestIsAvailableForStep($request->input('step_id'));
+
         $stepCompletion = $this->findOrCreateStepCompletion($request->input('step_id'));
         $stepCompletion->proofs = ['wallet_address' => $request->input('wallet_address')];
         $stepCompletion->status = 'completed';
@@ -632,6 +650,25 @@ class QuestController extends Controller
 
         if (str_contains($referer, 'preview')) {
             abort(403, 'Preview mode active. Data will not be saved.');
+        }
+    }
+
+    private function ensureQuestIsAvailableForStep($stepId): void
+    {
+        $step = QuestStep::with('quest')->findOrFail($stepId);
+        $quest = $step->quest;
+        if (!$quest) {
+            abort(404, 'Quest not found for this step.');
+        }
+
+        // Block interactions for draft quests
+        if ($quest->status === 'draft') {
+            abort(403, 'Quest is not published.');
+        }
+
+        // Block interactions for expired quests
+        if ($quest->expiry_date && $quest->expiry_date->isPast()) {
+            abort(403, 'Quest has expired.');
         }
     }
 
