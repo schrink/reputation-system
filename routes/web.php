@@ -128,8 +128,9 @@ Route::post('/cardano-wallet/change', [CardanoWalletController::class, 'changeWa
        // Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests-all');
         Route::post('/quests/social-login', [QuestController::class, 'socialLogin'])->name('rep.quest.socialLogin');
         Route::put('/user-rep-score-profile', [ProfileController::class, 'updateRepScoreProfile'])->name('user-rep-score-profile.update');
-        Route::get('/hall-of-fame', [LeaderboardController::class, 'index'])->name('rep.leaderboard');
-        Route::get('/hall-of-fame-unreleased-test-$$$', [LeaderboardController::class, 'indexUpdated']); //@todo delete or include when leaderboard is updated
+        
+        // Route::get('/hall-of-fame-old', [LeaderboardController::class, 'index']);
+        Route::get('/hall-of-fame', [LeaderboardController::class, 'indexUpdated'])->name('rep.leaderboard');
 
         Route::get('/quests', [QuestViewController::class, 'questsIndex'])
             ->name('rep.quests-all');
