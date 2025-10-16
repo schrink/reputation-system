@@ -135,7 +135,7 @@ const categoryCustomAssets = computed(()=>{
                             
                             <p class="sm:max-w-[407px] mt-5">
                                 We're introducing Repdrop to honour and celebrate the <span class="text-[#F25041] font-semibold">top contributors</span> in our community.
-                    Whether you're climbing the monthly leaderboards or setting all-time records, your dedication and impact are recognised with meaningful appreciation in <span class="text-[#F25041] font-semibold">cAP3X</span>.
+                                Whether you're climbing the leaderboards or setting all-time records, your dedication and impact are recognised with meaningful appreciation in <span class="text-[#F25041] font-semibold">cAP3X</span>.
                             </p>
                         </div>
 
