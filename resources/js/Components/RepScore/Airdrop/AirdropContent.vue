@@ -105,7 +105,7 @@ const props = defineProps({
             <div class="bg-[#262626] reward-card py-[20px]">
                 <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
                     <h3 class="text-2xl font-semibold">🌟 4,000 Citizen Points</h3>
-                    <div class="pt-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">Threshold Reward</div>
+                    <div class="pt-[18px] text-end justify-end text-red-500 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">Threshold Repdrop</div>
                     <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-red-500/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
                 </div>
                 
@@ -450,7 +450,7 @@ const props = defineProps({
                             platform. 
                         </p>
                         <p class="mt-2 text-[#A1B3A0] text-[12px]">
-                            Note: A small ADA fee may be applied when claiming the Apex Fusion Repdrops. This fee will be reimbursed in the repdrop.
+                            Note: A small ADA fee may be applied when claiming the Apex Fusion Repdrops.
                         </p>
                     </div>
                     <div class="pt-[20px]">
@@ -472,14 +472,14 @@ const props = defineProps({
             </p>
         </div>
         <!-- <p class="text-center max-w-[758px] mx-auto">
-            Repdrops will be distributed monthly for 3 consecutive months, after which the Airdrop distribution system will be reviewed for performance and fairness.
+            
         </p> -->
 
         <!-- hidden box for extra info -->
-        <div class="hiddentext-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight text-center mt-[64px]">
+        <!-- <div class="hiddentext-neutral-400 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight text-center mt-[64px]">
             <p></p>
             <p></p>
-        </div>
+        </div> -->
 
     </section>
     
