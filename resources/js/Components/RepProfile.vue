@@ -635,20 +635,20 @@ register();
                     </p>
                 </div>
 
-                <!-- <RankSection 
+                <RankSection 
                     :preferred-role="preferredRole"
                     :scores="scores"
                     :is-loading-profile-data="isLoadingProfileData"
                     :profile-data="profileData"
                     :reputation-score-categories="reputationScoreCategories"
-                    /> -->
-                    <AirdropRankSection 
+                    />
+                    <!-- <AirdropRankSection 
                     :preferred-role="preferredRole"
                     :scores="scores"
                     :is-loading-profile-data="isLoadingProfileData"
                     :profile-data="profileData"
                     :reputation-score-categories="reputationScoreCategories"
-                />
+                /> -->
             </div>
 
             <!-- buttons shown on mobile for follow/ profile settings -->
