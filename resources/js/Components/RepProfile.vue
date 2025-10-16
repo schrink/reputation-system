@@ -8,6 +8,8 @@ import ProgressBar from '@/Components/ProgressBar.vue';
 import useDimension from '@/Composables/useDimension';
 import FollowButton from './RepScore/FollowButton.vue';
 import SocialAndCountry from './RepScore/Profile/components/SocialAndCountry.vue';
+import RankSection from './RepScore/Profile/components/Rank.vue';
+import AirdropRankSection from './RepScore/Profile/components/AirdropRank.vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { register } from 'swiper/element/bundle';
 import 'swiper/css';
@@ -229,16 +231,6 @@ const sortedCategories = computed(() => {
 function toggleSecondRow() {
     showSecondRow.value = !showSecondRow.value;
 }
-
-// Level calculation
-const level = computed(() => {
-    const score = profileData.value.preferredCategoryScore;
-    if (score < 3) return 1;
-    if (score < 5) return 2;
-    if (score < 7) return 3;
-    if (score < 9) return 4;
-    return 5;
-});
 
 const referralLinkText = ref("Invite a friend");
 
@@ -643,37 +635,20 @@ register();
                     </p>
                 </div>
 
-                <!-- Rank Section -->
-                <div class="relative bg-[#1b1b1b]  rounded-md w-full col-span-12 md:col-span-4 min-h-60">
-                    <div class="absolute bottom-0 z-0">
-                        <Avatar :size="240" :override-size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
-                    </div>
-
-                    <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">
-                        <div>
-                            <span class="text-[#A1B3A0] mr-2">Rank</span>
-                            <template v-if="isLoadingProfileData && (!profileData.userRank || !profileData.totalUsers)">
-                                <span class="animate-pulse text-gray-400">#-/-</span>
-                            </template>
-                            <template v-else>
-                                <span data-matomo-mask="true">#{{ profileData.userRank || 0 }}</span>
-                                <span class="text-[#A1B3A0]">/{{ profileData.totalUsers || 0 }}</span>
-                            </template>
-                        </div>
-                    </div>
-
-                    <div class="z-10 relative bottom-0 mt-[80px] text-base p-4 sm:p-6 ">
-                        <div class="flex justify-between mb-2">
-                            <span>{{ reputationScoreCategories[preferredRole - 1].name }}</span>
-                            <span>Level {{ level }}<span class="opacity-50">/5</span></span>
-                        </div>
-                        <ProgressBar
-                            :level="level"
-                            :maxLevel="5"
-                            :color="getCategoryColors(preferredRole).color"
-                        />
-                    </div>
-                </div>
+                <RankSection 
+                    :preferred-role="preferredRole"
+                    :scores="scores"
+                    :is-loading-profile-data="isLoadingProfileData"
+                    :profile-data="profileData"
+                    :reputation-score-categories="reputationScoreCategories"
+                    />
+                    <!-- <AirdropRankSection 
+                    :preferred-role="preferredRole"
+                    :scores="scores"
+                    :is-loading-profile-data="isLoadingProfileData"
+                    :profile-data="profileData"
+                    :reputation-score-categories="reputationScoreCategories"
+                /> -->
             </div>
 
             <!-- buttons shown on mobile for follow/ profile settings -->

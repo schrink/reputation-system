@@ -107,7 +107,7 @@ const categoryCustomAssets = computed(()=>{
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="17" viewBox="0 0 16 17" fill="currentColor">
                                 <path d="M5.33341 15.4974L6.00008 10.8307H2.66675L8.66675 2.16406H10.0001L9.33342 7.4974H13.3334L6.66675 15.4974H5.33341Z"/>
                             </svg>
-                            <span>REWARDS</span>
+                            <span>REPDROP</span>
                         </div>
 
                         <button @click="closePopup" class="cursor-pointer hover:opacity-80">
@@ -128,14 +128,14 @@ const categoryCustomAssets = computed(()=>{
                     <!-- ---------- Row 2  ----------  -->
                     <div class="sm:grid grid-cols-12">
                         <div class="col-span-7 flex flex-col justify-center">
-                            <h3 class="sm:max-w-[440px] text-[36px] font-600 leading-[110%] mt-3">Earn More, Rank Higher, Get Rewarded!</h3>
+                            <h3 class="sm:max-w-[440px] text-[36px] font-600 leading-[110%] mt-3">Celebrate Your Journey with Repdrop</h3>
                             <div class="block sm:hidden p-[30px]">
                                 <img class="mx-auto max-w-[180px] relative" :src="categoryCustomAssets.imgSrc" alt="">
                             </div>
                             
                             <p class="sm:max-w-[407px] mt-5">
-                                We introduce Rewards to celebrate the <span class="text-[#F25041]">top contributors</span> and achievers in our community. 
-                                Whether you're climbing monthly leaderboards, or holding all-time records, your activity unlocks real rewards in cAP3X.
+                                We're introducing Repdrop to honour and celebrate the <span class="text-[#F25041] font-semibold">top contributors</span> in our community.
+                                Whether you're climbing the leaderboards or setting all-time records, your dedication and impact are recognised with meaningful appreciation in <span class="text-[#F25041] font-semibold">cAP3X</span>.
                             </p>
                         </div>
 

@@ -20,13 +20,13 @@ import airdropBackground from "../../../../assets/rep-score/airdrop/airdrop-popu
             <div>
                 <!-- Headline -->
                 <h3 class="text-[28px] font-bold w-[50%] sm:w-[unset] text-white leading-[32px]">
-                    Earn More, Rank Higher, Get Rewarded!
+                    Celebrate Your Journey with Repdrop
                 </h3>
 
                 <!-- Subheadline -->
                 <p class="text-[14px] text-white/90 mt-[12px]">
-                    We introduce Rewards to celebrate the <span class="text-[#F25041] font-semibold">top contributors</span> and achievers in our community. 
-                    Whether you're climbing monthly leaderboards, or holding all-time records, your activity unlocks real rewards in cAP3X.
+                    We're introducing Repdrop to honour and celebrate the <span class="text-[#F25041] font-semibold">top contributors</span> in our community.
+                    Whether you're climbing the leaderboards or setting all-time records, your dedication and impact are recognised with meaningful appreciation in <span class="text-[#F25041] font-semibold">cAP3X</span>.
                 </p>
             </div>
 
