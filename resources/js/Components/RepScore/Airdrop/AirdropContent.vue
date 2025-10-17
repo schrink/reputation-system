@@ -388,7 +388,7 @@ const props = defineProps({
                 <span class="text-[#F25041] text-[20px] font-[700]">2</span>
                 <div class="bg-[#262626] flex flex-col min-h-[296px] flex flex-col justify-between p-[20px] lg:h-full">
                     <h3 class="min-h-[104px] text-[21px] font-bold pb-[20px] leading-normal">
-                        Eternl wallet connected to Cardano mainnet
+                        Wallet connected to Cardano mainnet
                     </h3>
                     <p class="text-[#A1B3A0] text-[12px]">
                         Community members must have an Eternl wallet connected to the Cardano mainnet. In order to claim the repdrops, members will be required to have a small amount of ADA available to cover transaction fees. 
