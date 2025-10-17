@@ -260,7 +260,7 @@ const props = defineProps({
             <div class="bg-[#262626] reward-card py-[20px]">
                 <div class="pb-[20px] px-[20px] relative overflow-hidden md:min-h-[136px] flex flex-col justify-between mb-[18px]">
                     <h3 class="text-2xl font-semibold">📱 Telegram Mini App</h3>
-                    <div class="pt-[18px] text-end justify-end text-sky-600 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">One-off claim</div>
+                    <!-- <div class="pt-[18px] text-end justify-end text-sky-600 text-xs font-semibold font-['Geist_Mono'] uppercase tracking-tight relative z-[2]">One-off claim</div> -->
                     <div class="w-full h-44 bg-gradient-to-b from-neutral-800/70 to-sky-600/70 rounded-full blur-md absolute top-[50%] left-0 z-1"></div>
                 </div>
                 
