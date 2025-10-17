@@ -32,6 +32,7 @@ import RepButton from "@/Components/RepButton.vue";
 import Loader from '@/Components/RepScore/Widgets/Loader.vue';
 import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
 import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
+import RepdropBanner from "@/Components/RepScore/Widgets/RepdropBanner.vue";
 
 const {isConnected} = useAppKitAccount()
 
@@ -280,7 +281,11 @@ const howItWorksSteps = [
   <Loader/>
   
   <div class="bg-[#161616]">
-
+    <div class="bg-[#F25041]">
+      <div class="max-w-7xl mx-auto">
+        <RepdropBanner />
+      </div>
+    </div>
     <!-- Hero section -->
     <section class="bg-landing bg-cover bg-center relative">
       <!-- navigation -->
@@ -322,6 +327,14 @@ const howItWorksSteps = [
                 href="#faq"
               >
                 FAQ
+              </a>
+            </li>
+            <li>
+              <a
+                class="px-4 py-2 inline-block text-white hover:text-[#F25041] transition-colors border border-transparent hidden md:block"
+                href="/repdrop"
+              >
+                Repdrop
               </a>
             </li>
 
@@ -1167,8 +1180,8 @@ const howItWorksSteps = [
     </footer>
   </div>
 
-  <!-- @todo this component can be removed after 15 December 2025 -->
-  <!-- <AirdropPopup /> -->
+  <!-- @todo this component can be removed after 1st November 2025 -->
+  <AirdropPopup />
 </template>
 
 <style scoped>
@@ -1219,7 +1232,7 @@ html {
 
 /* Fixed header with hide/show animation */
 .fixed-header {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   right: 0;

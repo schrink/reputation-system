@@ -146,7 +146,7 @@ const categoryCustomAssets = computed(()=>{
 
                     <!-- ---------- Row 3  ----------  -->
                     <div class="flex flex-col sm:flex-row items-center justify-start gap-2 mt-[20px] sm:mt-0">
-                        <Link href="/airdrop" 
+                        <Link :href="route('rep.airdrop')" 
                             @click="markScorePopupAsShown"
                             class="inline-block w-full sm:w-auto px-6 py-3 border border-[#F25041] text-white font-medium rounded-md text-center transition-all bg-[#F25041] hover:bg-opacity-90"
                             
