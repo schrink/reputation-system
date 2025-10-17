@@ -257,8 +257,8 @@ const handleUserSelected = (user) => {
         <!-- Promo Section - AirdropWidget and Referral Widget -->
         <div class="grid grid-cols-12 gap-4 font-secondary mt-5 lg:px-8">
             <div class="col-span-12 lg:col-span-8 md:bg-[#1B1B1B] relative rounded-md mx-4 md:mx-4 lg:mx-0">
-                <DelegationWidget :preferredCategory="preferredCategory"/>
-                <!-- <AirdropWidget :preferredCategory="preferredCategory"/> -->
+                <!-- <DelegationWidget :preferredCategory="preferredCategory"/> -->
+                <AirdropWidget :preferredCategory="preferredCategory"/>
             </div>
             <div class="col-span-12 lg:col-span-4 bg-[#1B1B1B] border border-[#353535] rounded-md mx-4 md:mx-4 lg:mx-0 flex flex-col gap-4">
                 <ReferralWidget :referralLink="page.props.referralLink" :preferredCategory="preferredCategory"/>
@@ -355,7 +355,7 @@ const handleUserSelected = (user) => {
         <div id="section-categories" class="px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 font-secondary mt-5 border-[#353535] relative">
                 <template v-if="page.props.chartData.length > 0">
-                    <!-- <DelegationWidget class="col-span-1 lg:col-span-2" :preferredCategory="preferredCategory"/> -->
+                    <DelegationWidget class="col-span-1 lg:col-span-2" :preferredCategory="preferredCategory"/>
                     <CategoriesChart class="col-span-1" :chartData="page.props.chartData" :userCount="page.props.userCount"/>
                     <UsersByCountries class="col-span-1" :countriesData="page.props.formattedCountriesData" :preferredCategory="preferredCategory"/>
                 </template>
@@ -369,8 +369,8 @@ const handleUserSelected = (user) => {
             </div>
         </div>
 
-        <!-- @todo this component can be removed after 15 December 2025 -->
-        <!-- <AirdropPopup /> -->
+        <!-- @todo this component can be removed after 1st November 2025 -->
+        <AirdropPopup />
 
     </rep-score-layout-full-menu>
 </template>

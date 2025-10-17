@@ -49,14 +49,14 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
 
     // @todo repdrop PAGE (production path - not to be used yet, uncomment when ready, and comment out PATH underneath)
-    /* Route::get('/airdrop-test-unreleased-$$$', function () {
+    Route::get('/airdrop-test-unreleased-$$$', function () {
         return redirect('/repdrop');
     });
 
-    Route::get('/repdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop'); */
+    Route::get('/repdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
 
     // REPDROP PAGE TEST PREVIEW PATH (unreleased)
-    Route::get('/airdrop-test-unreleased-$$$', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
+    // Route::get('/airdrop-test-unreleased-$$$', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
     
     
 
