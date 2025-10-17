@@ -11,8 +11,8 @@ import airdropPopup from "../../../../assets/rep-score/airdrop/airdrop-popup.png
 }); */
 
 
-const localStorageKey = 'airdrop-popup-acknowledged'
-const dateLimit = '2025-12-15' // December 15th, 2025
+const localStorageKey = 'repdrop-popup-acknowledged'
+const dateLimit = '2025-11-01' // November 1st, 2025
 
 const showUpdatedScoreCalc = ref(false);
 // localStorage.removeItem(localStorageKey); // for degug
