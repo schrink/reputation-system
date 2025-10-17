@@ -64,8 +64,9 @@ class TelegramApiVerifier implements Verifier
             );
         }
 
-        // Get user's Telegram account
-        $telegramAccount = SocialAccount::where('user_id', $userId)
+        // Get user's Telegram account (ignoring global scope to find accounts with show_on_profile = 'no')
+        $telegramAccount = SocialAccount::withoutGlobalScopes()
+            ->where('user_id', $userId)
             ->where('provider', 'telegram')
             ->first();
 
