@@ -75,6 +75,42 @@ class ReputationCalculator
             throw new \Exception("QuestActivity not found for ID: {$activityId}");
         }
 
+        // Guard: Check if points have already been logged for this specific quest and user to prevent duplicate claims
+        if ($questId) {
+            $existingLog = QuestActivityLog::where('user_id', $userId)
+                ->where('quest_id', $questId)
+                ->where('activity_id', $activityId)
+                ->where('source', $source)
+                ->whereNull('revoked_at')
+                ->first();
+                
+            if ($existingLog) {
+                Log::info('ReputationCalculator: Points already logged for this quest and activity, preventing duplicate claim', [
+                    'user_id' => $userId,
+                    'quest_id' => $questId,
+                    'activity_id' => $activityId,
+                    'source' => $source,
+                    'existing_log_id' => $existingLog->id
+                ]);
+                
+                // Return the existing log data instead of creating new one
+                return [
+                    'user_id'                    => $userId,
+                    'quest_id'                   => $questId,
+                    'reputation_score_category_id' => $activity->reputation_score_category_id,
+                    'activity_id'                => $activityId,
+                    'weight'                     => $activity->weight ?? 1,
+                    'points'                     => 0, // No new points awarded
+                    'total_points'               => $existingLog->total_points,
+                    'score'                      => $existingLog->score,
+                    'weighted_score'             => $existingLog->weighted_score,
+                    'source'                     => $source,
+                    'created_at'                 => now()->toDateTimeString(),
+                    'updated_at'                 => now()->toDateTimeString(),
+                ];
+            }
+        }
+
         // Sum previous non-revoked points for this specific activity and user
         $previousPoints = QuestActivityLog::where('user_id', $userId)
             ->where('activity_id', $activityId)

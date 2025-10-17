@@ -43,6 +43,27 @@ class TelegramApiVerifier implements Verifier
         $user = Auth::user();
         $userId = $user->id;
 
+        // Guard: Check if step is already completed to prevent duplicate claims
+        $existingCompletion = \App\Models\QuestStepCompletion::where('quest_step_id', $stepId)
+            ->where('user_id', $userId)
+            ->where('status', 'completed')
+            ->first();
+            
+        if ($existingCompletion) {
+            Log::info('TelegramApiVerifier: Step already completed, preventing duplicate claim', [
+                'step_id' => $stepId,
+                'user_id' => $userId,
+                'existing_completion_id' => $existingCompletion->id
+            ]);
+            
+            return new VerificationResult(
+                success: false,
+                status: 'already_completed',
+                proof: ['error' => 'Step already completed'],
+                message: 'You have already claimed your Telegram Mini App points for this step.'
+            );
+        }
+
         // Get user's Telegram account
         $telegramAccount = SocialAccount::where('user_id', $userId)
             ->where('provider', 'telegram')
@@ -120,6 +141,23 @@ class TelegramApiVerifier implements Verifier
             // Get the step and its script_params
             $step = \App\Models\QuestStep::find($stepId);
             $quest = $step->quest;
+            
+            // Guard: Check if points have already been logged for this step to prevent duplicate claims
+            $existingLog = QuestActivityLog::where('user_id', $userId)
+                ->where('quest_id', $quest->id)
+                ->where('source', 'quest')
+                ->whereNull('revoked_at')
+                ->first();
+                
+            if ($existingLog) {
+                Log::info('TelegramApiVerifier: Points already logged for this step, preventing duplicate claim', [
+                    'user_id' => $userId,
+                    'quest_id' => $quest->id,
+                    'step_id' => $stepId,
+                    'existing_log_id' => $existingLog->id
+                ]);
+                return;
+            }
             
             // Get the TG activity ID from script_params
             $tgActivityId = null;
