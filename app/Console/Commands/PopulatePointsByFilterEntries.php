@@ -203,6 +203,27 @@ class PopulatePointsByFilterEntries extends Command
      */
     private function calculatePointsForFilter(int $userId, ?int $categoryId, ?int $activityId, string $period, $allLogs): int
     {
+        // HOTFIX: For ALL-TIME category aggregate (activity_id = NULL), compute exactly like Profile:
+        // base quest points (source NULL or 'quest') + streak ('streak_milestone') + universe ('universe')
+        if ($period === 'alltime' && $activityId === null && $categoryId !== null) {
+            $base = (int)$allLogs->filter(function ($log) use ($categoryId) {
+                if ($log->revoked_at !== null) return false;
+                if ($log->reputation_score_category_id != $categoryId) return false;
+                return is_null($log->source) || $log->source === 'quest';
+            })->sum('points');
+
+            $streak = (int)$allLogs->filter(function ($log) use ($categoryId) {
+                if ($log->revoked_at !== null) return false;
+                return $log->reputation_score_category_id == $categoryId && $log->source === 'streak_milestone';
+            })->sum('points');
+
+            $universe = (int)$allLogs->filter(function ($log) use ($categoryId) {
+                if ($log->revoked_at !== null) return false;
+                return $log->reputation_score_category_id == $categoryId && $log->source === 'universe';
+            })->sum('points');
+
+            return $base + $streak + $universe;
+        }
         // DEBUG: Check if we have universe logs in the input
         $universeLogs = $allLogs->where('source', 'universe');
         if ($universeLogs->count() > 0) {
@@ -287,10 +308,9 @@ class PopulatePointsByFilterEntries extends Command
             $totalPoints = (int) $filteredLogs->sum('points');
         }
 
-        // Include special points (Universe and Daily Streak) for category aggregates (activityId === null)
-        if ($activityId === null) { // Only for category totals (not specific activities)
-            $specialPoints = $this->calculateSpecialPoints($userId, $categoryId, $period, $allLogs);
-            $totalPoints += $specialPoints;
+        // Include special points only for MONTHLY category aggregates (ALL-TIME handled by HOTFIX above)
+        if ($period !== 'alltime' && $activityId === null) {
+            $totalPoints += $this->calculateSpecialPoints($userId, $categoryId, $period, $allLogs);
         }
         
         return (int)$totalPoints;
