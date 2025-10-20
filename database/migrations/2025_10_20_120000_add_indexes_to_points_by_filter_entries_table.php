@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,22 +12,24 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('points_by_filter_entries', function (Blueprint $table) {
-            // Optimizes HoF reads by category/date with ordering by points
-            if (! $this->indexExists('points_by_filter_entries', 'pfe_cat_period_points')) {
+        // Use MySQL information_schema to check for index existence
+        if (! $this->indexExists('pfe_cat_period_points')) {
+            Schema::table('points_by_filter_entries', function (Blueprint $table) {
                 $table->index(['category_id', 'date_period', 'points'], 'pfe_cat_period_points');
-            }
+            });
+        }
 
-            // Optimizes HoF reads when summing per-activity points within a category/date
-            if (! $this->indexExists('points_by_filter_entries', 'pfe_cat_period_act_points')) {
+        if (! $this->indexExists('pfe_cat_period_act_points')) {
+            Schema::table('points_by_filter_entries', function (Blueprint $table) {
                 $table->index(['category_id', 'date_period', 'activity_id', 'points'], 'pfe_cat_period_act_points');
-            }
+            });
+        }
 
-            // Fallback index when date filter is not applied, but category is
-            if (! $this->indexExists('points_by_filter_entries', 'pfe_cat_points')) {
+        if (! $this->indexExists('pfe_cat_points')) {
+            Schema::table('points_by_filter_entries', function (Blueprint $table) {
                 $table->index(['category_id', 'points'], 'pfe_cat_points');
-            }
-        });
+            });
+        }
     }
 
     /**
@@ -34,25 +37,32 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('points_by_filter_entries', function (Blueprint $table) {
-            if ($this->indexExists('points_by_filter_entries', 'pfe_cat_period_points')) {
+        if ($this->indexExists('pfe_cat_period_points')) {
+            Schema::table('points_by_filter_entries', function (Blueprint $table) {
                 $table->dropIndex('pfe_cat_period_points');
-            }
-            if ($this->indexExists('points_by_filter_entries', 'pfe_cat_period_act_points')) {
+            });
+        }
+        if ($this->indexExists('pfe_cat_period_act_points')) {
+            Schema::table('points_by_filter_entries', function (Blueprint $table) {
                 $table->dropIndex('pfe_cat_period_act_points');
-            }
-            if ($this->indexExists('points_by_filter_entries', 'pfe_cat_points')) {
+            });
+        }
+        if ($this->indexExists('pfe_cat_points')) {
+            Schema::table('points_by_filter_entries', function (Blueprint $table) {
                 $table->dropIndex('pfe_cat_points');
-            }
-        });
+            });
+        }
     }
 
-    private function indexExists(string $table, string $indexName): bool
+    private function indexExists(string $indexName): bool
     {
-        $connection = Schema::getConnection();
-        $sm = $connection->getDoctrineSchemaManager();
-        $indexes = $sm->listTableIndexes($table);
-        return array_key_exists($indexName, $indexes);
+        $database = DB::getDatabaseName();
+        $count = DB::table('information_schema.STATISTICS')
+            ->where('TABLE_SCHEMA', $database)
+            ->where('TABLE_NAME', 'points_by_filter_entries')
+            ->where('INDEX_NAME', $indexName)
+            ->count();
+        return $count > 0;
     }
 };
 
