@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ReputationScoreCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class RoleController extends Controller
@@ -45,6 +46,10 @@ class RoleController extends Controller
             $user->update([
                 'profile->preferredRole' => $request->input('selectedCard'),
             ]);
+
+            // Invalidate per-user dashboard cache so UI reflects the new role immediately
+            $cacheKey = "dashboard_data_user_{$user->id}";
+            Cache::forget($cacheKey);
         }
 
         return redirect()->route('rep.dashboard')->with('success', 'Role updated successfully.');

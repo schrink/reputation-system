@@ -36,7 +36,7 @@ const user = ref(page.props.user);
 const repScoreCategories = ref(page.props.repScoreCategories);
 
 const preferredCategory = computed(() => {
-    const preferredRole = page.props.auth.user.profile.preferredRole;
+    const preferredRole = Number(page.props.auth.user.profile.preferredRole);
     return repScoreCategories.value.find(category => category.id === preferredRole) || repScoreCategories.value[0];
 });
 

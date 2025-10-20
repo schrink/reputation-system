@@ -8,6 +8,7 @@ use App\Models\ReputationScoreCategory;
 use App\Services\IdentityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -317,6 +318,10 @@ class RepScoreController extends Controller
             $user->update([
                 'profile->preferredRole' => $request->input('selectedCard'),
             ]);
+
+            // Invalidate per-user dashboard cache so UI reflects the new role immediately
+            $cacheKey = "dashboard_data_user_{$user->id}";
+            Cache::forget($cacheKey);
         }
 
         return redirect()->route('rep.profile')->with('success', 'Role updated successfully.');
