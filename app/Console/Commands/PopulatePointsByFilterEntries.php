@@ -256,8 +256,8 @@ class PopulatePointsByFilterEntries extends Command
             $this->info("🔢 Total points in all logs after filtering: {$filteredLogs->sum('points')}");
         }
 
-        // Calculate total points
-        $totalPoints = $filteredLogs->sum('points');
+        // Calculate total points using cumulative total_points from logs
+        $totalPoints = $filteredLogs->sum('total_points');
         
         // ADD THIS: Include special points (Universe and Daily Streak) for category aggregates
         if ($activityId === null) { // Only for category totals (not specific activities)
