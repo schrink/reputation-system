@@ -15,8 +15,11 @@ class ProcessManualVerifications extends Command
 
     public function handle()
     {
-        $completions = QuestStepCompletion::where('status', 'pending')
-            ->get();
+		$completions = QuestStepCompletion::where('status', 'pending')
+			->whereHas('questStep', function ($q) {
+				$q->where('quest_id', '!=', 100);
+			})
+			->get();
             
         $count = $completions->count();
         $this->info("Found {$count} pending manual verifications to process.");
