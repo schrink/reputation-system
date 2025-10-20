@@ -256,10 +256,30 @@ class PopulatePointsByFilterEntries extends Command
             $this->info("🔢 Total points in all logs after filtering: {$filteredLogs->sum('points')}");
         }
 
-        // Calculate total points using cumulative total_points from logs
-        $totalPoints = $filteredLogs->sum('total_points');
-        
-        // ADD THIS: Include special points (Universe and Daily Streak) for category aggregates
+        // Calculate total points based on period and activity granularity
+        // ALLTIME:
+        // - if $activityId === null: sum max(total_points) per activity (excluding special sources)
+        // - if $activityId !== null: take max(total_points) for that activity
+        // MONTHLY:
+        // - sum raw 'points' (for that month)
+        if ($period === 'alltime') {
+            if ($activityId === null) {
+                $activityIds = $filteredLogs->pluck('activity_id')->unique();
+                $totalPoints = 0;
+                foreach ($activityIds as $actId) {
+                    $maxTotal = $filteredLogs->where('activity_id', $actId)->max('total_points');
+                    if ($maxTotal) {
+                        $totalPoints += (int) $maxTotal;
+                    }
+                }
+            } else {
+                $totalPoints = (int) ($filteredLogs->max('total_points') ?: 0);
+            }
+        } else {
+            $totalPoints = (int) $filteredLogs->sum('points');
+        }
+
+        // Include special points (Universe and Daily Streak) for category aggregates (activityId === null)
         if ($activityId === null) { // Only for category totals (not specific activities)
             $specialPoints = $this->calculateSpecialPoints($userId, $categoryId, $period, $allLogs);
             $totalPoints += $specialPoints;

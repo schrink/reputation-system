@@ -5,6 +5,7 @@ namespace App\RepScore\Verification\Handlers;
 use App\Models\User;
 use App\RepScore\Verification\Contracts\ActionVerificationHandlerInterface;
 use Illuminate\Support\Facades\Log;
+use App\RepScore\Verification\Handlers\WalletVerificationHandler;
 
 class LocalActionVerificationHandler implements ActionVerificationHandlerInterface
 {
@@ -23,6 +24,10 @@ class LocalActionVerificationHandler implements ActionVerificationHandlerInterfa
 
         // Local verifications based on script_path
         switch ($scriptPath) {
+            case 'WalletVerification':
+                Log::info('LocalActionVerificationHandler: Delegating WalletVerification to WalletVerificationHandler');
+                return app(WalletVerificationHandler::class)->verifyAction($params, $stepId, $user);
+
             case 'TelegramGroupVerification':
                 return $this->verifyTelegramLocally($params, $user);
                 
