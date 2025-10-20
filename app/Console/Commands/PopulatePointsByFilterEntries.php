@@ -209,8 +209,11 @@ class PopulatePointsByFilterEntries extends Command
             $this->info("🔍 calculatePointsForFilter: Found {$universeLogs->count()} universe logs for user {$userId}, category {$categoryId}, activity {$activityId}, period {$period}");
         }
 
+        // Compute minimum date cutoff for both 'alltime' and monthly aggregations
+        $minDate = Carbon::createFromFormat('Y-m', $this->minimumDatePeriod)->startOfMonth();
+
         // Filter logs based on criteria
-        $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period) {
+        $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period, $minDate) {
             // DODAJ OVO - skip revoked logs
             if ($log->revoked_at !== null) {
                 return false;
@@ -232,6 +235,11 @@ class PopulatePointsByFilterEntries extends Command
             }
             // null activityId means all activities, so no filtering needed
             
+            // ALWAYS apply cutoff (even for 'alltime')
+            if (Carbon::parse($log->created_at)->lt($minDate)) {
+                return false;
+            }
+
             // Filter by time period
             if ($period !== 'alltime') {
                 $logDate = Carbon::parse($log->created_at)->format('Y-m');
@@ -335,6 +343,7 @@ class PopulatePointsByFilterEntries extends Command
     private function calculateSpecialPoints(int $userId, ?int $categoryId, string $period, $allLogs): int
     {
         $specialPoints = 0;
+        $minDate = Carbon::createFromFormat('Y-m', $this->minimumDatePeriod)->startOfMonth();
         
         // For specific categories, add Universe and Daily Streak points
         // These should be added to ALL categories since ProfileController adds them to all
@@ -342,12 +351,15 @@ class PopulatePointsByFilterEntries extends Command
             
             // 1. Add Universe points (source = 'universe')
 
-            $universePoints = $allLogs->filter(function ($log) use ($period, $categoryId) {
+            $universePoints = $allLogs->filter(function ($log) use ($period, $categoryId, $minDate) {
                 if ($log->revoked_at !== null) return false;
                 if ($log->source !== 'universe') return false;
                 
                 // IMPORTANT: Only include universe points if they belong to this category
                 if ($log->reputation_score_category_id != $categoryId) return false;
+
+                // ALWAYS apply cutoff (even for 'alltime')
+                if (Carbon::parse($log->created_at)->lt($minDate)) return false;
 
                 if ($period !== 'alltime') {
                     $logDate = Carbon::parse($log->created_at)->format('Y-m');
@@ -361,13 +373,16 @@ class PopulatePointsByFilterEntries extends Command
             
             // 2. Add Daily Streak points (source = 'streak_milestone')  
 
-            $streakPoints = $allLogs->filter(function ($log) use ($period, $categoryId) {
+            $streakPoints = $allLogs->filter(function ($log) use ($period, $categoryId, $minDate) {
                 if ($log->revoked_at !== null) return false;
                 if ($log->source !== 'streak_milestone') return false;
                 
                 // IMPORTANT: Only include streak points if they belong to this category
                 if ($log->reputation_score_category_id != $categoryId) return false;
                 
+                // ALWAYS apply cutoff (even for 'alltime')
+                if (Carbon::parse($log->created_at)->lt($minDate)) return false;
+
 
                 if ($period !== 'alltime') {
                     $logDate = Carbon::parse($log->created_at)->format('Y-m');
