@@ -635,20 +635,20 @@ register();
                     </p>
                 </div>
 
-                <RankSection 
-                    :preferred-role="preferredRole"
-                    :scores="scores"
-                    :is-loading-profile-data="isLoadingProfileData"
-                    :profile-data="profileData"
-                    :reputation-score-categories="reputationScoreCategories"
-                    />
-                    <!-- <AirdropRankSection 
+                <!-- This can be returned once we decide to no longer show the rank related to a speciifc category and month (for repdrop) -->
+                <!-- <RankSection 
                     :preferred-role="preferredRole"
                     :scores="scores"
                     :is-loading-profile-data="isLoadingProfileData"
                     :profile-data="profileData"
                     :reputation-score-categories="reputationScoreCategories"
                 /> -->
+                <AirdropRankSection 
+                    :userId="user.id"
+                    :authUserId="page.props.auth.user.id"
+                    :scores="scores"
+                    :reputation-score-categories="reputationScoreCategories"
+                />
             </div>
 
             <!-- buttons shown on mobile for follow/ profile settings -->

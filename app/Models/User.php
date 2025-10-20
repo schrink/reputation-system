@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -369,6 +370,88 @@ class User extends Authenticatable implements MustVerifyEmail
             $this->last_login_at = $now;
         }
         $this->save();
+    }
+
+    /**
+     * Calculate and return Repdrop leaderboards/rank information for a given user, month, and category.
+     *
+     * Returns:
+     *   - monthly_category_rank: The user's rank within a category for the specified month ('datePeriod').
+     *   - all_time_category_rank: The user's all-time rank within a category.
+     *   - all_time_category_total_users: Total number of users with points in the given category (all-time).
+     *
+     * @param int    $userId      ID of the user
+     * @param string $datePeriod  Month in 'YYYY-MM' format (e.g. '2025-10')
+     * @param int    $categoryId  Category ID (e.g. 1 for 'citizen')
+     *
+     * The corresponding API endpoint is consumed by the frontend to display profile leaderboard info.
+     * See: ProfileController@getProfilePageRepdropRankInfo (used by /api/rank-info)
+     */
+    public function getRepdropRanks($userId, $datePeriod, $categoryId){
+        // 1) All-time rank in category (activity_id IS NULL, date_period IS NULL, category_id = ?)
+        $allTimeRow = DB::table('points_by_filter_entries as p')
+            ->where('p.user_id', $userId)
+            ->where('p.points', '>', 0)
+            ->whereNull('p.activity_id')
+            ->whereNull('p.date_period')
+            ->where('p.category_id', $categoryId)
+            ->select('p.points')
+            ->first();
+
+        $allTimePoints = $allTimeRow->points ?? 0;
+
+        $allTimeRank = null;
+        $allTimeTotalUsers = 0;
+        if ($allTimePoints > 0) {
+            // Total users in this category with any points (same filters, any user)
+            $allTimeTotalUsers = DB::table('points_by_filter_entries as p')
+                ->where('p.points', '>', 0)
+                ->whereNull('p.activity_id')
+                ->whereNull('p.date_period')
+                ->where('p.category_id', $categoryId)
+                ->count();
+
+            // Rank = number of users with strictly greater points + 1
+            $allTimeRank = DB::table('points_by_filter_entries as p')
+                ->where('p.points', '>', 0)
+                ->whereNull('p.activity_id')
+                ->whereNull('p.date_period')
+                ->where('p.category_id', $categoryId)
+                ->where('p.points', '>', $allTimePoints)
+                ->count() + 1;
+        }
+
+        // 2) Monthly rank in category for provided month (activity_id IS NULL, date_period = month, category_id = ?)
+        $monthlyRank = null;
+        if (!empty($datePeriod)) {
+            $monthlyRow = DB::table('points_by_filter_entries as p')
+                ->where('p.user_id', $userId)
+                ->where('p.points', '>', 0)
+                ->whereNull('p.activity_id')
+                ->where('p.date_period', $datePeriod)
+                ->where('p.category_id', $categoryId)
+                ->select('p.points')
+                ->first();
+
+            if ($monthlyRow) {
+                $monthlyPoints = $monthlyRow->points;
+
+                $monthlyRank = DB::table('points_by_filter_entries as p')
+                    ->where('p.points', '>', 0)
+                    ->whereNull('p.activity_id')
+                    ->where('p.date_period', $datePeriod)
+                    ->where('p.category_id', $categoryId)
+                    ->where('p.points', '>', $monthlyPoints)
+                    ->count() + 1;
+            }
+        }
+
+        // Do not change format or keys for this array, used on profile as component
+        return [
+            'monthly_category_rank' => $monthlyRank,
+            'all_time_category_rank' => $allTimeRank,
+            'all_time_category_total_users' => $allTimeTotalUsers,
+        ];
     }
 
     public function hasCompletedQuest($questId)

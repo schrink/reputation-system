@@ -18,6 +18,7 @@ use App\Http\Controllers\RepScore\QuestViewController;
 use App\Http\Controllers\AI\QuestExamplesController;
 use App\Http\Controllers\RepScore\EventVoucherController;
 use App\Http\Controllers\StatsController;
+use App\Http\Controllers\RepScore\ProfileController;
 use CodeZero\StageFront\Middleware\DisableLaravelDebugbar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -62,6 +63,7 @@ Route::domain(env('REP_DOMAIN'))->middleware(['auth:sanctum'])->group(function (
     Route::post('/notifications/mark-as-read', [NotificationsController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-as-read', [NotificationsController::class, 'markAllAsRead']);
 
+    Route::get('/rank-info', [ProfileController::class, 'apiGetProfilePageRepdropRankInfo']);
 });
 
 // AI API Routes - using Sanctum authentication and requiring the 'manage-quests' ability

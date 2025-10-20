@@ -7,15 +7,18 @@ import useCategoryColors from '@/Composables/useCategoryColors';
 const { getCategoryColors } = useCategoryColors();
 
 const props = defineProps({
-    scores: {
-        type: Object,
+    // User ID of the user whose profile is being viewed
+    userId: {
+        type: Number,
         required: true
     },
-    isLoadingProfileData: {
-        type: Boolean,
-        default: false
+    // User ID of the authenticated user
+    authUserId: {
+        type: Number,
+        required: true
     },
-    profileData: {
+    // Scores of the user being viewed
+    scores: {
         type: Object,
         required: true
     },
@@ -28,52 +31,51 @@ const props = defineProps({
 const monthlyCategoryRank = ref(null)
 const allTimeCategoryRank = ref(null)
 const allTimeCategoryTotalUsers = ref(null)
+const rankLoaded = ref(false)
 
-const roleOptions = {
+const categoryOptions = {
   citizen: { id: 1, name: 'citizen' },
   mason: { id: 2, name: 'mason' },
   sentinel: { id: 3, name: 'sentinel' },
-  senator: { id: 4, name: 'senator' }
+  senator: { id: 4, name: 'senator' },
 };
 
-// @todo - change this when necessary
-const selectedRole = roleOptions.citizen
+const selectedDateOptions = {
+  october: { month: 10, datePeriod: '2025-10', name: 'October' },
+  november: { month: 11, datePeriod: '2025-11', name: 'November' },
+  december: { month: 12, datePeriod: '2025-12', name: 'December' },
+};
 
-// @todo - implement API call to fetch this data
+const selectedCategory = categoryOptions.citizen // @todo UPDATE THIS TO DIFFERENT CATEGORY WHEN NEEDED
+const selectedDate = selectedDateOptions.october // @todo UPDATE THIS TO DIFFERENT MONTH WHEN NEEDED
+
 onMounted(async () => {
+    // API call to fetch rank data for this component
     try {
-        /* const response = await fetch('/me/rank-data');
+        const params = new URLSearchParams({
+            userId: props.userId,
+            datePeriod: selectedDate.datePeriod,
+            categoryId: selectedCategory.id
+        });
+        const response = await fetch(`/api/rank-info?${params.toString()}`);
         if (!response.ok) {
-            throw new Error('Failed to fetch /me/rank-data');
+            throw new Error('Failed to fetch /api/rank-info');
         }
-        const data = await response.json(); */
+        const data = await response.json();
 
-        // Example structure expected from the API:
-        // {
-        //    monthlyCategoryRank: ...,
-        //    allTimeCategoryRank: ...,
-        //    allTimeCategoryTotalUsers: ...
-        // }
-        
-        const monthForMonthRank = 'september_2025' //@todo - use this as argument in api
-        const categoryId = selectedRole.id //@todo - use this as argument in api
-
-        monthlyCategoryRank.value = 1;
-        allTimeCategoryRank.value = 13;
-        allTimeCategoryTotalUsers.value = 10000;
+        monthlyCategoryRank.value = data.monthly_category_rank;
+        allTimeCategoryRank.value = data.all_time_category_rank;
+        allTimeCategoryTotalUsers.value = data.all_time_category_total_users;
+        rankLoaded.value = true;
     } catch (error) {
-        // Optionally handle the error, e.g., log it
         console.error('Error fetching rank data:', error);
+        rankLoaded.value = true;
     }
 });
 
-
-const categoryName = selectedRole.name
-const preferredRole = selectedRole.id
-
 // Level calculation
 const level = computed(() => {
-    const score = props.scores[1] || 0;
+    const score = props.scores[selectedCategory.id] || 0;
     if (score < 3) return 1;
     if (score < 5) return 2;
     if (score < 7) return 3;
@@ -86,20 +88,29 @@ const level = computed(() => {
     <!-- Rank Section -->
     <div class="relative bg-[#1b1b1b]  rounded-md w-full col-span-12 md:col-span-4 min-h-60">
         <div class="absolute bottom-0 right-0 z-0">
-            <Avatar :size="240" :override-size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
+            <Avatar :size="240" :override-size="180" :category-id="selectedCategory.id" :score="scores[selectedCategory.id]" :background="false"/>
         </div>
         
         <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6">
-            Your <span class="capitalize">{{ categoryName }}</span> rank
             <div>
-                <span class="text-[#A1B3A0] mr-2">This month:</span>
-                <template v-if="isLoadingProfileData && (!monthlyCategoryRank || !allTimeCategoryRank || !allTimeCategoryTotalUsers)">
-                    <span class="animate-pulse text-gray-400">#-/-</span>
+                {{ props.authUserId === props.userId ? 'Your' : '' }}
+                <span class="capitalize">{{ selectedCategory.name }}</span> 
+                rank
+            </div>
+            <div>
+                <span class="text-[#A1B3A0] mr-2">
+                    {{ new Date().getMonth() === selectedDate.month - 1 ?
+                         'This month' 
+                         : selectedDate.name 
+                    }}:
+                </span>
+                <template v-if="!monthlyCategoryRank || !allTimeCategoryRank || !allTimeCategoryTotalUsers">
+                    <span :class="['text-gray-400',{ 'animate-pulse': !rankLoaded }]">-/-</span>
                 </template>
                 <template v-else>
                     <span 
                         data-matomo-mask="true" 
-                        :style="{ color: getCategoryColors(preferredRole).color }"
+                        :style="{ color: getCategoryColors(selectedCategory.id).color }"
                     >
                         #{{ monthlyCategoryRank || 0 }}
                     </span>
@@ -107,13 +118,13 @@ const level = computed(() => {
             </div>
             <div>
                 <span class="text-[#A1B3A0] mr-2">All-time:</span>
-                <template v-if="isLoadingProfileData && (!allTimeCategoryRank || !allTimeCategoryTotalUsers)">
-                    <span class="animate-pulse text-gray-400">#-/-</span>
+                <template v-if="!allTimeCategoryRank || !allTimeCategoryTotalUsers">
+                    <span :class="['text-gray-400', { 'animate-pulse': !rankLoaded }]">-/-</span>
                 </template>
                 <template v-else>
                     <span 
                         data-matomo-mask="true" 
-                        :style="{ color: getCategoryColors(preferredRole).color }"
+                        :style="{ color: getCategoryColors(selectedCategory.id).color }"
                     >
                         #{{ allTimeCategoryRank || 0 }}
                     </span>
@@ -124,13 +135,13 @@ const level = computed(() => {
         
         <div class="z-10 relative bottom-0 mt-[80px] text-base p-4 sm:p-6 ">
             <div class="flex justify-between mb-2">
-                <span>{{ reputationScoreCategories[preferredRole - 1].name }}</span>
+                <span class="capitalize">{{ selectedCategory.name }}</span>
                 <span>Level {{ level }}<span class="opacity-50">/5</span></span>
             </div>
             <ProgressBar
             :level="level"
             :maxLevel="5"
-            :color="getCategoryColors(preferredRole).color"
+            :color="getCategoryColors(selectedCategory.id).color"
             />
         </div>
     </div>
