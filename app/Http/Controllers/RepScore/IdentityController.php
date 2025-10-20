@@ -114,20 +114,67 @@ class IdentityController extends Controller
 
     public function registerProfile(Request $request)
     {
-        $response = $this->identityService->registerIdentity($request->payload);
+        // Try normal flow; on failure, set profile_address to 'pending' and record a raw identity_request
+        try {
+            $response = $this->identityService->registerIdentity($request->payload);
 
-        return $response;
+            if ($response instanceof \Illuminate\Http\JsonResponse && $response->status() !== 200) {
+                throw new \RuntimeException('Non-200 from remote');
+            }
+
+            return $response;
+        } catch (\Throwable $e) {
+            $user = Auth::user();
+            $user->update([
+                'profile->profile_address' => 'pending'
+            ]);
+
+            \Illuminate\Support\Facades\DB::table('identity_requests')->insert([
+                'user_id' => $user->id,
+                'wallet_address' => $request->payload['wallet_address'] ?? $user->wallet_address,
+                'payload' => json_encode($request->payload ?? []),
+                'status' => 'pending',
+                'attempts' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return response()->json(['success' => true, 'deferred' => true]);
+        }
     }
 
     public function updateUser(Request $request)
     {
 
         $user = Auth::user();
-        $user->update([
-            'profile->profile_address' => $request->payload['profile_address']
-        ]);
-        $response = $this->identityService->updateUser($request->address, $request->payload);
+        // Normal flow: try to update remote, otherwise mark as pending and insert raw request
+        try {
+            $user->update([
+                'profile->profile_address' => $request->payload['profile_address']
+            ]);
+            $response = $this->identityService->updateUser($request->address, $request->payload);
 
-        return $response;
+            if ($response instanceof \Illuminate\Http\JsonResponse && $response->status() !== 200) {
+                throw new \RuntimeException('Non-200 from remote');
+            }
+
+            return $response;
+        } catch (\Throwable $e) {
+            $user->update([
+                'profile->profile_address' => 'pending'
+            ]);
+
+            \Illuminate\Support\Facades\DB::table('identity_requests')->insert([
+                'user_id' => $user->id,
+                'wallet_address' => $request->address ?? $user->wallet_address,
+                'payload' => json_encode($request->payload ?? []),
+                'status' => 'pending',
+                'attempts' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return response()->json(['success' => true, 'deferred' => true]);
+        }
     }
 }
