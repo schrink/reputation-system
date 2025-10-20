@@ -245,7 +245,7 @@ class LeaderboardController extends Controller
                 $query->whereNull('p.category_id');
             }
 
-            // Date period: 'YYYY-MM' or all-time (NULL)
+            // Date period: honor month filter if provided; otherwise use all-time (NULL)
             $isDateFilterApplied = !is_null($datePeriod);
             if ($isDateFilterApplied) {
                 $query->where('p.date_period', $datePeriod);
@@ -262,16 +262,8 @@ class LeaderboardController extends Controller
                     ->orderByDesc('p.points')
                     ->limit(1000)
                     ->get();
-            } else if ($isCategoryFilterApplied) {
-                // Category selected, Total Score view: use ONLY aggregate row (activity_id IS NULL)
-                // Per-activity rows are not comprehensive (e.g., only Telegram exists), so summing them undercounts.
-                $results = $query
-                    ->whereNull('p.activity_id')
-                    ->orderByDesc('p.points')
-                    ->limit(1000)
-                    ->get();
             } else {
-                // No specific activity and no category filter: use ONLY global aggregate (activity_id NULL)
+                // Total Score view (no specific activity): use ONLY aggregate rows (activity_id IS NULL)
                 $results = $query
                     ->whereNull('p.activity_id')
                     ->orderByDesc('p.points')
