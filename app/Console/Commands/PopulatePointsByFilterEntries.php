@@ -210,7 +210,7 @@ class PopulatePointsByFilterEntries extends Command
         }
 
         // Compute minimum date cutoff for both 'alltime' and monthly aggregations
-        $minDate = Carbon::createFromFormat('Y-m', $this->minimumDatePeriod)->startOfMonth();
+        $minDate = \Carbon\Carbon::createFromFormat('Y-m', $this->minimumDatePeriod)->startOfMonth();
 
         // Filter logs based on criteria
         $filteredLogs = $allLogs->filter(function ($log) use ($categoryId, $activityId, $period, $minDate) {
@@ -236,13 +236,13 @@ class PopulatePointsByFilterEntries extends Command
             // null activityId means all activities, so no filtering needed
             
             // ALWAYS apply cutoff (even for 'alltime')
-            if (Carbon::parse($log->created_at)->lt($minDate)) {
+            if (\Carbon\Carbon::parse($log->created_at)->lt($minDate)) {
                 return false;
             }
 
             // Filter by time period
             if ($period !== 'alltime') {
-                $logDate = Carbon::parse($log->created_at)->format('Y-m');
+                $logDate = \Carbon\Carbon::parse($log->created_at)->format('Y-m');
                 if ($logDate !== $period) {
                     return false;
                 }
@@ -343,7 +343,7 @@ class PopulatePointsByFilterEntries extends Command
     private function calculateSpecialPoints(int $userId, ?int $categoryId, string $period, $allLogs): int
     {
         $specialPoints = 0;
-        $minDate = Carbon::createFromFormat('Y-m', $this->minimumDatePeriod)->startOfMonth();
+        $minDate = \Carbon\Carbon::createFromFormat('Y-m', $this->minimumDatePeriod)->startOfMonth();
         
         // For specific categories, add Universe and Daily Streak points
         // These should be added to ALL categories since ProfileController adds them to all
@@ -359,10 +359,10 @@ class PopulatePointsByFilterEntries extends Command
                 if ($log->reputation_score_category_id != $categoryId) return false;
 
                 // ALWAYS apply cutoff (even for 'alltime')
-                if (Carbon::parse($log->created_at)->lt($minDate)) return false;
+                if (\Carbon\Carbon::parse($log->created_at)->lt($minDate)) return false;
 
                 if ($period !== 'alltime') {
-                    $logDate = Carbon::parse($log->created_at)->format('Y-m');
+                    $logDate = \Carbon\Carbon::parse($log->created_at)->format('Y-m');
                     if ($logDate !== $period) return false;
                 }
                 
@@ -381,11 +381,11 @@ class PopulatePointsByFilterEntries extends Command
                 if ($log->reputation_score_category_id != $categoryId) return false;
                 
                 // ALWAYS apply cutoff (even for 'alltime')
-                if (Carbon::parse($log->created_at)->lt($minDate)) return false;
+                if (\Carbon\Carbon::parse($log->created_at)->lt($minDate)) return false;
 
 
                 if ($period !== 'alltime') {
-                    $logDate = Carbon::parse($log->created_at)->format('Y-m');
+                    $logDate = \Carbon\Carbon::parse($log->created_at)->format('Y-m');
                     if ($logDate !== $period) return false;
                 }
                 
