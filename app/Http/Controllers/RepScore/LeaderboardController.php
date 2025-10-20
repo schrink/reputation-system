@@ -219,36 +219,49 @@ class LeaderboardController extends Controller
             });
         } else {
             /** 2.2 if any filters are applied, use pre-aggregated points_by_filter_entries for efficient processing */
-            $results = DB::table('points_by_filter_entries as p')
-                ->where('p.points', '>', 0) // don't show users with 0 points
+            // IMPORTANT: Avoid double counting by never mixing category aggregates (activity_id NULL)
+            // with per-activity rows. Strategy:
+            // - If a specific activity is selected -> use that exact activity_id
+            // - Else if a specific category is selected -> use ONLY the category aggregate (activity_id NULL)
+            // - Else (no category, but a date filter applied) -> use ONLY the global aggregate (category_id NULL, activity_id NULL)
+
+            $query = DB::table('points_by_filter_entries as p')
+                ->where('p.points', '>', 0)
                 ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNotNull('users.afns')
                 ->select([
                     'users.id',
                     'users.afns',
                     'users.profile',
                     'users.total_score',
                     DB::raw('COALESCE(p.points, 0) as totalPoints'),
-                ])
-                // Category filter: specific id or all (NULL)
-                ->when(!is_null($category), function ($q) use ($category) {
-                    $q->where('p.category_id', $category);
-                }, function ($q) {
-                    $q->whereNull('p.category_id');
-                })
-                // Activity filter: specific id or all (NULL)
-                ->when(!is_null($activityFilter), function ($q) use ($activityFilter) {
-                    $q->where('p.activity_id', $activityFilter);
-                }, function ($q) {
-                    $q->whereNull('p.activity_id');
-                })
-                // Date period: 'YYYY-MM' or all-time (NULL)
-                ->when(!is_null($datePeriod), function ($q) use ($datePeriod) {
-                    $q->where('p.date_period', $datePeriod);
-                }, function ($q) {
-                    $q->whereNull('p.date_period');
-                })
-                ->whereNotNull('users.afns')
-                ->orderByDesc('p.points') // order by points when filter is applied
+                ]);
+
+            // Category filter: specific id or all (NULL)
+            if (!is_null($category)) {
+                $query->where('p.category_id', $category);
+            } else {
+                $query->whereNull('p.category_id');
+            }
+
+            // Activity handling to prevent double counting
+            if (!is_null($activityFilter)) {
+                // Specific activity requested: lock to that activity
+                $query->where('p.activity_id', $activityFilter);
+            } else {
+                // No specific activity requested: use ONLY aggregate row (activity_id NULL)
+                $query->whereNull('p.activity_id');
+            }
+
+            // Date period: 'YYYY-MM' or all-time (NULL)
+            if (!is_null($datePeriod)) {
+                $query->where('p.date_period', $datePeriod);
+            } else {
+                $query->whereNull('p.date_period');
+            }
+
+            $results = $query
+                ->orderByDesc('p.points')
                 ->limit(1000)
                 ->get();
             
