@@ -54,27 +54,43 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
                 return str_starts_with($acc->provider_id, 'addr1');
             });
             
+            // Determine reason for failure
+            $reason = '';
             if ($isTestnet) {
                 // Quest requires testnet, but user has mainnet
                 $comment = $hasMainnetAddress 
                     ? 'Please connect a testnet Prime wallet address (starting with addr_test1) instead of mainnet address (addr1). This quest requires testnet verification.'
                     : 'No testnet Prime wallet address found. Please connect your testnet Prime wallet to complete this verification.';
+                $reason = $hasMainnetAddress ? 'wrong_network_type' : 'no_testnet_address';
             } else {
                 // Quest requires mainnet, but user has testnet
                 $comment = $hasTestnetAddress 
                     ? 'Please connect a mainnet Prime wallet address (starting with addr1) instead of testnet address (addr_test1). This quest requires mainnet verification.'
                     : 'No mainnet Prime wallet address found. Please connect your mainnet Prime wallet to complete this verification.';
+                $reason = $hasTestnetAddress ? 'wrong_network_type' : 'no_mainnet_address';
             }
             
-            // Set comment in completion proofs
+            // Prepare enhanced proofs with all required fields
+            $enhancedProofs = [
+                'script_path' => $scriptPath,
+                'network' => $network,
+                'isTestnet' => $isTestnet ? 'true' : 'false',
+                'minimumBalance' => (string)($params['minimumBalance'] ?? 1000000),
+                'attempted_accounts' => $allPrimeAccounts->pluck('provider_id')->toArray(),
+                'selected_account' => null, // No valid account found
+                'min_required_balance' => (int)($params['minimumBalance'] ?? 1000000),
+                'network_checked' => $network,
+                'reason' => $reason,
+                'comment' => $comment
+            ];
+            
+            // Set enhanced proofs in completion
             $completion = \App\Models\QuestStepCompletion::where('quest_step_id', $stepId)
                 ->where('user_id', $user->id)
                 ->first();
             
             if ($completion) {
-                $proofs = is_array($completion->proofs) ? $completion->proofs : (json_decode($completion->proofs, true) ?: []);
-                $proofs['comment'] = $comment;
-                $completion->proofs = $proofs;
+                $completion->proofs = $enhancedProofs;
                 $completion->save();
             }
             
@@ -163,9 +179,61 @@ class PrimeBalanceCheckHandler implements ActionVerificationHandlerInterface
                 'Prime wallet balance verification'
             );
             
-            return $response->successful() && $response->json('result') === 'success';
+            $isSuccessful = $response->successful() && $response->json('result') === 'success';
+            
+            // Prepare enhanced proofs for successful verification
+            if ($isSuccessful) {
+                $enhancedProofs = [
+                    'script_path' => $scriptPath,
+                    'network' => $network,
+                    'isTestnet' => $isTestnet ? 'true' : 'false',
+                    'minimumBalance' => (string)($params['minimumBalance'] ?? 1000000),
+                    'attempted_accounts' => [$primeAccount->provider_id],
+                    'selected_account' => $primeAccount->provider_id,
+                    'min_required_balance' => (int)($params['minimumBalance'] ?? 1000000),
+                    'network_checked' => $network,
+                    'reason' => 'success',
+                    'comment' => 'Prime wallet balance verification successful'
+                ];
+                
+                // Update completion with enhanced proofs
+                $completion = \App\Models\QuestStepCompletion::where('quest_step_id', $stepId)
+                    ->where('user_id', $user->id)
+                    ->first();
+                
+                if ($completion) {
+                    $completion->proofs = $enhancedProofs;
+                    $completion->save();
+                }
+            }
+            
+            return $isSuccessful;
             
         } catch (\Exception $e) {
+            // Prepare enhanced proofs for exception case
+            $enhancedProofs = [
+                'script_path' => $scriptPath,
+                'network' => $network,
+                'isTestnet' => $isTestnet ? 'true' : 'false',
+                'minimumBalance' => (string)($params['minimumBalance'] ?? 1000000),
+                'attempted_accounts' => [$primeAccount->provider_id ?? 'N/A'],
+                'selected_account' => $primeAccount->provider_id ?? 'N/A',
+                'min_required_balance' => (int)($params['minimumBalance'] ?? 1000000),
+                'network_checked' => $network,
+                'reason' => 'api_exception',
+                'comment' => 'API verification failed with exception: ' . $e->getMessage()
+            ];
+            
+            // Update completion with enhanced proofs for exception
+            $completion = \App\Models\QuestStepCompletion::where('quest_step_id', $stepId)
+                ->where('user_id', $user->id)
+                ->first();
+            
+            if ($completion) {
+                $completion->proofs = $enhancedProofs;
+                $completion->save();
+            }
+            
             // Log exception to retry_debug field
             $this->logExceptionToRetryDebug(
                 $stepId,
