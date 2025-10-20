@@ -263,19 +263,11 @@ class LeaderboardController extends Controller
                     ->limit(1000)
                     ->get();
             } else if ($isCategoryFilterApplied) {
-                // No specific activity, but category selected: sum ONLY per-activity rows (activity_id IS NOT NULL)
-                // This matches profile logic (sum by activities) and avoids mixing with aggregate
+                // Category selected, Total Score view: use ONLY aggregate row (activity_id IS NULL)
+                // Per-activity rows are not comprehensive (e.g., only Telegram exists), so summing them undercounts.
                 $results = $query
-                    ->whereNotNull('p.activity_id')
-                    ->groupBy('users.id', 'users.afns', 'users.profile', 'users.total_score')
-                    ->select([
-                        'users.id',
-                        'users.afns',
-                        'users.profile',
-                        'users.total_score',
-                        DB::raw('SUM(p.points) as totalPoints'),
-                    ])
-                    ->orderByDesc(DB::raw('SUM(p.points)'))
+                    ->whereNull('p.activity_id')
+                    ->orderByDesc('p.points')
                     ->limit(1000)
                     ->get();
             } else {
