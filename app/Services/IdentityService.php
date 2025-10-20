@@ -77,7 +77,6 @@ class IdentityService
             'status' => 'fallback'
         ];
     }
-    }
 
     /**
      * Register the deployed contract address.
