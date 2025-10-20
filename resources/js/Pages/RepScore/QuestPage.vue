@@ -26,6 +26,7 @@ import ExecuteActionStep from "@/Components/RepScore/Steps/ExecuteActionStep.vue
 import WatchVideoStep from "@/Components/RepScore/Steps/WatchVideoStep.vue";
 import DisplayTextStep from "@/Components/RepScore/Steps/DisplayTextStep.vue";
 import CardanoWalletStep from "@/Components/RepScore/Steps/CardanoWalletStep.vue";
+import GenerateCodeStep from "@/Components/RepScore/Steps/GenerateCodeStep.vue";
 
 // Import the components we'll need for the page structure
 import QuestHeader from '@/Components/RepScore/Quest/QuestHeader.vue';
