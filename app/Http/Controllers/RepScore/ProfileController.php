@@ -906,8 +906,8 @@ class ProfileController extends Controller
 			'categoryId' => $request->query('categoryId'),
 		], [
 			'userId' => 'required|integer',
-			'datePeriod' => ['required', 'string', 'in:2025-10, 2025-11, 2025-12'],
-			'categoryId' => 'required|integer|in:1,2,3,4', // only citizen category allowed. @todo enable other categories here if necessary
+			'datePeriod' => ['required', 'string', 'in:2025-10, 2025-11, 2025-12'], // only October, November, December 2025 allowed. @todo add other months here if necessary
+			'categoryId' => 'required|integer|in:1,2,3', // citizen,  mason, and sentinel categories allowed. @todo add senator category here if necessary
 		]);
 
 		if ($validator->fails()) {

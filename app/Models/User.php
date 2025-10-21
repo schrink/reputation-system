@@ -395,6 +395,11 @@ class User extends Authenticatable implements MustVerifyEmail
             ->whereNull('p.activity_id')
             ->whereNull('p.date_period')
             ->where('p.category_id', $categoryId)
+
+            ->join('users', 'users.id', '=', 'p.user_id')
+            ->whereNotNull('users.afns')
+            ->whereNotNull('users.profile->preferredRole')
+            ->whereNotNull('users.profile->profile_address')
             ->select('p.points')
             ->first();
 
@@ -409,6 +414,12 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->whereNull('p.activity_id')
                 ->whereNull('p.date_period')
                 ->where('p.category_id', $categoryId)
+
+                ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNotNull('users.afns')
+                ->whereNotNull('users.profile->preferredRole')
+                ->whereNotNull('users.profile->profile_address')
+
                 ->count();
 
             // Rank = number of users with strictly greater points + 1
@@ -418,6 +429,12 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->whereNull('p.date_period')
                 ->where('p.category_id', $categoryId)
                 ->where('p.points', '>', $allTimePoints)
+
+                ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNotNull('users.afns')
+                ->whereNotNull('users.profile->preferredRole')
+                ->whereNotNull('users.profile->profile_address')
+
                 ->count() + 1;
         }
 
@@ -430,6 +447,12 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->whereNull('p.activity_id')
                 ->where('p.date_period', $datePeriod)
                 ->where('p.category_id', $categoryId)
+
+                ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNotNull('users.afns')
+                ->whereNotNull('users.profile->preferredRole')
+                ->whereNotNull('users.profile->profile_address')
+
                 ->select('p.points')
                 ->first();
 
@@ -442,6 +465,12 @@ class User extends Authenticatable implements MustVerifyEmail
                     ->where('p.date_period', $datePeriod)
                     ->where('p.category_id', $categoryId)
                     ->where('p.points', '>', $monthlyPoints)
+
+                    ->join('users', 'users.id', '=', 'p.user_id')
+                    ->whereNotNull('users.afns')
+                    ->whereNotNull('users.profile->preferredRole')
+                    ->whereNotNull('users.profile->profile_address')
+                    
                     ->count() + 1;
             }
         }

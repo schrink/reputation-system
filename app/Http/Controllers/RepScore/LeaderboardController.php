@@ -16,7 +16,8 @@ class LeaderboardController extends Controller
     private const CACHE_KEY_LEADERBOARD = 'leaderboard_data';
     private const CACHE_TTL_LEADERBOARD = 300; // 5 minutes
 
-    public function index()
+    // @note currently no longer implemented in production
+    /* public function index()
     {
         $startTime = microtime(true);
         $currentUserId = Auth::id();
@@ -122,10 +123,10 @@ class LeaderboardController extends Controller
             'hasMoreBeforeMiddle' => $hasMoreBeforeMiddle,
             'hasMoreAfterMiddle' => $hasMoreAfterMiddle,
         ]);
-    }
+    } */
     
 
-    // @note implemented in production at a secret url: /hall-of-fame-unreleased-test-$$$
+    // @note currently implemented in production for displaying the leaderboard
     public function indexUpdated()
     {
         $startTime = microtime(true);
