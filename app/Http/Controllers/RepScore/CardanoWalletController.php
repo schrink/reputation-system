@@ -34,6 +34,7 @@ class CardanoWalletController extends Controller
         $stepId = $request->input('step_id');
         $isTestnet = $request->input('is_testnet', false);
         $isStakingAddress = $request->input('is_staking_address', false);
+        $network = $request->input('network', 'cardano');
 
         Log::info('CardanoWalletController: Wallet connection attempt', [
             'user_id' => $user->id,
@@ -48,15 +49,25 @@ class CardanoWalletController extends Controller
         try {
             $handler = new WalletVerificationHandler();
             
-            // Verify and add Cardano wallet
-            $success = $handler->verifyAndAddCardanoWallet(
-                $user,
-                $walletAddress,
-                $signature,
-                $message,
-                $isTestnet,
-                $isStakingAddress
-            );
+            // Verify and add wallet based on network
+            if ($network === 'prime') {
+                $success = $handler->verifyAndAddPrimeWallet(
+                    $user,
+                    $walletAddress,
+                    $signature,
+                    $isTestnet,
+                    $isStakingAddress
+                );
+            } else {
+                $success = $handler->verifyAndAddCardanoWallet(
+                    $user,
+                    $walletAddress,
+                    $signature,
+                    $message,
+                    $isTestnet,
+                    $isStakingAddress
+                );
+            }
 
             if ($success) {
                 // Use QuestStateMachine to properly handle quest completion and scoring
@@ -84,9 +95,9 @@ class CardanoWalletController extends Controller
 
                 return response()->json([
                     'status' => 'completed',
-                    'message' => 'Cardano wallet connected and verified successfully',
+                    'message' => $network === 'prime' ? 'Prime wallet connected and verified successfully' : 'Cardano wallet connected and verified successfully',
                     'wallet_address' => $walletAddress,
-                    'label' => 'cardano_airdrop'
+                    'label' => $network === 'prime' ? 'prime_airdrop' : 'cardano_airdrop'
                 ]);
             } else {
                 Log::warning('CardanoWalletController: Wallet verification failed', [

@@ -32,6 +32,22 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
 
         switch ($network) {
             case 'prime':
+                // If connection data is provided, verify via API and add wallet
+                $incomingWalletAddress = $params['walletAddress'] ?? ($params['wallet_address'] ?? null);
+                if ($incomingWalletAddress && isset($params['signature'])) {
+                    Log::info('WalletVerificationHandler: Found Prime wallet connection data in params', [
+                        'user_id' => $user->id,
+                        'wallet_address' => $incomingWalletAddress
+                    ]);
+                    return $this->verifyAndAddPrimeWallet(
+                        $user,
+                        $incomingWalletAddress,
+                        $params['signature'],
+                        $isTestnet,
+                        $isStakingAddress
+                    );
+                }
+                // Fallback: just check if user already has a Prime wallet connected
                 return $this->verifyPrimeWallet($user, $isTestnet, $isStakingAddress);
                 
             case 'cardano':
@@ -72,10 +88,14 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
      */
     private function verifyPrimeWallet(User $user, bool $isTestnet, bool $isStakingAddress): bool
     {
-        // Check if user has a Prime wallet in social accounts
+        // Check if user has a Prime wallet in social accounts. Accept both bech32 and hex (01...) formats.
         $primeWallet = SocialAccount::where('user_id', $user->id)
             ->where('provider', 'prime')
-            ->where('provider_id', 'like', 'addr1%') // Prime addresses start with addr1
+            ->where(function($q) {
+                $q->where('provider_id', 'like', 'addr1%')
+                  ->orWhere('provider_id', 'like', 'addr_test1%')
+                  ->orWhere('provider_id', 'like', '01%');
+            })
             ->first();
         
         if ($primeWallet) {
@@ -189,6 +209,79 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
             }
         } catch (\Exception $e) {
             Log::error('WalletVerificationHandler: Cardano wallet verification error', [
+                'user_id' => $user->id,
+                'wallet_address' => $walletAddress,
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
+    }
+
+    /**
+     * Verify Prime wallet with API call and add to social accounts
+     * Accepts both bech32 (addr1*, addr_test1*) and hex (01...) address formats.
+     */
+    public function verifyAndAddPrimeWallet(User $user, string $walletAddress, string $signature, bool $isTestnet = false, bool $isStakingAddress = false): bool
+    {
+        $scriptApiUrl = config('services.verification.base_url');
+
+        $params = [
+            'walletAddress' => $walletAddress,
+            'network' => 'prime',
+            'signature' => $signature,
+            'isTestnet' => $isTestnet,
+            'isStakingAddress' => $isStakingAddress
+        ];
+
+        try {
+            Log::info('WalletVerificationHandler: Calling Prime verification API', [
+                'user_id' => $user->id,
+                'wallet_address' => $walletAddress,
+                'api_url' => "{$scriptApiUrl}/api/scripts/WalletVerification"
+            ]);
+
+            $response = Http::post("{$scriptApiUrl}/api/scripts/WalletVerification", $params);
+
+            Log::info('WalletVerificationHandler: Prime API response', [
+                'user_id' => $user->id,
+                'response' => $response->json(),
+                'status' => $response->status()
+            ]);
+
+            if ($response->successful() && $response->json('result') === 'success') {
+                SocialAccount::updateOrCreate(
+                    [
+                        'user_id' => $user->id,
+                        'provider' => 'prime'
+                    ],
+                    [
+                        'provider_id' => $walletAddress,
+                        'metadata' => json_encode([
+                            'label' => 'prime_airdrop',
+                            'verified_at' => now()->toISOString(),
+                            'is_testnet' => $isTestnet,
+                            'is_staking_address' => $isStakingAddress
+                        ])
+                    ]
+                );
+
+                Log::info('WalletVerificationHandler: Prime wallet added successfully', [
+                    'user_id' => $user->id,
+                    'address' => $walletAddress,
+                    'label' => 'prime_airdrop'
+                ]);
+
+                return true;
+            } else {
+                Log::warning('WalletVerificationHandler: Prime wallet verification failed', [
+                    'user_id' => $user->id,
+                    'wallet_address' => $walletAddress,
+                    'api_response' => $response->json()
+                ]);
+                return false;
+            }
+        } catch (\Exception $e) {
+            Log::error('WalletVerificationHandler: Prime wallet verification error', [
                 'user_id' => $user->id,
                 'wallet_address' => $walletAddress,
                 'error' => $e->getMessage()

@@ -131,13 +131,16 @@ const connectWallet = async () => {
         console.log('CardanoWalletStep: Step ID:', props.step.id);
         console.log('CardanoWalletStep: Full step object:', props.step);
 
+        // Determine network from step params (fallback to cardano)
+        const networkParam = props.step?.script_params?.[0]?.attributes?.parameters?.network || 'cardano';
+
         // Connect wallet through our API
         const response = await axios.post('/cardano-wallet/connect', {
             wallet_address: hexAddress,
             signature: signedData.signature,
             message: message,
             step_id: props.step.id || props.step.step_id || props.step.stepId,
-            network: 'cardano',
+            network: networkParam,
             is_testnet: false,
             is_staking_address: false
         });
@@ -146,7 +149,8 @@ const connectWallet = async () => {
             walletConnected.value = true;
             connectedWalletAddress.value = hexAddress;
             
-            toast.success('Cardano wallet connected successfully!', {
+            const successMsg = networkParam === 'prime' ? 'Prime wallet connected successfully!' : 'Cardano wallet connected successfully!';
+            toast.success(successMsg, {
                 position: 'top-right',
                 autoClose: 3000
             });
