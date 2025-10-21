@@ -33,6 +33,7 @@ class RevokeQuestCompletion extends Action
                 'quest_id' => $completion->quest_id,
 				'--reason' => $fields->reason ?? 'Revoked by admin',
 				'--confirmed' => true,
+				'--no-interaction' => true,
             ]);
 
             if ($exitCode === 0) {
