@@ -389,9 +389,14 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function getRepdropRanks($userId, $datePeriod, $categoryId){
         // 1) All-time rank in category (activity_id IS NULL, date_period IS NULL, category_id = ?)
-        $allTimeRank = null;
+        $allTimeCategoryRank = null;
+        $allTimeTotalUsers = null;
 
-        // @todo check logic underneath is correct
+        // Fetch all users in the category for all time
+        // @note - this method for leaderboard construction is currently also used on the hall-of-fame page.
+        // Using different method for rank calculation(such as getting the num of users with strictly greater points) does 
+        // not account for users with the same amount of points, and will create a situation where different users
+        // have the same rank (on the profile rank component).
         $allTimeRows = DB::table('points_by_filter_entries as p')
             ->whereNull('p.activity_id')
             ->whereNull('p.date_period')
@@ -403,18 +408,22 @@ class User extends Authenticatable implements MustVerifyEmail
             ->whereNotNull('users.profile->profile_address')
 
             ->orderBy('p.points','desc')
-            ->select('p.user_id, p.points')
+            ->select('p.user_id', 'p.points')
             ->get();
 
-        $currentUserAllTimeIndex = $allTimeRows->search(fn($row) => $row['user_id'] === $userId);
+        // find index of current user in ordered all time rows
+        $currentUserAllTimeIndex = $allTimeRows->search(fn($row) => $row->user_id === $userId);
+
+        // If user's index is found, set the rank to index + 1, and set total user count for query
         if($currentUserAllTimeIndex !== false){
-            $allTimeRank = $currentUserAllTimeIndex + 1;
+            $allTimeCategoryRank = $currentUserAllTimeIndex + 1;
+            $allTimeTotalUsers = $allTimeRows->count();
         }
 
+
         // 2) Monthly rank in category for provided month (activity_id IS NULL, date_period = month, category_id = ?)
-        $monthlyRank = null;
-        
-        // @todo check logic underneath is correct
+        $monthlyCategoryRank = null;
+
         if (!empty($datePeriod)) {
             $monthlyRows = DB::table('points_by_filter_entries as p')
                 ->whereNull('p.activity_id')
@@ -427,19 +436,19 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->whereNotNull('users.profile->profile_address')
 
                 ->orderBy('p.points','desc')
-                ->select('p.user_id, p.points')
+                ->select('p.user_id', 'p.points')
                 ->get();
 
-            $currentUserMonthlyIndex = $monthlyRows->search(fn($row) => $row['user_id'] === $userId);
+            $currentUserMonthlyIndex = $monthlyRows->search(fn($row) => $row->user_id === $userId);
             if($currentUserMonthlyIndex !== false){
-                $monthlyRank = $currentUserMonthlyIndex + 1;
+                $monthlyCategoryRank = $currentUserMonthlyIndex + 1;
             }
         }
 
         // Do not change format or keys for this array, used on profile as component
         return [
-            'monthly_category_rank' => $monthlyRank,
-            'all_time_category_rank' => $allTimeRank,
+            'monthly_category_rank' => $monthlyCategoryRank,
+            'all_time_category_rank' => $allTimeCategoryRank,
             'all_time_category_total_users' => $allTimeTotalUsers,
         ];
     }
