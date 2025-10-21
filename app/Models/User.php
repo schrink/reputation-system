@@ -390,13 +390,16 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function getRepdropRanks($userId, $datePeriod, $categoryId){
         // 1) All-time rank in category (activity_id IS NULL, date_period IS NULL, category_id = ?)
+        $allTimeCategoryRank = null;
+        $allTimeTotalUsers = 0;
+
+        // Fetch points for the given user in this category (all-time)
+        // This is used as the baseline to determine rank
         $allTimeRow = DB::table('points_by_filter_entries as p')
-            ->where('p.user_id', $userId)
-            ->where('p.points', '>', 0)
             ->whereNull('p.activity_id')
             ->whereNull('p.date_period')
             ->where('p.category_id', $categoryId)
-
+            ->where('p.user_id', $userId)
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
             ->whereNotNull('users.afns')
@@ -407,84 +410,72 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $allTimePoints = $allTimeRow->points ?? 0;
 
-        $allTimeRank = null;
-        $allTimeTotalUsers = 0;
         if ($allTimePoints > 0) {
-            // Total users in this category with any points (same filters, any user)
+            // Total users in this category with any points (same filters)
             $allTimeTotalUsers = DB::table('points_by_filter_entries as p')
                 ->where('p.points', '>', 0)
                 ->whereNull('p.activity_id')
                 ->whereNull('p.date_period')
                 ->where('p.category_id', $categoryId)
-
                 ->join('users', 'users.id', '=', 'p.user_id')
                 ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
-
                 ->count();
 
             // Rank = number of users with strictly greater points + 1
-            $allTimeRank = DB::table('points_by_filter_entries as p')
+            $allTimeCategoryRank = DB::table('points_by_filter_entries as p')
                 ->where('p.points', '>', 0)
                 ->whereNull('p.activity_id')
                 ->whereNull('p.date_period')
                 ->where('p.category_id', $categoryId)
                 ->where('p.points', '>', $allTimePoints)
-
                 ->join('users', 'users.id', '=', 'p.user_id')
                 ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
-
                 ->count() + 1;
         }
 
         // 2) Monthly rank in category for provided month (activity_id IS NULL, date_period = month, category_id = ?)
-        $monthlyRank = null;
+        $monthlyCategoryRank = null;
         if (!empty($datePeriod)) {
             $monthlyRow = DB::table('points_by_filter_entries as p')
-                ->where('p.user_id', $userId)
-                ->where('p.points', '>', 0)
                 ->whereNull('p.activity_id')
                 ->where('p.date_period', $datePeriod)
                 ->where('p.category_id', $categoryId)
-
+                ->where('p.user_id', $userId)
                 ->join('users', 'users.id', '=', 'p.user_id')
                 ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
-
                 ->select('p.points')
                 ->first();
 
             if ($monthlyRow) {
                 $monthlyPoints = $monthlyRow->points;
-
-                $monthlyRank = DB::table('points_by_filter_entries as p')
+                $monthlyCategoryRank = DB::table('points_by_filter_entries as p')
                     ->where('p.points', '>', 0)
                     ->whereNull('p.activity_id')
                     ->where('p.date_period', $datePeriod)
                     ->where('p.category_id', $categoryId)
                     ->where('p.points', '>', $monthlyPoints)
-
                     ->join('users', 'users.id', '=', 'p.user_id')
                     ->whereNull('users.banned_at')
                     ->whereNotNull('users.afns')
                     ->whereNotNull('users.profile->preferredRole')
                     ->whereNotNull('users.profile->profile_address')
-                    
                     ->count() + 1;
             }
         }
 
         // Do not change format or keys for this array, used on profile as component
         return [
-            'monthly_category_rank' => $monthlyRank,
-            'all_time_category_rank' => $allTimeRank,
+            'monthly_category_rank' => $monthlyCategoryRank,
+            'all_time_category_rank' => $allTimeCategoryRank,
             'all_time_category_total_users' => $allTimeTotalUsers,
         ];
     }
