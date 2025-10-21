@@ -249,13 +249,22 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
             ]);
 
             if ($response->successful() && $response->json('result') === 'success') {
+                // Normalize to bech32 (addr1* or addr_test1*) if a hex/raw address is provided
+                $storedAddress = $walletAddress;
+                if (!preg_match('/^(addr1|addr_test1)/', $walletAddress)) {
+                    $converted = $this->hexToBech32Address($walletAddress, $isTestnet);
+                    if ($converted) {
+                        $storedAddress = $converted;
+                    }
+                }
+
                 SocialAccount::updateOrCreate(
                     [
                         'user_id' => $user->id,
                         'provider' => 'prime'
                     ],
                     [
-                        'provider_id' => $walletAddress,
+                        'provider_id' => $storedAddress,
                         'metadata' => json_encode([
                             'label' => 'prime_airdrop',
                             'verified_at' => now()->toISOString(),
@@ -267,7 +276,8 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
 
                 Log::info('WalletVerificationHandler: Prime wallet added successfully', [
                     'user_id' => $user->id,
-                    'address' => $walletAddress,
+                    'address_original' => $walletAddress,
+                    'address_stored' => $storedAddress,
                     'label' => 'prime_airdrop'
                 ]);
 
@@ -288,6 +298,118 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
             ]);
             return false;
         }
+    }
+
+    /**
+     * Convert a hex/raw UTXO address (CIP-19 bytes) to bech32 addr/addr_test format.
+     * Returns null on failure.
+     */
+    private function hexToBech32Address(string $hexAddress, bool $isTestnet = false): ?string
+    {
+        $hexAddress = strtolower(trim($hexAddress));
+        if (!preg_match('/^[0-9a-f]+$/', $hexAddress)) {
+            return null;
+        }
+        $bytes = @hex2bin($hexAddress);
+        if ($bytes === false) {
+            return null;
+        }
+        // Convert 8-bit bytes to 5-bit words
+        $words = $this->convertBits(array_values(unpack('C*', $bytes)), 8, 5, true);
+        if ($words === null) {
+            return null;
+        }
+        $hrp = $isTestnet ? 'addr_test' : 'addr';
+        return $this->bech32Encode($hrp, $words);
+    }
+
+    private function bech32Encode(string $hrp, array $data): ?string
+    {
+        $charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+        $checksum = $this->bech32CreateChecksum($hrp, $data);
+        if ($checksum === null) {
+            return null;
+        }
+        $combined = array_merge($data, $checksum);
+        $encoded = $hrp . '1';
+        foreach ($combined as $value) {
+            if (!is_int($value) || $value < 0 || $value > 31) return null;
+            $encoded .= $charset[$value];
+        }
+        return $encoded;
+    }
+
+    private function bech32CreateChecksum(string $hrp, array $data): ?array
+    {
+        $values = array_merge($this->bech32HrpExpand($hrp), $data, [0, 0, 0, 0, 0, 0]);
+        $poly = $this->bech32Polymod($values) ^ 1;
+        $checksum = [];
+        for ($i = 0; $i < 6; $i++) {
+            $checksum[] = ($poly >> (5 * (5 - $i))) & 31;
+        }
+        return $checksum;
+    }
+
+    private function bech32HrpExpand(string $hrp): array
+    {
+        $ret = [];
+        $len = strlen($hrp);
+        for ($i = 0; $i < $len; $i++) {
+            $ret[] = ord($hrp[$i]) >> 5;
+        }
+        $ret[] = 0;
+        for ($i = 0; $i < $len; $i++) {
+            $ret[] = ord($hrp[$i]) & 31;
+        }
+        return $ret;
+    }
+
+    private function bech32Polymod(array $values): int
+    {
+        $generator = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+        $chk = 1;
+        foreach ($values as $value) {
+            $b = $chk >> 25;
+            $chk = (($chk & 0x1ffffff) << 5) ^ $value;
+            for ($i = 0; $i < 5; $i++) {
+                if ((($b >> $i) & 1) === 1) {
+                    $chk ^= $generator[$i];
+                }
+            }
+        }
+        return $chk;
+    }
+
+    /**
+     * Convert bits from one base to another. Used for 8->5 conversion.
+     * Ported conceptually from reference implementations.
+     */
+    private function convertBits(array $data, int $fromBits, int $toBits, bool $pad = true): ?array
+    {
+        $acc = 0;
+        $bits = 0;
+        $ret = [];
+        $maxv = (1 << $toBits) - 1;
+        $maxAcc = (1 << ($fromBits + $toBits - 1)) - 1;
+        foreach ($data as $value) {
+            if ($value < 0 || ($value >> $fromBits)) {
+                return null;
+            }
+            $acc = (($acc << $fromBits) | $value) & $maxAcc;
+            $bits += $fromBits;
+            while ($bits >= $toBits) {
+                $bits -= $toBits;
+                $ret[] = ($acc >> $bits) & $maxv;
+            }
+        }
+        if ($pad) {
+            if ($bits > 0) {
+                $ret[] = ($acc << ($toBits - $bits)) & $maxv;
+            }
+        } elseif ($bits >= $fromBits || ((($acc << ($toBits - $bits)) & $maxv) !== 0)) {
+            return null;
+        }
+        return $ret;
     }
     
     /**
