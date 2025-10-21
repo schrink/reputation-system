@@ -34,12 +34,45 @@ class CardanoWalletController extends Controller
         $stepId = $request->input('step_id');
         $isTestnet = $request->input('is_testnet', false);
         $isStakingAddress = $request->input('is_staking_address', false);
-        $network = $request->input('network', 'cardano');
+        $network = $request->input('network');
+        // Fallback: if network not provided or invalid, derive from step's script_params
+        if (!in_array($network, ['cardano', 'prime'], true)) {
+            try {
+                $step = \App\Models\QuestStep::find($stepId);
+                if ($step && $step->script_params) {
+                    $sp = is_array($step->script_params) ? $step->script_params : json_decode($step->script_params, true);
+                    // script_params[0].attributes.parameters can be object or array of fields
+                    if (isset($sp[0]['attributes']['parameters'])) {
+                        $params = $sp[0]['attributes']['parameters'];
+                        if (is_array($params)) {
+                            // array of fields
+                            foreach ($params as $p) {
+                                if (($p['attributes']['key'] ?? null) === 'network') {
+                                    $network = $p['attributes']['value'] ?? null;
+                                    break;
+                                }
+                            }
+                        } elseif (is_object($params)) {
+                            $paramsArr = (array) $params;
+                            $network = $paramsArr['network'] ?? null;
+                        } elseif (is_array($params)) {
+                            $network = $params['network'] ?? null;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // ignore and default below
+            }
+        }
+        if (!in_array($network, ['cardano', 'prime'], true)) {
+            $network = 'cardano';
+        }
 
         Log::info('CardanoWalletController: Wallet connection attempt', [
             'user_id' => $user->id,
             'wallet_address' => $walletAddress,
             'step_id' => $stepId,
+            'network' => $network,
             'is_testnet' => $isTestnet,
             'is_staking_address' => $isStakingAddress,
             'signature' => substr($signature, 0, 20) . '...',
@@ -139,7 +172,7 @@ class CardanoWalletController extends Controller
             ->first();
 
         if ($existingWallet) {
-            $metadata = json_decode($existingWallet->provider_metadata ?? '{}', true);
+            $metadata = is_array($existingWallet->metadata) ? $existingWallet->metadata : (json_decode($existingWallet->metadata ?? '{}', true) ?: []);
             
             return response()->json([
                 'has_wallet' => true,

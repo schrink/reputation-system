@@ -61,11 +61,20 @@ const scriptParams = props.step.script_params[0];
 const currentDescription = computed(() => scriptParams.attributes.description);
 const actionName = computed(() => scriptParams.attributes.action_name);
 
-// Helper to read parameter values from step.script_params[0].attributes.parameters (array of fields)
+// Helper to read parameter values from step.script_params[0].attributes.parameters
+// Supports both shapes:
+// 1) Object: { network: 'prime', isTestnet: 'false', ... }
+// 2) Array of fields: [{ attributes: { key: 'network', value: 'prime' }}, ...]
 function getStepParamValue(key, defaultValue = null) {
-    const paramsArr = scriptParams?.attributes?.parameters;
-    if (Array.isArray(paramsArr)) {
-        const item = paramsArr.find(p => p?.attributes?.key === key);
+    const params = scriptParams?.attributes?.parameters;
+    // Object shape
+    if (params && !Array.isArray(params) && typeof params === 'object') {
+        if (typeof params[key] !== 'undefined') return params[key];
+        if (params?.attributes && typeof params.attributes[key] !== 'undefined') return params.attributes[key];
+    }
+    // Array of fields shape
+    if (Array.isArray(params)) {
+        const item = params.find(p => p?.attributes?.key === key);
         if (item && item.attributes && typeof item.attributes.value !== 'undefined') {
             return item.attributes.value;
         }
