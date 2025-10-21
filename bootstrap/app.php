@@ -31,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
             \App\Http\Middleware\SetCrossOriginOpenerPolicy::class,
             // \App\Http\Middleware\CheckPostLoginRedirect::class,
+            \App\Http\Middleware\EnsureNotBanned::class,
         ]);
 
         $middleware->group('api', [

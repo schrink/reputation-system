@@ -35,7 +35,7 @@ class CalculateReputationScores extends Command
         $scoreService = app(LocalReputationScoreService::class);
 
         // Process all relevant users (include 'incomplete' as well). Use AFNS presence as eligibility.
-        User::whereNotNull('afns')
+        User::notBanned()->whereNotNull('afns')
             ->chunkById(200, function ($users) use ($scoreService) {
                 foreach ($users as $user) {
                     // Use the centralized method that calculates and persists total_score

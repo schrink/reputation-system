@@ -24,7 +24,7 @@ class RefreshReputationScores implements ShouldQueue
      */
     public function handle()
     {
-        $users = User::whereNotNull('afns')->get();
+        $users = User::notBanned()->whereNotNull('afns')->get();
         $batchSize = 100; // Adjust based on API rate limits
         $delayIncrement = 60; // 1-minute delay between batches
 

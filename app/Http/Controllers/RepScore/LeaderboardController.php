@@ -193,7 +193,8 @@ class LeaderboardController extends Controller
 
 
         /** 1. Get users - un-ordered */
-        $userQuery = User::whereNotNull('afns')
+        $userQuery = User::notBanned()
+            ->whereNotNull('afns')
             ->whereNotNull('profile->preferredRole')
             ->whereNotNull('profile->profile_address')
             ->select('id', 'name', 'email', 'wallet_address', 'afns', 'profile', 'total_score');
@@ -211,6 +212,7 @@ class LeaderboardController extends Controller
                     DB::raw('0 as totalPoints'), // Keep for compatibility but not used for ranking
                 ])
                 
+                ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
@@ -242,6 +244,7 @@ class LeaderboardController extends Controller
                 ->where('p.points', '>', 0)
                 
                 ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')

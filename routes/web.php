@@ -35,6 +35,13 @@ use App\Http\Controllers\RepScore\EventVoucherController;
 use Laravel\Socialite\Facades\Socialite;
 
 Route::domain(env('REP_DOMAIN'))->group(function () {
+    Route::get('/banned', function() {
+        $message = optional(\Illuminate\Support\Facades\Auth::user())->ban_message;
+        return Inertia::render('Banned', [
+            'title' => 'Account Banned',
+            'message' => $message ?? 'Your account has been banned.'
+        ]);
+    })->name('rep.banned');
 
     Route::get('/', [HomeController::class, 'landing'])->name('rep.index')
         ->middleware(RepRedirectIfAuthenticated::class);

@@ -9,7 +9,7 @@ class TotalRegisteredUsers extends Value
 {
     public function calculate(NovaRequest $request)
     {
-        return $this->result(User::count());
+        return $this->result(User::whereNull('banned_at')->count());
     }
 
     public function name()

@@ -64,6 +64,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'last_milestone_awarded_streak_count' => 'integer',
         'password' => 'hashed',
         'profile' => 'array',
+        'banned_at' => 'datetime',
     ];
 
     protected static function boot()
@@ -397,6 +398,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where('p.category_id', $categoryId)
 
             ->join('users', 'users.id', '=', 'p.user_id')
+            ->whereNull('users.banned_at')
             ->whereNotNull('users.afns')
             ->whereNotNull('users.profile->preferredRole')
             ->whereNotNull('users.profile->profile_address')
@@ -416,6 +418,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->where('p.category_id', $categoryId)
 
                 ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
@@ -431,6 +434,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->where('p.points', '>', $allTimePoints)
 
                 ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
@@ -449,6 +453,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->where('p.category_id', $categoryId)
 
                 ->join('users', 'users.id', '=', 'p.user_id')
+                ->whereNull('users.banned_at')
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
@@ -467,6 +472,7 @@ class User extends Authenticatable implements MustVerifyEmail
                     ->where('p.points', '>', $monthlyPoints)
 
                     ->join('users', 'users.id', '=', 'p.user_id')
+                    ->whereNull('users.banned_at')
                     ->whereNotNull('users.afns')
                     ->whereNotNull('users.profile->preferredRole')
                     ->whereNotNull('users.profile->profile_address')
@@ -519,6 +525,16 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         return 'incomplete';
+    }
+
+    public function isBanned(): bool
+    {
+        return !is_null($this->banned_at);
+    }
+
+    public function scopeNotBanned($query)
+    {
+        return $query->whereNull('banned_at');
     }
 
     public function questActivityLogs()

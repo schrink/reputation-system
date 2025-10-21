@@ -110,14 +110,14 @@ class DashboardController extends Controller
     private function getCachedUserCount(): int
     {
         return Cache::remember(self::CACHE_KEYS['user_count'], self::CACHE_TTL['user_count'], function () {
-            return User::whereNotNull('afns')->count();
+            return User::notBanned()->whereNotNull('afns')->count();
         });
     }
 
     private function getCachedRelevantUsers(): Collection
     {
         return Cache::remember(self::CACHE_KEYS['relevant_users'], self::CACHE_TTL['relevant_users'], function () {
-            return User::whereNotNull('profile->profile_address')
+            return User::notBanned()->whereNotNull('profile->profile_address')
                 ->whereNotNull('afns')
                 ->select('id', 'afns', 'profile')
                 ->get();
@@ -136,6 +136,7 @@ class DashboardController extends Controller
         return Cache::remember(self::CACHE_KEYS['user_count_per_role'], self::CACHE_TTL['user_count_per_role'], function () {
             return DB::table('users')
                 ->whereNotNull('afns')
+                ->whereNull('banned_at')
                 ->select(
                     DB::raw("profile->>'$.preferredRole' as preferred_role"),
                     DB::raw("COUNT(*) as user_count")
@@ -296,7 +297,7 @@ class DashboardController extends Controller
     private function getTopUsers(): Collection
     {
         return Cache::remember('dashboard_top_users', self::CACHE_TTL['relevant_users'], function () {
-            return User::whereNotNull('afns')
+            return User::notBanned()->whereNotNull('afns')
                 ->whereNotNull('profile->profile_address')
                 ->orderBy('total_score', 'desc')
                 ->select('id', 'afns', 'profile', 'total_score')
@@ -317,7 +318,7 @@ class DashboardController extends Controller
     {
         return Cache::remember('dashboard_top_characters', self::CACHE_TTL['relevant_users'], function () use ($categories) {
             return $categories->map(function ($category) {
-                $topUserInCategory = User::whereNotNull('afns')
+                $topUserInCategory = User::notBanned()->whereNotNull('afns')
                     ->whereNotNull('profile->profile_address')
                     ->where('profile->preferredRole', $category->id)
                     ->orderBy('total_score', 'desc')
@@ -349,14 +350,14 @@ class DashboardController extends Controller
     {
         return Cache::remember(self::CACHE_KEYS['recent_actions'], self::CACHE_TTL['recent_actions'], function () {
             return QuestUserCompletion::with([
-                'user:id,name,email,afns,profile,total_score,wallet_address',
+                'user:id,name,email,afns,profile,total_score,wallet_address,banned_at',
                 'quest:id,name'
             ])
                 ->latest('quest_user_completions.created_at')
                 ->take(10)
                 ->get()
                 ->map(function ($completion) {
-                    if (!$completion->user || !$completion->quest) {
+                    if (!$completion->user || !$completion->quest || $completion->user->banned_at) {
                         return null;
                     }
 

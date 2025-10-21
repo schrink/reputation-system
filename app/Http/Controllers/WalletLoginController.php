@@ -84,6 +84,9 @@ class WalletLoginController extends Controller
 
             if ($secondary) {
                 $user = $secondary->user;
+                if ($user && $user->isBanned()) {
+                    return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => route('rep.banned')]);
+                }
                 Auth::login($user);
                 $request->session()->regenerate();
 
@@ -103,6 +106,9 @@ class WalletLoginController extends Controller
             ]);
 
             if ($user) {
+                if ($user->isBanned()) {
+                    return response()->json(['status' => true, 'is_new_user' => false, 'redirect_url' => route('rep.banned')]);
+                }
                 Auth::login($user);
                 $request->session()->regenerate();
 
@@ -373,7 +379,9 @@ class WalletLoginController extends Controller
                     'social_provider' => $provider
                 ]
             ]);
-
+            if ($user->isBanned()) {
+                return response()->json(['status' => true, 'redirect_url' => route('rep.banned')]);
+            }
             Auth::login($user);
             
             // If there's an intended redirect (OAuth), use it
@@ -428,6 +436,9 @@ class WalletLoginController extends Controller
             ]
         ]);
 
+        if ($user->isBanned()) {
+            return response()->json(['status' => true, 'is_new_user' => true, 'redirect_url' => route('rep.banned')]);
+        }
         Auth::login($user);
         
         // If there's an intended redirect (OAuth), use it

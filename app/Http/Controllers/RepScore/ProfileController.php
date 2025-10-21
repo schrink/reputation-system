@@ -126,7 +126,7 @@ class ProfileController extends Controller
     private function getCachedTotalUsers()
     {
         return Cache::remember(self::CACHE_KEYS['total_users'], self::CACHE_TTL['total_users'], function () {
-            return User::whereNotNull('afns')->count();
+            return User::notBanned()->whereNotNull('afns')->count();
         });
     }
 
@@ -191,6 +191,7 @@ class ProfileController extends Controller
                 ->join('quest_activity_quest', 'quests.id', '=', 'quest_activity_quest.quest_id')
                 ->join('quest_activities', 'quest_activity_quest.quest_activity_id', '=', 'quest_activities.id')
                 ->join('users', 'quest_user_completions.user_id', '=', 'users.id')
+                ->whereNull('users.banned_at')
                 ->where('quest_user_completions.user_id', $userId)
                 ->latest('quest_user_completions.created_at')
                 ->take(10)
@@ -549,7 +550,7 @@ class ProfileController extends Controller
             $user = User::where('afns', $request->id)->first();
         }
         
-        if(!$user) return abort('404');
+        if(!$user || $user->isBanned()) return abort('404');
 
         $pageData = $this->getUserProfileData($user->id);
 
@@ -602,7 +603,7 @@ class ProfileController extends Controller
             $user = User::where('afns', $request->id)->first();
         }
         
-        if(!$user) return abort('404');
+        if(!$user || $user->isBanned()) return abort('404');
 
         // determining if we should order by 'desc' (default), or 'asc'.
         $orderBy = 'desc';
