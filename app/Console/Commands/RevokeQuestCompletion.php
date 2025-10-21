@@ -51,9 +51,10 @@ class RevokeQuestCompletion extends Command
 
         $this->info("🔍 Found completion: Quest '{$quest->name}' by user {$user->name} ({$user->email})");
         
-        // Determine interactivity: if running from HTTP/Nova (no CLI TTY), skip prompt
-        $isInteractive = function_exists('posix_isatty') ? @posix_isatty(STDIN) : (php_sapi_name() === 'cli');
-        $shouldAsk = !$dryRun && !$confirmed && $isInteractive;
+        // Determine interactivity safely: only ask in real CLI with interactive input
+        $runningInConsole = app()->runningInConsole();
+        $inputInteractive = $this->input && method_exists($this->input, 'isInteractive') ? $this->input->isInteractive() : false;
+        $shouldAsk = !$dryRun && !$confirmed && $runningInConsole && $inputInteractive;
         
         if ($dryRun) {
             $this->info("🔍 DRY RUN MODE - Auto-confirming for testing");

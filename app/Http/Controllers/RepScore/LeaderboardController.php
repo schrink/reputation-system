@@ -180,6 +180,16 @@ class LeaderboardController extends Controller
 
         $datePeriod = in_array($dateRangeQueryParam, $dateRangeOptions) ? $dateRangeQueryParam : null;
 
+        // Rule adjustments based on requested behavior:
+        // - When viewing Telegram points: ignore category and date filters
+        // - When viewing Total Score with All categories: ignore month filter (all_time only)
+        if (!is_null($activityFilter)) {
+            $category = null;
+            $datePeriod = null;
+        } elseif (is_null($category)) { // category = All
+            $datePeriod = null; // month should not apply for All + Total Score
+        }
+
 
 
         /** 1. Get users - un-ordered */
@@ -268,9 +278,9 @@ class LeaderboardController extends Controller
                 $results = $query
                     ->whereNull('p.activity_id')
                     // Sorting rule:
-                    // - If month filter is applied AND category is All -> sort by users.total_score (avg score)
-                    // - Else (category selected or no month filter) -> sort by points
-                    ->when($isDateFilterApplied && !$isCategoryFilterApplied, function($q) {
+                    // - If category is All -> sort by users.total_score (avg score)
+                    // - Else -> sort by points
+                    ->when(!$isCategoryFilterApplied, function($q) {
                         return $q->orderByDesc('users.total_score');
                     }, function($q) {
                         return $q->orderByDesc('p.points');

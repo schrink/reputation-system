@@ -57,13 +57,13 @@ const selectedMonth = computed(() => {
 // - Show Score when viewing total_score AND (month is all_time OR category is all)
 // - Show Points when view is not total_score OR (month selected AND specific category selected)
 const showScore = computed(() => {
-    return selectedView.value === 'total_score' && (selectedMonth.value === 'all_time' || selectedCategory.value === 'all');
+    // Score visible only for: All + Total Score (+ implicit All Time)
+    return selectedView.value === 'total_score' && selectedCategory.value === 'all';
 });
 
 const showPoints = computed(() => {
-    if (selectedView.value !== 'total_score') return true; // e.g., telegram view always shows points
-    if (selectedMonth.value !== 'all_time' && selectedCategory.value !== 'all') return true; // month + specific category
-    return false;
+    // Points visible for all other combinations (including Telegram)
+    return !(selectedView.value === 'total_score' && selectedCategory.value === 'all');
 });
 
 const shouldHidePoints = computed(() => !showPoints.value);
@@ -108,6 +108,27 @@ const onCategoryChange = (e) => {
 };
 
 const onViewChange = (e) => {
+    // When switching to telegram, drop category and month from URL
+    if (e.target.value === 'telegram') {
+        const params = new URLSearchParams(currentUrl.value);
+        params.set('view', 'telegram');
+        params.delete('category');
+        params.delete('month');
+        const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+        loadingLeaderboard.value = true;
+        const startTime = Date.now();
+        router.visit(newUrl, {
+            preserveScroll: true,
+            preserveState: true,
+            onFinish: () => {
+                debounceLoading(startTime, () => {
+                    loadingLeaderboard.value = false;
+                    currentUrl.value = window.location.search;
+                });
+            }
+        });
+        return;
+    }
     updateUrlParameter('view', e.target.value, 'total_score');
 };
 
@@ -141,6 +162,7 @@ onMounted(() => {
                         id="category-filter"
                         class="bg-background_rep text-white rounded p-2 w-[105px]"
                         @change="onCategoryChange"
+                        :class="selectedView === 'telegram' ? 'hidden' : ''"
                     >
                         <option value="all" :selected="selectedCategory === 'all'">All</option>
                         <option value="citizen" :selected="selectedCategory === 'citizen'">Citizen</option>
@@ -163,7 +185,7 @@ onMounted(() => {
                 </div>
 
                 <!-- Month selector dropdown for the leaderboard -->
-                <div class="flex items-center space-x-2 mb-2 ml-4">                    
+                <div class="flex items-center space-x-2 mb-2 ml-4" :class="(selectedView === 'telegram' || (selectedCategory === 'all' && selectedView === 'total_score')) ? 'hidden' : ''">                    
                     <select
                         id="month-filter"
                         class="bg-background_rep text-white rounded p-2 w-[140px]"
