@@ -179,12 +179,13 @@ class RetryStepVerification extends Action
             }
 
             // 6) Revoke quest completion (cascade revoke using existing command)
-            if ($fields->mode === 'revoke_quest') {
-                $exit = Artisan::call('reputation:quest-revoke', [
-                    'user_id' => $model->user_id,
-                    'quest_id' => $model->quest_id,
-                    '--reason' => $fields->admin_note ?? 'Revoked via Nova Retry action',
-                ]);
+			if ($fields->mode === 'revoke_quest') {
+				$exit = Artisan::call('reputation:quest-revoke', [
+					'user_id' => $model->user_id,
+					'quest_id' => $model->quest_id,
+					'--reason' => $fields->admin_note ?? 'Revoked via Nova Retry action',
+					'--confirmed' => true,
+				]);
                 $messages[] = $exit === 0
                     ? "Revoked quest for completion ID {$model->id}"
                     : "Failed to revoke quest for completion ID {$model->id}";

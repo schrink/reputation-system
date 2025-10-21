@@ -42,19 +42,30 @@ class BulkRevokeQuests extends Command
             $this->line("- User {$completion->user_id}, Quest {$completion->quest_id}");
         }
 
-        if (!$confirmed && !$dryRun && !$this->confirm("Proceed with bulk revoke?")) {
-            $this->info("Bulk revoke cancelled");
-            return 0;
-        }
+		if (!$confirmed && !$dryRun) {
+			if ($this->input->isInteractive()) {
+				if (!$this->confirm("Proceed with bulk revoke?", false)) {
+					$this->info("Bulk revoke cancelled");
+					return 0;
+				}
+			} else {
+				$this->error('Non-interactive context: please pass --confirmed to proceed.');
+				return 1;
+			}
+		}
 
-        foreach ($completions as $completion) {
-            $this->call('reputation:quest-revoke', [
-                'user_id' => $completion->user_id,
-                'quest_id' => $completion->quest_id,
-                '--reason' => $reason,
-                $dryRun ? '--dry-run' : ''
-            ]);
-        }
+		foreach ($completions as $completion) {
+			$params = [
+				'user_id' => $completion->user_id,
+				'quest_id' => $completion->quest_id,
+				'--reason' => $reason,
+				'--confirmed' => true,
+			];
+			if ($dryRun) {
+				$params['--dry-run'] = true;
+			}
+			$this->call('reputation:quest-revoke', $params);
+		}
 
         $this->info("✅ Bulk revoke completed");
         return 0;
