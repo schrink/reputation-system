@@ -61,11 +61,24 @@ const scriptParams = props.step.script_params[0];
 const currentDescription = computed(() => scriptParams.attributes.description);
 const actionName = computed(() => scriptParams.attributes.action_name);
 
-// Check if user already has a Cardano wallet
+// Helper to read parameter values from step.script_params[0].attributes.parameters (array of fields)
+function getStepParamValue(key, defaultValue = null) {
+    const paramsArr = scriptParams?.attributes?.parameters;
+    if (Array.isArray(paramsArr)) {
+        const item = paramsArr.find(p => p?.attributes?.key === key);
+        if (item && item.attributes && typeof item.attributes.value !== 'undefined') {
+            return item.attributes.value;
+        }
+    }
+    return defaultValue;
+}
+
+// Check if user already has a Cardano/Prime wallet based on step's network
 onMounted(async () => {
     try {
         console.log('CardanoWalletStep: Checking for existing wallet...');
-        const response = await axios.get('/cardano-wallet/check');
+        const networkParam = getStepParamValue('network', 'cardano');
+        const response = await axios.get('/cardano-wallet/check', { params: { network: networkParam }});
         console.log('CardanoWalletStep: Check response:', response.data);
         
         if (response.data.has_wallet) {
@@ -132,7 +145,7 @@ const connectWallet = async () => {
         console.log('CardanoWalletStep: Full step object:', props.step);
 
         // Determine network from step params (fallback to cardano)
-        const networkParam = props.step?.script_params?.[0]?.attributes?.parameters?.network || 'cardano';
+        const networkParam = getStepParamValue('network', 'cardano');
 
         // Connect wallet through our API
         const response = await axios.post('/cardano-wallet/connect', {
@@ -182,10 +195,12 @@ const connectWallet = async () => {
         
         try {
             const stepId = props.step.id || props.step.step_id || props.step.stepId;
+            const networkParam = getStepParamValue('network', 'cardano');
             console.log('CardanoWalletStep: Sending request with step_id:', stepId);
             
             const response = await axios.post('/cardano-wallet/change', {
-                step_id: stepId
+                step_id: stepId,
+                network: networkParam
             });
 
             console.log('CardanoWalletStep: Change wallet response:', response.data);

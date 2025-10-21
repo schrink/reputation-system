@@ -132,9 +132,10 @@ class CardanoWalletController extends Controller
     public function checkExistingWallet(Request $request)
     {
         $user = Auth::user();
+        $network = $request->query('network', 'cardano');
         
         $existingWallet = \App\Models\SocialAccount::where('user_id', $user->id)
-            ->where('provider', 'cardano')
+            ->where('provider', $network === 'prime' ? 'prime' : 'cardano')
             ->first();
 
         if ($existingWallet) {
@@ -143,7 +144,7 @@ class CardanoWalletController extends Controller
             return response()->json([
                 'has_wallet' => true,
                 'wallet_address' => $existingWallet->provider_id,
-                'label' => $metadata['label'] ?? 'cardano',
+                'label' => $metadata['label'] ?? ($network === 'prime' ? 'prime' : 'cardano'),
                 'verified_at' => $metadata['verified_at'] ?? null
             ]);
         }
@@ -159,11 +160,13 @@ class CardanoWalletController extends Controller
     public function changeWallet(Request $request)
     {
         $request->validate([
-            'step_id' => 'required|integer'
+            'step_id' => 'required|integer',
+            'network' => 'nullable|string'
         ]);
 
         $user = Auth::user();
         $stepId = $request->input('step_id');
+        $network = $request->input('network', 'cardano');
 
         Log::info('CardanoWalletController: Changing wallet address', [
             'user_id' => $user->id,
@@ -171,9 +174,9 @@ class CardanoWalletController extends Controller
         ]);
 
         try {
-            // Remove existing Cardano wallet from social accounts
+            // Remove existing wallet from social accounts based on network
             $deletedCount = \App\Models\SocialAccount::where('user_id', $user->id)
-                ->where('provider', 'cardano')
+                ->where('provider', $network === 'prime' ? 'prime' : 'cardano')
                 ->delete();
 
             // Reset quest step completion status
@@ -202,7 +205,7 @@ class CardanoWalletController extends Controller
                         $completion->update([
                             'completed' => false,
                             'revoked_at' => now(),
-                            'revoked_reason' => 'Cardano wallet address changed',
+                            'revoked_reason' => ($network === 'prime' ? 'Prime' : 'Cardano') . ' wallet address changed',
                             'revoked_by_admin' => false
                         ]);
                     }
