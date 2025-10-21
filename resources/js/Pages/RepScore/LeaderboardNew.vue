@@ -104,6 +104,27 @@ const updateUrlParameter = (paramName, newValue, defaultValue) => {
 };
 
 const onCategoryChange = (e) => {
+    // if changing category filter to "All", reset month filter
+    if(e.target.value === 'all') {
+        const params = new URLSearchParams(currentUrl.value);
+        params.delete('category');
+        params.delete('month');
+        const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+        loadingLeaderboard.value = true;
+        const startTime = Date.now();
+        router.visit(newUrl, {
+            preserveScroll: true,
+            preserveState: true,
+            onFinish: () => {
+                debounceLoading(startTime, () => {
+                    loadingLeaderboard.value = false;
+                    currentUrl.value = window.location.search;
+                });
+            }
+        });
+        return
+    }
+
     updateUrlParameter('category', e.target.value, 'all');
 };
 
