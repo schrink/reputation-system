@@ -31,8 +31,7 @@ class RevokeQuestCompletion extends Action
             $exitCode = Artisan::call('reputation:quest-revoke', [
                 'user_id' => $completion->user_id,
                 'quest_id' => $completion->quest_id,
-                '--reason' => $fields->reason ?? 'Revoked by admin',
-                '--confirmed' => true,
+                '--reason' => $fields->reason ?? 'Revoked by admin'
             ]);
 
             if ($exitCode === 0) {

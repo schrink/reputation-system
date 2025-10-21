@@ -51,22 +51,15 @@ class RevokeQuestCompletion extends Command
 
         $this->info("🔍 Found completion: Quest '{$quest->name}' by user {$user->name} ({$user->email})");
         
-        // Determine interactivity safely: only ask in real CLI with interactive input
-        $runningInConsole = app()->runningInConsole();
-        $inputInteractive = $this->input && method_exists($this->input, 'isInteractive') ? $this->input->isInteractive() : false;
-        $shouldAsk = !$dryRun && !$confirmed && $runningInConsole && $inputInteractive;
-        
         if ($dryRun) {
             $this->info("🔍 DRY RUN MODE - Auto-confirming for testing");
         } else if ($confirmed) {
             $this->info("✅ Confirmed - proceeding with revocation");
-        } else if ($shouldAsk) {
+        } else {
             if (!$this->confirm("Are you sure you want to revoke this quest completion?")) {
                 $this->info("Revoke cancelled.");
                 return 0;
             }
-        } else {
-            $this->info("ℹ️ Non-interactive context detected - auto-confirming revocation");
         }
 
         if ($dryRun) {

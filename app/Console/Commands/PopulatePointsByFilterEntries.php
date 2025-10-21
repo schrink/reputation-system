@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 
 class PopulatePointsByFilterEntries extends Command
 {
-    protected $signature = 'reputation:populate-filter-entries {--user=} {--dry-run} {--chunk-size=100}';
+	protected $signature = 'reputation:populate-filter-entries {--user=} {--dry-run} {--chunk-size=100} {--force}';
     protected $description = 'Populate the points_by_filter_entries table with initial data from quest activity logs';
     
     /**
@@ -30,28 +30,33 @@ class PopulatePointsByFilterEntries extends Command
         $dryRun = (bool)$this->option('dry-run');
         $chunkSize = (int)$this->option('chunk-size');
 
-        // Check if table is already populated
-        $existingCount = PointsByFilterEntry::count();
-        if ($existingCount > 0) {
-            $this->warn("⚠️  Table already contains {$existingCount} entries.");
-            
-            if ($userId) {
-                $this->warn("⚠️  This operation will only affect entries for user ID: {$userId}.");
-            }
-            if (!$this->confirm('Do you want to delete existing data and re-populate?', false)) {
-                $this->info('❌ Operation cancelled.');
-                return 0;
-            }
-            
-            if ($userId) {
-                $this->info('🗑️  Deleting existing data of user ID: '.$userId);
-                PointsByFilterEntry::where('user_id', $userId)->delete();
-            } else {
-                $this->info('🗑️  Deleting existing data of all users');
-                PointsByFilterEntry::truncate();
-            }
-            $this->info('✅ Existing data deleted.');
-        }
+		// Check if table is already populated
+		$existingCount = PointsByFilterEntry::count();
+		if ($existingCount > 0) {
+			$this->warn("⚠️  Table already contains {$existingCount} entries.");
+			
+			if ($userId) {
+				$this->warn("⚠️  This operation will only affect entries for user ID: {$userId}.");
+			}
+			
+			$isInteractive = $this->input->isInteractive();
+			$forced = (bool) $this->option('force');
+			$shouldProceed = $forced || ($isInteractive && $this->confirm('Do you want to delete existing data and re-populate?', false));
+			
+			if (!$shouldProceed) {
+				$this->info('❌ Operation cancelled.');
+				return 0;
+			}
+			
+			if ($userId) {
+				$this->info('🗑️  Deleting existing data of user ID: '.$userId);
+				PointsByFilterEntry::where('user_id', $userId)->delete();
+			} else {
+				$this->info('🗑️  Deleting existing data of all users');
+				PointsByFilterEntry::truncate();
+			}
+			$this->info('✅ Existing data deleted.');
+		}
 
         if ($dryRun) {
             $this->info('🔍 DRY RUN MODE - No data will be written to the database');
