@@ -184,6 +184,7 @@ class RetryStepVerification extends Action
                     'user_id' => $model->user_id,
                     'quest_id' => $model->quest_id,
                     '--reason' => $fields->admin_note ?? 'Revoked via Nova Retry action',
+                    '--confirmed' => true,
                 ]);
                 $messages[] = $exit === 0
                     ? "Revoked quest for completion ID {$model->id}"
