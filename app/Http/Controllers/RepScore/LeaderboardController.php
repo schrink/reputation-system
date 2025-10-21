@@ -210,9 +210,11 @@ class LeaderboardController extends Controller
                     'users.total_score',
                     DB::raw('0 as totalPoints'), // Keep for compatibility but not used for ranking
                 ])
+                
                 ->whereNotNull('users.afns')
                 ->whereNotNull('users.profile->preferredRole')
                 ->whereNotNull('users.profile->profile_address')
+
                 ->orderByDesc('users.total_score')
                 ->limit(1000)
                 ->get();
@@ -238,8 +240,12 @@ class LeaderboardController extends Controller
 
             $query = DB::table('points_by_filter_entries as p')
                 ->where('p.points', '>', 0)
+                
                 ->join('users', 'users.id', '=', 'p.user_id')
                 ->whereNotNull('users.afns')
+                ->whereNotNull('users.profile->preferredRole')
+                ->whereNotNull('users.profile->profile_address')
+
                 ->select([
                     'users.id',
                     'users.afns',
