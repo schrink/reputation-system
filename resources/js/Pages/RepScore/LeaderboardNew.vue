@@ -53,18 +53,21 @@ const selectedMonth = computed(() => {
     return urlParams.get('month') || 'all_time';
 });
 
-// To determine if points field should be hidden. Points are hidden if no filters are applied.
-const shouldHidePoints = computed(() => {
-    return selectedCategory.value === 'all' && 
-           selectedView.value === 'total_score' && 
-           selectedMonth.value === 'all_time';
+// Visibility rules:
+// - Show Score when viewing total_score AND (month is all_time OR category is all)
+// - Show Points when view is not total_score OR (month selected AND specific category selected)
+const showScore = computed(() => {
+    return selectedView.value === 'total_score' && (selectedMonth.value === 'all_time' || selectedCategory.value === 'all');
 });
 
-// To determine if score field should be shown. Score is only shown if view is "total_score" and month is "all_time",
-// in other words, if neither the view nor month filter is applied (i.e., both at their default values).
-const shouldHideScore = computed(() => {
-    return selectedView.value !== 'total_score' || selectedMonth.value !== 'all_time';
+const showPoints = computed(() => {
+    if (selectedView.value !== 'total_score') return true; // e.g., telegram view always shows points
+    if (selectedMonth.value !== 'all_time' && selectedCategory.value !== 'all') return true; // month + specific category
+    return false;
 });
+
+const shouldHidePoints = computed(() => !showPoints.value);
+const shouldHideScore = computed(() => !showScore.value);
 
 function buildUpdatedUrl(paramName, newValue, defaultValue) {
     const params = new URLSearchParams(currentUrl.value);

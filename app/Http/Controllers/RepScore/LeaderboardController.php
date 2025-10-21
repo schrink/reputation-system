@@ -263,10 +263,17 @@ class LeaderboardController extends Controller
                     ->limit(1000)
                     ->get();
             } else {
-                // Total Score view (no specific activity): use ONLY aggregate rows (activity_id IS NULL)
+                // Total view (no specific activity): use ONLY aggregate rows (activity_id IS NULL)
                 $results = $query
                     ->whereNull('p.activity_id')
-                    ->orderByDesc('p.points')
+                    // Sorting rule:
+                    // - If month filter is applied AND category is All -> sort by users.total_score (avg score)
+                    // - Else (category selected or no month filter) -> sort by points
+                    ->when($isDateFilterApplied && !$isCategoryFilterApplied, function($q) {
+                        return $q->orderByDesc('users.total_score');
+                    }, function($q) {
+                        return $q->orderByDesc('p.points');
+                    })
                     ->limit(1000)
                     ->get();
             }
