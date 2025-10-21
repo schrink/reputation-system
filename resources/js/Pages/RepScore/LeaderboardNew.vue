@@ -156,13 +156,12 @@ onMounted(() => {
         
             <div class="flex items-center justify-end w-full">
                 <!-- Category filter dropdown for the leaderboard -->
-                <div class="flex items-center space-x-2 mb-2">
+                <div class="flex items-center space-x-2 mb-2" :class="selectedView === 'telegram' ? 'hidden' : ''">
                     <label for="category-filter" class="text-sm font-medium text-gray-300">Category</label>
                     <select
                         id="category-filter"
                         class="bg-background_rep text-white rounded p-2 w-[105px]"
                         @change="onCategoryChange"
-                        :class="selectedView === 'telegram' ? 'hidden' : ''"
                     >
                         <option value="all" :selected="selectedCategory === 'all'">All</option>
                         <option value="citizen" :selected="selectedCategory === 'citizen'">Citizen</option>
