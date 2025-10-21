@@ -887,50 +887,59 @@ class ProfileController extends Controller
             return $higherRankedCount + 1;
         });
     }
-    
-    // Getting user rank based on points achieved for a certain category within a certain timephrame
-    // @todo implement, not implemented yet
-    /* public function calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame)
+
+        
+    // Returns Repdrop rank info (monthly and all-time rank and total users)
+    // for the specified user, month (`datePeriod`, e.g. '2025-10'), and category (e.g. 'citizen').
+    // Consumed by the frontend to display the user's leaderboard position for airdrop eligibility.
+    // 
+    // Request params:
+    //   - userId (integer, required): ID of the user to get rank info for
+    //   - datePeriod (string, required): Month in 'YYYY-MM' format (e.g. '2025-10')
+    //   - categoryId (integer, required): Category ID (e.g. 1 for 'citizen')
+    public function apiGetProfilePageRepdropRankInfo(Request $request)
     {
-        $timephrames = [
-            'september_2025' => [
-                'start' => now()->setYear(2025)->setMonth(9)->setDay(1)->startOfDay()->toISOString(),
-                'end' => now()->setYear(2025)->setMonth(9)->endOfMonth()->endOfDay()->toISOString()
-            ],
-            'october_2025' => [
-                'start' => now()->setYear(2025)->setMonth(10)->setDay(1)->startOfDay()->toISOString(),
-                'end' => now()->setYear(2025)->setMonth(10)->endOfMonth()->endOfDay()->toISOString()
-            ],
-            'november_2025' => [
-                'start' => now()->setYear(2025)->setMonth(11)->setDay(1)->startOfDay()->toISOString(),
-                'end' => now()->setYear(2025)->setMonth(11)->endOfMonth()->endOfDay()->toISOString()
-            ],
-            'december_2025' => [
-                'start' => now()->setYear(2025)->setMonth(12)->setDay(1)->startOfDay()->toISOString(),
-                'end' => now()->setYear(2025)->setMonth(12)->endOfMonth()->endOfDay()->toISOString()
-            ],
-        ];
+        // validate input params
+        $validator = \Illuminate\Support\Facades\Validator::make([
+			'userId' => $request->query('userId'),
+			'datePeriod' => $request->query('datePeriod'),
+			'categoryId' => $request->query('categoryId'),
+		], [
+			'userId' => 'required|integer',
+			'datePeriod' => ['required', 'string', 'in:2025-10, 2025-11, 2025-12'],
+			'categoryId' => 'required|integer|in:1,2,3,4', // only citizen category allowed. @todo enable other categories here if necessary
+		]);
 
-        if (!array_key_exists($timephrame, $timephrames)) {
-            abort(400, "Invalid timephrame: {$timephrame}");
-        }
+		if ($validator->fails()) {
+			return response()->json([
+				'message' => 'The given data was invalid.',
+				'errors' => $validator->errors(),
+			], 422);
+		}
 
-        // @todo implement cache, add custom cache key
-        // @todo update implementation of this
-        return Cache::remember('user_monthly_rank_' . $userId, 3600, function () use ($userId) {
-            $user = User::find($userId);
+		$validated = $validator->validated();
 
-            if (!$user || is_null($user->total_score)) {
-                return null; // or a default rank
-            }
+        // convert to int and assign to variables
+        $userId = (int) $validated['userId'];
+        $datePeriod = $validated['datePeriod'];
+        $categoryId = (int) $validated['categoryId'];
 
-            // Count users with a higher total_score
-            $higherRankedCount = User::where('total_score', '>', $user->total_score)->count();
+        // get user and check if exists
+        $user = User::find($userId);
+        if(!$user) return response()->json(['error' => 'User not found'], 404);
 
-            // Rank is 1 + the number of users with a higher score
-            return $higherRankedCount + 1;
-        });
-    } */
+        // get rank data
+        $rankData = $user->getRepdropRanks($userId, $datePeriod, $categoryId);
+
+        // return rank data
+        return response()->json(
+            [
+                'monthly_category_rank' => $rankData['monthly_category_rank'],
+                'all_time_category_rank' => $rankData['all_time_category_rank'],
+                'all_time_category_total_users' => $rankData['all_time_category_total_users'],
+            ]
+        );
+    }
 
     public function updateRole(Request $request)
     {
