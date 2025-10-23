@@ -1,11 +1,8 @@
 <script setup>
-import { provide } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 
-import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import RepScoreCalculation from "@/Components/RepScoreCalculation.vue";
-provide('backgroundImage', backgroundImage);
 
 defineProps({
     preferredRole: {

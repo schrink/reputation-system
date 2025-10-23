@@ -1,11 +1,9 @@
 <script setup>
-import { ref, provide, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { Head, usePage, router } from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 import LeaderboardRow from "@/Components/RepScore/LeaderboardRow.vue";
 
-provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 

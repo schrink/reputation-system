@@ -1,11 +1,9 @@
 <script setup>
-import {provide, ref, onMounted, onUnmounted, watch } from 'vue';
+import {ref, onMounted, onUnmounted, watch } from 'vue';
 import {Head, usePage, Link, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-import backgroundImage from '../../../../assets/rep-score/bg-lines.png';
 import TableDesktop from './components/TableDesktop.vue'
 import TableMobile from './components/TableMobile.vue';
-provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 
