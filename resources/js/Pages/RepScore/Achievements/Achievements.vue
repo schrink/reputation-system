@@ -4,6 +4,8 @@ import {Head, usePage, Link, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import TableDesktop from './components/TableDesktop.vue'
 import TableMobile from './components/TableMobile.vue';
+import StreakRewardWidget from './components/StreakRewardWidget/StreakRewardWidget.vue';
+import ReferralRewardWidget from './components/ReferralRewardWidget/ReferralRewardWidget.vue';
 
 const page = usePage();
 
@@ -69,9 +71,20 @@ onUnmounted(() => {
 
         
         <!-- if there are some achievements -->
-        <h1 class="text-xl">Achievements</h1>
+        <h1 class="text-xl">Completed quests and earned badges</h1>
 
-        <div class="flex flex-wrap mt-4 justify-center sm:justify-start items-center">
+        <div class="grid grid-cols-3 gap-4 mt-4">
+          <StreakRewardWidget />
+          
+          <!-- @todo get referral link of this user -->
+          <ReferralRewardWidget :referralLink="'https://example.com/referral/123456'" />
+        </div>
+
+        
+        
+        <h2 class="text-xl mt-10">Achievements</h2>
+
+        <div class="flex flex-wrap justify-center sm:justify-start items-center">
             <transition name="page-fade" mode="out-in">
                 <TableDesktop v-if="isDesktop" 
                   :completed_quests="page.props.pageData.completed_quests" 
