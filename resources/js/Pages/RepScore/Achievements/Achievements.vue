@@ -75,9 +75,7 @@ onUnmounted(() => {
 
         <div class="grid grid-cols-3 gap-4 mt-4">
           <StreakRewardWidget />
-          
-          <!-- @todo get referral link of this user -->
-          <ReferralRewardWidget :referralLink="'https://example.com/referral/123456'" />
+          <ReferralRewardWidget />
         </div>
 
         

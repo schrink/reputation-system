@@ -799,7 +799,11 @@ class ProfileController extends Controller
         return Inertia::render('RepScore/Achievements/Achievements', [
             'title' => 'Reputation Score Profile',
             'user' => $profileData['user'],
-            'pageData' => $achievementsData
+            'pageData' => $achievementsData,
+            'referralLink' => $profileData['user']->getReferralLink(),
+            'referralPoints' => 123, // @todo get referral points from database
+            'totalReferrals' => 456, // @todo get total referrals from database
+            'activeUsers' => 789, // @todo get active users from database
         ]);
     }
 
