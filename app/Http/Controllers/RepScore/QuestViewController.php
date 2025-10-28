@@ -644,8 +644,30 @@ class QuestViewController extends Controller
         // --- Reset if final milestone was achieved --- 
         // Note: Reset only if logging was successful for the final milestone
         if ($logEntryModel && $achievedMilestoneDay === $finalMilestoneDay) { // Check the created model instance
+            // Reset milestone tracker and streak to start a fresh cycle
+            $previousStreak = (int) $user->login_streak;
             $user->last_milestone_awarded_streak_count = 0;
-            Log::info("User {$user->id} completed the final streak milestone ({$finalMilestoneDay} days). Resetting milestone count.");
+            $user->login_streak = 0;
+            Log::info("User {$user->id} completed the final streak milestone ({$finalMilestoneDay} days). Resetting milestone count and streak to start a new cycle.");
+
+            // Log the cycle reset event for auditability
+            try {
+                UserStreakEvent::create([
+                    'user_id' => $user->id,
+                    'event_type' => 'cycle_reset',
+                    'previous_streak' => $previousStreak,
+                    'new_streak' => 0,
+                    'previous_last_login_date' => $user->last_login_date,
+                    'new_last_login_date' => $user->last_login_date,
+                    'reason' => "completed final milestone {$finalMilestoneDay}d; cycle reset",
+                    'app_timezone' => config('app.timezone'),
+                    'client_timezone_offset_minutes' => session('client_tz_offset_minutes'),
+                    'client_local_date' => session('client_local_date'),
+                    'source' => 'controller',
+                ]);
+            } catch (\Throwable $e) {
+                // Non-blocking if streak event logging fails
+            }
         }
 
         // Save all user updates first
