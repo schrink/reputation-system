@@ -62,9 +62,11 @@ onMounted(()=>{
                                 alt="Badge Icon"
                                 class="w-24 h-24 mr-4 bg-background rounded-full mb-8"
                             />
-                            <div class="text-sm text-[#00B875] space-x-4 flex">
-                                #{{ quest.questId }}
-
+                            <div
+                                class="text-sm space-x-4 flex"
+                                :style="{ color: getCategoryColors(quest.preferredRole).color }"
+                            >
+                                #{{ (quest.questId > 0 && quest.questId < 10) ? `0${quest.questId}` : quest.questId }}
                             </div>
                         </div>
                         <h3 class="text-white text-2xl font-semibold min-h-14">{{ quest.questName }} </h3>

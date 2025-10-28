@@ -1,8 +1,7 @@
 <script setup>
-import {computed, provide, ref, onMounted, defineAsyncComponent} from 'vue';
+import {computed, ref, onMounted, defineAsyncComponent} from 'vue';
 import {Head, usePage, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
-import backgroundImage from '../../../assets/rep-score/bg-lines.png';
 // import useCategoryColors from '@/Composables/useCategoryColors';
 import 'shepherd.js/dist/css/shepherd.css';
 import Shepherd from 'shepherd.js';
@@ -28,7 +27,6 @@ const CaptainsLog = defineAsyncComponent(() => import('@/Components/RepScore/Wid
 const RadarWidget = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/RadarWidget.vue'));
 const IntergalacticFeed = defineAsyncComponent(() => import('@/Components/RepScore/Widgets/IntergalacticFeed.vue'));
 
-provide('backgroundImage', backgroundImage);
 
 const page = usePage();
 const user = ref(page.props.user);

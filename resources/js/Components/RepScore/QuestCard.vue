@@ -77,7 +77,7 @@ const cardStyles = computed(() => {
 
     return {
         background: categoryColor ?
-            `linear-gradient(to bottom, #1B1B1B, rgb(${categoryColor.color_rgb}))` :
+            `linear-gradient(to bottom, #1B1B1B 60%, rgba(${categoryColor.color_rgb},0.8) 200%)` :
             'bg-gradient-to-br from-gray-900 to-gray-950',
         iconBackground: categoryColor ?
             `rgb(${categoryColor.color_rgb})` :
