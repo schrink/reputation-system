@@ -1,10 +1,9 @@
 <script setup>
+import { ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 const page = usePage();
 
-const referralPoints = 100;
-const totalReferrals = 8;
-const activeUsers = 5;
+const buttonText = ref('Share Referral Link');
 
 const copyReferralLink = () => {
     if(!page.props.referralLink) {
@@ -12,7 +11,12 @@ const copyReferralLink = () => {
         return;
     }
     navigator.clipboard.writeText(page.props.referralLink).then(() => {
-        alert('Referral link copied to clipboard!');
+        const defaultText = buttonText.value;
+        buttonText.value = 'Link copied to clipboard!';
+
+        setTimeout(() => {
+            buttonText.value = defaultText;
+        }, 2000);
     });
 }
 </script>
@@ -39,7 +43,7 @@ const copyReferralLink = () => {
             </div>
         </div>
         
-        <button v-if="page.props.referralLink" @click="copyReferralLink" class="inline-block bg-red-500 rounded-md text-black font-medium py-[8px] px-[16px] text-center text-md">Share Referral Link</button>
+        <button v-if="page.props.referralLink" @click="copyReferralLink" class="inline-block bg-red-500 rounded-md text-black font-medium py-[8px] px-[16px] text-center text-md">{{ buttonText }}</button>
         <!-- phantom div -->
         <div v-else class="w-full h-3 text-neutral-400 text-sm text-center"></div>
         

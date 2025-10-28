@@ -129,9 +129,10 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
         
         // Cardano wallet routes
-Route::post('/cardano-wallet/connect', [CardanoWalletController::class, 'connectWallet'])->name('rep.cardano-wallet.connect');
-Route::get('/cardano-wallet/check', [CardanoWalletController::class, 'checkExistingWallet'])->name('rep.cardano-wallet.check');
-Route::post('/cardano-wallet/change', [CardanoWalletController::class, 'changeWallet'])->name('rep.cardano-wallet.change');
+        Route::post('/cardano-wallet/connect', [CardanoWalletController::class, 'connectWallet'])->name('rep.cardano-wallet.connect');
+        Route::get('/cardano-wallet/check', [CardanoWalletController::class, 'checkExistingWallet'])->name('rep.cardano-wallet.check');
+        Route::post('/cardano-wallet/change', [CardanoWalletController::class, 'changeWallet'])->name('rep.cardano-wallet.change');
+
         Route::get('/quests/{id}/legacy', [QuestViewController::class, 'viewSingleQuest'])->name('rep.quests-page');
         Route::get('/quests/{id}', [QuestViewController::class, 'viewQuestPage'])->name('rep.quests-one');
        // Route::get('/quests', [QuestViewController::class, 'listQuests'])->name('rep.quests-all');
@@ -141,8 +142,7 @@ Route::post('/cardano-wallet/change', [CardanoWalletController::class, 'changeWa
         // Route::get('/hall-of-fame-old', [LeaderboardController::class, 'index']);
         Route::get('/hall-of-fame', [LeaderboardController::class, 'indexUpdated'])->name('rep.leaderboard');
 
-        Route::get('/quests', [QuestViewController::class, 'questsIndex'])
-            ->name('rep.quests-all');
+        Route::get('/quests', [QuestViewController::class, 'questsIndex'])->name('rep.quests-all');
 
         Route::post('/claim-streak', [QuestViewController::class, 'claimStreak'])->name('rep.claim-streak');
 

@@ -800,7 +800,9 @@ class ProfileController extends Controller
             'title' => 'Reputation Score Profile',
             'user' => $profileData['user'],
             'pageData' => $achievementsData,
-            'referralLink' => $profileData['user']->getReferralLink(),
+            'currentLoginStreak' => $user->login_streak ?? 0,
+            'lastMilestoneAwardedCount' => $user->last_milestone_awarded_streak_count ?? 0,
+            'referralLink' => $user->getReferralLink(),
             'referralPoints' => 123, // @todo get referral points from database
             'totalReferrals' => 456, // @todo get total referrals from database
             'activeUsers' => 789, // @todo get active users from database

@@ -69,8 +69,6 @@ onUnmounted(() => {
             <title>Reputation Score</title>
         </Head>
 
-        
-        <!-- if there are some achievements -->
         <h1 class="text-xl">Completed quests and earned badges</h1>
 
         <div class="grid grid-cols-3 gap-4 mt-4">

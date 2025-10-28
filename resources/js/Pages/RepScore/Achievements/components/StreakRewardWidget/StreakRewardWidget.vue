@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import ProgressCircles from './ProgressCircles/ProgressCircles.vue';
 import MilestoneCard from './MilestoneCard/MilestonaCard.vue';
 
@@ -18,25 +19,88 @@ const milestones = [
         title: 'Monthly Master',
         days_required: 30,
         points: 1500
+    },
+    {
+        title: 'Two Month Titan',
+        days_required: 60,
+        points: 3200
+    },
+    {
+        title: 'Quarter Champion',
+        days_required: 90,
+        points: 4800
+    },
+    {
+        title: 'Four Month Force',
+        days_required: 120,
+        points: 7100
+    },
+    {
+        title: 'Five Month Fighter',
+        days_required: 150,
+        points: 9400
+    },
+    {
+        title: 'Six Month Sage',
+        days_required: 180,
+        points: 11700
+    },
+    {
+        title: 'Seven Month Sovereign',
+        days_required: 210,
+        points: 14000
+    },
+    {
+        title: 'Yearly Legend',
+        days_required: 365,
+        points: 20000
     }
 ]
 
-const steakDays = 5 // @todo from database
+const page = usePage();
+/* const rawCurrStreakDays = 179 // @todo get from database
+const lastAwardedMilestoneDays = 7; // @todo get from database */
 
-const completedDaysInARow = ref(Math.min(steakDays, 30)); // @todo see how this is calculated
+const rawCurrStreakDays = page.props.currentLoginStreak;
+const lastAwardedMilestoneDays = page.props.lastMilestoneAwardedCount;
+
+// Limit completed days to the maximum possible milestone days
+const lastMilestoneDays = milestones[milestones.length - 1].days_required;
+const currStreakDays = Math.min(rawCurrStreakDays, lastMilestoneDays)
+
 
 // based on the completed days in a row, find the next streak milestone
-const nextMilestone = computed(() => {
-    if(completedDaysInARow.value >= milestones[milestones.length - 1].days_required) return milestones[milestones.length - 1];
-    
-    return milestones.find(milestone => completedDaysInARow.value < milestone.days_required);
+const indexOfCurrMilestone = computed(() => {
+    if(currStreakDays >= lastMilestoneDays){
+        return milestones.length - 1;
+    }
+    return milestones.findIndex(milestone => currStreakDays < milestone.days_required);
 });
 
-// based on the next streak milestone index, calculate the days left to the next reward
-const daysLeftToNextMilestone = computed(() => {
-    if(completedDaysInARow.value >= milestones[milestones.length - 1].days_required) return 0;
-    return nextMilestone.value.days_required - completedDaysInARow.value;
+
+const currMilestone = computed(() => {
+    return milestones[indexOfCurrMilestone.value];
 });
+
+
+// based on the next streak milestone index, calculate the days left to the next reward
+const daysLeftToCurrMilestone = computed(() => {
+    if(currStreakDays >= lastMilestoneDays){
+        return 0
+    };
+    return currMilestone.value.days_required - currStreakDays;
+});
+
+
+// always show 3 milestones
+const milestonesToDisplay = computed(() => {
+    // return milestones;
+    if(indexOfCurrMilestone.value >= milestones.length - 3){
+        return milestones.slice(milestones.length - 3, milestones.length);
+    }
+    return milestones.slice(indexOfCurrMilestone.value, indexOfCurrMilestone.value + 3);
+});
+
 </script>
 
 <template>
@@ -46,25 +110,26 @@ const daysLeftToNextMilestone = computed(() => {
             <h2>Current Streak</h2>
         
             <!-- Conditional message if the last day of the last milestone is reached -->
-            <p v-if="daysLeftToNextMilestone > 0" class="text-sm text-neutral-400">Only {{ daysLeftToNextMilestone }} more days to unlock the {{ nextMilestone.title }} reward!</p>
-            <p v-else class="text-sm text-neutral-400">You have unlocked the {{ nextMilestone.title }} reward!</p>
+            <p v-if="daysLeftToCurrMilestone > 0" class="text-sm text-neutral-400">Only {{ daysLeftToCurrMilestone }} more days to unlock the {{ currMilestone.title }} reward!</p>
+            <p v-else class="text-sm text-neutral-400">You have unlocked the {{ currMilestone.title }} reward!</p>
         </div>
 
         <div>
-            <div class="text-center justify-start text-white text-5xl font-semibold font-['Geist'] leading-9">{{ completedDaysInARow }}</div>
+            <div class="text-center justify-start text-white text-5xl font-semibold font-['Geist'] leading-9">{{ currStreakDays }}</div>
             <p class="text-sm text-neutral-400 text-center">Days in a row</p>
         </div>
 
         
-        <ProgressCircles :completedDaysInARow="completedDaysInARow" />
+        <ProgressCircles :streakDays="currStreakDays" :maxStreakDays="lastMilestoneDays" />
         
     </div>
     <div class="col-span-5 flex flex-col gap-y-[10px]">
         <MilestoneCard
-            v-for="milestone in milestones"
+            v-for="milestone in milestonesToDisplay"
             :key="milestone.days_required"
             :milestone="milestone"
-            :daysDone="completedDaysInARow"
+            :daysDone="currStreakDays"
+            :lastAwardedMilestoneDays="lastAwardedMilestoneDays"
         />
     </div>
   </div>
