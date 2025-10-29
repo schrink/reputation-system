@@ -33,13 +33,9 @@ const copyReferralLink = () => {
                 <div class="text-sm text-neutral-400">Referral Points</div>
             </div>
             
-            <div class="col-span-1 bg-zinc-800 rounded-lg border border-neutral-700 p-[12px] text-center">
+            <div class="col-span-2 bg-zinc-800 rounded-lg border border-neutral-700 p-[12px] text-center">
                 <div class="text-2xl font-bold">{{ page.props.totalReferrals }}</div>
                 <div class="text-sm text-neutral-400">Total Referrals</div>
-            </div>
-            <div class="col-span-1 bg-zinc-800 rounded-lg border border-neutral-700 p-[12px] text-center">
-                <div class="text-2xl font-bold">{{ page.props.activeUsers }}</div>
-                <div class="text-sm text-neutral-400">Active Users</div>
             </div>
         </div>
         
