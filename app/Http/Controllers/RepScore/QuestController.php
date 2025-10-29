@@ -554,6 +554,20 @@ class QuestController extends Controller
 
             Log::info('API response received', ['response' => $response->json()]);
 
+            // Special case: Telegram flow already updates DB and proofs via TelegramApiVerifier -> QuestStateMachine
+            if ($scriptPath === 'TelegramGroupVerification') {
+                if ($response->successful() && $response->json('success') === true) {
+                    return response()->json([
+                        'status' => 'completed',
+                        'message' => $response->json('message') ?? 'Verified.'
+                    ]);
+                }
+                return response()->json([
+                    'status' => 'not_started',
+                    'message' => $response->json('message') ?? 'Rejected.'
+                ]);
+            }
+
             if ($response->successful() && $response->json('success') === true) {
                 return $this->updateStepCompletion($stepId, $user, 'completed', 'Verified.');
             }
