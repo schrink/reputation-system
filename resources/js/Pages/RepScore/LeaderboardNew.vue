@@ -236,8 +236,8 @@ onMounted(() => {
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
                     <div class="col-span-6 lg:col-span-7 py-3" :class="(shouldHideScore || shouldHidePoints) ? 'col-span-8 lg:col-span-9' : ''">Username</div>
-                    <div class="col-span-2 py-3 text-center" :class="isTelegramView ? '' : 'hidden'">TG Points</div>
-                    <div class="col-span-2 py-3 text-center" :class="shouldHidePoints ? 'hidden' : ''">Points</div>
+                    <div class="col-span-2 py-3 text-center whitespace-nowrap" :class="isTelegramView ? '' : 'hidden'">TG Points</div>
+                    <div class="col-span-2 py-3 text-center whitespace-nowrap" :class="shouldHidePoints ? 'hidden' : ''">Points</div>
                     
                     <div class="col-span-2 py-3 text-center" :class="shouldHideScore ? 'hidden' : ''">
                         {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}

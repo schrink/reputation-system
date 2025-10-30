@@ -68,6 +68,13 @@ const formattedScore = computed(() => {
 // Hover state for background color transition on row
 const hover = ref(false);
 
+// Simple number formatter with thousands separators
+function formatNumber(value) {
+    const num = typeof value === 'number' ? value : Number(value || 0);
+    if (Number.isNaN(num)) return '0';
+    return num.toLocaleString('en-US');
+}
+
 </script>
 
 <template>
@@ -101,12 +108,12 @@ const hover = ref(false);
             </div>
 
             <!-- Raw TG points from MiniApp (Telegram view only) -->
-            <div class="col-span-2 py-3 text-center" :class="isTelegramView ? '' : 'hidden'">
-                {{ (user.tgPoints ?? 0) }}
+            <div class="col-span-2 py-3 text-center whitespace-nowrap" :class="isTelegramView ? '' : 'hidden'">
+                {{ formatNumber(user.tgPoints ?? 0) }}
             </div>
 
-            <div class="col-span-2 py-3 text-center" :class="shouldHidePoints ? 'hidden' : ''">
-                {{ props.user.totalPoints }}
+            <div class="col-span-2 py-3 text-center whitespace-nowrap" :class="shouldHidePoints ? 'hidden' : ''">
+                {{ formatNumber(props.user.totalPoints) }}
             </div>
 
             <!-- Score -->
