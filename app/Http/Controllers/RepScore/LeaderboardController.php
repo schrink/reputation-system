@@ -286,7 +286,7 @@ class LeaderboardController extends Controller
                         ->where('qs.script_path', 'TelegramApiVerifier')
                         ->where('qsc.status', 'completed')
                         ->selectRaw(
-                            'qsc.user_id as user_id, MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \"$.tg_points\")) AS UNSIGNED)) as tg_points'
+                            'qsc.user_id as user_id, MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \'$.tg_points\')) AS UNSIGNED)) as tg_points'
                         )
                         ->groupBy('qsc.user_id');
 
