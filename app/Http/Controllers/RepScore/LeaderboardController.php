@@ -278,10 +278,34 @@ class LeaderboardController extends Controller
                 // Specific activity requested: lock to that activity
                 $query->where('p.activity_id', $activityFilter);
 
-                $results = $query
-                    ->orderByDesc('p.points')
-                    ->limit(1000)
-                    ->get();
+                // If the activity is Telegram Points, include raw TG points from proofs and sort by it
+                $telegramActivityIdCheck = $telegramActivityId; // readability
+                if ($telegramActivityIdCheck && $activityFilter === $telegramActivityIdCheck) {
+                    $tgSub = DB::table('quest_step_completions as qsc')
+                        ->join('quest_steps as qs', 'qs.id', '=', 'qsc.quest_step_id')
+                        ->where('qs.script_path', 'TelegramApiVerifier')
+                        ->where('qsc.status', 'completed')
+                        ->selectRaw(
+                            'qsc.user_id as user_id, MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \"$.tg_points\")) AS UNSIGNED)) as tg_points'
+                        )
+                        ->groupBy('qsc.user_id');
+
+                    $query->leftJoinSub($tgSub, 'tg', function ($join) {
+                        $join->on('tg.user_id', '=', 'users.id');
+                    });
+
+                    $results = $query
+                        ->addSelect(DB::raw('COALESCE(tg.tg_points, 0) as tgPoints'))
+                        ->orderByDesc(DB::raw('COALESCE(tg.tg_points, 0)'))
+                        ->orderByDesc('p.points') // tiebreaker by converted rep points
+                        ->limit(1000)
+                        ->get();
+                } else {
+                    $results = $query
+                        ->orderByDesc('p.points')
+                        ->limit(1000)
+                        ->get();
+                }
             } else {
                 // Total view (no specific activity): use ONLY aggregate rows (activity_id IS NULL)
                 $results = $query
@@ -312,7 +336,7 @@ class LeaderboardController extends Controller
             }
             
             // Transform results and add ranking
-            $users = $results->map(function ($user, $index) use ($category, $categoryScores) {
+            $users = $results->map(function ($user, $index) use ($category, $categoryScores, $activityFilter, $telegramActivityId) {
                 $profile = json_decode($user->profile, true);
                 
                 $result = [
@@ -329,6 +353,10 @@ class LeaderboardController extends Controller
                 } else {
                     $result['categoryScore'] = $categoryScores[$user->id] ?? 0;
                 }
+                // When viewing Telegram activity, include raw TG points pulled from proofs
+                if (!is_null($activityFilter) && $telegramActivityId && $activityFilter === $telegramActivityId) {
+                    $result['tgPoints'] = (int)($user->tgPoints ?? 0);
+                }
                 
                 return $result;
             });
@@ -340,6 +368,7 @@ class LeaderboardController extends Controller
         // @todo check this works when there are no filters applied
         // Fetch current user's specific rank if they exist
         $currentUserRank = null;
+        $currentUserIndex = false; // default for unauthenticated users
         if ($currentUserId) {
             // Find the current user in the filtered/sorted users collection
             $currentUserIndex = $users->search(fn($user) => $user['id'] === $currentUserId);

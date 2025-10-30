@@ -46,6 +46,7 @@ const selectedView = computed(() => {
     const urlParams = new URLSearchParams(currentUrl.value);
     return urlParams.get('view') || 'total_score';
 });
+const isTelegramView = computed(() => selectedView.value === 'telegram');
 const selectedMonth = computed(() => {
     const urlParams = new URLSearchParams(currentUrl.value);
     return urlParams.get('month') || 'all_time';
@@ -234,8 +235,9 @@ onMounted(() => {
                     class="col-span-12 grid grid-cols-12 pt-3 pb-1 text-xs uppercase font-medium text-white bg-[rgba(27,27,27,0.2)] font-mono border-b border-[#524D4D]"
                 >
                     <div class="col-span-2 lg:col-span-1 py-3 text-center">#</div>
-                    <div class="col-span-6 lg:col-span-7 py-3" :class="shouldHideScore || shouldHidePoints ? 'col-span-8 lg:col-span-9' : ''">Username</div>
-                    <div class="col-span-2 py-3 text-center" :class="shouldHidePoints ? 'hidden' : ''">Points</div>
+                    <div class="col-span-6 lg:col-span-7 py-3" :class="(isTelegramView || shouldHideScore || shouldHidePoints) ? 'col-span-8 lg:col-span-9' : ''">Username</div>
+                    <div class="col-span-2 py-3 text-center" :class="isTelegramView ? '' : 'hidden'">TG Points</div>
+                    <div class="col-span-2 py-3 text-center" :class="(shouldHidePoints || isTelegramView) ? 'hidden' : ''">Points</div>
                     
                     <div class="col-span-2 py-3 text-center" :class="shouldHideScore ? 'hidden' : ''">
                         {{ selectedCategory === 'all' ? 'AVG score' : 'Category Score' }}
@@ -268,6 +270,7 @@ onMounted(() => {
                         :isLoggedInUser="user.id === loggedInUserId"
                         :shouldHidePoints="shouldHidePoints"
                         :shouldHideScore="shouldHideScore"
+                        :isTelegramView="isTelegramView"
                     />
 
                     
@@ -284,6 +287,7 @@ onMounted(() => {
                         :isLoggedInUser="user.id === loggedInUserId"
                         :shouldHidePoints="shouldHidePoints"
                         :shouldHideScore="shouldHideScore"
+                        :isTelegramView="isTelegramView"
                     />
 
                     <!-- More Indicator After Middle -->
@@ -299,6 +303,7 @@ onMounted(() => {
                         :isLoggedInUser="user.id === loggedInUserId"
                         :shouldHidePoints="shouldHidePoints"
                         :shouldHideScore="shouldHideScore"
+                        :isTelegramView="isTelegramView"
                     />
                 </template>
             </div>
