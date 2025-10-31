@@ -29,3 +29,6 @@ Schedule::command('app:retry-mvp-sync')->twiceDaily(1, 13);
 Schedule::command('users:update-login-streaks --days=7')->daily()->at('00:30');
 
 Schedule::command('reputation:calculate-scores')->everyMinute();
+
+// Generate reward snapshot at midnight UTC for cAP3X distribution
+Schedule::command('rewards:generate-snapshot')->dailyAt('00:00');

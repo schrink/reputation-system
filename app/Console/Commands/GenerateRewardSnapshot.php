@@ -1,0 +1,569 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\PointsByFilterEntry;
+use App\Models\QuestActivity;
+use App\Models\SocialAccount;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class GenerateRewardSnapshot extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'rewards:generate-snapshot {--dry-run : Show what would be generated without writing files}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Generate reward snapshot for cAP3X distribution: snapshot table, CSV for dripdropz, and control TXT file';
+
+    /**
+     * Reward tiers configuration
+     */
+    private array $rewardTiers = [
+        'october' => [
+            1 => 5000,
+            2 => 3500,
+            3 => 2000,
+            4 => 1000,  // 4th-10th
+            11 => 500,  // 11th-50th
+            51 => 250,  // 51st-100th
+        ],
+        'alltime' => [
+            1 => 5000,
+            2 => 3500,
+            3 => 2000,
+            4 => 1000,  // 4th-10th
+            11 => 500,  // 11th-50th
+            51 => 250,  // 51st-100th
+        ],
+        'telegram' => [
+            1 => 10000,
+            2 => 7000,
+            3 => 4000,
+            4 => 2000,  // 4th-10th
+            11 => 1000, // 11th-50th
+            51 => 500,  // 51st-100th
+        ],
+    ];
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(): int
+    {
+        $dryRun = (bool) $this->option('dry-run');
+        
+        $this->info('🚀 Starting Reward Snapshot Generation...');
+        if ($dryRun) {
+            $this->warn('⚠️  DRY RUN MODE - No files will be written, no database changes will be made');
+        }
+        
+        $snapshotTime = Carbon::now('UTC');
+        $this->info("📅 Snapshot Time: {$snapshotTime->toDateTimeString()} UTC");
+        
+        // Get Telegram Points activity ID
+        $telegramActivity = QuestActivity::where('name', 'Telegram Points')
+            ->where('reputation_score_category_id', 1)
+            ->first();
+        
+        if (!$telegramActivity) {
+            $this->error('❌ Telegram Points activity not found!');
+            return self::FAILURE;
+        }
+        
+        $telegramActivityId = $telegramActivity->id;
+        $this->info("✅ Telegram Points Activity ID: {$telegramActivityId}");
+        
+        // Get all eligible users with Cardano wallets
+        $this->info('🔍 Fetching users with Cardano wallets...');
+        
+        $usersWithWallets = User::whereNotNull('afns')
+            ->whereNull('banned_at')
+            ->whereHas('socialAccounts', function ($query) {
+                $query->where('provider', 'cardano');
+            })
+            ->with(['socialAccounts' => function ($query) {
+                $query->where('provider', 'cardano');
+            }])
+            ->get();
+        
+        $this->info("📊 Found {$usersWithWallets->count()} users with Cardano wallets");
+        
+        // Fetch rankings for each category
+        $this->info('📈 Calculating rankings...');
+        
+        // October Top Points (2025-10)
+        $octoberRankings = $this->getRankings('2025-10', null, null);
+        
+        // All-Time Highest Scores
+        $alltimeRankings = $this->getRankings(null, null, null);
+        
+        // Telegram Mini App (activity_id = telegram, category_id = 1, alltime)
+        $telegramRankings = $this->getRankings(null, 1, $telegramActivityId);
+        
+        // Prepare snapshot data
+        $snapshots = [];
+        $csvData = [];
+        $controlData = [
+            '4000_threshold' => [],
+            'october' => [],
+            'alltime' => [],
+            'telegram' => [],
+        ];
+        
+        $this->info('💰 Calculating rewards for each user...');
+        
+        foreach ($usersWithWallets as $user) {
+            $cardanoWallet = $user->socialAccounts
+                ->where('provider', 'cardano')
+                ->first();
+            
+            if (!$cardanoWallet) {
+                continue;
+            }
+            
+            $walletAddress = $cardanoWallet->provider_id;
+            
+            if (empty($walletAddress)) {
+                continue;
+            }
+            $totalScore = (float) $user->total_score ?? 0;
+            
+            // Get points for each category
+            $octoberPoints = $this->getUserPoints($user->id, '2025-10', null, null);
+            $alltimePoints = $this->getUserPoints($user->id, null, null, null);
+            $telegramPoints = $this->getUserPoints($user->id, null, 1, $telegramActivityId);
+            
+            // Get rankings
+            $octoberRank = $octoberRankings[$user->id] ?? null;
+            $alltimeRank = $alltimeRankings[$user->id] ?? null;
+            $telegramRank = $telegramRankings[$user->id] ?? null;
+            
+            // Calculate rewards
+            $reward4000 = ($totalScore >= 4000) ? 65 : 0;
+            $rewardOctober = $this->calculateRewardForRank($octoberRank, 'october');
+            $rewardAlltime = $this->calculateRewardForRank($alltimeRank, 'alltime');
+            $rewardTelegram = $this->calculateRewardForRank($telegramRank, 'telegram');
+            
+            $totalReward = $reward4000 + $rewardOctober + $rewardAlltime + $rewardTelegram;
+            
+            // Skip users with zero reward
+            if ($totalReward === 0) {
+                continue;
+            }
+            
+            $snapshot = [
+                'user_id' => $user->id,
+                'total_score' => $totalScore,
+                'october_points' => $octoberPoints,
+                'alltime_points' => $alltimePoints,
+                'telegram_miniapp_points' => $telegramPoints,
+                'reward_4000_threshold' => $reward4000,
+                'reward_october_rank' => $rewardOctober,
+                'reward_alltime_rank' => $rewardAlltime,
+                'reward_telegram_rank' => $rewardTelegram,
+                'total_reward_capex' => $totalReward,
+                'cardano_wallet' => $walletAddress,
+                'october_rank' => $octoberRank,
+                'alltime_rank' => $alltimeRank,
+                'telegram_rank' => $telegramRank,
+                'snapshot_at' => $snapshotTime,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            
+            $snapshots[] = $snapshot;
+            
+            // CSV data (for dripdropz)
+            $csvData[] = [
+                'wallet' => $walletAddress,
+                'capex' => $totalReward,
+            ];
+            
+            // Control data for TXT file
+            if ($reward4000 > 0) {
+                $controlData['4000_threshold'][] = [
+                    'wallet' => $walletAddress,
+                    'afns' => $user->afns ?? 'N/A',
+                    'score' => $totalScore,
+                    'reward' => $reward4000,
+                ];
+            }
+            
+            if ($octoberRank !== null) {
+                $controlData['october'][] = [
+                    'rank' => $octoberRank,
+                    'wallet' => $walletAddress,
+                    'afns' => $user->afns ?? 'N/A',
+                    'points' => $octoberPoints,
+                    'reward' => $rewardOctober,
+                ];
+            }
+            
+            if ($alltimeRank !== null) {
+                $controlData['alltime'][] = [
+                    'rank' => $alltimeRank,
+                    'wallet' => $walletAddress,
+                    'afns' => $user->afns ?? 'N/A',
+                    'points' => $alltimePoints,
+                    'reward' => $rewardAlltime,
+                ];
+            }
+            
+            if ($telegramRank !== null) {
+                $controlData['telegram'][] = [
+                    'rank' => $telegramRank,
+                    'wallet' => $walletAddress,
+                    'afns' => $user->afns ?? 'N/A',
+                    'points' => $telegramPoints,
+                    'reward' => $rewardTelegram,
+                ];
+            }
+        }
+        
+        // Sort control data by rank/score
+        usort($controlData['october'], fn($a, $b) => $a['rank'] <=> $b['rank']);
+        usort($controlData['alltime'], fn($a, $b) => $a['rank'] <=> $b['rank']);
+        usort($controlData['telegram'], fn($a, $b) => $a['rank'] <=> $b['rank']);
+        usort($controlData['4000_threshold'], fn($a, $b) => $b['score'] <=> $a['score']);
+        
+        // Display summary in terminal
+        $this->displaySummary($snapshots, $controlData);
+        
+        if ($dryRun) {
+            $this->warn('⚠️  DRY RUN - No files written');
+            return self::SUCCESS;
+        }
+        
+        // Save to database
+        $this->info('💾 Saving snapshots to database...');
+        DB::table('reward_snapshots')->insert($snapshots);
+        $this->info("✅ Saved " . count($snapshots) . " snapshots to database");
+        
+        // Generate CSV file
+        $this->info('📄 Generating CSV file for dripdropz...');
+        $csvPath = storage_path('app/rewards/dripdropz_' . $snapshotTime->format('Y-m-d_H-i-s') . '.csv');
+        $this->ensureDirectoryExists(dirname($csvPath));
+        
+        $csvHandle = fopen($csvPath, 'w');
+        fputcsv($csvHandle, ['wallet', 'amount']); // Header
+        
+        foreach ($csvData as $row) {
+            fputcsv($csvHandle, [$row['wallet'], $row['capex']]);
+        }
+        
+        fclose($csvHandle);
+        $this->info("✅ CSV saved to: {$csvPath}");
+        
+        // Generate control TXT file
+        $this->info('📋 Generating control TXT file...');
+        $txtPath = storage_path('app/rewards/control_' . $snapshotTime->format('Y-m-d_H-i-s') . '.txt');
+        
+        $txtContent = $this->generateControlTxt($controlData, $snapshotTime);
+        file_put_contents($txtPath, $txtContent);
+        $this->info("✅ Control TXT saved to: {$txtPath}");
+        
+        $this->info('🎉 Snapshot generation complete!');
+        
+        return self::SUCCESS;
+    }
+    
+    /**
+     * Get rankings for a specific filter combination
+     */
+    private function getRankings(?string $datePeriod, ?int $categoryId, ?int $activityId): array
+    {
+        $query = DB::table('points_by_filter_entries as p')
+            ->join('users', 'users.id', '=', 'p.user_id')
+            ->whereNull('users.banned_at')
+            ->whereNotNull('users.afns')
+            ->whereNotNull('users.profile->preferredRole')
+            ->whereNotNull('users.profile->profile_address')
+            ->where('p.points', '>', 0);
+        
+        if ($datePeriod !== null) {
+            $query->where('p.date_period', $datePeriod);
+        } else {
+            $query->whereNull('p.date_period');
+        }
+        
+        if ($categoryId !== null) {
+            $query->where('p.category_id', $categoryId);
+        } else {
+            $query->whereNull('p.category_id');
+        }
+        
+        if ($activityId !== null) {
+            $query->where('p.activity_id', $activityId);
+        } else {
+            $query->whereNull('p.activity_id');
+        }
+        
+        $results = $query
+            ->select('users.id', 'p.points')
+            ->orderByDesc('p.points')
+            ->get();
+        
+        $rankings = [];
+        $currentRank = 1;
+        $previousPoints = null;
+        
+        foreach ($results as $index => $result) {
+            // If points changed, update rank (handle ties)
+            if ($previousPoints !== null && $result->points !== $previousPoints) {
+                $currentRank = $index + 1;
+            }
+            
+            $rankings[$result->id] = $currentRank;
+            $previousPoints = $result->points;
+        }
+        
+        return $rankings;
+    }
+    
+    /**
+     * Get user points for a specific filter combination
+     */
+    private function getUserPoints(int $userId, ?string $datePeriod, ?int $categoryId, ?int $activityId): int
+    {
+        $query = DB::table('points_by_filter_entries')
+            ->where('user_id', $userId)
+            ->where('points', '>', 0);
+        
+        if ($datePeriod !== null) {
+            $query->where('date_period', $datePeriod);
+        } else {
+            $query->whereNull('date_period');
+        }
+        
+        if ($categoryId !== null) {
+            $query->where('category_id', $categoryId);
+        } else {
+            $query->whereNull('category_id');
+        }
+        
+        if ($activityId !== null) {
+            $query->where('activity_id', $activityId);
+        } else {
+            $query->whereNull('activity_id');
+        }
+        
+        $entry = $query->first();
+        
+        return $entry ? (int) $entry->points : 0;
+    }
+    
+    /**
+     * Calculate reward for a given rank
+     */
+    private function calculateRewardForRank(?int $rank, string $category): int
+    {
+        if ($rank === null || $rank > 100) {
+            return 0;
+        }
+        
+        $tiers = $this->rewardTiers[$category];
+        
+        if ($rank === 1) {
+            return $tiers[1];
+        } elseif ($rank === 2) {
+            return $tiers[2];
+        } elseif ($rank === 3) {
+            return $tiers[3];
+        } elseif ($rank >= 4 && $rank <= 10) {
+            return $tiers[4];
+        } elseif ($rank >= 11 && $rank <= 50) {
+            return $tiers[11];
+        } elseif ($rank >= 51 && $rank <= 100) {
+            return $tiers[51];
+        }
+        
+        return 0;
+    }
+    
+    /**
+     * Display summary in terminal
+     */
+    private function displaySummary(array $snapshots, array $controlData): void
+    {
+        $this->newLine();
+        $this->info('═══════════════════════════════════════════════════════');
+        $this->info('📊 REWARD SUMMARY');
+        $this->info('═══════════════════════════════════════════════════════');
+        
+        $totalUsers = count($snapshots);
+        $totalCapex = array_sum(array_column($snapshots, 'total_reward_capex'));
+        
+        $this->info("Total Eligible Users: {$totalUsers}");
+        $this->info("Total cAP3X to Distribute: {$totalCapex}");
+        $this->newLine();
+        
+        // 4000 Threshold
+        $thresholdCount = count($controlData['4000_threshold']);
+        $thresholdTotal = array_sum(array_column($controlData['4000_threshold'], 'reward'));
+        $this->info("🔹 4,000 Citizen Points Threshold:");
+        $this->line("   - Eligible Users: {$thresholdCount}");
+        $this->line("   - Total Reward: {$thresholdTotal} cAP3X");
+        
+        // October Rankings
+        $octoberCount = count($controlData['october']);
+        $octoberTotal = array_sum(array_column($controlData['october'], 'reward'));
+        $this->info("🔹 October Top Points:");
+        $this->line("   - Eligible Users: {$octoberCount}");
+        $this->line("   - Total Reward: {$octoberTotal} cAP3X");
+        if ($octoberCount > 0) {
+            $top3 = array_slice($controlData['october'], 0, 3);
+            foreach ($top3 as $user) {
+                $this->line("   - Rank #{$user['rank']}: {$user['afns']} ({$user['points']} pts) - {$user['reward']} cAP3X");
+            }
+        }
+        
+        // All-Time Rankings
+        $alltimeCount = count($controlData['alltime']);
+        $alltimeTotal = array_sum(array_column($controlData['alltime'], 'reward'));
+        $this->info("🔹 All-Time Highest Scores:");
+        $this->line("   - Eligible Users: {$alltimeCount}");
+        $this->line("   - Total Reward: {$alltimeTotal} cAP3X");
+        if ($alltimeCount > 0) {
+            $top3 = array_slice($controlData['alltime'], 0, 3);
+            foreach ($top3 as $user) {
+                $this->line("   - Rank #{$user['rank']}: {$user['afns']} ({$user['points']} pts) - {$user['reward']} cAP3X");
+            }
+        }
+        
+        // Telegram Rankings
+        $telegramCount = count($controlData['telegram']);
+        $telegramTotal = array_sum(array_column($controlData['telegram'], 'reward'));
+        $this->info("🔹 Telegram Mini App:");
+        $this->line("   - Eligible Users: {$telegramCount}");
+        $this->line("   - Total Reward: {$telegramTotal} cAP3X");
+        if ($telegramCount > 0) {
+            $top3 = array_slice($controlData['telegram'], 0, 3);
+            foreach ($top3 as $user) {
+                $this->line("   - Rank #{$user['rank']}: {$user['afns']} ({$user['points']} pts) - {$user['reward']} cAP3X");
+            }
+        }
+        
+        $this->newLine();
+        $this->info('═══════════════════════════════════════════════════════');
+    }
+    
+    /**
+     * Generate control TXT file content
+     */
+    private function generateControlTxt(array $controlData, Carbon $snapshotTime): string
+    {
+        $content = "REWARD SNAPSHOT CONTROL FILE\n";
+        $content .= "Generated: {$snapshotTime->toDateTimeString()} UTC\n";
+        $content .= str_repeat('=', 80) . "\n\n";
+        
+        // 4000 Threshold
+        $content .= "1. 4,000 CITIZEN POINTS THRESHOLD\n";
+        $content .= str_repeat('-', 80) . "\n";
+        $content .= "All users who reached 4000+ points receive 65 cAP3X\n\n";
+        
+        if (empty($controlData['4000_threshold'])) {
+            $content .= "No users eligible for this reward.\n\n";
+        } else {
+            foreach ($controlData['4000_threshold'] as $index => $user) {
+                $content .= sprintf(
+                    "%d. %s (Score: %.2f pts) - %d cAP3X\n",
+                    $index + 1,
+                    $user['afns'],
+                    $user['score'],
+                    $user['reward']
+                );
+            }
+            $content .= "\n";
+        }
+        
+        // October Rankings
+        $content .= "2. OCTOBER TOP POINTS\n";
+        $content .= str_repeat('-', 80) . "\n";
+        $content .= "Rankings based on points earned in October 2025\n";
+        $content .= "Rewards: 1st=5000, 2nd=3500, 3rd=2000, 4th-10th=1000, 11th-50th=500, 51st-100th=250 cAP3X\n\n";
+        
+        if (empty($controlData['october'])) {
+            $content .= "No users eligible for this reward.\n\n";
+        } else {
+            foreach ($controlData['october'] as $user) {
+                $content .= sprintf(
+                    "Rank #%d: %s (%d pts) - %d cAP3X\n",
+                    $user['rank'],
+                    $user['afns'],
+                    $user['points'],
+                    $user['reward']
+                );
+            }
+            $content .= "\n";
+        }
+        
+        // All-Time Rankings
+        $content .= "3. ALL-TIME HIGHEST SCORES\n";
+        $content .= str_repeat('-', 80) . "\n";
+        $content .= "Rankings based on all-time total points\n";
+        $content .= "Rewards: 1st=5000, 2nd=3500, 3rd=2000, 4th-10th=1000, 11th-50th=500, 51st-100th=250 cAP3X\n\n";
+        
+        if (empty($controlData['alltime'])) {
+            $content .= "No users eligible for this reward.\n\n";
+        } else {
+            foreach ($controlData['alltime'] as $user) {
+                $content .= sprintf(
+                    "Rank #%d: %s (%d pts) - %d cAP3X\n",
+                    $user['rank'],
+                    $user['afns'],
+                    $user['points'],
+                    $user['reward']
+                );
+            }
+            $content .= "\n";
+        }
+        
+        // Telegram Rankings
+        $content .= "4. TELEGRAM MINI APP\n";
+        $content .= str_repeat('-', 80) . "\n";
+        $content .= "Rankings based on Telegram Mini App points (all-time)\n";
+        $content .= "Rewards: 1st=10000, 2nd=7000, 3rd=4000, 4th-10th=2000, 11th-50th=1000, 51st-100th=500 cAP3X\n\n";
+        
+        if (empty($controlData['telegram'])) {
+            $content .= "No users eligible for this reward.\n\n";
+        } else {
+            foreach ($controlData['telegram'] as $user) {
+                $content .= sprintf(
+                    "Rank #%d: %s (%d pts) - %d cAP3X\n",
+                    $user['rank'],
+                    $user['afns'],
+                    $user['points'],
+                    $user['reward']
+                );
+            }
+            $content .= "\n";
+        }
+        
+        $content .= str_repeat('=', 80) . "\n";
+        $content .= "END OF CONTROL FILE\n";
+        
+        return $content;
+    }
+    
+    /**
+     * Ensure directory exists
+     */
+    private function ensureDirectoryExists(string $directory): void
+    {
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+    }
+}
