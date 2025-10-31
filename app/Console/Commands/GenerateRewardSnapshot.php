@@ -66,7 +66,7 @@ class GenerateRewardSnapshot extends Command
         
         $this->info('🚀 Starting Reward Snapshot Generation...');
         if ($dryRun) {
-            $this->warn('⚠️  DRY RUN MODE - No files will be written, no database changes will be made');
+            $this->warn('⚠️  DRY RUN MODE - Files and snapshot will be created for verification and overwritten on real run');
         }
         
         $snapshotTime = Carbon::now('UTC');
@@ -85,20 +85,20 @@ class GenerateRewardSnapshot extends Command
         $telegramActivityId = $telegramActivity->id;
         $this->info("✅ Telegram Points Activity ID: {$telegramActivityId}");
         
-        // Get all eligible users with Cardano wallets
-        $this->info('🔍 Fetching users with Cardano wallets...');
+        // Get all eligible users with payout wallet (Cardano or Prime)
+        $this->info('🔍 Fetching users with payout wallets (Cardano/Prime)...');
         
         $usersWithWallets = User::whereNotNull('afns')
             ->whereNull('banned_at')
             ->whereHas('socialAccounts', function ($query) {
-                $query->where('provider', 'cardano');
+                $query->whereIn('provider', ['cardano', 'prime']);
             })
             ->with(['socialAccounts' => function ($query) {
-                $query->where('provider', 'cardano');
+                $query->whereIn('provider', ['cardano', 'prime']);
             }])
             ->get();
         
-        $this->info("📊 Found {$usersWithWallets->count()} users with Cardano wallets");
+        $this->info("📊 Found {$usersWithWallets->count()} users with payout wallet (cardano/prime)");
         
         // Fetch rankings for each category
         $this->info('📈 Calculating rankings...');
@@ -160,7 +160,11 @@ class GenerateRewardSnapshot extends Command
         // 2) Load user models for these IDs (with optional Cardano wallets)
         $users = User::whereIn('id', $allUserIds)
             ->select('id', 'afns', 'profile', 'total_score')
-            ->with(['socialAccounts' => function ($q) { $q->where('provider', 'cardano'); }])
+            ->with(['socialAccounts' => function ($q) {
+                $q->whereIn('provider', ['cardano', 'prime'])
+                  ->orderByDesc('created_at')
+                  ->orderByDesc('id');
+            }])
             ->get()
             ->keyBy('id');
 
@@ -168,7 +172,9 @@ class GenerateRewardSnapshot extends Command
             $user = $users->get($userId);
             if (!$user) { continue; }
 
-            $walletAddress = optional($user->socialAccounts->first())->provider_id;
+            // Choose the most recently added payout wallet among cardano/prime
+            $payoutAccount = $user->socialAccounts->first();
+            $walletAddress = $payoutAccount?->provider_id;
             $hasWallet = !empty($walletAddress);
 
             $totalScore = (float) ($user->total_score ?? 0);
@@ -287,19 +293,15 @@ class GenerateRewardSnapshot extends Command
         // Display summary in terminal
         $this->displaySummary($snapshots, $controlData, $stats);
         
-        if ($dryRun) {
-            $this->warn('⚠️  DRY RUN - No files written');
-            return self::SUCCESS;
-        }
-        
         // Save to database
-        $this->info('💾 Saving snapshots to database...');
+        $this->info('💾 Saving snapshots to database (overwrite existing)...');
+        DB::table('reward_snapshots')->delete();
         DB::table('reward_snapshots')->insert($allSnapshots);
         $this->info("✅ Saved " . count($allSnapshots) . " snapshots to database");
         
         // Generate CSV file
-        $this->info('📄 Generating CSV file for dripdropz...');
-        $csvPath = storage_path('app/rewards/dripdropz_' . $snapshotTime->format('Y-m-d_H-i-s') . '.csv');
+        $this->info('📄 Generating CSV file for dripdropz (overwrite)...');
+        $csvPath = storage_path('app/rewards/dripdropz.csv');
         $this->ensureDirectoryExists(dirname($csvPath));
         
         $csvHandle = fopen($csvPath, 'w');
@@ -313,8 +315,8 @@ class GenerateRewardSnapshot extends Command
         $this->info("✅ CSV saved to: {$csvPath}");
         
         // Generate control TXT file
-        $this->info('📋 Generating control TXT file...');
-        $txtPath = storage_path('app/rewards/control_' . $snapshotTime->format('Y-m-d_H-i-s') . '.txt');
+        $this->info('📋 Generating control TXT file (overwrite)...');
+        $txtPath = storage_path('app/rewards/control.txt');
         
         $txtContent = $this->generateControlTxt($controlData, $snapshotTime);
         file_put_contents($txtPath, $txtContent);
