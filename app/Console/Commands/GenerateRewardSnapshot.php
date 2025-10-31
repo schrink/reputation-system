@@ -114,7 +114,8 @@ class GenerateRewardSnapshot extends Command
         
         
         // Prepare snapshot data
-        $snapshots = [];
+        $allSnapshots = []; // snapshots for ALL eligible users (wallet or not)
+        $snapshots = [];    // snapshots only for users with Cardano wallet (used for totals/CSV)
         $csvData = [];
         $controlData = [
             '4000_threshold' => [],
@@ -122,51 +123,82 @@ class GenerateRewardSnapshot extends Command
             'alltime' => [],
             'telegram' => [],
         ];
+
+        // Stats for terminal output (total = all users, wallet = only users with Cardano wallet)
+        $stats = [
+            'threshold' => ['total' => 0, 'wallet' => 0, 'walletReward' => 0],
+            'october'   => ['total' => count($octoberRankings), 'wallet' => 0, 'walletReward' => 0],
+            'alltime'   => ['total' => count($alltimeRankings), 'wallet' => 0, 'walletReward' => 0],
+            'telegram'  => ['total' => count($telegramRankings), 'wallet' => 0, 'walletReward' => 0],
+        ];
         
         $this->info('💰 Calculating rewards for each user...');
-        
-        foreach ($usersWithWallets as $user) {
-            $cardanoWallet = $user->socialAccounts
-                ->where('provider', 'cardano')
-                ->first();
-            
-            if (!$cardanoWallet) {
-                continue;
-            }
-            
-            $walletAddress = $cardanoWallet->provider_id;
-            
-            if (empty($walletAddress)) {
-                continue;
-            }
-            $totalScore = (float) $user->total_score ?? 0;
-            
+
+        // 1) Determine all eligible user IDs (ALL users, no wallet filter)
+        $citizen4000Ids = DB::table('points_by_filter_entries as p')
+            ->join('users', 'users.id', '=', 'p.user_id')
+            ->whereNull('users.banned_at')
+            ->whereNotNull('users.afns')
+            ->whereNotNull('users.profile->preferredRole')
+            ->whereNotNull('users.profile->profile_address')
+            ->whereNull('p.date_period')
+            ->where('p.category_id', 1)
+            ->whereNull('p.activity_id')
+            ->where('p.points', '>=', 4000)
+            ->pluck('p.user_id')
+            ->toArray();
+
+        $stats['threshold']['total'] = count($citizen4000Ids);
+
+        $allUserIds = array_unique(array_merge(
+            array_keys($octoberRankings),
+            array_keys($alltimeRankings),
+            array_keys($telegramRankings),
+            $citizen4000Ids
+        ));
+
+        // 2) Load user models for these IDs (with optional Cardano wallets)
+        $users = User::whereIn('id', $allUserIds)
+            ->select('id', 'afns', 'profile', 'total_score')
+            ->with(['socialAccounts' => function ($q) { $q->where('provider', 'cardano'); }])
+            ->get()
+            ->keyBy('id');
+
+        foreach ($allUserIds as $userId) {
+            $user = $users->get($userId);
+            if (!$user) { continue; }
+
+            $walletAddress = optional($user->socialAccounts->first())->provider_id;
+            $hasWallet = !empty($walletAddress);
+
+            $totalScore = (float) ($user->total_score ?? 0);
+
             // Get points for each category
-            $octoberPoints = $this->getUserPoints($user->id, '2025-10', null, null);
-            $alltimePoints = $this->getUserPoints($user->id, null, null, null);
-            $citizenPoints = $this->getUserPoints($user->id, null, 1, null); // Citizen category, all activities, alltime
-            $telegramPoints = $this->getUserTelegramPoints($user->id, $telegramActivityId);
-            
+            $octoberPoints = $this->getUserPoints($userId, '2025-10', null, null);
+            $alltimePoints = $this->getUserPoints($userId, null, null, null);
+            $citizenPoints = $this->getUserPoints($userId, null, 1, null); // Citizen category, all activities, alltime
+            $telegramPoints = $this->getUserTelegramPoints($userId, $telegramActivityId);
+
             // Get rankings
-            $octoberRank = $octoberRankings[$user->id] ?? null;
-            $alltimeRank = $alltimeRankings[$user->id] ?? null;
-            $telegramRank = $telegramRankings[$user->id] ?? null;
-            
-            // Calculate rewards - 4000 Citizen Points threshold
-            $reward4000 = ($citizenPoints >= 4000) ? 65 : 0;
+            $octoberRank = $octoberRankings[$userId] ?? null;
+            $alltimeRank = $alltimeRankings[$userId] ?? null;
+            $telegramRank = $telegramRankings[$userId] ?? null;
+
+            // Calculate rewards
+            $reward4000 = in_array($userId, $citizen4000Ids, true) ? 65 : 0;
             $rewardOctober = $this->calculateRewardForRank($octoberRank, 'october');
             $rewardAlltime = $this->calculateRewardForRank($alltimeRank, 'alltime');
             $rewardTelegram = $this->calculateRewardForRank($telegramRank, 'telegram');
-            
+
             $totalReward = $reward4000 + $rewardOctober + $rewardAlltime + $rewardTelegram;
-            
-            // Skip users with zero reward
+
             if ($totalReward === 0) {
+                // Still record snapshot with zero if desired? Skip to reduce noise.
                 continue;
             }
-            
+
             $snapshot = [
-                'user_id' => $user->id,
+                'user_id' => $userId,
                 'total_score' => $totalScore,
                 'october_points' => $octoberPoints,
                 'alltime_points' => $alltimePoints,
@@ -176,7 +208,7 @@ class GenerateRewardSnapshot extends Command
                 'reward_alltime_rank' => $rewardAlltime,
                 'reward_telegram_rank' => $rewardTelegram,
                 'total_reward_capex' => $totalReward,
-                'cardano_wallet' => $walletAddress,
+                'cardano_wallet' => $hasWallet ? $walletAddress : null,
                 'october_rank' => $octoberRank,
                 'alltime_rank' => $alltimeRank,
                 'telegram_rank' => $telegramRank,
@@ -184,56 +216,65 @@ class GenerateRewardSnapshot extends Command
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
-            
-            // For control data - use citizen points for 4000 threshold
-            $citizenPointsForThreshold = $citizenPoints;
-            
-            $snapshots[] = $snapshot;
-            
-            // CSV data (for dripdropz)
-            $csvData[] = [
-                'wallet' => $walletAddress,
-                'capex' => $totalReward,
-            ];
-            
-            // Control data for TXT file
-            if ($reward4000 > 0) {
-                $controlData['4000_threshold'][] = [
+
+            $allSnapshots[] = $snapshot; // include everyone
+
+            if ($hasWallet) {
+                $snapshots[] = $snapshot; // wallet-only for totals/CSV
+
+                // CSV row
+                $csvData[] = [
                     'wallet' => $walletAddress,
-                    'afns' => $user->afns ?? 'N/A',
-                    'score' => $citizenPointsForThreshold,
-                    'reward' => $reward4000,
+                    'capex' => $totalReward,
                 ];
-            }
-            
-            if ($octoberRank !== null) {
-                $controlData['october'][] = [
-                    'rank' => $octoberRank,
-                    'wallet' => $walletAddress,
-                    'afns' => $user->afns ?? 'N/A',
-                    'points' => $octoberPoints,
-                    'reward' => $rewardOctober,
-                ];
-            }
-            
-            if ($alltimeRank !== null) {
-                $controlData['alltime'][] = [
-                    'rank' => $alltimeRank,
-                    'wallet' => $walletAddress,
-                    'afns' => $user->afns ?? 'N/A',
-                    'points' => $alltimePoints,
-                    'reward' => $rewardAlltime,
-                ];
-            }
-            
-            if ($telegramRank !== null) {
-                $controlData['telegram'][] = [
-                    'rank' => $telegramRank,
-                    'wallet' => $walletAddress,
-                    'afns' => $user->afns ?? 'N/A',
-                    'points' => $telegramPoints,
-                    'reward' => $rewardTelegram,
-                ];
+
+                // Control data (wallet-only display)
+                if ($reward4000 > 0) {
+                    $controlData['4000_threshold'][] = [
+                        'wallet' => $walletAddress,
+                        'afns' => $user->afns ?? 'N/A',
+                        'score' => $citizenPoints,
+                        'reward' => $reward4000,
+                    ];
+                    $stats['threshold']['wallet']++;
+                    $stats['threshold']['walletReward'] += $reward4000;
+                }
+
+                if ($rewardOctober > 0 && $octoberRank !== null) {
+                    $controlData['october'][] = [
+                        'rank' => $octoberRank,
+                        'wallet' => $walletAddress,
+                        'afns' => $user->afns ?? 'N/A',
+                        'points' => $octoberPoints,
+                        'reward' => $rewardOctober,
+                    ];
+                    $stats['october']['wallet']++;
+                    $stats['october']['walletReward'] += $rewardOctober;
+                }
+
+                if ($rewardAlltime > 0 && $alltimeRank !== null) {
+                    $controlData['alltime'][] = [
+                        'rank' => $alltimeRank,
+                        'wallet' => $walletAddress,
+                        'afns' => $user->afns ?? 'N/A',
+                        'points' => $alltimePoints,
+                        'reward' => $rewardAlltime,
+                    ];
+                    $stats['alltime']['wallet']++;
+                    $stats['alltime']['walletReward'] += $rewardAlltime;
+                }
+
+                if ($rewardTelegram > 0 && $telegramRank !== null) {
+                    $controlData['telegram'][] = [
+                        'rank' => $telegramRank,
+                        'wallet' => $walletAddress,
+                        'afns' => $user->afns ?? 'N/A',
+                        'points' => $telegramPoints,
+                        'reward' => $rewardTelegram,
+                    ];
+                    $stats['telegram']['wallet']++;
+                    $stats['telegram']['walletReward'] += $rewardTelegram;
+                }
             }
         }
         
@@ -244,7 +285,7 @@ class GenerateRewardSnapshot extends Command
         usort($controlData['4000_threshold'], fn($a, $b) => $b['score'] <=> $a['score']);
         
         // Display summary in terminal
-        $this->displaySummary($snapshots, $controlData);
+        $this->displaySummary($snapshots, $controlData, $stats);
         
         if ($dryRun) {
             $this->warn('⚠️  DRY RUN - No files written');
@@ -253,8 +294,8 @@ class GenerateRewardSnapshot extends Command
         
         // Save to database
         $this->info('💾 Saving snapshots to database...');
-        DB::table('reward_snapshots')->insert($snapshots);
-        $this->info("✅ Saved " . count($snapshots) . " snapshots to database");
+        DB::table('reward_snapshots')->insert($allSnapshots);
+        $this->info("✅ Saved " . count($allSnapshots) . " snapshots to database");
         
         // Generate CSV file
         $this->info('📄 Generating CSV file for dripdropz...');
@@ -319,7 +360,7 @@ class GenerateRewardSnapshot extends Command
             $results = $query
                 ->select('users.id', 'p.points')
                 ->orderByDesc('p.points')
-                ->limit(100) // Top 100 only
+                ->limit(1000) // Match LeaderboardController
                 ->get();
         
         $rankings = [];
@@ -405,7 +446,7 @@ class GenerateRewardSnapshot extends Command
             ])
             ->orderByDesc(DB::raw('COALESCE(tg.tg_points, 0)'))
             ->orderByDesc('p.points') // tiebreaker by converted rep points
-            ->limit(100) // Top 100 only
+            ->limit(1000) // Match LeaderboardController
             ->get();
         
         $rankings = [];
@@ -476,7 +517,7 @@ class GenerateRewardSnapshot extends Command
     /**
      * Display summary in terminal
      */
-    private function displaySummary(array $snapshots, array $controlData): void
+    private function displaySummary(array $snapshots, array $controlData, array $stats): void
     {
         $this->newLine();
         $this->info('═══════════════════════════════════════════════════════');
@@ -486,23 +527,25 @@ class GenerateRewardSnapshot extends Command
         $totalUsers = count($snapshots);
         $totalCapex = array_sum(array_column($snapshots, 'total_reward_capex'));
         
-        $this->info("Total Eligible Users: {$totalUsers}");
-        $this->info("Total cAP3X to Distribute: {$totalCapex}");
+        $this->info("Total Eligible Users (with wallet): {$totalUsers}");
+        $this->info("Total cAP3X to Distribute (wallet): {$totalCapex}");
         $this->newLine();
         
         // 4000 Threshold
         $thresholdCount = count($controlData['4000_threshold']);
         $thresholdTotal = array_sum(array_column($controlData['4000_threshold'], 'reward'));
         $this->info("🔹 4,000 Citizen Points Threshold:");
-        $this->line("   - Eligible Users: {$thresholdCount}");
-        $this->line("   - Total Reward: {$thresholdTotal} cAP3X");
+        $this->line("   - Eligible Users (all): {$stats['threshold']['total']}");
+        $this->line("   - Eligible Users (wallet): {$thresholdCount}");
+        $this->line("   - Total Reward (wallet): {$thresholdTotal} cAP3X");
         
         // October Rankings
         $octoberCount = count($controlData['october']);
         $octoberTotal = array_sum(array_column($controlData['october'], 'reward'));
         $this->info("🔹 October Top Points:");
-        $this->line("   - Eligible Users: {$octoberCount}");
-        $this->line("   - Total Reward: {$octoberTotal} cAP3X");
+        $this->line("   - Eligible Users (all): {$stats['october']['total']}");
+        $this->line("   - Eligible Users (wallet): {$octoberCount}");
+        $this->line("   - Total Reward (wallet): {$octoberTotal} cAP3X");
         if ($octoberCount > 0) {
             $top3 = array_slice($controlData['october'], 0, 3);
             foreach ($top3 as $user) {
@@ -514,8 +557,9 @@ class GenerateRewardSnapshot extends Command
         $alltimeCount = count($controlData['alltime']);
         $alltimeTotal = array_sum(array_column($controlData['alltime'], 'reward'));
         $this->info("🔹 All-Time Highest Scores:");
-        $this->line("   - Eligible Users: {$alltimeCount}");
-        $this->line("   - Total Reward: {$alltimeTotal} cAP3X");
+        $this->line("   - Eligible Users (all): {$stats['alltime']['total']}");
+        $this->line("   - Eligible Users (wallet): {$alltimeCount}");
+        $this->line("   - Total Reward (wallet): {$alltimeTotal} cAP3X");
         if ($alltimeCount > 0) {
             $top3 = array_slice($controlData['alltime'], 0, 3);
             foreach ($top3 as $user) {
@@ -527,8 +571,9 @@ class GenerateRewardSnapshot extends Command
         $telegramCount = count($controlData['telegram']);
         $telegramTotal = array_sum(array_column($controlData['telegram'], 'reward'));
         $this->info("🔹 Telegram Mini App:");
-        $this->line("   - Eligible Users: {$telegramCount}");
-        $this->line("   - Total Reward: {$telegramTotal} cAP3X");
+        $this->line("   - Eligible Users (all): {$stats['telegram']['total']}");
+        $this->line("   - Eligible Users (wallet): {$telegramCount}");
+        $this->line("   - Total Reward (wallet): {$telegramTotal} cAP3X");
         if ($telegramCount > 0) {
             $top3 = array_slice($controlData['telegram'], 0, 3);
             foreach ($top3 as $user) {
