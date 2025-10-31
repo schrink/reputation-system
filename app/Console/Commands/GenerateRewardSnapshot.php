@@ -103,14 +103,15 @@ class GenerateRewardSnapshot extends Command
         // Fetch rankings for each category
         $this->info('📈 Calculating rankings...');
         
-        // October Top Points (2025-10)
+        // October Top Points (2025-10) - all categories, all activities
         $octoberRankings = $this->getRankings('2025-10', null, null);
         
-        // All-Time Highest Scores
+        // All-Time Highest Scores - all categories, all activities
         $alltimeRankings = $this->getRankings(null, null, null);
         
-        // Telegram Mini App (activity_id = telegram, category_id = 1, alltime)
-        $telegramRankings = $this->getRankings(null, 1, $telegramActivityId);
+        // Telegram Mini App - sorted by tg_points from proofs, not by filter entries points
+        $telegramRankings = $this->getTelegramRankings($telegramActivityId);
+        
         
         // Prepare snapshot data
         $snapshots = [];
@@ -143,15 +144,16 @@ class GenerateRewardSnapshot extends Command
             // Get points for each category
             $octoberPoints = $this->getUserPoints($user->id, '2025-10', null, null);
             $alltimePoints = $this->getUserPoints($user->id, null, null, null);
-            $telegramPoints = $this->getUserPoints($user->id, null, 1, $telegramActivityId);
+            $citizenPoints = $this->getUserPoints($user->id, null, 1, null); // Citizen category, all activities, alltime
+            $telegramPoints = $this->getUserTelegramPoints($user->id, $telegramActivityId);
             
             // Get rankings
             $octoberRank = $octoberRankings[$user->id] ?? null;
             $alltimeRank = $alltimeRankings[$user->id] ?? null;
             $telegramRank = $telegramRankings[$user->id] ?? null;
             
-            // Calculate rewards
-            $reward4000 = ($totalScore >= 4000) ? 65 : 0;
+            // Calculate rewards - 4000 Citizen Points threshold
+            $reward4000 = ($citizenPoints >= 4000) ? 65 : 0;
             $rewardOctober = $this->calculateRewardForRank($octoberRank, 'october');
             $rewardAlltime = $this->calculateRewardForRank($alltimeRank, 'alltime');
             $rewardTelegram = $this->calculateRewardForRank($telegramRank, 'telegram');
@@ -183,6 +185,9 @@ class GenerateRewardSnapshot extends Command
                 'updated_at' => now(),
             ];
             
+            // For control data - use citizen points for 4000 threshold
+            $citizenPointsForThreshold = $citizenPoints;
+            
             $snapshots[] = $snapshot;
             
             // CSV data (for dripdropz)
@@ -196,7 +201,7 @@ class GenerateRewardSnapshot extends Command
                 $controlData['4000_threshold'][] = [
                     'wallet' => $walletAddress,
                     'afns' => $user->afns ?? 'N/A',
-                    'score' => $totalScore,
+                    'score' => $citizenPointsForThreshold,
                     'reward' => $reward4000,
                 ];
             }
@@ -281,6 +286,7 @@ class GenerateRewardSnapshot extends Command
     
     /**
      * Get rankings for a specific filter combination
+     * Calculates rankings for ALL users (not filtered by Cardano wallet)
      */
     private function getRankings(?string $datePeriod, ?int $categoryId, ?int $activityId): array
     {
@@ -310,10 +316,11 @@ class GenerateRewardSnapshot extends Command
             $query->whereNull('p.activity_id');
         }
         
-        $results = $query
-            ->select('users.id', 'p.points')
-            ->orderByDesc('p.points')
-            ->get();
+            $results = $query
+                ->select('users.id', 'p.points')
+                ->orderByDesc('p.points')
+                ->limit(100) // Top 100 only
+                ->get();
         
         $rankings = [];
         $currentRank = 1;
@@ -362,6 +369,80 @@ class GenerateRewardSnapshot extends Command
         $entry = $query->first();
         
         return $entry ? (int) $entry->points : 0;
+    }
+    
+    /**
+     * Get Telegram Mini App rankings - sorted by tg_points from proofs, not by filter entries
+     * Same logic as LeaderboardController
+     */
+    private function getTelegramRankings(int $telegramActivityId): array
+    {
+        // Build subquery for tg_points from quest_step_completions
+        $tgSub = DB::table('quest_step_completions as qsc')
+            ->join('quest_steps as qs', 'qs.id', '=', 'qsc.quest_step_id')
+            ->where('qs.script_path', 'TelegramApiVerifier')
+            ->where('qsc.status', 'completed')
+            ->selectRaw(
+                'qsc.user_id as user_id, MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \'$.tg_points\')) AS UNSIGNED)) as tg_points'
+            )
+            ->groupBy('qsc.user_id');
+        
+        $query = DB::table('points_by_filter_entries as p')
+            ->where('p.activity_id', $telegramActivityId)
+            ->where('p.points', '>', 0)
+            ->join('users', 'users.id', '=', 'p.user_id')
+            ->whereNull('users.banned_at')
+            ->whereNotNull('users.afns')
+            ->whereNotNull('users.profile->preferredRole')
+            ->whereNotNull('users.profile->profile_address')
+            ->leftJoinSub($tgSub, 'tg', function ($join) {
+                $join->on('tg.user_id', '=', 'users.id');
+            })
+            ->select([
+                'users.id',
+                DB::raw('COALESCE(tg.tg_points, 0) as tg_points'),
+                'p.points as rep_points',
+            ])
+            ->orderByDesc(DB::raw('COALESCE(tg.tg_points, 0)'))
+            ->orderByDesc('p.points') // tiebreaker by converted rep points
+            ->limit(100) // Top 100 only
+            ->get();
+        
+        $rankings = [];
+        $currentRank = 1;
+        $previousTgPoints = null;
+        
+        foreach ($query as $index => $result) {
+            $tgPoints = (int) ($result->tg_points ?? 0);
+            
+            // If tg_points changed, update rank (handle ties)
+            if ($previousTgPoints !== null && $tgPoints !== $previousTgPoints) {
+                $currentRank = $index + 1;
+            }
+            
+            $rankings[$result->id] = $currentRank;
+            $previousTgPoints = $tgPoints;
+        }
+        
+        return $rankings;
+    }
+    
+    /**
+     * Get user's Telegram Mini App points from proofs (tg_points)
+     */
+    private function getUserTelegramPoints(int $userId, int $telegramActivityId): int
+    {
+        $completion = DB::table('quest_step_completions as qsc')
+            ->join('quest_steps as qs', 'qs.id', '=', 'qsc.quest_step_id')
+            ->where('qs.script_path', 'TelegramApiVerifier')
+            ->where('qsc.user_id', $userId)
+            ->where('qsc.status', 'completed')
+            ->selectRaw(
+                'MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \'$.tg_points\')) AS UNSIGNED)) as tg_points'
+            )
+            ->first();
+        
+        return $completion && $completion->tg_points ? (int) $completion->tg_points : 0;
     }
     
     /**
@@ -456,6 +537,9 @@ class GenerateRewardSnapshot extends Command
         }
         
         $this->newLine();
+        $this->info('═══════════════════════════════════════════════════════');
+        $this->info('');
+        $this->info('💰 TOTAL cAP3X TO DISTRIBUTE: ' . number_format($totalCapex, 0, ',', '.') . ' cAP3X');
         $this->info('═══════════════════════════════════════════════════════');
     }
     
