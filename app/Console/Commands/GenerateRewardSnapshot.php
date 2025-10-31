@@ -344,25 +344,6 @@ class GenerateRewardSnapshot extends Command
      */
     private function getRankings(?string $datePeriod, ?int $categoryId, ?int $activityId): array
     {
-        // Special case: All-Time Highest (no filters) -> use users.total_score like Leaderboard
-        if (is_null($datePeriod) && is_null($categoryId) && is_null($activityId)) {
-            $results = DB::table('users')
-                ->select('users.id', 'users.total_score')
-                ->whereNull('users.banned_at')
-                ->whereNotNull('users.afns')
-                ->whereNotNull('users.profile->preferredRole')
-                ->whereNotNull('users.profile->profile_address')
-                ->orderByDesc('users.total_score')
-                ->limit(1000)
-                ->get();
-
-            $rankings = [];
-            foreach ($results as $index => $row) {
-                $rankings[$row->id] = $index + 1;
-            }
-            return $rankings;
-        }
-
         $query = DB::table('points_by_filter_entries as p')
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
