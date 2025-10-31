@@ -103,8 +103,8 @@ class GenerateRewardSnapshot extends Command
         // Fetch rankings for each category
         $this->info('📈 Calculating rankings...');
         
-        // October Top Points (2025-10) - all categories, all activities
-        $octoberRankings = $this->getRankings('2025-10', null, null);
+        // October Top Points (2025-10) - Citizen category (category_id = 1)
+        $octoberRankings = $this->getRankings('2025-10', 1, null);
         
         // All-Time Highest Scores - all categories, all activities
         $alltimeRankings = $this->getRankings(null, null, null);
@@ -161,7 +161,13 @@ class GenerateRewardSnapshot extends Command
         $users = User::whereIn('id', $allUserIds)
             ->select('id', 'afns', 'profile', 'total_score')
             ->with(['socialAccounts' => function ($q) {
-                $q->whereIn('provider', ['cardano', 'prime'])
+                $q->where(function($w){
+                        $w->where('provider', 'prime')
+                          ->orWhere(function($w2){
+                              $w2->where('provider', 'cardano')
+                                 ->where('provider_id', 'not like', 'addr_test%');
+                          });
+                    })
                   ->orderByDesc('created_at')
                   ->orderByDesc('id');
             }])
@@ -172,15 +178,20 @@ class GenerateRewardSnapshot extends Command
             $user = $users->get($userId);
             if (!$user) { continue; }
 
-            // Choose the most recently added payout wallet among cardano/prime
-            $payoutAccount = $user->socialAccounts->first();
+            // Choose the most recently added payout wallet among cardano/prime; skip testnet cardano (addr_test)
+            $payoutAccount = $user->socialAccounts->first(function($acc){
+                if ($acc->provider === 'cardano' && str_starts_with($acc->provider_id, 'addr_test')) {
+                    return false;
+                }
+                return in_array($acc->provider, ['cardano', 'prime']);
+            });
             $walletAddress = $payoutAccount?->provider_id;
             $hasWallet = !empty($walletAddress);
 
             $totalScore = (float) ($user->total_score ?? 0);
 
             // Get points for each category
-            $octoberPoints = $this->getUserPoints($userId, '2025-10', null, null);
+            $octoberPoints = $this->getUserPoints($userId, '2025-10', 1, null);
             $alltimePoints = $this->getUserPoints($userId, null, null, null);
             $citizenPoints = $this->getUserPoints($userId, null, 1, null); // Citizen category, all activities, alltime
             $telegramPoints = $this->getUserTelegramPoints($userId, $telegramActivityId);
@@ -333,6 +344,25 @@ class GenerateRewardSnapshot extends Command
      */
     private function getRankings(?string $datePeriod, ?int $categoryId, ?int $activityId): array
     {
+        // Special case: All-Time Highest (no filters) -> use users.total_score like Leaderboard
+        if (is_null($datePeriod) && is_null($categoryId) && is_null($activityId)) {
+            $results = DB::table('users')
+                ->select('users.id', 'users.total_score')
+                ->whereNull('users.banned_at')
+                ->whereNotNull('users.afns')
+                ->whereNotNull('users.profile->preferredRole')
+                ->whereNotNull('users.profile->profile_address')
+                ->orderByDesc('users.total_score')
+                ->limit(1000)
+                ->get();
+
+            $rankings = [];
+            foreach ($results as $index => $row) {
+                $rankings[$row->id] = $index + 1;
+            }
+            return $rankings;
+        }
+
         $query = DB::table('points_by_filter_entries as p')
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
@@ -366,17 +396,9 @@ class GenerateRewardSnapshot extends Command
                 ->get();
         
         $rankings = [];
-        $currentRank = 1;
-        $previousPoints = null;
-        
         foreach ($results as $index => $result) {
-            // If points changed, update rank (handle ties)
-            if ($previousPoints !== null && $result->points !== $previousPoints) {
-                $currentRank = $index + 1;
-            }
-            
-            $rankings[$result->id] = $currentRank;
-            $previousPoints = $result->points;
+            // UI uses non-compressed ranks
+            $rankings[$result->id] = $index + 1;
         }
         
         return $rankings;
@@ -433,6 +455,8 @@ class GenerateRewardSnapshot extends Command
         $query = DB::table('points_by_filter_entries as p')
             ->where('p.activity_id', $telegramActivityId)
             ->where('p.points', '>', 0)
+            ->whereNull('p.category_id')
+            ->whereNull('p.date_period')
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
             ->whereNotNull('users.afns')
@@ -452,19 +476,9 @@ class GenerateRewardSnapshot extends Command
             ->get();
         
         $rankings = [];
-        $currentRank = 1;
-        $previousTgPoints = null;
-        
         foreach ($query as $index => $result) {
-            $tgPoints = (int) ($result->tg_points ?? 0);
-            
-            // If tg_points changed, update rank (handle ties)
-            if ($previousTgPoints !== null && $tgPoints !== $previousTgPoints) {
-                $currentRank = $index + 1;
-            }
-            
-            $rankings[$result->id] = $currentRank;
-            $previousTgPoints = $tgPoints;
+            // UI uses non-compressed ranks (index + 1)
+            $rankings[$result->id] = $index + 1;
         }
         
         return $rankings;
