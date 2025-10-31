@@ -2,6 +2,7 @@
 
 use App\Console\Commands\QuestStepRetry;
 use App\Jobs\RefreshReputationScores;
+use Carbon\Carbon;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -30,5 +31,9 @@ Schedule::command('users:update-login-streaks --days=7')->daily()->at('00:30');
 
 Schedule::command('reputation:calculate-scores')->everyMinute();
 
-// Generate reward snapshot at midnight UTC for cAP3X distribution
-Schedule::command('rewards:generate-snapshot')->dailyAt('00:00');
+// Generate reward snapshot once on November 1, 2025 at 00:00 UTC for cAP3X distribution
+Schedule::command('rewards:generate-snapshot')
+    ->dailyAt('00:00')
+    ->when(function () {
+        return Carbon::now('UTC')->format('Y-m-d') === '2025-11-01';
+    });
