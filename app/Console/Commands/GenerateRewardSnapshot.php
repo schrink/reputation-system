@@ -91,10 +91,16 @@ class GenerateRewardSnapshot extends Command
         $usersWithWallets = User::whereNotNull('afns')
             ->whereNull('banned_at')
             ->whereHas('socialAccounts', function ($query) {
-                $query->whereIn('provider', ['cardano', 'prime']);
+                $query->where(function($w){
+                    $w->whereIn('provider', ['cardano', 'prime'])
+                      ->where('provider_id', 'not like', 'addr_test%');
+                });
             })
             ->with(['socialAccounts' => function ($query) {
-                $query->whereIn('provider', ['cardano', 'prime']);
+                $query->where(function($w){
+                    $w->whereIn('provider', ['cardano', 'prime'])
+                      ->where('provider_id', 'not like', 'addr_test%');
+                });
             }])
             ->get();
         
@@ -180,13 +186,13 @@ class GenerateRewardSnapshot extends Command
 
             // Choose the most recently added payout wallet among cardano/prime; skip testnet cardano (addr_test)
             $payoutAccount = $user->socialAccounts->first(function($acc){
-                if ($acc->provider === 'cardano' && str_starts_with($acc->provider_id, 'addr_test')) {
+                if (str_starts_with($acc->provider_id, 'addr_test')) {
                     return false;
                 }
                 return in_array($acc->provider, ['cardano', 'prime']);
             });
             $walletAddress = $payoutAccount?->provider_id;
-            $hasWallet = !empty($walletAddress);
+            $hasWallet = !empty($walletAddress) && !str_starts_with($walletAddress, 'addr_test');
 
             $totalScore = (float) ($user->total_score ?? 0);
 
@@ -240,10 +246,12 @@ class GenerateRewardSnapshot extends Command
                 $snapshots[] = $snapshot; // wallet-only for totals/CSV
 
                 // CSV row
-                $csvData[] = [
-                    'wallet' => $walletAddress,
-                    'capex' => $totalReward,
-                ];
+                if (!str_starts_with($walletAddress, 'addr_test')) {
+                    $csvData[] = [
+                        'wallet' => $walletAddress,
+                        'capex' => $totalReward,
+                    ];
+                }
 
                 // Control data (wallet-only display)
                 if ($reward4000 > 0) {
