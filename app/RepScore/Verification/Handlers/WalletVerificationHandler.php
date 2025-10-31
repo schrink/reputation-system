@@ -304,7 +304,7 @@ class WalletVerificationHandler implements ActionVerificationHandlerInterface
      * Convert a hex/raw UTXO address (CIP-19 bytes) to bech32 addr/addr_test format.
      * Returns null on failure.
      */
-    private function hexToBech32Address(string $hexAddress, bool $isTestnet = false): ?string
+    public function hexToBech32Address(string $hexAddress, bool $isTestnet = false): ?string
     {
         $hexAddress = strtolower(trim($hexAddress));
         if (!preg_match('/^[0-9a-f]+$/', $hexAddress)) {

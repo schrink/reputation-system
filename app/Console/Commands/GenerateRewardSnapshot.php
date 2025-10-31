@@ -192,6 +192,14 @@ class GenerateRewardSnapshot extends Command
                 return in_array($acc->provider, ['cardano', 'prime']);
             });
             $walletAddress = $payoutAccount?->provider_id;
+            // If PRIME and hex/raw (not starting with addr1/addr_test1), try normalize to bech32
+            if ($payoutAccount && $payoutAccount->provider === 'prime' && $walletAddress && !preg_match('/^(addr1|addr_test1)/', $walletAddress)) {
+                $converter = new \App\RepScore\Verification\Handlers\WalletVerificationHandler();
+                $converted = $converter->hexToBech32Address($walletAddress, false);
+                if ($converted) {
+                    $walletAddress = $converted;
+                }
+            }
             $hasWallet = !empty($walletAddress) && !str_starts_with($walletAddress, 'addr_test');
 
             $totalScore = (float) ($user->total_score ?? 0);
@@ -309,8 +317,20 @@ class GenerateRewardSnapshot extends Command
         usort($controlData['telegram'], fn($a, $b) => $a['rank'] <=> $b['rank']);
         usort($controlData['4000_threshold'], fn($a, $b) => $b['score'] <=> $a['score']);
         
-        // Display summary in terminal
-        $this->displaySummary($snapshots, $controlData, $stats);
+        // Aggregate CSV by wallet (sum duplicates)
+        $walletTotals = [];
+        foreach ($csvData as $row) {
+            $wallet = trim((string)($row['wallet'] ?? ''));
+            $amount = (int)($row['capex'] ?? 0);
+            if ($wallet === '' || $amount <= 0) {
+                continue;
+            }
+            $walletTotals[$wallet] = ($walletTotals[$wallet] ?? 0) + $amount;
+        }
+
+        // Display summary in terminal (use aggregated totals for accuracy)
+        $aggregatedTotalCapex = array_sum($walletTotals);
+        $this->displaySummary($snapshots, $controlData, $stats, $aggregatedTotalCapex);
         
         // Save to database
         $this->info('💾 Saving snapshots to database (overwrite existing)...');
@@ -325,9 +345,8 @@ class GenerateRewardSnapshot extends Command
         
         $csvHandle = fopen($csvPath, 'w');
         fputcsv($csvHandle, ['wallet', 'amount']); // Header
-        
-        foreach ($csvData as $row) {
-            fputcsv($csvHandle, [$row['wallet'], $row['capex']]);
+        foreach ($walletTotals as $wallet => $amount) {
+            fputcsv($csvHandle, [$wallet, $amount]);
         }
         
         fclose($csvHandle);
@@ -541,7 +560,7 @@ class GenerateRewardSnapshot extends Command
     /**
      * Display summary in terminal
      */
-    private function displaySummary(array $snapshots, array $controlData, array $stats): void
+    private function displaySummary(array $snapshots, array $controlData, array $stats, int $aggregatedTotalCapex): void
     {
         $this->newLine();
         $this->info('═══════════════════════════════════════════════════════');
@@ -549,7 +568,7 @@ class GenerateRewardSnapshot extends Command
         $this->info('═══════════════════════════════════════════════════════');
         
         $totalUsers = count($snapshots);
-        $totalCapex = array_sum(array_column($snapshots, 'total_reward_capex'));
+        $totalCapex = $aggregatedTotalCapex; // use aggregated (per wallet) total
         
         $this->info("Total Eligible Users (with wallet): {$totalUsers}");
         $this->info("Total cAP3X to Distribute (wallet): {$totalCapex}");
