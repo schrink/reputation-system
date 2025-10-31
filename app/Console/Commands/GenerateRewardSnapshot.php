@@ -274,7 +274,7 @@ class GenerateRewardSnapshot extends Command
                         'rank' => $alltimeRank,
                         'wallet' => $walletAddress,
                         'afns' => $user->afns ?? 'N/A',
-                        'points' => $alltimePoints,
+                        'points' => (int) $totalScore, // display total_score for all-time section
                         'reward' => $rewardAlltime,
                     ];
                     $stats['alltime']['wallet']++;
@@ -344,6 +344,25 @@ class GenerateRewardSnapshot extends Command
      */
     private function getRankings(?string $datePeriod, ?int $categoryId, ?int $activityId): array
     {
+        // If ALL params are null (All-Time unfiltered), use users.total_score like LeaderboardController
+        if ($datePeriod === null && $categoryId === null && $activityId === null) {
+            $results = DB::table('users')
+                ->whereNull('banned_at')
+                ->whereNotNull('afns')
+                ->whereNotNull('profile->preferredRole')
+                ->whereNotNull('profile->profile_address')
+                ->select('id', DB::raw('total_score as points'))
+                ->orderByDesc('total_score')
+                ->limit(1000)
+                ->get();
+
+            $rankings = [];
+            foreach ($results as $index => $row) {
+                $rankings[$row->id] = $index + 1;
+            }
+            return $rankings;
+        }
+
         $query = DB::table('points_by_filter_entries as p')
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
