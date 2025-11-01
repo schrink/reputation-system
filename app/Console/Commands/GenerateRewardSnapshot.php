@@ -70,7 +70,9 @@ class GenerateRewardSnapshot extends Command
         }
         
         $snapshotTime = Carbon::now('UTC');
+        $cutoffTime = (clone $snapshotTime)->startOfDay();
         $this->info("📅 Snapshot Time: {$snapshotTime->toDateTimeString()} UTC");
+        $this->info("⏱️  Cutoff Time: {$cutoffTime->toDateTimeString()} UTC (exclude newer)");
         
         // Get Telegram Points activity ID
         $telegramActivity = QuestActivity::where('name', 'Telegram Points')
@@ -88,8 +90,7 @@ class GenerateRewardSnapshot extends Command
         // Get all eligible users with payout wallet (Cardano or Prime)
         $this->info('🔍 Fetching users with payout wallets (Cardano/Prime)...');
         
-        $usersWithWallets = User::whereNotNull('afns')
-            ->whereNull('banned_at')
+        $usersWithWallets = User::whereNull('banned_at')
             ->whereHas('socialAccounts', function ($query) {
                 $query->where(function($w){
                     $w->whereIn('provider', ['cardano', 'prime'])
@@ -112,8 +113,8 @@ class GenerateRewardSnapshot extends Command
         // October Top Points (2025-10) - Citizen category (category_id = 1)
         $octoberRankings = $this->getRankings('2025-10', 1, null);
         
-        // All-Time Highest Scores - all categories, all activities
-        $alltimeRankings = $this->getRankings(null, null, null);
+        // All-Time Highest Scores - all categories, all activities (respect cutoff)
+        $alltimeRankings = $this->getAlltimeRankingsByLogs($cutoffTime);
         
         // Telegram Mini App - sorted by tg_points from proofs, not by filter entries points
         $telegramRankings = $this->getTelegramRankings($telegramActivityId);
@@ -141,17 +142,15 @@ class GenerateRewardSnapshot extends Command
         $this->info('💰 Calculating rewards for each user...');
 
         // 1) Determine all eligible user IDs (ALL users, no wallet filter)
-        $citizen4000Ids = DB::table('points_by_filter_entries as p')
-            ->join('users', 'users.id', '=', 'p.user_id')
-            ->whereNull('users.banned_at')
-            ->whereNotNull('users.afns')
-            ->whereNotNull('users.profile->preferredRole')
-            ->whereNotNull('users.profile->profile_address')
-            ->whereNull('p.date_period')
-            ->where('p.category_id', 1)
-            ->whereNull('p.activity_id')
-            ->where('p.points', '>=', 4000)
-            ->pluck('p.user_id')
+        // Citizen 4000 threshold before cutoff using raw logs
+        $citizen4000Ids = DB::table('quest_activity_logs')
+            ->select('user_id', DB::raw('SUM(points) as sum_points'))
+            ->whereNull('revoked_at')
+            ->where('reputation_score_category_id', 1)
+            ->where('created_at', '<', $cutoffTime)
+            ->groupBy('user_id')
+            ->havingRaw('SUM(points) >= 4000')
+            ->pluck('user_id')
             ->toArray();
 
         $stats['threshold']['total'] = count($citizen4000Ids);
@@ -206,8 +205,8 @@ class GenerateRewardSnapshot extends Command
 
             // Get points for each category
             $octoberPoints = $this->getUserPoints($userId, '2025-10', 1, null);
-            $alltimePoints = $this->getUserPoints($userId, null, null, null);
-            $citizenPoints = $this->getUserPoints($userId, null, 1, null); // Citizen category, all activities, alltime
+            $alltimePoints = $this->getUserAlltimePointsByLogs($userId, $cutoffTime);
+            $citizenPoints = $this->getUserCitizenAlltimePointsByLogs($userId, $cutoffTime);
             $telegramPoints = $this->getUserTelegramPoints($userId, $telegramActivityId);
 
             // Get rankings
@@ -339,8 +338,9 @@ class GenerateRewardSnapshot extends Command
         $this->info("✅ Saved " . count($allSnapshots) . " snapshots to database");
         
         // Generate CSV file
-        $this->info('📄 Generating CSV file for dripdropz (overwrite)...');
-        $csvPath = storage_path('app/rewards/dripdropz.csv');
+        $this->info('📄 Generating CSV file for dripdropz...');
+        $timestampStr = $snapshotTime->format('Ymd_His');
+        $csvPath = storage_path('app/rewards/dripdropz_' . $timestampStr . '.csv');
         $this->ensureDirectoryExists(dirname($csvPath));
         
         $csvHandle = fopen($csvPath, 'w');
@@ -353,8 +353,8 @@ class GenerateRewardSnapshot extends Command
         $this->info("✅ CSV saved to: {$csvPath}");
         
         // Generate control TXT file
-        $this->info('📋 Generating control TXT file (overwrite)...');
-        $txtPath = storage_path('app/rewards/control.txt');
+        $this->info('📋 Generating control TXT file...');
+        $txtPath = storage_path('app/rewards/control_' . $timestampStr . '.txt');
         
         $txtContent = $this->generateControlTxt($controlData, $snapshotTime);
         file_put_contents($txtPath, $txtContent);
@@ -375,9 +375,6 @@ class GenerateRewardSnapshot extends Command
         if ($datePeriod === null && $categoryId === null && $activityId === null) {
             $results = DB::table('users')
                 ->whereNull('banned_at')
-                ->whereNotNull('afns')
-                ->whereNotNull('profile->preferredRole')
-                ->whereNotNull('profile->profile_address')
                 ->select('id', DB::raw('total_score as points'))
                 ->orderByDesc('total_score')
                 ->limit(1000)
@@ -393,9 +390,6 @@ class GenerateRewardSnapshot extends Command
         $query = DB::table('points_by_filter_entries as p')
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
-            ->whereNotNull('users.afns')
-            ->whereNotNull('users.profile->preferredRole')
-            ->whereNotNull('users.profile->profile_address')
             ->where('p.points', '>', 0);
         
         if ($datePeriod !== null) {
@@ -462,6 +456,48 @@ class GenerateRewardSnapshot extends Command
         
         return $entry ? (int) $entry->points : 0;
     }
+
+    /** All-time rankings before cutoff using quest_activity_logs */
+    private function getAlltimeRankingsByLogs(Carbon $cutoff): array
+    {
+        $results = DB::table('quest_activity_logs')
+            ->select('user_id', DB::raw('SUM(points) as sum_points'))
+            ->whereNull('revoked_at')
+            ->where('created_at', '<', $cutoff)
+            ->groupBy('user_id')
+            ->orderByDesc(DB::raw('SUM(points)'))
+            ->limit(1000)
+            ->get();
+
+        $rankings = [];
+        foreach ($results as $index => $row) {
+            $rankings[$row->user_id] = $index + 1;
+        }
+        return $rankings;
+    }
+
+    private function getUserAlltimePointsByLogs(int $userId, Carbon $cutoff): int
+    {
+        $row = DB::table('quest_activity_logs')
+            ->select(DB::raw('SUM(points) as sum_points'))
+            ->where('user_id', $userId)
+            ->whereNull('revoked_at')
+            ->where('created_at', '<', $cutoff)
+            ->first();
+        return $row && $row->sum_points ? (int) $row->sum_points : 0;
+    }
+
+    private function getUserCitizenAlltimePointsByLogs(int $userId, Carbon $cutoff): int
+    {
+        $row = DB::table('quest_activity_logs')
+            ->select(DB::raw('SUM(points) as sum_points'))
+            ->where('user_id', $userId)
+            ->where('reputation_score_category_id', 1)
+            ->whereNull('revoked_at')
+            ->where('created_at', '<', $cutoff)
+            ->first();
+        return $row && $row->sum_points ? (int) $row->sum_points : 0;
+    }
     
     /**
      * Get Telegram Mini App rankings - sorted by tg_points from proofs, not by filter entries
@@ -470,10 +506,12 @@ class GenerateRewardSnapshot extends Command
     private function getTelegramRankings(int $telegramActivityId): array
     {
         // Build subquery for tg_points from quest_step_completions
+        $cutoff = Carbon::now('UTC')->startOfDay();
         $tgSub = DB::table('quest_step_completions as qsc')
             ->join('quest_steps as qs', 'qs.id', '=', 'qsc.quest_step_id')
             ->where('qs.script_path', 'TelegramApiVerifier')
             ->where('qsc.status', 'completed')
+            ->where('qsc.created_at', '<', $cutoff)
             ->selectRaw(
                 'qsc.user_id as user_id, MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \'$.tg_points\')) AS UNSIGNED)) as tg_points'
             )
@@ -486,9 +524,6 @@ class GenerateRewardSnapshot extends Command
             ->whereNull('p.date_period')
             ->join('users', 'users.id', '=', 'p.user_id')
             ->whereNull('users.banned_at')
-            ->whereNotNull('users.afns')
-            ->whereNotNull('users.profile->preferredRole')
-            ->whereNotNull('users.profile->profile_address')
             ->leftJoinSub($tgSub, 'tg', function ($join) {
                 $join->on('tg.user_id', '=', 'users.id');
             })
@@ -516,11 +551,13 @@ class GenerateRewardSnapshot extends Command
      */
     private function getUserTelegramPoints(int $userId, int $telegramActivityId): int
     {
+        $cutoff = Carbon::now('UTC')->startOfDay();
         $completion = DB::table('quest_step_completions as qsc')
             ->join('quest_steps as qs', 'qs.id', '=', 'qsc.quest_step_id')
             ->where('qs.script_path', 'TelegramApiVerifier')
             ->where('qsc.user_id', $userId)
             ->where('qsc.status', 'completed')
+            ->where('qsc.created_at', '<', $cutoff)
             ->selectRaw(
                 'MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(qsc.proofs, \'$.tg_points\')) AS UNSIGNED)) as tg_points'
             )
