@@ -532,4 +532,14 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(QuestActivityLog::class);
     }
+
+    public function referralPointsEarned(){
+        // get all quests related to referrals
+        $referralQuestIds = Quest::where('name', 'LIKE', 'Invite % Friends to the Reputation System')
+            ->get()->pluck('id');
+
+        return $this->questActivityLogs()
+            ->whereIn('quest_id', $referralQuestIds)
+            ->sum('points');
+    }
 }
