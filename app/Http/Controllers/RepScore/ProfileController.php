@@ -803,8 +803,8 @@ class ProfileController extends Controller
             'currentLoginStreak' => $user->login_streak ?? 0,
             'lastMilestoneAwardedCount' => $user->last_milestone_awarded_streak_count ?? 0,
             'referralLink' => $user->getReferralLink(),
-            'referralPoints' => $user->referralPointsEarned() ?? 0,
-            'totalReferrals' => $user->referrals->count() ?? 0,
+            'referralPoints' => $user->referralPointsEarned() ?? 'N/A',
+            'totalReferrals' => $user->referrals->count() ?? 'N/A',
         ]);
     }
 
