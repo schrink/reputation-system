@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted, onUnmounted, watch } from 'vue';
+import {ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import {Head, usePage, Link, router} from '@inertiajs/vue3';
 import RepScoreLayoutFullMenu from "@/Layouts/RepScoreLayoutFullMenu.vue";
 import TableDesktop from './components/TableDesktop.vue'
@@ -17,6 +17,15 @@ function handleResize() {
 }
 
 const urlParams = new URLSearchParams(window.location.search);
+/**
+ * Show widgets only on first page (page not set or page = 1)
+ */
+const shouldShowWidgets = computed(() => {
+  const currentUrlParams = new URLSearchParams(window.location.search);
+  const pageParam = currentUrlParams.get('page');
+  return !pageParam || pageParam === '1';
+});
+
 /**
  * OrderBy sort handling
  */
@@ -71,14 +80,12 @@ onUnmounted(() => {
 
         <h1 class="text-xl">Completed quests and earned badges</h1>
 
-        <div class="grid grid-cols-3 gap-4 mt-4">
+        <div v-if="shouldShowWidgets" class="grid grid-cols-3 gap-4 my-6">
           <StreakRewardWidget />
           <ReferralRewardWidget />
         </div>
 
-        
-        
-        <h2 class="text-xl mt-10">Achievements</h2>
+        <!-- <h2 class="text-xl mt-10">Achievements</h2> -->
 
         <div class="flex flex-wrap justify-center sm:justify-start items-center">
             <transition name="page-fade" mode="out-in">

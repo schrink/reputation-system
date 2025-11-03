@@ -21,7 +21,7 @@ const copyReferralLink = () => {
 }
 </script>
 <template>
-    <div class="p-[24px] bg-neutral-800 rounded-lg border border-neutral-700 flex flex-col justify-between gap-2">
+    <div class="col-span-3 md:col-span-1 p-[24px] bg-neutral-800 rounded-lg border border-neutral-700 flex flex-col justify-between gap-2">
         <div>
             <h3 class="text-xl font-bold text-[#fff]">Referral Rewards</h3>
             <p class="text-sm text-neutral-400">Points earned from your network</p>

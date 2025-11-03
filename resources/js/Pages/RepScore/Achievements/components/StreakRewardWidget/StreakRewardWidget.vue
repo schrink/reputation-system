@@ -104,8 +104,8 @@ const milestonesToDisplay = computed(() => {
 </script>
 
 <template>
-  <div class="col-span-2 grid grid-cols-12 gap-2 bg-zinc-800/30 rounded-lg border border-neutral-700 p-[24px]">
-    <div class="col-span-7 flex flex-col justify-between">
+  <div class="col-span-3 md:col-span-2 grid grid-cols-12 gap-2 bg-zinc-800/30 rounded-lg border border-neutral-700 p-[24px]">
+    <div class="col-span-12 sm:col-span-7 flex flex-col justify-between">
         <div>
             <h2>Current Streak</h2>
         
@@ -115,7 +115,10 @@ const milestonesToDisplay = computed(() => {
         </div>
 
         <div>
-            <div class="text-center justify-start text-white text-5xl font-semibold font-['Geist'] leading-9">{{ currStreakDays }}</div>
+            <div class="text-center justify-start text-white text-5xl font-semibold font-['Geist'] leading-9 relative mb-3">
+                <span class="relative z-10">{{ currStreakDays }}</span>
+                <img src="/fire-icon.svg" alt="Days in a row" class="w-30 absolute top-[-60px] left-[50%] translate-x-[-50%]">
+            </div>
             <p class="text-sm text-neutral-400 text-center">Days in a row</p>
         </div>
 
@@ -123,7 +126,7 @@ const milestonesToDisplay = computed(() => {
         <ProgressCircles :streakDays="currStreakDays" :maxStreakDays="lastMilestoneDays" />
         
     </div>
-    <div class="col-span-5 flex flex-col gap-y-[10px]">
+    <div class="hidden sm:grid sm:col-span-5 flex flex-col gap-y-[10px]">
         <MilestoneCard
             v-for="milestone in milestonesToDisplay"
             :key="milestone.days_required"
