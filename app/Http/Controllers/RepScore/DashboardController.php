@@ -110,7 +110,7 @@ class DashboardController extends Controller
     private function getCachedUserCount(): int
     {
         return Cache::remember(self::CACHE_KEYS['user_count'], self::CACHE_TTL['user_count'], function () {
-            return User::notBanned()->whereNotNull('afns')->count();
+            return User::whereNotNull('afns')->count();
         });
     }
 
@@ -136,7 +136,6 @@ class DashboardController extends Controller
         return Cache::remember(self::CACHE_KEYS['user_count_per_role'], self::CACHE_TTL['user_count_per_role'], function () {
             return DB::table('users')
                 ->whereNotNull('afns')
-                ->whereNull('banned_at')
                 ->select(
                     DB::raw("profile->>'$.preferredRole' as preferred_role"),
                     DB::raw("COUNT(*) as user_count")
