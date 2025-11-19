@@ -110,6 +110,9 @@ class DocumentationController extends Controller
             });
         }
         
+        // Wrap headings (h1-h6) and their content in divs with the heading's ID
+        $this->wrapHeadingsInDivs($crawler); // @todo - test this, remove if not functioning. see method specs underneath for more info.
+        
         $doc->content = $crawler->html();
         
         // $doc->hero = 'https://apexfusion.org/build/assets/manifesto-hero-bg-DxpPxDlp.webp';
@@ -119,6 +122,150 @@ class DocumentationController extends Controller
             'menu' => $menu,
             'toc' => $doc->toc,
         ]);
+    }
+
+    /**
+     * Wrap headings (h1-h6) and their content sections in divs with the heading's ID.
+     * This is necessary for scrollspy functionality.
+     * 
+     * Transforms:
+     *   <h1 id="content-something">Heading</h1>
+     *   <p>Content...</p>
+     * 
+     * Into:
+     *   <div id="content-something">
+     *     <h1>Heading</h1>
+     *     <p>Content...</p>
+     *   </div>
+     */
+    private function wrapHeadingsInDivs(Crawler $crawler)
+    {
+        // Get all headings h1-h6
+        $headings = $crawler->filter('h1, h2, h3, h4, h5, h6');
+        
+        if ($headings->count() === 0) {
+            return;
+        }
+        
+        // Get the HTML content
+        $html = $crawler->html();
+        
+        // Use DOMDocument for proper HTML manipulation
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        
+        // Load HTML - wrap in a container div to preserve structure
+        $dom->loadHTML('<?xml encoding="UTF-8"><div id="content-wrapper">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+        
+        $xpath = new \DOMXPath($dom);
+        
+        // Find all headings h1-h6
+        $headingNodes = $xpath->query('//h1 | //h2 | //h3 | //h4 | //h5 | //h6');
+        
+        if ($headingNodes->length === 0) {
+            return;
+        }
+        
+        // Get the wrapper div
+        $contentWrapper = $xpath->query('//div[@id="content-wrapper"]')->item(0);
+        if (!$contentWrapper) {
+            return;
+        }
+        
+        // Helper function to get heading level (1-6)
+        $getHeadingLevel = function($nodeName) {
+            return (int) substr($nodeName, 1);
+        };
+        
+        // Process headings in reverse order to avoid index issues when manipulating DOM
+        $headingArray = [];
+        foreach ($headingNodes as $headingNode) {
+            $headingArray[] = $headingNode;
+        }
+        
+        for ($i = count($headingArray) - 1; $i >= 0; $i--) {
+            $headingNode = $headingArray[$i];
+            
+            // Get the ID from the heading element
+            $id = $headingNode->getAttribute('id');
+            
+            if (empty($id)) {
+                continue; // Skip if no ID
+            }
+            
+            // Skip if this heading is already inside a wrapper div (one we created)
+            // Check if parent is a div with an ID attribute (our wrapper, but not content-wrapper)
+            $parent = $headingNode->parentNode;
+            if ($parent && 
+                $parent->nodeName === 'div' && 
+                $parent->hasAttribute('id') && 
+                $parent->getAttribute('id') !== 'content-wrapper') {
+                // This heading is already wrapped, skip it
+                continue;
+            }
+            
+            // Get the heading level
+            $currentLevel = $getHeadingLevel($headingNode->nodeName);
+            
+            // Remove the ID from the heading element
+            $headingNode->removeAttribute('id');
+            
+            // Create a new div wrapper
+            $wrapperDiv = $dom->createElement('div');
+            $wrapperDiv->setAttribute('id', $id);
+            
+            // Collect all siblings from heading until the next heading of same or higher level
+            // We need to collect them first before moving, as moving changes the DOM structure
+            $siblingsToWrap = [];
+            $currentNode = $headingNode;
+            
+            while ($currentNode) {
+                $siblingsToWrap[] = $currentNode;
+                $nextSibling = $currentNode->nextSibling;
+                
+                // Stop if we hit a div with an ID (already wrapped section from previous iteration)
+                if ($nextSibling && 
+                    $nextSibling->nodeName === 'div' && 
+                    $nextSibling->hasAttribute('id')) {
+                    break;
+                }
+                
+                // Stop if we hit another heading of the same or higher level
+                if ($nextSibling && 
+                    preg_match('/^h[1-6]$/i', $nextSibling->nodeName)) {
+                    $nextLevel = $getHeadingLevel($nextSibling->nodeName);
+                    if ($nextLevel <= $currentLevel) {
+                        break;
+                    }
+                }
+                
+                // Stop if we run out of siblings
+                if (!$nextSibling) {
+                    break;
+                }
+                
+                $currentNode = $nextSibling;
+            }
+            
+            // Insert the wrapper div before the first node we're wrapping
+            $parent->insertBefore($wrapperDiv, $headingNode);
+            
+            // Move all siblings (including heading) into the wrapper
+            foreach ($siblingsToWrap as $sibling) {
+                $wrapperDiv->appendChild($sibling);
+            }
+        }
+        
+        // Extract the content from the wrapper div
+        $newHtml = '';
+        foreach ($contentWrapper->childNodes as $child) {
+            $newHtml .= $dom->saveHTML($child);
+        }
+        
+        // Update the crawler with the modified HTML
+        $crawler->clear();
+        $crawler->addContent($newHtml);
     }
 
     private function filterEnabledItems($items)

@@ -9,6 +9,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import 'highlight.js/styles/atom-one-dark.css';
 import 'highlightjs-copy/styles/highlightjs-copy.css';
 import CopyButtonPlugin from 'highlightjs-copy';
+import VanillaScrollspy from 'vanillajs-scrollspy';
 
 const { props } = usePage();
 const doc = ref(props.doc);
@@ -61,8 +62,10 @@ onMounted(async () => {
         });
     });
 
+    const menu = document.querySelector('#toc-sidebar-scrollspy')
+    const scrollspy = VanillaScrollspy({ menu })
+    scrollspy.init()
     
-
 
     // Select the anchor tags with the YouTube link
     var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
@@ -185,7 +188,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 class="toc-sidebar text-sm hidden lg:block"
                 @scroll="()=>handleScroll('.toc-sidebar','.toc-sidebar-image',40,false)"
             >
-                <ul v-html="doc.toc" class="grid grid-cols-1 gap-6 "></ul>
+                <ul id="toc-sidebar-scrollspy" v-html="doc.toc" class="grid grid-cols-1 gap-6 "></ul>
                 
                 <div class="toc-sidebar-image" style="transform: rotate(0deg);"></div>
             </aside>
