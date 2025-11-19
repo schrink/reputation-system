@@ -166,7 +166,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                     </div>
                 </button>
                 
-                <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
+                <ul class="overflow-y-auto py-7 pl-2 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
 
@@ -185,7 +185,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 class="toc-sidebar text-sm hidden lg:block"
                 @scroll="()=>handleScroll('.toc-sidebar','.toc-sidebar-image',40,false)"
             >
-                <ul v-html="doc.toc" class="mt-3 grid grid-cols-1 gap-6 "></ul>
+                <ul v-html="doc.toc" class="grid grid-cols-1 gap-6 "></ul>
                 
                 <div class="toc-sidebar-image" style="transform: rotate(0deg);"></div>
             </aside>
