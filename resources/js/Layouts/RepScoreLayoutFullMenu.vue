@@ -14,7 +14,7 @@ import MobileBottomNav from '@/Components/RepScore/Navigation/MobileBottomNav.vu
 import WalletDropdownMobile from '@/Components/Wallet/WalletMobile/WalletDropdownMobile.vue';
 import WalletTriggerMobile from '@/Components/Wallet/WalletMobile/WalletTriggerMobile.vue';
 import { useAppKitAccount } from "@reown/appkit/vue";
-import RepdropBanner from '@/Components/RepScore/Widgets/RepdropBanner.vue';
+// import RepdropBanner from '@/Components/RepScore/Widgets/RepdropBanner.vue';
 import { useWalletHandler } from '../Components/Wallet/WalletHandler.js';
 const {showDropdown, toggleWalletDropdown } = useWalletHandler()
 
@@ -250,7 +250,7 @@ onUnmounted(() => {
     <div :style="{ backgroundImage: `url(${backgroundImage})` }" class=" bg-[#161616] bg-repeat bg-top min-h-screen">
 
 
-        <RepdropBanner />
+        <!-- <RepdropBanner /> -->
         <nav class="fixed-header z-[999]" :class="{ 'nav-hidden': isNavHidden }">
             <div class="mx-auto px-4 sm:px-6 lg:px-8 bg-[#161616] bg-opacity-95">
                 <div class="flex justify-between h-16">
@@ -280,9 +280,9 @@ onUnmounted(() => {
                             <RepNavLink :href="route('rep.leaderboard')" :active="page.url.startsWith('/hall-of-fame')">
                                 Hall of Fame
                             </RepNavLink>
-                            <RepNavLink :href="route('rep.airdrop')" :active="page.url.startsWith('/repdrop')">
+                            <!-- <RepNavLink :href="route('rep.airdrop')" :active="page.url.startsWith('/repdrop')">
                                 Repdrop
-                            </RepNavLink>
+                            </RepNavLink> -->
                         </div>
 
 
