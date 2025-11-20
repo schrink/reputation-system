@@ -23,7 +23,6 @@ class DocumentationController extends Controller
     public function show($slug = null)
     {
         // Fetch the documentation content based on the slug
-
         if (!$slug) {
             $doc = Documentation::where('slug', 'home')->firstOrFail();
         } else {
@@ -111,11 +110,9 @@ class DocumentationController extends Controller
         }
         
         // Wrap headings (h1-h6) and their content in divs with the heading's ID
-        $this->wrapHeadingsInDivs($crawler); // @todo - test this, remove if not functioning. see method specs underneath for more info.
+        $this->wrapHeadingsInDivs($crawler); // @todo - test this, comment out line if not functioning
         
         $doc->content = $crawler->html();
-        
-        // $doc->hero = 'https://apexfusion.org/build/assets/manifesto-hero-bg-DxpPxDlp.webp';
         
         return Inertia::render('Documentation/Show', [
             'doc' => $doc,
@@ -296,27 +293,8 @@ class DocumentationController extends Controller
         if(!$query || $query === ''){
             return [];
         }
-
-        // Perform search using Algolia
-        /* $results = Documentation::search($query)->get(); // TODO - implement 'raw' to get the slug. its indexed
-
-        $newResults = $results->map(function($item){
-            return [
-                'title'=>$item->title,
-                'content'=>Str::limit($this->stripMarkdown($item->content),150), // see if there is a way for you to display the text where there is a match, some text around it too
-                'slug'=>$item->slug,
-            ];
-        });
-
-        return json_encode($newResults); */
         
-        $results = Documentation::search($query)->raw(); // TODO - implement 'raw' to get the slug. its indexed
-        
-        /* echo "<pre>";
-        var_dump($results['hits']);
-        echo "</pre>";
-        return; */
-        // Loop through the hits and access the _highlightResult
+        $results = Documentation::search($query)->raw();
 
         $newResults = array_map(function($hit){
             return [
