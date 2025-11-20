@@ -9,6 +9,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import 'highlight.js/styles/atom-one-dark.css';
 import 'highlightjs-copy/styles/highlightjs-copy.css';
 import CopyButtonPlugin from 'highlightjs-copy';
+import VanillaScrollspy from 'vanillajs-scrollspy';
 
 const { props } = usePage();
 const doc = ref(props.doc);
@@ -61,8 +62,10 @@ onMounted(async () => {
         });
     });
 
+    const menu = document.querySelector('#toc-sidebar-scrollspy')
+    const scrollspy = VanillaScrollspy({ menu })
+    scrollspy.init()
     
-
 
     // Select the anchor tags with the YouTube link
     var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
@@ -166,7 +169,7 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                     </div>
                 </button>
                 
-                <ul class=" overflow-y-auto py-7 pl-2 space-y-8 mt-2 xl:pr-16 pr-8">
+                <ul class="overflow-y-auto py-7 pl-2 mt-2 xl:pr-16 pr-8">
                     <menu-item variant="dark" v-for="item in menu.menuItems" :key="item.id" :item="item" :depth="0"></menu-item>
                 </ul>
 
@@ -181,14 +184,16 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
             
-            <aside 
-                class="toc-sidebar text-sm hidden lg:block"
+            <aside
+                class="toc-sidebar text-sm hidden xl:block"
                 @scroll="()=>handleScroll('.toc-sidebar','.toc-sidebar-image',40,false)"
             >
-                <ul v-html="doc.toc" class="mt-3 grid grid-cols-1 gap-6 "></ul>
+                <p v-if="doc.toc" class="font-semibold" style="padding: 0.25rem 1rem; font-size: 1rem; margin-left: 2px;">On This Page</p>
+                <ul id="toc-sidebar-scrollspy" v-html="doc.toc"></ul>
                 
                 <div class="toc-sidebar-image" style="transform: rotate(0deg);"></div>
             </aside>
+            
         </div>
     </AppLayout>
 </template>
