@@ -31,8 +31,8 @@ import RepNavLink from "@/Components/RepNavLink.vue";
 import RepButton from "@/Components/RepButton.vue";
 import Loader from '@/Components/RepScore/Widgets/Loader.vue';
 import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
-import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
-import RepdropBanner from "@/Components/RepScore/Widgets/RepdropBanner.vue";
+// import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
+// import RepdropBanner from "@/Components/RepScore/Widgets/RepdropBanner.vue";
 
 const {isConnected} = useAppKitAccount()
 
@@ -281,11 +281,11 @@ const howItWorksSteps = [
   <Loader/>
   
   <div class="bg-[#161616]">
-    <div class="bg-[#F25041]">
+    <!-- <div class="bg-[#F25041]">
       <div class="max-w-7xl mx-auto">
         <RepdropBanner />
       </div>
-    </div>
+    </div> -->
     <!-- Hero section -->
     <section class="bg-landing bg-cover bg-center relative">
       <!-- navigation -->
@@ -329,14 +329,14 @@ const howItWorksSteps = [
                 FAQ
               </a>
             </li>
-            <li>
+            <!-- <li>
               <a
                 class="px-4 py-2 inline-block text-white hover:text-[#F25041] transition-colors border border-transparent hidden md:block"
                 href="/repdrop"
               >
                 Repdrop
               </a>
-            </li>
+            </li> -->
 
             <!-- If NOT mobile, and userSignupReady is true, show sign up button.
                  If mobile => hidden.
@@ -1180,8 +1180,8 @@ const howItWorksSteps = [
     </footer>
   </div>
 
-  <!-- @todo this component can be removed after 1st November 2025 -->
-  <AirdropPopup />
+  <!-- @todo repdrop no longer active -->
+  <!-- <AirdropPopup /> -->
 </template>
 
 <style scoped>

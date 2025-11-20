@@ -9,7 +9,7 @@ import useDimension from '@/Composables/useDimension';
 import FollowButton from './RepScore/FollowButton.vue';
 import SocialAndCountry from './RepScore/Profile/components/SocialAndCountry.vue';
 import RankSection from './RepScore/Profile/components/Rank.vue';
-import AirdropRankSection from './RepScore/Profile/components/AirdropRank.vue';
+// import AirdropRankSection from './RepScore/Profile/components/AirdropRank.vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { register } from 'swiper/element/bundle';
 import 'swiper/css';
@@ -636,19 +636,19 @@ register();
                 </div>
 
                 <!-- This can be returned once we decide to no longer show the rank related to a speciifc category and month (for repdrop) -->
-                <!-- <RankSection 
+                <RankSection 
                     :preferred-role="preferredRole"
                     :scores="scores"
                     :is-loading-profile-data="isLoadingProfileData"
                     :profile-data="profileData"
                     :reputation-score-categories="reputationScoreCategories"
-                /> -->
-                <AirdropRankSection 
+                />
+                <!-- <AirdropRankSection 
                     :userId="user.id"
                     :authUserId="page.props.auth.user.id"
                     :scores="scores"
                     :reputation-score-categories="reputationScoreCategories"
-                />
+                /> -->
             </div>
 
             <!-- buttons shown on mobile for follow/ profile settings -->
