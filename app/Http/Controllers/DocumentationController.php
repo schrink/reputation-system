@@ -96,6 +96,7 @@ class DocumentationController extends Controller
         $tocFiltered = $crawler->filter('.toc');
         
         // If toc has no elements (no headings in file present), set doc->toc to NULL, otherwise handle toc
+        // @todo - debug, return this
         if(count($tocFiltered) <= 0){
             $doc->toc = NULL;
         } else {

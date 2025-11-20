@@ -141,14 +141,26 @@ html {
     top: 0;
 }
 
-.toc-sidebar li {
-   line-height: 200%;
+.toc-sidebar li, .toc-sidebar li a {
+   line-height: 1.25rem;
+}
+
+.toc-sidebar > ul > li > a  {
+    font-size: 1rem;
+}
+
+
+
+.toc-sidebar > ul > li > ul > li a {
+    color: #d7d9db;
+}
+
+.toc-sidebar > ul > li > ul > li > a {
+    color: #fff;
 }
 
 .toc-sidebar li a {
-    padding: 0rem 0.75rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding: 0.25rem 1.25rem;
     display: block;
 }
 

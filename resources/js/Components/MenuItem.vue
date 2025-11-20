@@ -23,11 +23,23 @@ const props = defineProps({
     }
 });
 
-const paddingLeft = computed(() => {
+
+const menuItemStyles = computed(() => {
+    const styles = {
+        'padding-left': props.depth === 0 ? '1rem' : `${props.depth * 2}rem`
+    };
+    
+    // Added only to first level of menu items
     if (props.depth === 0) {
-        return '1rem';
+        styles['font-size'] = '1rem';
+    } else {
+        // Use a slightly lighter gray for "dark" variant instead of white
+        if (props.variant === 'dark') {
+            styles['color'] = '#d7d9db';
+        }
     }
-    return `${props.depth * 2}rem`;
+    
+    return styles;
 });
 
 const isSelected = computed(() => window.location.pathname === props.item.value);
@@ -38,14 +50,14 @@ const isSelected = computed(() => window.location.pathname === props.item.value)
         <a v-if="item.value" :href="item.value" 
             :class="variant === 'light' ? 'text-slate-900 hover:text-slate-800' : 'text-white', isSelected && 'selected-menu-item'"
             class="m-0 px-2 py-1 block" 
-            :style="{ 'padding-left': paddingLeft}">
+            :style="menuItemStyles">
                 {{ item.name }}
         </a>
 
         <span v-else 
             class="font-semibold tracking-tight"
             :class="variant === 'light' ? 'text-slate-900' : 'text-white'"
-            :style="{ 'padding-left': paddingLeft }">
+            :style="menuItemStyles">
                 {{ item.name }}
         </span>
 

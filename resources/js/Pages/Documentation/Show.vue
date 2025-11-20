@@ -184,14 +184,16 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
                 <div class="prose prose-stone 2xl:max-w-[958px] xl:max-w-[700px] pt-4 ml-auto mr-auto px-4" v-html="doc.content"></div>
             </main>
             
-            <aside 
-                class="toc-sidebar text-sm hidden lg:block"
+            <aside
+                class="toc-sidebar text-sm hidden xl:block"
                 @scroll="()=>handleScroll('.toc-sidebar','.toc-sidebar-image',40,false)"
             >
-                <ul id="toc-sidebar-scrollspy" v-html="doc.toc" class="grid grid-cols-1 gap-6 "></ul>
+                <p v-if="doc.toc" class="font-semibold" style="padding: 0.25rem 1rem; font-size: 1rem; margin-left: 2px;">On This Page</p>
+                <ul id="toc-sidebar-scrollspy" v-html="doc.toc"></ul>
                 
                 <div class="toc-sidebar-image" style="transform: rotate(0deg);"></div>
             </aside>
+            
         </div>
     </AppLayout>
 </template>
