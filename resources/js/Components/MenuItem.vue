@@ -50,8 +50,20 @@ const animateChildrenDropdown = computed(() => {
     return props.depth  === 1 && props.item.children.length > 0;
 });
 
+// This computed property checks if any submenu item (or its children) are active (matches current location)
+const areAnyChildrenActive = computed(() => {
+    function checkActive(children) {
+        if (!children) return false;
+        return children.some(child => {
+            if (window.location.pathname === child.value) return true;
+            return checkActive(child.children);
+        });
+    }
+    return checkActive(props.item.children);
+});
+
 // Whether the children submenu dropdown is open or closed. Only applicable if animateChildrenDropdown is being applied (true)
-const isChildrenDropdownOpen = ref(!animateChildrenDropdown.value);
+const isChildrenDropdownOpen = ref(!animateChildrenDropdown.value || areAnyChildrenActive.value);
 
 // Opening and closing the children submenu dropdown, if animateChildrenDropdown is being applied (true)
 const toggleSubmenuDropdown = (e) => {
