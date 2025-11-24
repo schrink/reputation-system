@@ -1,5 +1,5 @@
 <script setup>
-import {  computed } from 'vue';
+import { computed, ref } from 'vue';
 const props = defineProps({
     item: {
         type: Object,
@@ -42,27 +42,116 @@ const menuItemStyles = computed(() => {
     return styles;
 });
 
+/** 
+ * checks if depth is 1, and if dropdown has any children.
+ * Inn this case, we apply the animated submenu dropdown.
+ * */
+const animateChildrenDropdown = computed(() => {
+    return props.depth  === 1 && props.item.children.length > 0;
+});
+
+// Whether the children submenu dropdown is open or closed. Only applicable if animateChildrenDropdown is being applied (true)
+const isChildrenDropdownOpen = ref(!animateChildrenDropdown.value);
+
+// Opening and closing the children submenu dropdown, if animateChildrenDropdown is being applied (true)
+const toggleSubmenuDropdown = (e) => {
+    e.preventDefault();
+    isChildrenDropdownOpen.value = !isChildrenDropdownOpen.value;
+}
+
 const isSelected = computed(() => window.location.pathname === props.item.value);
 </script>
 
 <template>
     <li v-if="item.enabled" :class="depth === 0 ? 'mt-4' : ''">
+        <!-- if item is a link -->
         <a v-if="item.value" :href="item.value" 
             :class="variant === 'light' ? 'text-slate-900 hover:text-slate-800' : 'text-white', isSelected && 'selected-menu-item'"
-            class="m-0 px-2 py-1 block" 
+            class="m-0 px-2 py-1 block flex items-center" 
             :style="menuItemStyles">
-                {{ item.name }}
+                <button class="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
+                    <svg
+                        class="w-5 h-5 transition-transform duration-200"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        :style="{ transform: isChildrenDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }"
+                    >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                
+                <span>{{ item.name }}</span>
         </a>
 
+        <!-- if item is not a link, but just text -->
         <span v-else 
-            class="font-semibold tracking-tight"
+            class="font-semibold tracking-tight flex items-center"
             :class="variant === 'light' ? 'text-slate-900' : 'text-white'"
             :style="menuItemStyles">
-                {{ item.name }}
+                <button clas="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
+                    <svg
+                        class="w-5 h-5 transition-transform duration-200"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        :style="{ transform: isChildrenDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }"
+                    >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                <span>{{ item.name }}</span>
         </span>
 
-        <ul v-if="item.children.length > 0" class="-ml-0.5  pl-0.5">
+        <!-- Submenu, either animated... -->
+        <template v-if="animateChildrenDropdown">
+            <transition name="dropdown">
+                <ul v-if="item.children.length > 0 && isChildrenDropdownOpen"
+                    class="-ml-0.5 pl-0.5 submenu-dropdown"
+                >
+                    <menu-item :variant="variant" v-for="child in item.children" :key="child.id" :item="child" :depth="depth + 1"></menu-item>
+                </ul>
+            </transition>
+        </template>
+        
+        <!-- ...or static, fixed and shown -->
+        <ul v-else-if="item.children.length > 0"
+            class="-ml-0.5 pl-0.5"
+        >
             <menu-item :variant="variant" v-for="child in item.children" :key="child.id" :item="child" :depth="depth + 1"></menu-item>
         </ul>
     </li>
 </template>
+<style scoped>
+.submenu-dropdown {
+    overflow: hidden;
+}
+
+/* Vue transition classes for dropdown animation */
+.dropdown-enter-active,
+.dropdown-leave-active {
+    transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+    overflow: hidden;
+}
+
+.dropdown-enter-from {
+    max-height: 0;
+    opacity: 0;
+}
+
+.dropdown-enter-to {
+    max-height: 1000px; /* Adjust based on your max expected height */
+    opacity: 1;
+}
+
+.dropdown-leave-from {
+    max-height: 1000px;
+    opacity: 1;
+}
+
+.dropdown-leave-to {
+    max-height: 0;
+    opacity: 0;
+}
+</style>
