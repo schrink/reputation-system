@@ -50,8 +50,14 @@ const menuItemStyles = computed(() => {
     return styles;
 });
 
-// This computed property checks if any submenu item (or its children) are active (matches current location)
-const areAnyChildrenActive = computed(() => {
+// This computed property checks if this page is active or any submenu item (or its children) are active (matches current location)
+const itItemOrChildrenOfItemActive = computed(() => {
+    // First check if this item itself is active
+    if (props.item.value && window.location.pathname === props.item.value) {
+        return true;
+    }
+    
+    // Then check if any children are active
     function checkActive(children) {
         if (!children) return false;
         return children.some(child => {
@@ -63,7 +69,7 @@ const areAnyChildrenActive = computed(() => {
 });
 
 // Whether the children submenu dropdown is open or closed. Only applicable if animateChildrenDropdown is being applied (true)
-const isChildrenDropdownOpen = ref(!animateChildrenDropdown.value || areAnyChildrenActive.value);
+const isChildrenDropdownOpen = ref(!animateChildrenDropdown.value || itItemOrChildrenOfItemActive.value);
 
 // Opening and closing the children submenu dropdown, if animateChildrenDropdown is being applied (true)
 const toggleSubmenuDropdown = (e) => {
@@ -79,58 +85,58 @@ const isSelected = computed(() => window.location.pathname === props.item.value)
         <!-- if item is a link -->
         <a v-if="item.value" :href="item.value" 
             :class="variant === 'light' ? 'text-slate-900 hover:text-slate-800' : 'text-white', isSelected && 'selected-menu-item'"
-            class="m-0 px-2 py-1 block flex items-center" 
-            :style="menuItemStyles">
-                <button class="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
-                    <svg
-                        class="w-5 h-5 transition-transform duration-200"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        :style="{ transform: isChildrenDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }"
-                    >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                
-                <span>{{ item.name }}</span>
+            class="m-0 px-2 py-1 block flex items-center justify-between w-full" 
+            :style="menuItemStyles"
+        >
+            <span>{{ item.name }}</span>
+            <button class="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
+                <svg
+                    class="w-5 h-5 transition-transform duration-200"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    :style="{ transform: isChildrenDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
         </a>
 
         <!-- if item is not a link, but just text -->
-        <span v-else 
-            class="font-semibold tracking-tight flex items-center"
+        <div v-else 
+            class="font-semibold tracking-tight flex items-center justify-between"
             :class="variant === 'light' ? 'text-slate-900' : 'text-white'"
-            :style="menuItemStyles">
-                <button class="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
-                    <svg
-                        class="w-5 h-5 transition-transform duration-200"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        :style="{ transform: isChildrenDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }"
-                    >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-
-                <span>{{ item.name }}</span>
-        </span>
+            :style="menuItemStyles"
+        >
+            <!-- if children of this item are not animated, simply display item.name -->
+            <span v-if="!animateChildrenDropdown" class="pr-2">{{ item.name }}</span>
+            
+            <!-- if children of this element are animated, adding button with arrow to trigger dropdown -->
+            <button v-else class="flex items-center w-full justify-between mr-1 hover:text-white pr-2" @click="toggleSubmenuDropdown">
+                <span >{{ item.name }}</span>
+                <svg
+                    class="w-5 h-5 transition-transform duration-200"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    :style="{ transform: isChildrenDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)' }"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+        </div>
 
         <!-- Submenu, either animated... -->
         <template v-if="animateChildrenDropdown">
             <transition name="dropdown">
-                <ul v-if="item.children.length > 0 && isChildrenDropdownOpen"
-                    class="-ml-0.5 pl-0.5 submenu-dropdown"
-                >
+                <ul v-if="item.children.length > 0 && isChildrenDropdownOpen" class="-ml-0.5 pl-0.5 submenu-dropdown">
                     <menu-item :variant="variant" v-for="child in item.children" :key="child.id" :item="child" :depth="depth + 1"></menu-item>
                 </ul>
             </transition>
         </template>
         
         <!-- ...or static, fixed and shown -->
-        <ul v-else-if="item.children.length > 0"
-            class="-ml-0.5 pl-0.5"
-        >
+        <ul v-else-if="item.children.length > 0" class="-ml-0.5 pl-0.5">
             <menu-item :variant="variant" v-for="child in item.children" :key="child.id" :item="child" :depth="depth + 1"></menu-item>
         </ul>
     </li>
