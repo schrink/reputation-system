@@ -23,10 +23,18 @@ const props = defineProps({
     }
 });
 
+/** 
+ * checks if depth is 1, and if dropdown has any children.
+ * Inn this case, we apply the animated submenu dropdown.
+ * */
+const animateChildrenDropdown = computed(() => {
+    return props.depth  === 1 && props.item.children.length > 0;
+});
 
 const menuItemStyles = computed(() => {
     const styles = {
-        'padding-left': props.depth === 0 ? '1rem' : `${props.depth * 2}rem`
+        'padding-left': props.depth === 0 ? '1rem' : `${Math.log(props.depth + 1) * 3.5}rem`
+        
     };
     
     // Added only to first level of menu items
@@ -40,14 +48,6 @@ const menuItemStyles = computed(() => {
     }
     
     return styles;
-});
-
-/** 
- * checks if depth is 1, and if dropdown has any children.
- * Inn this case, we apply the animated submenu dropdown.
- * */
-const animateChildrenDropdown = computed(() => {
-    return props.depth  === 1 && props.item.children.length > 0;
 });
 
 // This computed property checks if any submenu item (or its children) are active (matches current location)
@@ -101,7 +101,7 @@ const isSelected = computed(() => window.location.pathname === props.item.value)
             class="font-semibold tracking-tight flex items-center"
             :class="variant === 'light' ? 'text-slate-900' : 'text-white'"
             :style="menuItemStyles">
-                <button clas="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
+                <button class="inline-block mr-1 hover:text-white" v-if="animateChildrenDropdown" @click="toggleSubmenuDropdown">
                     <svg
                         class="w-5 h-5 transition-transform duration-200"
                         fill="none"
