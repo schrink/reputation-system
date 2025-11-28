@@ -31,6 +31,14 @@ const props = defineProps({
         required: false,
         default: null
     },
+    preferredGender: {
+        type: String,
+        required: false,
+        validate:{
+            validator: (value) => ['masculine', 'feminine'].includes(value)
+        },
+        default: 'masculine'
+    },
     size: {
         type: Number,
         default: 147
@@ -139,8 +147,17 @@ const avatarUrl = computed(() => {
         rangeKey = '1_2';
     }
 
+    const genderKeySuffixes = {
+        masculine: '',
+        feminine: '_feminine',
+    }
+
+    const rangeAndGenderKey = rangeKey + genderKeySuffixes[props.preferredGender];
+    
     // Access the avatar URL based on the range and conversion size, with fallbacks
-    return avatarUrls[rangeKey]?.[conversionKey] || avatarUrls[rangeKey]?.original || avatarUrls.default || null;
+    const url = avatarUrls[rangeAndGenderKey]?.[conversionKey] || avatarUrls[rangeAndGenderKey]?.original || avatarUrls.default || null;
+    console.log('url', url);
+    return url;
 });
 
 // Style for avatar container with optional gradient

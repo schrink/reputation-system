@@ -542,4 +542,9 @@ class User extends Authenticatable implements MustVerifyEmail
             ->whereIn('quest_id', $referralQuestIds)
             ->sum('points');
     }
+
+    public function getPreferredGender(): string
+    {
+        return $this->profile['preferredGender'] ?? 'masculine';
+    }
 }

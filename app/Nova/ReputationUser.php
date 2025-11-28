@@ -94,19 +94,21 @@ class ReputationUser extends Resource
                 return $roles[$preferredRole] ?? 'None';
             })->exceptOnForms(),
 
-
-//            BelongsTo::make('Preferred Role', 'preferredRole', ReputationScoreCategory::class)
-//                ->displayUsing(function ($role) {
-//                    return $role ? $role->name : 'None';
-//                })
-//                ->nullable()->exceptOnForms(),
-
             Select::make('Preferred Role', 'profile->preferredRole')
                 ->options([
                     1 => 'Citizen',
                     2 => 'Mason',
                     3 => 'Sentinel',
                     4 => 'Senator',
+                ])
+                ->nullable()->onlyOnForms(),
+
+            // Preferred Gender -> determins which avatar gender is shown for this user
+            Select::make('Preferred Gender', 'profile->preferredGender')
+                ->placeholder('Choose an option (default: "Masculine")')
+                ->options([
+                    'masculine' => 'Masculine',
+                    'feminine' => 'Feminine',
                 ])
                 ->nullable()->onlyOnForms(),
         ];
