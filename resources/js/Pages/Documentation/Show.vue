@@ -62,55 +62,11 @@ onMounted(async () => {
         });
     });
 
-    const menu = document.querySelector('#toc-sidebar-scrollspy')
-    const scrollspy = VanillaScrollspy({ menu })
-    scrollspy.init()
-    
+    initScrollspy();
 
-    // Select the anchor tags with the YouTube link
-    var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
-    anchors.forEach(anchor => {
-        // Get the href attribute (the YouTube link)
-        var youtubeUrl = anchor.getAttribute('href');
-        if(!youtubeUrl) return
-        
-        // Extract the video ID from the YouTube link
-        var videoId = youtubeUrl.split('v=')[1];
-        if(!ampersandPosition) return
+    renderYtVideoLinksToIframes();
 
-        var ampersandPosition = videoId.indexOf('&');
-        if (ampersandPosition !== -1) {
-            videoId = videoId.substring(0, ampersandPosition);
-        }
-        
-        // Create the iframe element
-        var iframe = document.createElement('iframe');
-        iframe.setAttribute('src', 'https://www.youtube.com/embed/' + videoId);
-        iframe.setAttribute('frameborder', '0');
-        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-        iframe.setAttribute('allowfullscreen', 'true');
-        
-        // Create a container div for the iframe
-        var container = document.createElement('div');
-        container.classList.add('youtube-container');
-        container.appendChild(iframe);
-        
-        // Replace the anchor tag with the container div
-        anchor.parentNode.replaceChild(container, anchor);
-    });
-
-
-    // if the searchbox is open and user presses escape, it will close
-    document.addEventListener('keydown',(e)=>{
-        if(e.key === 'Escape' && showSearchBox.value === true){
-            setShowSearchBox(false)
-        }
-        
-        if (e.ctrlKey && e.key === 'k' && showSearchBox.value === false) {
-            e.preventDefault(); // Prevent the default behavior (such as opening browser search)
-            setShowSearchBox(true)
-        }
-    })
+    addDocsSearchUIEventListeners();
 
 });
 
@@ -130,6 +86,58 @@ function handleScroll(scrollableElementClass, imageClass, maxDegAmount = 40, pro
             el.style.transform = `rotate(${scrollAmount < maxDegAmount ? scrollAmount : maxDegAmount}deg)`
         }
     }
+}
+
+// Render anchor tags linking to a youtube *video* to an embedded youtube iframe
+const renderYtVideoLinksToIframes = () =>{
+    // Select the anchor tags with the YouTube link
+    var anchors = document.querySelectorAll('a[href^="https://www.youtube.com"], a[href^="https://youtube.com"]');
+    anchors.forEach(anchor => {
+        // Get the href attribute (the YouTube link)
+        const ytUrl = anchor.getAttribute('href');
+        if(!ytUrl) return
+        
+        // Extract the video ID from the YouTube link
+        const videoId = new URL(ytUrl).searchParams.get('v');
+        if(!videoId) return
+        
+        // Create the iframe element
+        var iframe = document.createElement('iframe');
+        iframe.setAttribute('src', 'https://www.youtube.com/embed/' + videoId);
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', 'true');
+        
+        // Create a container div for the iframe
+        var container = document.createElement('div');
+        container.classList.add('youtube-container');
+        container.appendChild(iframe);
+        
+        // Replace the anchor tag with the container div
+        anchor.parentNode.replaceChild(container, anchor);
+    });
+}
+
+// Initialize the scrollspy for the table of contents of the current page
+const initScrollspy = () =>{
+    const menu = document.querySelector('#toc-sidebar-scrollspy')
+    const scrollspy = VanillaScrollspy({ menu })
+    scrollspy.init()
+}
+
+// Add keyboard event listeners which will show or hide the documentation search box
+const addDocsSearchUIEventListeners = () =>{
+    // if the searchbox is open and user presses escape, it will close
+    document.addEventListener('keydown',(e)=>{
+        if(e.key === 'Escape' && showSearchBox.value === true){
+            setShowSearchBox(false)
+        }
+        
+        if (e.ctrlKey && e.key === 'k' && showSearchBox.value === false) {
+            e.preventDefault(); // Prevent the default behavior (such as opening browser search)
+            setShowSearchBox(true)
+        }
+    })
 }
 </script>
 
