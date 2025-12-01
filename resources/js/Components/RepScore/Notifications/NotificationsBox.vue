@@ -97,6 +97,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     document.removeEventListener('click', handleClickOutside);
 });
+// @todo - add preferredGender to notifications
 </script>
 
 <template>

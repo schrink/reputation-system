@@ -8,6 +8,8 @@ const props = defineProps({
 });
 
 const { getCategoryColors } = useCategoryColors();
+
+// @todo - add preferredGender to topCharacters
 </script>
 
 <template>

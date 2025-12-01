@@ -8,6 +8,7 @@ const page = usePage();
 // passed to avatar component for setting avatar and background color display based on preferredRole
 const preferredRole = computed(() => page.props.auth.user.profile['preferredRole']);
 
+const preferredGender = computed(() => page.props.auth.user.profile?.['preferredGender'] ?? 'masculine');
 </script>
 
 <template>
@@ -31,7 +32,7 @@ const preferredRole = computed(() => page.props.auth.user.profile['preferredRole
                     style="border-radius: inherit; z-index: -1;"></div>
             </div>
             <div class="flex items-center z-10">
-                <Avatar :category-id="preferredRole" :size="40" :override-size="30" />
+                <Avatar :category-id="preferredRole" :preferred-gender="preferredGender" :size="40" :override-size="30" />
             </div>
         </div>
     </button>

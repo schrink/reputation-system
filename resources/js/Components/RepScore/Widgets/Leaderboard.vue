@@ -6,6 +6,8 @@ import {Link} from '@inertiajs/vue3';
 const props = defineProps({
     topUsers: Array
 });
+
+// @todo - add preferredGender to topUsers
 </script>
 
 <template>

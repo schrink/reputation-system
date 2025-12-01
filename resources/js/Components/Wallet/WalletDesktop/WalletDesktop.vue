@@ -25,6 +25,8 @@ const page = usePage();
 // passed to avatar component for setting avatar and background color display based on preferredRole
 const preferredRole = computed(() => page.props.auth.user.profile?.['preferredRole'] ?? 1);
 
+const preferredGender = computed(() => page.props.auth.user.profile?.['preferredGender'] ?? 'masculine');
+
 // Format the existing user address or name for display
 const formattedAddress = computed(() => {
   const user = page.props.auth.user;
@@ -74,7 +76,7 @@ const formattedAddress = computed(() => {
         ></div>
       </div>
       <div class="flex items-center z-10">
-        <Avatar :category-id="preferredRole" :size="40" :override-size="30" />
+        <Avatar :category-id="preferredRole" :preferred-gender="preferredGender" :size="40" :override-size="30" />
         <span class="hidden lg:block ml-2" data-matomo-mask="true">{{ formattedAddress }}</span>
       </div>
     </div>

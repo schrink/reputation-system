@@ -11,6 +11,11 @@ const props = defineProps({
         type: Number,
         required: true
     },
+    preferredGender: {
+        type: String,
+        required: false,
+        default: 'masculine'
+    },
     scores: {
         type: Object,
         required: true
@@ -44,7 +49,7 @@ const level = computed(() => {
     <!-- Rank Section -->
     <div class="relative bg-[#1b1b1b]  rounded-md w-full col-span-12 md:col-span-4 min-h-60">
         <div class="absolute bottom-0 z-0">
-            <Avatar :size="240" :override-size="180" :category-id="preferredRole" :score="scores[preferredRole]" :background="false"/>
+            <Avatar :size="240" :override-size="180" :category-id="preferredRole" :preferred-gender="preferredGender" :score="scores[preferredRole]" :background="false"/>
         </div>
         
         <div id="profile-section-stats" class="relative z-10 p-4 sm:p-6  flex justify-end">
