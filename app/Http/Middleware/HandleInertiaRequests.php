@@ -42,6 +42,8 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        Cache::forget('rep_score_categories'); // @todo nik MUST DO - remove this in prod
+        
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user()
@@ -50,12 +52,22 @@ class HandleInertiaRequests extends Middleware
             'repScoreCategories' => fn() => Cache::rememberForever('rep_score_categories', function () {
                 return ReputationScoreCategory::all()->map(function ($category) {
                     $category->avatarUrls = [
+                        // default avatar
                         'default' => $category->getAvatarConversionUrls(), // Default avatar with all conversions
+                        
+                        // masculine avatars
                         '1_2' => $category->getAvatarConversionUrls('1_2') ?: $category->getAvatarConversionUrls(),
                         '3_4' => $category->getAvatarConversionUrls('3_4') ?: $category->getAvatarConversionUrls(),
                         '5_6' => $category->getAvatarConversionUrls('5_6') ?: $category->getAvatarConversionUrls(),
                         '7_8' => $category->getAvatarConversionUrls('7_8') ?: $category->getAvatarConversionUrls(),
                         '9_10' => $category->getAvatarConversionUrls('9_10') ?: $category->getAvatarConversionUrls(),
+
+                        // feminine avatars
+                        '1_2_feminine' => $category->getAvatarConversionUrls('1_2_feminine') ?: $category->getAvatarConversionUrls(),
+                        '3_4_feminine' => $category->getAvatarConversionUrls('3_4_feminine') ?: $category->getAvatarConversionUrls(),
+                        '5_6_feminine' => $category->getAvatarConversionUrls('5_6_feminine') ?: $category->getAvatarConversionUrls(),
+                        '7_8_feminine' => $category->getAvatarConversionUrls('7_8_feminine') ?: $category->getAvatarConversionUrls(),
+                        '9_10_feminine' => $category->getAvatarConversionUrls('9_10_feminine') ?: $category->getAvatarConversionUrls(),
                     ];
 
                     return $category;
