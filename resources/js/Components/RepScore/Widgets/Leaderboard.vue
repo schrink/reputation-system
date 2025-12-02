@@ -7,7 +7,6 @@ const props = defineProps({
     topUsers: Array
 });
 
-// @todo - add preferredGender to topUsers
 </script>
 
 <template>
@@ -24,7 +23,7 @@ const props = defineProps({
             <!-- Leaderboard Items -->
             <div v-for="(topUser, index) in topUsers" :key="topUser.id" class="flex items-center py-2 border-b border-gray-700">
                 <span class="text-white text-sm w-8">0{{ index + 1 }}</span>
-                <Avatar :category-id="topUser.categoryId" :score="topUser.totalScore" :size="146" :override-size="30" class="mr-3"/>
+                <Avatar :category-id="topUser.categoryId" :preferred-gender="topUser.preferredGender" :score="topUser.totalScore" :size="146" :override-size="30" class="mr-3"/>
                 <div>
                     <Link class="break-all pr-3 leading-none underline sm:no-underline hover:underline" :href="`/profile/${topUser.afns}`">{{ topUser.afns }}{{ topUser.afns.includes('-unreg') ? '' : '.apex' }}</Link>
                 </div>

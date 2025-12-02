@@ -308,6 +308,7 @@ class DashboardController extends Controller
                         'afns' => $user->afns,
                         'totalScore' => (float)$user->total_score,
                         'categoryId' => (int)($user->profile['preferredRole'] ?? 1),
+                        'preferredGender' => $user->profile['preferredGender'] ?? null,
                     ];
                 });
         });
@@ -340,6 +341,7 @@ class DashboardController extends Controller
                     'categoryName' => $category->name,
                     'categoryId' => $category->id,
                     'totalScore' => (float)$topUserInCategory->total_score,
+                    'preferredGender' => $topUserInCategory->profile['preferredGender'] ?? NULL,
                 ];
             })->filter()->values();
         });
@@ -365,6 +367,7 @@ class DashboardController extends Controller
                         'questName' => $completion->quest->name,
                         'userAfns' => $completion->user->afns,
                         'preferredRole' => $completion->user->profile['preferredRole'] ?? null,
+                        'preferredGender' => $completion->user->profile['preferredGender'] ?? NULL,
                         'totalScore' => (float)$completion->user->total_score,
                         'createdAt' => $completion->created_at?->toDateTimeString(),
                     ];

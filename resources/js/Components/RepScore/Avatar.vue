@@ -151,8 +151,8 @@ const avatarUrl = computed(() => {
     const genderSuffixes = {masculine: '', feminine: '_feminine'}
 
     // add gender suffix, or masculine as default
-    const rangeAndGenderKey = rangeKey + (genderSuffixes[props.preferredGender]); //@todo debug line
-    // const rangeAndGenderKey = rangeKey + (genderSuffixes[props.preferredGender] || genderSuffixes.masculine);
+    // const rangeAndGenderKey = rangeKey + (genderSuffixes[props.preferredGender]); //@todo debug line, make sure to use line underneath this one in prod
+    const rangeAndGenderKey = rangeKey + (genderSuffixes[props.preferredGender] || genderSuffixes.masculine);
     
     // Access the avatar URL based on the range and conversion size, with fallbacks
     const url = avatarUrls[rangeAndGenderKey]?.[conversionKey] || avatarUrls[rangeAndGenderKey]?.original || avatarUrls.default || null;
