@@ -40,7 +40,7 @@ class User extends Authenticatable implements MustVerifyEmail
         Referrable;
 
     protected $fillable = [
-        'name', 'email', 'profile', 'profile->preferredRole', 'profile->profile_address', 'profile->bio',
+        'name', 'email', 'profile', 'profile->preferredRole','profile->preferredGender', 'profile->profile_address', 'profile->bio',
         'wallet_address', 'afns', 'email_verified_at', 'password', 'affiliated_entity', 'discord_username',
         'social_media_handles', 'builder', 'spo', 'developer', 'community', 'running_project', 'testnet_ticker', 
         'longest_streak', 'last_streak_claim_date', 'last_milestone_awarded_streak_count',

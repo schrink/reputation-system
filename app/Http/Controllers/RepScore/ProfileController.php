@@ -957,6 +957,20 @@ class ProfileController extends Controller
         $this->invalidateUserCache($user->id);
     }
 
+    public function updateGender(Request $request)
+    {
+        $request->validate([
+            'selectedGender' => 'required|string|in:masculine,feminine',
+        ]);
+
+        $user = Auth::user();
+        $user->update([
+            'profile->preferredGender' => $request->input('selectedGender'),
+        ]);
+
+        $this->invalidateUserCache($user->id);
+    }
+
     public function updateRepScoreProfile(Request $request)
     {
         $user = $request->user();
