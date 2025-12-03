@@ -1,6 +1,8 @@
 <script setup>
+import Avatar from './Avatar.vue';
+
 const props = defineProps({
-    gender: Object,
+    preferredGender: Object,
     category: Object,
     isSelected: Boolean,
     selectedGender: String,
@@ -13,9 +15,9 @@ const emit = defineEmits(['update:selectedGender']);
     <label class="col-span-6 xl:col-span-3 flex items-center">
         <input
             type="radio"
-            :value="gender.value"
+            :value="preferredGender.value"
             class="hidden"
-            @click="$emit('update:selectedGender', gender.value)"
+            @click="$emit('update:selectedGender', preferredGender.value)"
         />
         <span
             :class="[
@@ -33,12 +35,13 @@ const emit = defineEmits(['update:selectedGender']);
                 class="w-8 h-8 rounded-full overflow-hidden"
             >
                 <div class="w-full h-full image-container">
-                    <!-- @todo nik - make sure to show both variations, masculine and feminine no matter selected category/preferredGender -->
-                    <img :src="category.avatar" alt="" class="inline-block w-full h-full object-contain">
+                    <!-- @todo remove this img tag in the future -->
+                    <!-- <img :src="category.avatar" alt="" class="inline-block w-full h-full object-contain"> -->
+                    <Avatar size="40" overrideSize="32" :categoryId="category.id" :preferredGender="preferredGender.value" />
                 </div>
             </div>
             <div>
-            <span class="ml-auto">{{ gender.title }}</span>
+            <span class="ml-auto">{{ preferredGender.title }}</span>
             </div>
         </span>
     </label>

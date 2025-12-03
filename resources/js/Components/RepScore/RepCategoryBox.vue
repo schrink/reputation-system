@@ -1,8 +1,11 @@
 <script setup>
+import Avatar from './Avatar.vue';
+
 const props = defineProps({
     category: Object,
     isSelected: Boolean,
     index: Number,
+    preferredGender: String,
 });
 
 const emit = defineEmits(['update:selectedCategory']);
@@ -34,7 +37,8 @@ const emit = defineEmits(['update:selectedCategory']);
                 :style="{ background: `linear-gradient(to bottom, rgb(0,0,0), rgba(${category.color_rgb}, 1))` }"
             >
                 <div class="w-full h-full image-container">
-                    <img :src="category.avatar" alt="" class="inline-block w-full h-full object-contain">
+                    <!-- <img :src="category.avatar" alt="" class="inline-block w-full h-full object-contain"> -->
+                    <Avatar size="40" overrideSize="32" :categoryId="category.id" :preferredGender="preferredGender" />
                 </div>
             </div>
             <div>

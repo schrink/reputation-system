@@ -89,7 +89,7 @@ const updateGender = (newGenderValue) => {
                 <GenderBox
                     v-for="(gender, index) in genders"
                     :key="index"
-                    :gender="gender"
+                    :preferredGender="gender"
                     :category="props.reputationScoreCategory"
                     :isSelected="form.selectedGender === gender.value"
                     @update:selectedGender="updateGender"

@@ -40,7 +40,11 @@ defineProps({
                 </div>
 
                 <div class="mb-8">
-                    <SelectPreferredCategory :categories="categories" :reputation-score-category="reputationScoreCategory"/>
+                    <SelectPreferredCategory 
+                        :categories="categories" 
+                        :preferredGender="preferredGender" 
+                        :reputation-score-category="reputationScoreCategory"
+                    />
                 </div>
                 
                 <div class="mb-8">
