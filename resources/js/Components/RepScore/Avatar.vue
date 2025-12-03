@@ -125,13 +125,13 @@ const conversionSizes = {
 const avatarUrl = computed(() => {
     const {avatarUrls} = categoryData.value;
     
-    console.log('avatarUrls', avatarUrls); // @todo nik debug line, remove this in prod
+    // console.log('avatarUrls', avatarUrls); // @todo nik debug line, remove this in prod
 
     if (!avatarUrls) return null;
 
     // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';
-    console.log('conversionKey', conversionKey); // @todo nik debug line, remove this in prod
+    // console.log('conversionKey', conversionKey); // @todo nik debug line, remove this in prod
 
     const score = props.score;
     let rangeKey;
@@ -159,7 +159,7 @@ const avatarUrl = computed(() => {
     
     // Access the avatar URL based on the range and conversion size, with fallbacks
     const url = avatarUrls[rangeAndGenderKey]?.[conversionKey] || avatarUrls[rangeAndGenderKey]?.original || avatarUrls.default || null;
-    console.log('url', url); // @todo nik debug line, remove this in prod
+    // console.log('url', url); // @todo nik debug line, remove this in prod
     return url;
 });
 

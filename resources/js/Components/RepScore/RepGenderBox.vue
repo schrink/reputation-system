@@ -33,6 +33,7 @@ const emit = defineEmits(['update:selectedGender']);
                 class="w-8 h-8 rounded-full overflow-hidden"
             >
                 <div class="w-full h-full image-container">
+                    <!-- @todo nik - make sure to show both variations, masculine and feminine no matter selected category/preferredGender -->
                     <img :src="category.avatar" alt="" class="inline-block w-full h-full object-contain">
                 </div>
             </div>
