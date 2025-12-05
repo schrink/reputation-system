@@ -227,6 +227,7 @@ class LeaderboardController extends Controller
                     'id' => $user->id,
                     'afns' => $user->afns,
                     'preferredRole' => $profile['preferredRole'] ?? 1,
+                    'preferredGender' => $profile['preferredGender'] ?? NULL,
                     'totalPoints' => (float)$user->totalPoints,
                     'totalScore' => (float)$user->total_score,
                     'rank' => $index + 1,

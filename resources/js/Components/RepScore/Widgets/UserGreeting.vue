@@ -1,20 +1,19 @@
 <script setup>
-import {computed} from 'vue';
 import Avatar from '@/Components/RepScore/Avatar.vue';
 import ProgressBar from '@/Components/ProgressBar.vue';
 import ProfileButton from "@/Components/RepButton.vue";
 import RepQuestProgressChart from "@/Components/RepQuestProgressChart.vue";
-import RepPrimaryButton from "@/Components/RepPrimaryButton.vue";
 import useDimension from '@/Composables/useDimension';
 import { Link } from '@inertiajs/vue3';
-import useCategoryColors from '@/Composables/useCategoryColors';
-const {getCategoryColors} = useCategoryColors()
+// import useCategoryColors from '@/Composables/useCategoryColors';
+// const {getCategoryColors} = useCategoryColors()
 
-const {width} = useDimension();
+const { width } = useDimension();
 
 const props = defineProps({
     user: Object,
     preferredCategory: Object,
+    preferredGender: String,
     preferredCategoryScore: Number,
     level: Number,
     quests: Array,
@@ -63,7 +62,14 @@ const props = defineProps({
 
             <!-- Avatar image - shown on the right, always absolute -->
             <div class="absolute right-[-50px] sm:right-0 bottom-0 z-0 w-[210px] min-[460px]:w-[240px] sm:w-[290px] md:w-[350px] lg:w-[422px]">
-                <Avatar fetchpriority="high" :category-id="preferredCategory.id" :size="424" :variant="'default'" :score="preferredCategoryScore"/>
+                <Avatar 
+                    fetchpriority="high" 
+                    :category-id="preferredCategory.id" 
+                    :preferred-gender="preferredGender" 
+                    :size="424" 
+                    :variant="'default'" 
+                    :score="preferredCategoryScore"
+                />
             </div>
             
         </div>

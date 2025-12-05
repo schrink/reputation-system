@@ -126,6 +126,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
+        Route::put('/profile/preferred-gender', [ProfileController::class, 'updateGender'])->name('rep.profile.updatePreferredGender');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
         
         // Cardano wallet routes

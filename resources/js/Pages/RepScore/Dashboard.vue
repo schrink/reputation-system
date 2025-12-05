@@ -38,6 +38,10 @@ const preferredCategory = computed(() => {
     return repScoreCategories.value.find(category => category.id === preferredRole) || repScoreCategories.value[0];
 });
 
+const preferredGender = computed(() => {
+    return page.props.auth.user.profile.preferredGender || 'masculine';
+});
+
 // Level calculation
 const level = computed(() => {
     const score = page.props.preferredCategoryScore;
@@ -239,6 +243,7 @@ const handleUserSelected = (user) => {
         <UserGreeting
             :user="user"
             :preferredCategory="preferredCategory"
+            :preferredGender="preferredGender"
             :preferredCategoryScore="page.props.preferredCategoryScore"
             :level="level"
             :quests="page.props.allQuestsCompleted.data"
@@ -313,7 +318,7 @@ const handleUserSelected = (user) => {
         <div id="section-uncompleted" class="px-0 lg:px-8" v-if="page.props.uncompletedQuests.length > 0 || visibleSections.uncompleted">
             <div class="flex mt-8 font-secondary space-x-4">
                 <template v-if="page.props.uncompletedQuests.length > 0">
-                    <UncompletedQuests :quests="page.props.uncompletedQuests"/>
+                    <UncompletedQuests :quests="page.props.uncompletedQuests" :preferredGender="preferredGender"/>
                 </template>
                 <template v-else-if="visibleSections.uncompleted && loadedSections.uncompleted">
                     <div class="w-full h-40 bg-[#1B1B1B] animate-pulse rounded-md flex items-center justify-center">

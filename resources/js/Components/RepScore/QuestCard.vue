@@ -25,6 +25,9 @@ const props = defineProps({
         type: Object,
         required: true
     },
+    preferredGender: {
+        type: String,
+    },
     gridRef: {
         type: Object,
         default: null
@@ -340,7 +343,7 @@ const isExpiringSoon = computed(() => {
                                 <div v-else class="flex items-center gap-3">
                                     <div class="flex items-center gap-1" v-for="(activity, ind) in quest.activities"
                                         :key="ind">
-                                        <Avatar :category-id="activity.reputation_score_category_id" :size="20" />
+                                        <Avatar :category-id="activity.reputation_score_category_id" :preferred-gender="preferredGender" :size="20" />
                                         <span class="text-white text-xs">{{ activity?.points }}pt</span>
                                     </div>
                                 </div>
@@ -417,7 +420,7 @@ const isExpiringSoon = computed(() => {
                                     <div class="flex items-center gap-1" v-for="(activity, ind) in quest.activities"
                                         :key="ind">
                                         <div class="flex items-center gap-2 text-xs">
-                                            <Avatar :category-id="activity.reputation_score_category_id" :size="20" />
+                                            <Avatar :category-id="activity.reputation_score_category_id" :size="20" :preferred-gender="preferredGender" />
                                             <span class="text-white">{{ activity?.points }}pt</span>
                                         </div>
                                     </div>
@@ -435,7 +438,7 @@ const isExpiringSoon = computed(() => {
                                 <div class="flex items-center gap-1" v-for="(activity, ind) in quest.activities"
                                     :key="ind">
                                     <div class="flex items-center gap-2 text-xs">
-                                        <Avatar :category-id="activity.reputation_score_category_id" :size="32" />
+                                        <Avatar :category-id="activity.reputation_score_category_id" :preferred-gender="preferredGender" :size="32" />
                                         <span class="text-white">{{ activity?.points }}pt</span>
                                     </div>
                                 </div>

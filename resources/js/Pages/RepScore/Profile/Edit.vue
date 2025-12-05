@@ -6,11 +6,14 @@ import UpdateProfileInformationForm from "@/Pages/RepScore/Profile/Partials/Upda
 import RepLogoutOtherBrowserSessionsForm from "@/Pages/Profile/Partials/RepLogoutOtherBrowserSessionsForm.vue";
 import RepDeleteUserForm from "@/Pages/Profile/Partials/RepDeleteUserForm.vue";
 import SelectPreferredCategory from "@/Pages/RepScore/Profile/Partials/SelectPreferredCategory.vue";
-import useCategoryColors from '@/Composables/useCategoryColors';
-const { getCategoryColors } = useCategoryColors();
+import SelectPreferredGender from "@/Pages/RepScore/Profile/Partials/SelectPreferredGender.vue";
+
 const page = usePage();
-const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] -1 ]);
+
+const reputationScoreCategory = computed(() => page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]);
 const categories = page.props.repScoreCategories;
+
+const preferredGender = computed(() => page.props.auth.user.profile['preferredGender'] || 'masculine');
 
 defineProps({
     sessions: Array
@@ -37,7 +40,18 @@ defineProps({
                 </div>
 
                 <div class="mb-8">
-                    <SelectPreferredCategory :categories="categories" :reputation-score-category="reputationScoreCategory"/>
+                    <SelectPreferredCategory 
+                        :categories="categories" 
+                        :preferredGender="preferredGender" 
+                        :reputation-score-category="reputationScoreCategory"
+                    />
+                </div>
+                
+                <div class="mb-8">
+                    <SelectPreferredGender 
+                        :preferred-gender="preferredGender" 
+                        :reputation-score-category="reputationScoreCategory"
+                    />
                 </div>
 
                 <div class="mb-8">

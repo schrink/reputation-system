@@ -47,6 +47,13 @@ const preferredRole = computed(()=>{
     return props.pageData.user.profile.preferredRole
 })
 
+const computedPreferredGender = computed(()=>{
+    if(props.pageData.user.id === page.props.auth.user.id){
+        return page.props.auth.user.profile.preferredGender;
+    }
+    return props.pageData.user.profile.preferredGender;
+})
+
 const scores = computed(() => props.pageData.scores);
 const profileData = computed(() => props.pageData); // For legacy properties like quests, rank etc.
 
@@ -378,7 +385,14 @@ register();
 
             <!-- Avatar -->
             <div class="absolute flex justify-center left-[50%] translate-x-[-50%] md:left-[30px] md:translate-x-0 top-[-90px] rounded-full w-[180px] h-[180px] border border-1 border-[#524D4D]">
-                <Avatar :categoryId="preferredRole" :size="240" :override-size="180" :score="scores[preferredRole]" :gradient="true"/>
+                <Avatar 
+                    :categoryId="preferredRole" 
+                    :preferred-gender="computedPreferredGender" 
+                    :size="240" 
+                    :override-size="180" 
+                    :score="scores[preferredRole]" 
+                    :gradient="true"
+                />
                 <div
                     class=" absolute bottom-[-5px] rounded-3xl h-6 flex justify-center items-center px-4 py-0 text-xs font-mono mt-2 md:mt-0 z-100"
                     :style="{
@@ -638,6 +652,7 @@ register();
                 <!-- This can be returned once we decide to no longer show the rank related to a speciifc category and month (for repdrop) -->
                 <RankSection 
                     :preferred-role="preferredRole"
+                    :preferred-gender="computedPreferredGender"
                     :scores="scores"
                     :is-loading-profile-data="isLoadingProfileData"
                     :profile-data="profileData"
@@ -717,7 +732,7 @@ register();
                                 >
                                     <!-- Category with icon -->
                                     <div class="col-span-4 flex items-center space-x-3">
-                                        <Avatar :categoryId="category.id" :size="24" class="flex-shrink-0"/>
+                                        <Avatar :categoryId="category.id" :preferred-gender="computedPreferredGender" :size="24" class="flex-shrink-0"/>
                                         <span class="text-white text-sm">{{ category.name }}</span>
                                     </div>
                                     
@@ -760,7 +775,7 @@ register();
                         <!-- Category Header -->
                         <div class="flex items-center justify-between mb-6">
                             <div class="flex items-center space-x-3">
-                                <Avatar :categoryId="category.id" :size="40" class="flex-shrink-0"/>
+                                <Avatar :categoryId="category.id" :preferred-gender="computedPreferredGender" :size="40" class="flex-shrink-0"/>
                                 <span class="text-white text-lg font-medium">{{ category.name }}</span>
                             </div>
                             <div class="text-right">
@@ -882,7 +897,7 @@ register();
                             <!-- Category Header -->
                             <div class="flex items-center justify-between mb-6">
                                 <div class="flex items-center space-x-3">
-                                    <Avatar :categoryId="category.id" :size="40" class="flex-shrink-0"/>
+                                    <Avatar :categoryId="category.id" :preferred-gender="computedPreferredGender" :size="40" class="flex-shrink-0"/>
                                     <span class="text-white text-lg font-medium">{{ category.name }}</span>
                                 </div>
                                 <div class="text-right">
@@ -1072,6 +1087,7 @@ register();
                                     >
                                         <Avatar
                                             :category-id="point.reputation_score_category_id"
+                                            :preferred-gender="computedPreferredGender"
                                             :size="146"
                                             :override-size="30"
                                             class="mr-2"

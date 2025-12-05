@@ -5,6 +5,7 @@ namespace App\Nova;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Illuminate\Http\Request;
 use Laravel\Nova\Fields\Color;
+use Laravel\Nova\Panel;
 use Laravel\Nova\Fields\ID;
 use Laravel\Nova\Fields\Number;
 use Laravel\Nova\Fields\Text;
@@ -57,16 +58,29 @@ class ReputationScoreCategory extends Resource
             Text::make('Apex User ID', 'apex_user_id')
                 ->onlyOnDetail()
                 ->help('UUID of the Partner in MVP API. This is automatically generated when a Partner is selected.'),
-
-            // Add avatar media fields for each score range
-            Media::make('Avatar (1-2)', 'avatar_1_2')->rules('nullable'),
-            Media::make('Avatar (3-4)', 'avatar_3_4')->rules('nullable'),
-            Media::make('Avatar (5-6)', 'avatar_5_6')->rules('nullable'),
-            Media::make('Avatar (7-8)', 'avatar_7_8')->rules('nullable'),
-            Media::make('Avatar (9-10)', 'avatar_9_10')->rules('nullable'),
-
+            
+            
             // Default Avatar field as a fallback
-            Media::make('Default Avatar', 'avatar')->rules('nullable')
+            Media::make('Default Avatar', 'avatar')->rules('nullable'),
+
+            // masculine avatars
+            Panel::make('Masculine Avatars', [
+                Media::make('Masculine avatar (1-2)', 'avatar_1_2')->rules('nullable'),
+                Media::make('Masculine avatar (3-4)', 'avatar_3_4')->rules('nullable'),
+                Media::make('Masculine avatar (5-6)', 'avatar_5_6')->rules('nullable'),
+                Media::make('Masculine avatar (7-8)', 'avatar_7_8')->rules('nullable'),
+                Media::make('Masculine avatar (9-10)', 'avatar_9_10')->rules('nullable'),
+            ]),
+            
+
+            // feminine avatars
+            Panel::make('Feminine Avatars', [
+                Media::make('Feminine avatar (1-2)', 'avatar_1_2_feminine')->rules('nullable'),
+                Media::make('Feminine avatar (3-4)', 'avatar_3_4_feminine')->rules('nullable'),
+                Media::make('Feminine avatar (5-6)', 'avatar_5_6_feminine')->rules('nullable'),
+                Media::make('Feminine avatar (7-8)', 'avatar_7_8_feminine')->rules('nullable'),
+                Media::make('Feminine avatar (9-10)', 'avatar_9_10_feminine')->rules('nullable'),
+            ]),
         ];
     }
 }

@@ -51,6 +51,8 @@
         const selectedCategory = page.props.repScoreCategories[page.props.auth.user.profile['preferredRole'] - 1 ]
         return selectedCategory.id === 1 ? '#F25041' : selectedCategory.color;
     });
+
+    const preferredGender = computed(() => page.props.auth.user.profile?.['preferredGender'] ?? 'masculine');
     
     // Computing the class to apply for the slider. 
     // Changes bg color to red, green, orange, blue, depending on selected category of logged in user
@@ -649,7 +651,7 @@
                                     class="text-gray-300 mb-1">
                                     <label class="inline-flex items-center gap-2">
                                         <input type="checkbox" v-model="selectedCategories" :value="category" class="">
-                                        <Avatar :size="24" :category-id="index" />
+                                        <Avatar :size="24" :category-id="index" :preferred-gender="preferredGender" />
                                         <span>{{ category }}</span>
                                     </label>
                                 </div>
@@ -784,6 +786,7 @@
                                                     ]">
                                                     <QuestCard :quest="quest" :gridRef="null" :view-type="viewType"
                                                         :index="index"
+                                                        :preferred-gender="preferredGender"
                                                         @expand="(isExpanding) => handleQuestExpand(quest, isExpanding)"
                                                         @hover="(isHovering) => handleQuestHover(quest, isHovering)" />
                                                 </div>

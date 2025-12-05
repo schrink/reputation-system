@@ -9,6 +9,7 @@ import { onMounted } from 'vue';
 const page = usePage();
 const props = defineProps({
     quests: Array,
+    preferredGender: String,
 });
 
 const {getCategoryColors} = useCategoryColors();
@@ -88,6 +89,7 @@ onMounted(()=>{
                                         :size="146"
                                         :override-size="30"
                                         class="mr-2"
+                                        :preferred-gender="preferredGender"
                                     />
                                     <p class="text-white">{{ point.points }}pt</p>
                                 </div>
