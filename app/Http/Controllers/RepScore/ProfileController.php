@@ -138,19 +138,6 @@ class ProfileController extends Controller
             return $this->calculateUserRank($userId);
         });
     }
-    
-    // @todo implement, not implemented yet
-    /* private function getCachedUserRankByCategoryAndMonth($userId)
-    {
-        $categoryId = 1; // only for citizen tasks
-        $timephrame = 'september_2025'; // september_2025
-
-        $cacheKey = self::CACHE_KEYS['user_monthly_rank'] . $userId;
-        
-        return Cache::remember($cacheKey, self::CACHE_TTL['user_monthly_rank'], function () use ($userId, $categoryId, $timephrame) {
-            return $this->calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame);
-        });
-    } */
 
     private function getCachedCompletedQuests($userId)
     {

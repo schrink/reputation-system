@@ -41,9 +41,7 @@ class HandleInertiaRequests extends Middleware
      * @return array<string, mixed>
      */
     public function share(Request $request): array
-    {
-        // Cache::forget('rep_score_categories'); // @todo nik MUST DO - remove this in prod
-        
+    {        
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user()

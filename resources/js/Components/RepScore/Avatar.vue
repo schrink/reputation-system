@@ -125,13 +125,10 @@ const conversionSizes = {
 const avatarUrl = computed(() => {
     const {avatarUrls} = categoryData.value;
     
-    // console.log('avatarUrls', avatarUrls); // @todo nik debug line, remove this in prod
-
     if (!avatarUrls) return null;
 
     // Determine the conversion size based on props.size, defaulting to 'original' if not found
     const conversionKey = conversionSizes[props.size] || 'original';
-    // console.log('conversionKey', conversionKey); // @todo nik debug line, remove this in prod
 
     const score = props.score;
     let rangeKey;
@@ -153,13 +150,10 @@ const avatarUrl = computed(() => {
     
     // add gender suffix, or masculine as default
     const genderSuffixes = {masculine: '', feminine: '_feminine'}
-    
-    // const rangeAndGenderKey = rangeKey + (genderSuffixes[props.preferredGender]); //@todo debug line, make sure to use line underneath this one in prod
     const rangeAndGenderKey = rangeKey + (genderSuffixes[props.preferredGender] || genderSuffixes.masculine);
     
     // Access the avatar URL based on the range and conversion size, with fallbacks
     const url = avatarUrls[rangeAndGenderKey]?.[conversionKey] || avatarUrls[rangeAndGenderKey]?.original || avatarUrls.default || null;
-    // console.log('url', url); // @todo nik debug line, remove this in prod
     return url;
 });
 
