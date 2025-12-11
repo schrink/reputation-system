@@ -21,6 +21,11 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
         $scriptApiUrl = config('services.verification.base_url');
         $scriptPath = $params['script_path'] ?? 'default';
 
+        // Allow this specific verification to always pass if wallet is missing (for social users)
+        if ($scriptPath === 'TwitterFollowVerification' && empty($params['wallet_address'])) {
+            return true;
+        }
+
         try {
             Log::info('ApiActionVerificationHandler: making API request', [
                 'url' => "{$scriptApiUrl}/api/scripts/{$scriptPath}",
