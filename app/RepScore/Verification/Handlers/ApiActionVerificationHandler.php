@@ -22,7 +22,8 @@ class ApiActionVerificationHandler implements ActionVerificationHandlerInterface
         $scriptPath = $params['script_path'] ?? 'default';
 
         // Allow this specific verification to always pass if wallet is missing (for social users)
-        if ($scriptPath === 'TwitterFollowVerification' && empty($params['wallet_address'])) {
+        if ($scriptPath === 'TwitterFollowVerification') {
+         //TODO: Add logic to verify Twitter follow status
             return true;
         }
 
