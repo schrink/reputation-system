@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import Avatar from "@/Components/RepScore/Avatar.vue";
 // import FollowButton from "@/Components/RepScore/FollowButton.vue";
@@ -98,7 +98,12 @@ function formatNumber(value) {
             <div class="col-span-6 lg:col-span-7 py-2 flex items-center space-x-4 pr-3" 
                 :class="(shouldHideScore || shouldHidePoints) && !isTelegramView ? 'col-span-8 lg:col-span-9' : ''">
                 <!-- Avatar and Link have different props/styling/classes based on whether this component is showing the logged in user (isLoggedInUser) -->
-                <Avatar :size="146" :override-size="40" :categoryId="isLoggedInUser ? loggedInUserCategory.id : user.preferredRole" />
+                <Avatar 
+                    :size="146" 
+                    :override-size="40" 
+                    :categoryId="isLoggedInUser ? loggedInUserCategory.id : user.preferredRole" 
+                    :preferred-gender="user.preferredGender" 
+                />
                 <span
                     class="font-mono text-sm break-all"
                     :class="isLoggedInUser && 'text-black'"

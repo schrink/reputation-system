@@ -8,6 +8,7 @@ import CategoryBox from '@/Components/RepScore/RepCategoryBox.vue';
 
 const props = defineProps({
     categories: Array,
+    preferredGender: String,
     reputationScoreCategory: Object,
 });
 
@@ -79,6 +80,7 @@ const updateCategory = (newCategoryId) => {
                     v-for="(category, index) in categories"
                     :key="index"
                     :category="category"
+                    :preferredGender="preferredGender"
                     :isSelected="form.selectedCategory === category.id"
                     :index="index"
                     @update:selectedCategory="updateCategory"

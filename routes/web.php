@@ -55,12 +55,12 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
     Route::get('/terms-of-service', [HomeController::class, 'reputationTerms']);
     Route::get('/privacy-policy', [HomeController::class, 'reputationPrivacyPolicy']);
 
-    // @todo repdrop PAGE (production path - not to be used yet, uncomment when ready, and comment out PATH underneath)
-    Route::get('/airdrop-test-unreleased-$$$', function () {
+    // @todo repdrop no longer active, links removed
+    /* Route::get('/airdrop-test-unreleased-$$$', function () {
         return redirect('/repdrop');
     });
 
-    Route::get('/repdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
+    Route::get('/repdrop', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop'); */
 
     // REPDROP PAGE TEST PREVIEW PATH (unreleased)
     // Route::get('/airdrop-test-unreleased-$$$', [DashboardController::class, 'airdropIndex'])->name('rep.airdrop');
@@ -126,6 +126,7 @@ Route::domain(env('REP_DOMAIN'))->group(function () {
         Route::get('/score-calculation', [DashboardController::class, 'repScoreCalculation'])->name('rep.score-calculation');
         Route::post('/profile', [ProfileController::class, 'updateBio'])->name('rep.profile.updateBio');
         Route::put('/profile', [ProfileController::class, 'updateRole'])->name('rep.profile.updateRole');
+        Route::put('/profile/preferred-gender', [ProfileController::class, 'updateGender'])->name('rep.profile.updatePreferredGender');
         Route::post('/profile/add-wallet', [ProfileController::class, 'addWallet'])->name('rep.profile.add-wallet');
         
         // Cardano wallet routes

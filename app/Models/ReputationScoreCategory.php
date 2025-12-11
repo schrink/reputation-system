@@ -110,7 +110,7 @@ class ReputationScoreCategory extends Model implements HasMedia
      */
     public function registerMediaCollections(): void
     {
-        $ranges = ['1_2', '3_4', '5_6', '7_8', '9_10'];
+        $ranges = ['1_2', '3_4', '5_6', '7_8', '9_10', '1_2_feminine', '3_4_feminine', '5_6_feminine', '7_8_feminine', '9_10_feminine'];
         foreach ($ranges as $range) {
             $this->addMediaCollection("avatar_{$range}");
         }
@@ -133,7 +133,24 @@ class ReputationScoreCategory extends Model implements HasMedia
                 ->width($dimension)
                 ->format('webp')
                 ->quality(90)
-                ->performOnCollections('avatar', 'avatar_1_2', 'avatar_3_4', 'avatar_5_6', 'avatar_7_8', 'avatar_9_10');
+                ->performOnCollections(
+                    // default avatar
+                    'avatar', 
+                    
+                    // masculine avatars
+                    'avatar_1_2', 
+                    'avatar_3_4', 
+                    'avatar_5_6', 
+                    'avatar_7_8', 
+                    'avatar_9_10',
+
+                    // feminine avatars
+                    'avatar_1_2_feminine',
+                    'avatar_3_4_feminine',
+                    'avatar_5_6_feminine',
+                    'avatar_7_8_feminine', 
+                    'avatar_9_10_feminine'
+                );
         }
     }
 

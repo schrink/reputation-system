@@ -92,6 +92,7 @@
         "svgmap": "^2.12.2",
         "swiper": "^11.1.14",
         "three": "^0.175.0",
+        "vanillajs-scrollspy": "^3.0.8",
         "videojs-playlist": "^5.2.0",
         "videojs-vimeo": "^2.0.2",
         "videojs-youtube": "^3.0.1",

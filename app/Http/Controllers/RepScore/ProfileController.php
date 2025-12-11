@@ -138,19 +138,6 @@ class ProfileController extends Controller
             return $this->calculateUserRank($userId);
         });
     }
-    
-    // @todo implement, not implemented yet
-    /* private function getCachedUserRankByCategoryAndMonth($userId)
-    {
-        $categoryId = 1; // only for citizen tasks
-        $timephrame = 'september_2025'; // september_2025
-
-        $cacheKey = self::CACHE_KEYS['user_monthly_rank'] . $userId;
-        
-        return Cache::remember($cacheKey, self::CACHE_TTL['user_monthly_rank'], function () use ($userId, $categoryId, $timephrame) {
-            return $this->calculateUserRankByCategoryAndMonth($userId, $categoryId, $timephrame);
-        });
-    } */
 
     private function getCachedCompletedQuests($userId)
     {
@@ -952,6 +939,20 @@ class ProfileController extends Controller
         $user = Auth::user();
         $user->update([
             'profile->preferredRole' => $request->input('selectedCategory'),
+        ]);
+
+        $this->invalidateUserCache($user->id);
+    }
+
+    public function updateGender(Request $request)
+    {
+        $request->validate([
+            'selectedGender' => 'required|string|in:masculine,feminine',
+        ]);
+
+        $user = Auth::user();
+        $user->update([
+            'profile->preferredGender' => $request->input('selectedGender'),
         ]);
 
         $this->invalidateUserCache($user->id);

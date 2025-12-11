@@ -90,9 +90,9 @@ html {
     padding: 0;
 }
 
-.sidebar > ul {
+/* .sidebar > ul {
     padding-left: 16px;
-}
+} */
 
 .sidebar.sidebar-mobile {
     padding-top: 0;
@@ -113,34 +113,63 @@ html {
     transform: rotate(180deg) translateY(-4px);
 }
 
-.sidebar li {
+.sidebar.sidebar-mobile li {
     margin-bottom: 0.5rem;
 }
 
-.sidebar a:hover {
-    text-decoration: underline;
+.sidebar .selected-menu-item {
+    background-color: rgba(112, 111, 111, 0.25);
+    font-weight: 600;
+}
+.sidebar a:not(.selected-menu-item):hover {
+    background-color: rgba(112, 111, 111, 0.2);
+}
 
+.sidebar.sidebar-mobile a:hover {
+    background-color: rgba(0,0,0, 0.1);
 }
 
 
 
 .toc-sidebar {
     width: 300px;
-    padding: 1rem;
+    padding: 1rem 0;
     overflow-y: auto;
     overflow-x: hidden;
-    /* height: calc(100vh - 4.5rem); */
     height: 100vh;
     position: sticky;
     top: 0;
 }
 
-.toc-sidebar li {
-   line-height: 200%;
+.toc-sidebar li, .toc-sidebar li a {
+   line-height: 1.25rem;
+}
+
+.toc-sidebar > ul > li > a  {
+    font-size: 1rem;
+}
+
+
+
+.toc-sidebar > ul > li > ul > li a {
+    color: #d7d9db;
+}
+
+.toc-sidebar > ul > li > ul > li > a {
+    color: #fff;
+}
+
+.toc-sidebar li a {
+    padding: 0.25rem 1.25rem;
+    display: block;
+}
+
+.toc-sidebar li a.active {
+    background-color: rgba(112, 111, 111, 0.25);
 }
 
 .toc-sidebar a:hover {
-    text-decoration: underline;
+    background-color: rgba(112, 111, 111, 0.25);
 }
 
 .toc-sidebar ul ul {
