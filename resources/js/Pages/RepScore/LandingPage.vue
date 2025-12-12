@@ -31,6 +31,7 @@ import RepNavLink from "@/Components/RepNavLink.vue";
 import RepButton from "@/Components/RepButton.vue";
 import Loader from '@/Components/RepScore/Widgets/Loader.vue';
 import AppkitConnectButton from "@/Components/RepScore/Buttons/AppkitConnectButton.vue";
+import { computed } from "vue";
 // import AirdropPopup from "@/Components/RepScore/Widgets/AirdropPopup.vue";
 // import RepdropBanner from "@/Components/RepScore/Widgets/RepdropBanner.vue";
 
@@ -44,6 +45,8 @@ const props = defineProps({
         type: Array
     },
 });
+
+const repSysFaqRef = ref(props.repSysFAQ ? props.repSysFAQ.map(question=> {return {...question, isOpen: false}}) : [])
 
 // Fixed header hide/show on scroll (with near-top threshold)
 const isNavHidden = ref(false)
@@ -73,8 +76,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
-
-const repSysFAQ = props.repSysFAQ
 
 const userSignupReady = true; // set to true when the button "sign up" or "start" should be accessible to users. Until then it says "coming soon"
 const startBuildingLink = '#' // the link the "sign up" or "start" button with lead users, when enabled - AKA userSignupReady const is "true" only).
@@ -207,19 +208,9 @@ function hexToRgba(hex, opacity) {
 
 // Used to open and close FAQ section answers
 function toggleAnswer(index) {
-    const questions = document.querySelectorAll('.answerBox')
-    questions.forEach((questionBox, boxIndex) => {
-        const svgIcon = questionBox.parentElement.querySelector('svg')
-        if (boxIndex === index) {
-            if (questionBox.style.height === '0px') {
-                svgIcon.classList.add('rotate-180')
-                questionBox.style.height = questionBox.scrollHeight + 13 + 'px'
-            } else {
-                questionBox.style.height = '0px'
-                svgIcon.classList.remove('rotate-180')
-            }
-        }
-    })
+  repSysFaqRef.value = repSysFaqRef.value.map((q, idx) => 
+    idx === index ? {...q, isOpen: !q.isOpen} : q
+  )
 }
 
 const roles = [
@@ -865,7 +856,7 @@ const howItWorksSteps = [
 
     <!-- Section 6: FAQ -->
     <section
-      v-if="repSysFAQ && repSysFAQ.length > 0"
+      v-if="repSysFaqRef && repSysFaqRef.length > 0"
       id="faq"
       style="background: linear-gradient(180deg, #161616 54.3%, #262626 100%);"
     >
@@ -877,17 +868,18 @@ const howItWorksSteps = [
 
           <div class="max-w-[800px] mx-auto p-4">
             <div
-              v-for="(faq, index) in repSysFAQ"
+              v-for="(faq, index) in repSysFaqRef"
               :key="index"
-              class="last:border-b border-t border-[#262626] pt-3"
+              class="last:border-b border-t border-[#262626]"
             >
               <button
                 @click="toggleAnswer(index)"
-                class="flex justify-between items-center w-full text-left font-extrabold text-[18px]"
+                class="flex justify-between items-center w-full text-left font-extrabold text-[18px] py-2"
               >
                 <h3 class="text-lg font-semibold">{{ faq.question }}</h3>
                 <svg
                   class="w-5 h-5 transition-transform duration-200"
+                  :class="{'rotate-180': faq.isOpen}"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -900,11 +892,12 @@ const howItWorksSteps = [
                   />
                 </svg>
               </button>
-              <p
-                class="answerBox overflow-hidden mt-3 font-regular transition-height duration-200 px-3"
-                style="height:0px;"
-                v-html="faq.answer"
-              ></p>
+              <transition name="faq-slide">
+                <p v-show="faq.isOpen"
+                  class="answerBox overflow-hidden mt-2 font-regular px-3"
+                  v-html="faq.answer"
+                ></p>
+              </transition>
             </div>
           </div>
         </div>
@@ -1247,5 +1240,24 @@ html {
 
 .fixed-header.near-top {
   background: rgba(22,22,22,0.95);
+}
+
+/* Faq slide animation */
+.faq-slide-enter-active,
+.faq-slide-leave-active {
+    transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out;
+    overflow: hidden;
+}
+
+.faq-slide-enter-from,
+.faq-slide-leave-to {
+    max-height: 0;
+    opacity: 0;
+}
+
+.faq-slide-enter-to,
+.faq-slide-leave-from {
+    max-height: 1000px; /* Adjust as needed */
+    opacity: 1;
 }
 </style>
