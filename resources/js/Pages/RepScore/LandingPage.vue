@@ -879,7 +879,7 @@ const howItWorksSteps = [
             <div
               v-for="(faq, index) in repSysFAQ"
               :key="index"
-              class="last:border-b border-t border-gray-300 pt-3"
+              class="last:border-b border-t border-[#262626] pt-3"
             >
               <button
                 @click="toggleAnswer(index)"
