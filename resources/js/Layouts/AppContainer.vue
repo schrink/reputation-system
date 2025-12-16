@@ -67,10 +67,9 @@ onMounted(() => {
 });
 
 // Disconnect from presence channel on unmount (app shutdown)
+// Always disconnect regardless of auth/domain state - disconnectFromPresence() safely handles being called when no connection exists
+// This ensures cleanup happens even if user logs out (auth state changes before unmount)
 onUnmounted(() => {
-  if (isAuthenticated.value && isOnRepDomain.value) {
-    console.log('Disconnecting from presence channel...');
-    disconnectFromPresence();
-  }
+  disconnectFromPresence();
 });
 </script> 
