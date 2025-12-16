@@ -193,6 +193,7 @@ export function usePresence() {
 
     // Only connect if on REP_DOMAIN
     if (!isOnRepDomain(page)) {
+      console.log('Skipping presence connection.');
       // Disconnect if we were previously connected
       if (sharedState.presenceChannel) {
         disconnectFromPresence();
