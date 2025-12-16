@@ -48,10 +48,30 @@ export function usePresence() {
   const isConnected = toRef(sharedState, 'isConnected');
 
   /**
+   * Check if current domain is REP_DOMAIN
+   */
+  const isOnRepDomain = (page) => {
+    if (typeof window === 'undefined') return false;
+    const repDomain = page.props.rep_domain;
+    if (!repDomain) return false;
+    return window.location.hostname === repDomain;
+  };
+
+  /**
    * Initialize presence channel connection
    */
   const connectToPresence = (forceReconnect = false) => {
     const page = usePage();
+
+    // Check if we're on REP_DOMAIN - only connect on reputation domain
+    if (!isOnRepDomain(page)) {
+      // Disconnect if we were previously connected (e.g., user navigated away from REP_DOMAIN)
+      if (sharedState.presenceChannel) {
+        disconnectFromPresence();
+      }
+      sharedState.isConnected = false;
+      return;
+    }
 
     // Check if user is authenticated
     if (!page.props.auth.user) {
@@ -170,6 +190,16 @@ export function usePresence() {
   onMounted(() => {
     const now = Date.now();
     const page = usePage();
+
+    // Only connect if on REP_DOMAIN
+    if (!isOnRepDomain(page)) {
+      // Disconnect if we were previously connected
+      if (sharedState.presenceChannel) {
+        disconnectFromPresence();
+      }
+      sharedState.isConnected = false;
+      return;
+    }
 
     // Connect only if authenticated and not already connected or if it's been a while
     if (page.props.auth.user && (!sharedState.isConnected || now - sharedState.lastRefresh > 30000)) {

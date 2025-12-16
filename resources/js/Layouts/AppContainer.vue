@@ -18,12 +18,20 @@ const isAuthenticated = computed(() => {
   return page.props.auth && page.props.auth.user;
 });
 
+// Check if we're on REP_DOMAIN
+const isOnRepDomain = computed(() => {
+  if (typeof window === 'undefined') return false;
+  const repDomain = page.props.rep_domain;
+  if (!repDomain) return false;
+  return window.location.hostname === repDomain;
+});
+
 // Track the current route to detect navigation changes
 const currentPath = computed(() => page.url);
 
 // Watch for route changes and refresh presence data when returning to Dashboard
 watch(currentPath, (newPath, oldPath) => {
-  if (isAuthenticated.value) {
+  if (isAuthenticated.value && isOnRepDomain.value) {
     if (newPath === '/dashboard' && oldPath !== '/dashboard') {
       console.log('Returned to Dashboard, refreshing presence data');
       // On dashboard specifically, force update the presence data
@@ -32,9 +40,9 @@ watch(currentPath, (newPath, oldPath) => {
   }
 });
 
-// Connect to presence channel on mount if user is authenticated
+// Connect to presence channel on mount if user is authenticated and on REP_DOMAIN
 onMounted(() => {
-  if (isAuthenticated.value) {
+  if (isAuthenticated.value && isOnRepDomain.value) {
     console.log('App container mounted, connecting to presence channel...');
     connectToPresence();
     
@@ -51,12 +59,16 @@ onMounted(() => {
         }
       }, 500);
     }
+  } else if (isAuthenticated.value && !isOnRepDomain.value) {
+    console.log('User authenticated but not on REP_DOMAIN. Skipping presence connection.');
+    // Disconnect if we were previously connected (e.g., user navigated away from REP_DOMAIN)
+    disconnectFromPresence();
   }
 });
 
 // Disconnect from presence channel on unmount (app shutdown)
 onUnmounted(() => {
-  if (isAuthenticated.value) {
+  if (isAuthenticated.value && isOnRepDomain.value) {
     console.log('Disconnecting from presence channel...');
     disconnectFromPresence();
   }
