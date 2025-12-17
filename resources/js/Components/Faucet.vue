@@ -85,9 +85,11 @@ onMounted(() => {
                            autocomplete="off"
                            class="mt-1 p-2 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"/>
                 </div>
+                <p class="text-left text-xs text-gray-400 mt-3">
+                    This faucet is provided solely for development and testing purposes on a testnet. Tokens issued have no real-world value, are not transferable to any mainnet or production environment, and must not be used for commercial or financial purposes. Testnet tokens may be modified, reset, or removed at any time without notice. No rights, value, or guarantees are associated with their use.
+                </p>
                 <div class="flex justify-center items-center mt-6">
-                    <button type="submit"
-                            class="px-4 py-2 bg-primary hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
+                    <button type="submit" class="px-4 py-2 bg-primary hover:bg-blue-700 text-white font-medium rounded-md shadow-sm">
                         Send
                     </button>
                 </div>
