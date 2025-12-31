@@ -53,6 +53,9 @@ class ClearProfileAddressHandler implements ActionVerificationHandlerInterface
             'testnet_profile_address_backup' => $oldProfileAddress,
         ]);
 
+        // Store redirect URL in session for frontend to pick up
+        session(['quest_redirect_url' => '/generate-identity']);
+
         return true;
     }
 }

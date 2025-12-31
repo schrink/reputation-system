@@ -53,6 +53,13 @@ const executeAction = async () => {
 
         if (response.data.status === 'completed') {
             actionExecuted.value = true;
+            
+            // Check if handler returned a redirect URL
+            if (response.data.redirect_url) {
+                window.location.href = response.data.redirect_url;
+                return;
+            }
+            
             emit('stepCompleted'); // Emit to notify parent
         } else {
             console.log('Quest step not completed:', response.data);

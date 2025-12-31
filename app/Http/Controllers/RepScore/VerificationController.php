@@ -31,7 +31,14 @@ class VerificationController extends Controller
             $request->all()
         );
 
-        return response()->json($result->toArray());
+        $responseData = $result->toArray();
+        
+        // Check if handler set a redirect URL in session
+        if ($redirectUrl = session()->pull('quest_redirect_url')) {
+            $responseData['redirect_url'] = $redirectUrl;
+        }
+
+        return response()->json($responseData);
     }
 
     private function validatePreviewMode(Request $request)
