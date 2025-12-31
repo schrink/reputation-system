@@ -14,6 +14,7 @@ use App\RepScore\Verification\Handlers\PrimeBalanceCheckHandler;
 use App\RepScore\Verification\Handlers\WalletVerificationHandler;
 use App\RepScore\Verification\Handlers\TelegramApiVerificationHandler;
 use App\RepScore\Verification\Handlers\MainnetMigrationVerificationHandler;
+use App\RepScore\Verification\Handlers\ClearProfileAddressHandler;
 use InvalidArgumentException;
 
 class ActionVerificationHandlerFactory
@@ -38,6 +39,7 @@ class ActionVerificationHandlerFactory
             'WalletVerification'          => WalletVerificationHandler::class,
             'TelegramApiVerifier'         => TelegramApiVerificationHandler::class,
             'MainnetMigrationVerification' => MainnetMigrationVerificationHandler::class,
+            'ClearProfileAddress'         => ClearProfileAddressHandler::class,
             // Add additional mappings as needed.
         ];
 
