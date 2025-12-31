@@ -170,8 +170,12 @@ class IdentityController extends Controller
 
             return $response;
         } catch (\Throwable $e) {
-            $user->update([
-                'profile->profile_address' => 'pending'
+            // DON'T reset profile_address to pending - keep the valid address!
+            // Just queue the remote sync for later
+            Log::warning('Remote identity update failed, keeping local profile_address', [
+                'user_id' => $user->id,
+                'profile_address' => $request->payload['profile_address'] ?? null,
+                'error' => $e->getMessage()
             ]);
 
             \Illuminate\Support\Facades\DB::table('identity_requests')->insert([
