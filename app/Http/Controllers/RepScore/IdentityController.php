@@ -36,8 +36,12 @@ class IdentityController extends Controller
         $poseidonHash = exec("node {$nodeScriptPath} generatePsk {$ssk1} {$ssk2}");
         $walletHash = exec("node {$nodeScriptPath} generateH0 {$user->wallet_address} {$poseidonHash}");
 
-        // Assuming an IdentityService is available
-        $merkleRootTree = app('App\Services\IdentityService')->getInitialMerkleRootTree($walletHash);
+        try {
+            $merkleRootTree = app('App\Services\IdentityService')->getInitialMerkleRootTree($walletHash);
+        } catch (\RuntimeException $e) {
+            Log::error('Failed to get merkle root tree', ['error' => $e->getMessage(), 'user_id' => $user->id]);
+            return back()->with('error', 'Identity service is temporarily unavailable. Please try again in a few moments.');
+        }
 
         return Inertia::render('RepScore/GenerateIdentity', [
             'title' => 'Generate Identity',

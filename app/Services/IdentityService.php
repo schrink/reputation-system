@@ -58,28 +58,42 @@ class IdentityService
     public function getInitialMerkleRootTree($walletHash)
     {
         //The hash needs to be poseidon2([poseidon1([addresss]), poseidon2([ssk1, ssk2])]).
-        try {
-            // Use direct IP to bypass Cloudflare SSL issues
-            $directUrl = config('services.mvp.direct_url', $this->apiBaseUrl);
-            $response = Http::withHeaders([
-                'X-API-KEY' => $this->apiKey,
-                'Host' => 'rs-api.testnet.apexfusion.org',
-            ])->timeout(15)->get("{$directUrl}/identity/merkle-tree/{$walletHash}");
-            
-            if ($response->successful()) {
-                return $response->json();
+        $lastError = null;
+        
+        // Try up to 3 times with increasing delays
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                // Use direct IP to bypass Cloudflare SSL issues
+                $directUrl = config('services.mvp.direct_url', $this->apiBaseUrl);
+                $response = Http::withHeaders([
+                    'X-API-KEY' => $this->apiKey,
+                    'Host' => 'rs-api.testnet.apexfusion.org',
+                ])->timeout(20)->get("{$directUrl}/identity/merkle-tree/{$walletHash}");
+                
+                if ($response->successful()) {
+                    $data = $response->json();
+                    // Validate that root is a valid numeric string
+                    if (isset($data['root']) && is_numeric($data['root'])) {
+                        return $data;
+                    }
+                    Log::warning('Merkle tree API returned invalid root', ['data' => $data]);
+                } else {
+                    Log::warning('Merkle tree API failed', ['attempt' => $attempt, 'status' => $response->status(), 'body' => $response->body()]);
+                }
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+                Log::warning('Merkle tree API exception', ['attempt' => $attempt, 'error' => $lastError]);
             }
-            Log::warning('Merkle tree API failed', ['status' => $response->status(), 'body' => $response->body()]);
-        } catch (\Throwable $e) {
-            Log::warning('Merkle tree API failed, using fallback', ['error' => $e->getMessage()]);
+            
+            // Wait before retry (1s, 2s, 3s)
+            if ($attempt < 3) {
+                sleep($attempt);
+            }
         }
         
-        // Fallback
-        return [
-            'root' => 'temp_' . time(),
-            'tree' => [],
-            'status' => 'fallback'
-        ];
+        // All attempts failed - throw exception so user sees error
+        Log::error('Merkle tree API failed after 3 attempts', ['walletHash' => $walletHash, 'lastError' => $lastError]);
+        throw new \RuntimeException('Identity service temporarily unavailable. Please try again in a few moments.');
     }
 
     /**
