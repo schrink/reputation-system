@@ -100,6 +100,21 @@ class IdentityController extends Controller
 
         if ($deployResponse->successful() && $deployResponse->json()['success']) {
             $contractAddress = $deployResponse->json()['contractAddress'];
+            
+            // CRITICAL: Save profile_address immediately after successful deployment!
+            // This prevents data loss if subsequent API calls fail
+            $authUser = Auth::user();
+            if ($authUser) {
+                $authUser->update([
+                    'profile->profile_address' => $contractAddress,
+                    'identity_network' => 'mainnet'
+                ]);
+                Log::info('Profile address saved immediately after deployment', [
+                    'user_id' => $authUser->id,
+                    'contract_address' => $contractAddress
+                ]);
+            }
+            
             return response()->json(['success' => true, 'contractAddress' => $contractAddress]);
         } else {
             Log::error('Contract deployment failed.', ['response' => $deployResponse->json()]);
@@ -107,10 +122,25 @@ class IdentityController extends Controller
                 $response = Http::get(config('services.mvp.base_url')  . '/identity/'. $user);
                 Log::info('Querying MVPW API for profile address' . config('services.mvp.base_url')  . '/identity/'. $user);
                 Log::info('Response from MVPW API', ['response' => $response->json()]);
-                if($response->successful()) {
-                    return response()->json(['success' => true, 'contractAddress' => $response->json()['profile_address']]);
+                if($response->successful() && !empty($response->json()['profile_address'])) {
+                    $existingAddress = $response->json()['profile_address'];
+                    
+                    // Save the existing address immediately
+                    $authUser = Auth::user();
+                    if ($authUser) {
+                        $authUser->update([
+                            'profile->profile_address' => $existingAddress,
+                            'identity_network' => 'mainnet'
+                        ]);
+                        Log::info('Existing profile address saved', [
+                            'user_id' => $authUser->id,
+                            'contract_address' => $existingAddress
+                        ]);
+                    }
+                    
+                    return response()->json(['success' => true, 'contractAddress' => $existingAddress]);
                 } else {
-                    return response()->json(['success' => false, 'message' => 'Deployment failed. Profile already deployed.'], 500);
+                    return response()->json(['success' => false, 'message' => 'Deployment failed. Profile already deployed but address not found.'], 500);
                 }
             }
             return response()->json(['success' => false, 'message' => 'Deployment failed.'], 500);
