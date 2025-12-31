@@ -42,8 +42,8 @@ export function useWallet() {
                     // Check network
                     const network = await provider.getNetwork();
                     const chainId = Number(network.chainId);
-                    if (chainId !== 9070) {
-                        alert('Please switch to the Nexus Testnet.');
+                    if (chainId !== 9069) {
+                        alert('Please switch to the Nexus Mainnet.');
                         walletConnected.value = false;
                         return;
                     }
@@ -86,8 +86,8 @@ export function useWallet() {
                 const network = await ethersProvider.getNetwork();
                 const chainId = Number(network.chainId);
 
-                if (chainId !== 9070) {
-                    alert('Please switch to the Nexus Testnet in MetaMask.');
+                if (chainId !== 9069) {
+                    alert('Please switch to the Nexus Mainnet in MetaMask.');
                     walletConnected.value = false;
                     return;
                 }

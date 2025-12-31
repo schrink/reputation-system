@@ -10,27 +10,27 @@ const metadata = {
     icons: ['https://reputation.apexfusion.org/favicon.ico'],
 };
 
-// Define the Nexus Testnet network using defineChain
-const nexusTestnet = defineChain({
-    id: 9070, // Chain ID
-    name: 'Nexus Testnet',
+// Define the Nexus Mainnet network using defineChain
+const nexusMainnet = defineChain({
+    id: 9069, // Chain ID - Nexus Mainnet
+    name: 'Nexus Mainnet',
     chainNamespace: 'eip155',
-    caipNetworkId: 'eip155:9070',
+    caipNetworkId: 'eip155:9069',
     rpcUrls: {
         default: {
-            http: ['https://rpc.nexus.testnet.apexfusion.org/'],
+            http: ['https://rpc.nexus.mainnet.apexfusion.org/'],
             webSocket: [], // Add WebSocket URLs if available
         },
     },
     nativeCurrency: {
-        name: 'tAP3X',
-        symbol: 'tAP3X',
+        name: 'AP3X',
+        symbol: 'AP3X',
         decimals: 18,
     },
     blockExplorers: {
         default: {
             name: 'Nexus Explorer',
-            url: 'https://explorer.nexus.testnet.apexfusion.org',
+            url: 'https://explorer.nexus.mainnet.apexfusion.org',
         },
     },
     contracts: {
@@ -38,13 +38,13 @@ const nexusTestnet = defineChain({
     },
 });
 
-// Initialize Reown AppKit with Nexus Testnet included in the networks
+// Initialize Reown AppKit with Nexus Mainnet included in the networks
 const projectId = '8fc1d5803629addfa1302f5091d63b56';
 
 export const appKit = createAppKit({
     adapters: [new EthersAdapter()],
-    networks: [nexusTestnet],
-    defaultNetwork: nexusTestnet,
+    networks: [nexusMainnet],
+    defaultNetwork: nexusMainnet,
     metadata,
     projectId,
     features: {

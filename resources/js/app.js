@@ -46,26 +46,26 @@ const metadata = {
     icons: [window.location.origin + '/sample-profile.png'],
 };
 
-const nexusTestnet = defineChain({
-    id: 9070, // Chain ID
-    name: 'Nexus Testnet',
+const nexusMainnet = defineChain({
+    id: 9069, // Chain ID - Nexus Mainnet
+    name: 'Nexus Mainnet',
     chainNamespace: 'eip155',
-    caipNetworkId: 'eip155:9070',
+    caipNetworkId: 'eip155:9069',
     rpcUrls: {
         default: {
-            http: ['https://rpc.nexus.testnet.apexfusion.org/'],
+            http: ['https://rpc.nexus.mainnet.apexfusion.org/'],
             webSocket: [],
         },
     },
     nativeCurrency: {
-        name: 'tAP3X',
-        symbol: 'tAP3X',
+        name: 'AP3X',
+        symbol: 'AP3X',
         decimals: 18,
     },
     blockExplorers: {
         default: {
             name: 'Nexus Explorer',
-            url: 'https://explorer.nexus.testnet.apexfusion.org',
+            url: 'https://explorer.nexus.mainnet.apexfusion.org',
         },
     },
     contracts: {},
@@ -76,8 +76,8 @@ const projectId = '8fc1d5803629addfa1302f5091d63b56';
 
 const appKit = createAppKit({
     adapters: [new EthersAdapter()],
-    networks: [nexusTestnet],
-    defaultNetwork: nexusTestnet,
+    networks: [nexusMainnet],
+    defaultNetwork: nexusMainnet,
     metadata,
     projectId,
     // siweConfig, // DISABLED - Using SIWX in version 1.7.x, cannot use both
@@ -315,7 +315,7 @@ async function handleRegularWalletLogin(address) {
         const nonceResponse = await fetch('/siwe/nonce', {method: 'GET'});
         const {nonce} = await nonceResponse.json();
         
-        const message = `Apex Fusion wants you to sign in with your Ethereum account:\n${address}\n\nSign in to Apex Fusion Reputation System\n\nURI: ${window.location.origin}\nVersion: 1\nChain ID: 9070\nNonce: ${nonce}\nIssued At: ${new Date().toISOString()}`;
+        const message = `Apex Fusion wants you to sign in with your Ethereum account:\n${address}\n\nSign in to Apex Fusion Reputation System\n\nURI: ${window.location.origin}\nVersion: 1\nChain ID: 9069\nNonce: ${nonce}\nIssued At: ${new Date().toISOString()}`;
         
         const provider = appKit.getWalletProvider && appKit.getWalletProvider();
         if (!provider) throw new Error('No wallet provider available');

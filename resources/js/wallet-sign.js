@@ -15,27 +15,27 @@ const metadata = {
     icons: ['https://reputation.apexfusion.org/sample-profile.png'],
 };
 
-// Define Nexus Testnet using defineChain
-const nexusTestnet = defineChain({
-    id: 9070, // Chain ID
-    name: 'Nexus Testnet',
+// Define Nexus Mainnet using defineChain
+const nexusMainnet = defineChain({
+    id: 9069, // Chain ID - Nexus Mainnet
+    name: 'Nexus Mainnet',
     chainNamespace: 'eip155',
-    caipNetworkId: 'eip155:9070',
+    caipNetworkId: 'eip155:9069',
     rpcUrls: {
         default: {
-            http: ['https://rpc.nexus.testnet.apexfusion.org/'],
+            http: ['https://rpc.nexus.mainnet.apexfusion.org/'],
             webSocket: [],
         },
     },
     nativeCurrency: {
-        name: 'tAP3X',
-        symbol: 'tAP3X',
+        name: 'AP3X',
+        symbol: 'AP3X',
         decimals: 18,
     },
     blockExplorers: {
         default: {
             name: 'Nexus Explorer',
-            url: 'https://explorer.nexus.testnet.apexfusion.org',
+            url: 'https://explorer.nexus.mainnet.apexfusion.org',
         },
     },
     contracts: {},
@@ -44,8 +44,8 @@ const nexusTestnet = defineChain({
 // Create the AppKit instance
 const modal = createAppKit({
     adapters: [new EthersAdapter()],
-    networks: [nexusTestnet],
-    defaultNetwork: nexusTestnet,
+    networks: [nexusMainnet],
+    defaultNetwork: nexusMainnet,
     metadata,
     projectId,
     features: {
