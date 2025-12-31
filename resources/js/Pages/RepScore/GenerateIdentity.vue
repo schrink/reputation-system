@@ -102,11 +102,51 @@ watch(account, (newValue, oldValue) => {
     }
 }, {deep: true});
 
+const MAINNET_CONFIG = {
+    chainId: '0x236d', // 9069 in hex
+    chainName: 'Nexus Mainnet',
+    rpcUrls: ['https://rpc.nexus.mainnet.apexfusion.org/'],
+    nativeCurrency: { name: 'AP3X', symbol: 'AP3X', decimals: 18 },
+    blockExplorerUrls: ['https://explorer.nexus.mainnet.apexfusion.org/']
+};
+
+async function ensureMainnet() {
+    try {
+        const {walletProvider} = useAppKitProvider('eip155');
+        const chainId = await walletProvider.request({ method: 'eth_chainId' });
+        
+        if (chainId !== MAINNET_CONFIG.chainId) {
+            try {
+                await walletProvider.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: MAINNET_CONFIG.chainId }],
+                });
+            } catch (switchError) {
+                if (switchError.code === 4902) {
+                    await walletProvider.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [MAINNET_CONFIG],
+                    });
+                } else {
+                    throw switchError;
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error switching to mainnet:', error);
+        alert('Please switch to Nexus Mainnet to continue.');
+        throw error;
+    }
+}
+
 async function deployContract() {
 
     try {
         loading.value = true;
         await nextTick()
+
+        // Ensure user is on mainnet before deploying
+        await ensureMainnet();
 
         const {walletProvider} = useAppKitProvider('eip155');
 
@@ -238,7 +278,8 @@ async function getSignature({h0, psk, scAddress, walletAddress}) {
                         isAcceptedTerms: true,
                         role: "EP",
                         wallet_address: walletAddress,
-                        handle: props.auth.user.afns
+                        handle: props.auth.user.afns,
+                        identity_network: 'mainnet'
                     },
                 });
 

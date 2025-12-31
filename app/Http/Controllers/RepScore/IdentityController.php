@@ -73,7 +73,8 @@ class IdentityController extends Controller
     {
         $user = Auth::user();
         $user->update([
-            'profile->profile_address' => $request->input('profile_address')
+            'profile->profile_address' => $request->input('profile_address'),
+            'identity_network' => 'mainnet'
         ]);
         return redirect()->route('rep.selectRole')->with('success', 'Identity generated successfully.');
     }
@@ -169,9 +170,18 @@ class IdentityController extends Controller
         $user = Auth::user();
         // Normal flow: try to update remote, otherwise mark as pending and insert raw request
         try {
-            $user->update([
+            $updateData = [
                 'profile->profile_address' => $request->payload['profile_address']
-            ]);
+            ];
+            
+            // Set identity_network to mainnet for new registrations
+            if (isset($request->payload['identity_network'])) {
+                $updateData['identity_network'] = $request->payload['identity_network'];
+            } else {
+                $updateData['identity_network'] = 'mainnet';
+            }
+            
+            $user->update($updateData);
             $response = $this->identityService->updateUser($request->address, $request->payload);
 
             if ($response instanceof \Illuminate\Http\JsonResponse && $response->status() !== 200) {
