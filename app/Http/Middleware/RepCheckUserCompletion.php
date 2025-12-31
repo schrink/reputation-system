@@ -35,6 +35,14 @@ class RepCheckUserCompletion
             $profileData = $user->getRawOriginal('profile');
             $profileArray = $profileData ? json_decode($profileData, true) : [];
             $hasValidProfileAddress = !empty($profileArray['profile_address']) && $profileArray['profile_address'] !== 'pending';
+            
+            // EXCEPTION: Allow testnet users to access /generate-identity for mainnet migration
+            $isTestnetUser = ($user->identity_network ?? 'testnet') !== 'mainnet';
+            if ($isTestnetUser && ($request->is('generate-identity') || $request->is('generate-identity/*'))) {
+                // Allow testnet users to regenerate identity on mainnet
+                return $next($request);
+            }
+            
             if (!empty($user->getRawOriginal('afns')) && $hasValidProfileAddress && !empty($user->profile['preferredRole'])) {
                 return redirect('/dashboard');
             }
