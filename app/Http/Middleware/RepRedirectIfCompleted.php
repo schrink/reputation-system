@@ -41,8 +41,9 @@ class RepRedirectIfCompleted
 
         $profileData = $user->getRawOriginal('profile');
         $profileArray = $profileData ? json_decode($profileData, true) : [];
-        if (empty($profileArray['profile_address'])) {
-            Log::info('User missing profile_address, redirecting to generate-identity');
+        // Check if profile_address is empty OR is 'pending' (needs to complete identity generation)
+        if (empty($profileArray['profile_address']) || $profileArray['profile_address'] === 'pending') {
+            Log::info('User missing or pending profile_address, redirecting to generate-identity');
             return redirect('/generate-identity');
         }
 

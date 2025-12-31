@@ -23,28 +23,8 @@ class IdentityController extends Controller
     {
         $user = Auth::user();
 
-        if (!empty($user->profile['profile_address'])) {
+        if (!empty($user->profile['profile_address']) && $user->profile['profile_address'] !== 'pending') {
             return redirect()->route('rep.dashboard')->with('info', 'You have already generated your identity.');
-        }
-        
-        // Minimal fallback: mark identity as pending and skip identity generation entirely
-        if (empty($user->profile['profile_address'])) {
-            $profile = $user->profile ?? [];
-            $profile['profile_address'] = 'pending';
-            $user->profile = $profile;
-            $user->save();
-
-            \Illuminate\Support\Facades\DB::table('identity_requests')->insert([
-                'user_id' => $user->id,
-                'wallet_address' => $user->wallet_address,
-                'payload' => json_encode([]),
-                'status' => 'pending',
-                'attempts' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return redirect()->route('rep.selectRole')->with('success', 'Identity set to pending - will be processed automatically.');
         }
         
         $nodeScriptPath = base_path('node-scripts/mvpw-utilities/utility.js');

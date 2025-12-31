@@ -31,10 +31,11 @@ class RepCheckUserCompletion
             // Allow access to /select-role for social users
             return $next($request);
         } else {
-            // For wallet users: afns + profile_address + preferredRole
+            // For wallet users: afns + profile_address (not 'pending') + preferredRole
             $profileData = $user->getRawOriginal('profile');
             $profileArray = $profileData ? json_decode($profileData, true) : [];
-            if (!empty($user->getRawOriginal('afns')) && !empty($profileArray['profile_address']) && !empty($user->profile['preferredRole'])) {
+            $hasValidProfileAddress = !empty($profileArray['profile_address']) && $profileArray['profile_address'] !== 'pending';
+            if (!empty($user->getRawOriginal('afns')) && $hasValidProfileAddress && !empty($user->profile['preferredRole'])) {
                 return redirect('/dashboard');
             }
         }
@@ -48,7 +49,9 @@ class RepCheckUserCompletion
         } else {
             $profileData = $user->getRawOriginal('profile');
             $profileArray = $profileData ? json_decode($profileData, true) : [];
-            if (empty($profileArray['profile_address'])) {
+            // Check if profile_address is empty OR is 'pending' (needs to complete identity generation)
+            $needsIdentityGeneration = empty($profileArray['profile_address']) || $profileArray['profile_address'] === 'pending';
+            if ($needsIdentityGeneration) {
                 // Only wallet users need to go through generate-identity
                 if (!$request->is('generate-identity') && !$request->is('generate-identity/*')) {
                     return redirect('/generate-identity');
