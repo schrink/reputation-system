@@ -71,7 +71,7 @@ class MainnetMigrationQuestSeeder extends Seeder
                 'name' => 'Understand Mainnet Migration',
                 'description' => 'Learn why migrating to mainnet matters and what it means for your digital identity.',
                 'validation_type' => 'script',
-                'script_path' => null,
+                'script_path' => 'QuizVerifier',
                 'script_params' => json_encode([
                     [
                         'layout' => 'quiz',
@@ -79,35 +79,40 @@ class MainnetMigrationQuestSeeder extends Seeder
                         'attributes' => [
                             'questions' => [
                                 [
-                                    'key' => 'q1',
+                                    'key' => 'question_1',
+                                    'layout' => 'question',
                                     'attributes' => [
-                                        'question' => 'What is the main benefit of migrating your identity to mainnet?',
+                                        'question_text' => 'What is the main benefit of migrating your identity to mainnet?',
                                         'answers' => [
                                             [
-                                                'key' => 'a1',
+                                                'key' => 'answer_1',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Your identity becomes permanent and secured on the live blockchain',
+                                                    'answer_text' => 'Your identity becomes permanent and secured on the live blockchain',
                                                     'is_correct' => true
                                                 ]
                                             ],
                                             [
-                                                'key' => 'a2',
+                                                'key' => 'answer_2',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'You can earn more testnet tokens',
+                                                    'answer_text' => 'You can earn more testnet tokens',
                                                     'is_correct' => false
                                                 ]
                                             ],
                                             [
-                                                'key' => 'a3',
+                                                'key' => 'answer_3',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Your account gets deleted',
+                                                    'answer_text' => 'Your account gets deleted',
                                                     'is_correct' => false
                                                 ]
                                             ],
                                             [
-                                                'key' => 'a4',
+                                                'key' => 'answer_4',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Nothing changes',
+                                                    'answer_text' => 'Nothing changes',
                                                     'is_correct' => false
                                                 ]
                                             ]
@@ -115,42 +120,89 @@ class MainnetMigrationQuestSeeder extends Seeder
                                     ]
                                 ],
                                 [
-                                    'key' => 'q2',
+                                    'key' => 'question_2',
+                                    'layout' => 'question',
                                     'attributes' => [
-                                        'question' => 'What network is Apex Fusion\'s mainnet built on?',
+                                        'question_text' => 'What network is Apex Fusion\'s mainnet built on?',
                                         'answers' => [
                                             [
-                                                'key' => 'a1',
+                                                'key' => 'answer_1',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Nexus Mainnet',
+                                                    'answer_text' => 'Nexus Mainnet',
                                                     'is_correct' => true
                                                 ]
                                             ],
                                             [
-                                                'key' => 'a2',
+                                                'key' => 'answer_2',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Ethereum Mainnet',
+                                                    'answer_text' => 'Ethereum Mainnet',
                                                     'is_correct' => false
                                                 ]
                                             ],
                                             [
-                                                'key' => 'a3',
+                                                'key' => 'answer_3',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Bitcoin Network',
+                                                    'answer_text' => 'Bitcoin Network',
                                                     'is_correct' => false
                                                 ]
                                             ],
                                             [
-                                                'key' => 'a4',
+                                                'key' => 'answer_4',
+                                                'layout' => 'answer',
                                                 'attributes' => [
-                                                    'text' => 'Solana Mainnet',
+                                                    'answer_text' => 'Solana Mainnet',
+                                                    'is_correct' => false
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    'key' => 'question_3',
+                                    'layout' => 'question',
+                                    'attributes' => [
+                                        'question_text' => 'Who covers the gas fees for identity migration on Apex Fusion?',
+                                        'answers' => [
+                                            [
+                                                'key' => 'answer_1',
+                                                'layout' => 'answer',
+                                                'attributes' => [
+                                                    'answer_text' => 'The user must pay all gas fees',
+                                                    'is_correct' => false
+                                                ]
+                                            ],
+                                            [
+                                                'key' => 'answer_2',
+                                                'layout' => 'answer',
+                                                'attributes' => [
+                                                    'answer_text' => 'Apex Fusion platform covers all gas fees',
+                                                    'is_correct' => true
+                                                ]
+                                            ],
+                                            [
+                                                'key' => 'answer_3',
+                                                'layout' => 'answer',
+                                                'attributes' => [
+                                                    'answer_text' => 'Validators cover the fees',
+                                                    'is_correct' => false
+                                                ]
+                                            ],
+                                            [
+                                                'key' => 'answer_4',
+                                                'layout' => 'answer',
+                                                'attributes' => [
+                                                    'answer_text' => 'Gas fees are not required',
                                                     'is_correct' => false
                                                 ]
                                             ]
                                         ]
                                     ]
                                 ]
-                            ]
+                            ],
+                            'description' => 'Test your knowledge about mainnet migration and its benefits'
                         ]
                     ]
                 ]),

@@ -72,7 +72,15 @@ class RepCheckUserCompletion
                     return redirect('/select-role');
                 }
             } else {
-                // All steps completed, prevent access to onboarding routes
+                // All steps completed
+                // EXCEPTION: Allow testnet users to access /generate-identity for mainnet migration
+                $isTestnetUser = ($user->identity_network ?? 'testnet') !== 'mainnet';
+                if ($isTestnetUser && ($request->is('generate-identity') || $request->is('generate-identity/*'))) {
+                    // Allow testnet users to regenerate identity on mainnet
+                    return $next($request);
+                }
+                
+                // Prevent access to other onboarding routes
                 $onboardingRoutes = ['name-service', 'name-service/*', 'select-role', 'select-role/*', 'generate-identity', 'generate-identity/*'];
                 
                 foreach ($onboardingRoutes as $route) {
