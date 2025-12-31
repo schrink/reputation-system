@@ -19,8 +19,8 @@ return [
     ],
 
     'mvp' => [
-        'base_url' => env('MVPW_API_BASE_URL', 'https://apexfusion-score-public-dev.mvpw.io/api'),
-        'api_key' => env('MVPW_API_KEY', '69a4e976-69eb-4052-a95c-8d5db101f96b'),
+        'base_url' => env('MVPW_API_BASE_URL', 'https://rs-api.testnet.apexfusion.org/api'),
+        'api_key' => env('MVPW_API_KEY', '36cc0fdf-a440-428e-b780-ae508288566c'),
     ],
 
     'afns' => [
