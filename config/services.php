@@ -20,6 +20,7 @@ return [
 
     'mvp' => [
         'base_url' => env('MVPW_API_BASE_URL', 'https://rs-api.testnet.apexfusion.org/api'),
+        'direct_url' => env('MVPW_API_DIRECT_URL', 'http://77.42.20.103/api'),
         'api_key' => env('MVPW_API_KEY', '36cc0fdf-a440-428e-b780-ae508288566c'),
     ],
 

@@ -59,13 +59,17 @@ class IdentityService
     {
         //The hash needs to be poseidon2([poseidon1([addresss]), poseidon2([ssk1, ssk2])]).
         try {
+            // Use direct IP to bypass Cloudflare SSL issues
+            $directUrl = config('services.mvp.direct_url', $this->apiBaseUrl);
             $response = Http::withHeaders([
                 'X-API-KEY' => $this->apiKey,
-            ])->withoutVerifying()->get("{$this->apiBaseUrl}/identity/merkle-tree/{$walletHash}");
+                'Host' => 'rs-api.testnet.apexfusion.org',
+            ])->timeout(15)->get("{$directUrl}/identity/merkle-tree/{$walletHash}");
             
             if ($response->successful()) {
                 return $response->json();
             }
+            Log::warning('Merkle tree API failed', ['status' => $response->status(), 'body' => $response->body()]);
         } catch (\Throwable $e) {
             Log::warning('Merkle tree API failed, using fallback', ['error' => $e->getMessage()]);
         }
