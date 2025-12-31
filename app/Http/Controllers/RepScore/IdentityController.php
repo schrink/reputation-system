@@ -140,7 +140,33 @@ class IdentityController extends Controller
                     
                     return response()->json(['success' => true, 'contractAddress' => $existingAddress]);
                 } else {
-                    return response()->json(['success' => false, 'message' => 'Deployment failed. Profile already deployed but address not found.'], 500);
+                    // MVPW doesn't have the address - try to get it from rep-score-services
+                    Log::info('MVPW 404, trying rep-score-services lookup', ['user' => $user]);
+                    
+                    $lookupResponse = Http::post(config('services.repservices.base_url') . '/contracts/lookup-deployed', [
+                        'userAddress' => $user
+                    ]);
+                    
+                    if ($lookupResponse->successful() && !empty($lookupResponse->json()['contractAddress'])) {
+                        $existingAddress = $lookupResponse->json()['contractAddress'];
+                        
+                        $authUser = Auth::user();
+                        if ($authUser) {
+                            $authUser->update([
+                                'profile->profile_address' => $existingAddress,
+                                'identity_network' => 'mainnet'
+                            ]);
+                            Log::info('Profile address recovered from blockchain', [
+                                'user_id' => $authUser->id,
+                                'contract_address' => $existingAddress
+                            ]);
+                        }
+                        
+                        return response()->json(['success' => true, 'contractAddress' => $existingAddress]);
+                    }
+                    
+                    Log::error('Could not find deployed address for user', ['user' => $user]);
+                    return response()->json(['success' => false, 'message' => 'Deployment failed. Profile already deployed but address not found. Please contact support.'], 500);
                 }
             }
             return response()->json(['success' => false, 'message' => 'Deployment failed.'], 500);
