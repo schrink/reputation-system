@@ -73,8 +73,10 @@ const nexusMainnet = defineChain({
 
 const projectId = '8fc1d5803629addfa1302f5091d63b56';
 
-
-const appKit = createAppKit({
+// Only initialize AppKit for reputation system domain
+let appKit = null;
+if (window.location.hostname === 'reputation.apexfusion.org') {
+    appKit = createAppKit({
     adapters: [new EthersAdapter()],
     networks: [nexusMainnet],
     defaultNetwork: nexusMainnet,
@@ -113,6 +115,9 @@ const appKit = createAppKit({
 
 // Make AppKit globally accessible
 window.appKit = appKit;
+} else {
+    console.log('Wallet Connect disabled for domain:', window.location.hostname);
+}
 
 // Remove Reown/AppKit "UX by" branding that lives inside shadow DOM
 function hideAppKitBrandingOnce() {
@@ -185,7 +190,9 @@ scheduleHideAppKitBranding();
 // This flag prevents duplicate event handling
 let loginInProgress = false;
 
-appKit.subscribeEvents((event) => {
+// Only setup event handling if AppKit is initialized
+if (appKit) {
+    appKit.subscribeEvents((event) => {
     try {
         console.log('🔔 AppKit Event:', JSON.parse(JSON.stringify(event)));
     } catch (_) {
@@ -212,7 +219,13 @@ appKit.subscribeEvents((event) => {
     // --- Handler for All Other Connection Types ---
     if ((eventType === 'ACCOUNT_CONNECTED' || eventType === 'CONNECT_SUCCESS') && !loginInProgress) {
         loginInProgress = true;
-        
+
+        if (!appKit) {
+            console.warn('Connection event fired but AppKit not initialized');
+            loginInProgress = false;
+            return;
+        }
+
         const address = appKit.getAddress && appKit.getAddress();
         if (!address) {
             console.warn('Connection event fired, but no address found.');
@@ -235,10 +248,7 @@ appKit.subscribeEvents((event) => {
         }
     }
 });
-
-// ==========================================
-// STANDARDIZED LOGIN FUNCTIONS
-// ==========================================
+}
 
 /**
  * Checks the current window URL to see if it's an OAuth authorization request.
@@ -255,6 +265,12 @@ function getIntendedRedirectUrl() {
 
 async function handleSocialLoginSuccess(provider) {
     try {
+        if (!appKit) {
+            console.warn('handleSocialLoginSuccess: AppKit not initialized');
+            loginInProgress = false;
+            return;
+        }
+
         const address = appKit.getAddress && appKit.getAddress();
         if (!address) {
             console.warn('handleSocialLoginSuccess: no address found');
@@ -310,13 +326,19 @@ async function handleSocialLoginSuccess(provider) {
 
 async function handleRegularWalletLogin(address) {
     try {
+        if (!appKit) {
+            console.warn('handleRegularWalletLogin: AppKit not initialized');
+            loginInProgress = false;
+            return;
+        }
+
         console.log('🔐 Attempting SIWE verification for wallet:', address);
-        
+
         const nonceResponse = await fetch('/siwe/nonce', {method: 'GET'});
         const {nonce} = await nonceResponse.json();
-        
+
         const message = `Apex Fusion wants you to sign in with your Ethereum account:\n${address}\n\nSign in to Apex Fusion Reputation System\n\nURI: ${window.location.origin}\nVersion: 1\nChain ID: 9069\nNonce: ${nonce}\nIssued At: ${new Date().toISOString()}`;
-        
+
         const provider = appKit.getWalletProvider && appKit.getWalletProvider();
         if (!provider) throw new Error('No wallet provider available');
         

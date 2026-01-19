@@ -121,8 +121,12 @@ export function useWallet() {
                     }
                 } else {
                     // Ako nije povezan, otvori WalletConnect modal
-                    await appKit.open();
-                    providerType.value = 'WalletConnect';
+                    if (appKit) {
+                        await appKit.open();
+                        providerType.value = 'WalletConnect';
+                    } else {
+                        console.warn('AppKit not initialized');
+                    }
                 }
             }
         } catch (error) {
@@ -134,7 +138,9 @@ export function useWallet() {
         walletAddress.value = null;
         walletConnected.value = false;
         providerType.value = null;
-        appKit.close();
+        if (appKit) {
+            appKit.close();
+        }
     };
 
     const performServerSideLogin = async (signer) => {
