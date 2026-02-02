@@ -3,6 +3,7 @@
 use App\Http\Controllers\AI\AIQuestController;
 use App\Http\Controllers\BadgeElementController;
 use App\Http\Controllers\BridgeController;
+use App\Http\Controllers\DeveloperPortalApiController;
 use App\Http\Controllers\FaucetController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\RepScore\AFNSController;
@@ -118,6 +119,16 @@ Route::get('/faq', [FAQController::class, 'index']);
 }); */
 
 Route::get('documentation/search', [DocumentationController::class, 'search']);
+
+// Developer portal API (db.json-compatible shape for new frontend)
+Route::prefix('developer-portal')->group(function () {
+    Route::get('/', [DeveloperPortalApiController::class, 'index']);
+    Route::get('/posts', [DeveloperPortalApiController::class, 'posts']);
+    Route::get('/posts/{id}', [DeveloperPortalApiController::class, 'showPost']);
+    Route::get('/learn', [DeveloperPortalApiController::class, 'learn']);
+    Route::get('/network', [DeveloperPortalApiController::class, 'network']);
+    Route::get('/ecosystem', [DeveloperPortalApiController::class, 'ecosystem']);
+});
 
 Route::post('/faucet/nexus', [FaucetController::class, 'requestNexusTokensApi']);
 

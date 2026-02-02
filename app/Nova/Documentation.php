@@ -8,6 +8,7 @@ use Laravel\Nova\Fields\Slug;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Markdown;
 use Laravel\Nova\Fields\Image;
+use Laravel\Nova\Fields\Boolean;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\BelongsTo;
 use Laravel\Nova\Fields\DateTime;
@@ -83,6 +84,9 @@ class Documentation extends Resource
                 ->options($r)
                 ->default('guest')
                 ->rules('required'),
+            Boolean::make('Show in legacy docs menu', 'legacy_menu')
+                ->help('When off, this doc is only available via the new developer portal API (not in old sidebar).')
+                ->default(true),
             BelongsTo::make('Version')
                 ->rules('required')
                 ->default(function ($request) {

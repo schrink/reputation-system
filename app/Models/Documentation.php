@@ -17,6 +17,7 @@ class Documentation extends Model
 
     protected $casts = [
         'last_edited_at' => 'datetime',
+        'legacy_menu' => 'boolean',
     ];
 
     public static function boot()
@@ -31,21 +32,50 @@ class Documentation extends Model
         static::updating(function ($documentation) {
             $documentation->last_edited_by = auth()->id();
             $documentation->last_edited_at = now();
+            // Sync legacy docs menu when legacy_menu changes
+            if ($documentation->isDirty('legacy_menu')) {
+                $menu = Menu::where('slug', 'docs')->first();
+                if (!$menu) {
+                    return;
+                }
+                $menuItem = MenuItem::where('menu_id', $menu->id)
+                    ->where('data->documentation_id', $documentation->id)
+                    ->first();
+                if ($documentation->legacy_menu && !$menuItem) {
+                    MenuItem::create([
+                        'menu_id' => $menu->id,
+                        'name' => $documentation->title,
+                        'value' => '/documentation/' . $documentation->slug,
+                        'order' => MenuItem::where('menu_id', $menu->id)->max('order') + 1,
+                        'locale' => 'en_US',
+                        'class' => 'Outl1ne\MenuBuilder\MenuItemTypes\MenuItemStaticURLType',
+                        'target' => '_self',
+                        'data' => ['documentation_id' => $documentation->id],
+                    ]);
+                }
+                if (!$documentation->legacy_menu && $menuItem) {
+                    $menuItem->delete();
+                }
+            }
         });
 
         static::created(function ($documentation) {
-            $menu = Menu::where('slug', 'docs')->first();
-            if ($menu) {
-                MenuItem::create([
-                    'menu_id' => $menu->id,
-                    'name' => $documentation->title,
-                    'value' => '/documentation/' . $documentation->slug, // adjust this to match your route structure
-                    'order' => MenuItem::where('menu_id', $menu->id)->max('order') + 1,
-                    'locale' => 'en_US',
-                    'class' => 'Outl1ne\MenuBuilder\MenuItemTypes\MenuItemStaticURLType',
-                    'target' => '_self',
-                    'data' => ['documentation_id' => $documentation->id]
-                ]);
+            // Only add to legacy docs menu when legacy_menu is true (old frontend).
+            // New-portal-only docs (legacy_menu = false) are served only via developer portal API.
+            if ($documentation->legacy_menu ?? true) {
+                $menu = Menu::where('slug', 'docs')->first();
+                if ($menu) {
+                    MenuItem::create([
+                        'menu_id' => $menu->id,
+                        'name' => $documentation->title,
+                        'value' => '/documentation/' . $documentation->slug,
+                        'order' => MenuItem::where('menu_id', $menu->id)->max('order') + 1,
+                        'locale' => 'en_US',
+                        'class' => 'Outl1ne\MenuBuilder\MenuItemTypes\MenuItemStaticURLType',
+                        'target' => '_self',
+                        'data' => ['documentation_id' => $documentation->id]
+                    ]);
+                }
             }
         });
 
