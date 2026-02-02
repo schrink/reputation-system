@@ -76,6 +76,12 @@ return [
             'max_depth' => 10,
             'menu_item_types' => []
         ],
+        'portal-build' => [
+            'name' => 'Developer Portal: Build',
+            'unique' => true,
+            'max_depth' => 10,
+            'menu_item_types' => []
+        ],
     ],
 
     /*

@@ -17,12 +17,13 @@ All endpoints are relative to this base. No authentication is required for readi
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/` | Full payload (posts + learn + network + ecosystem) |
+| GET | `/` | Full payload (posts + learn + network + ecosystem + build) |
 | GET | `/posts` | List of all posts and post-groups |
 | GET | `/posts/{id}` | Single post by id (slug) |
 | GET | `/learn` | Learn navigation tree |
 | GET | `/network` | Network navigation tree |
 | GET | `/ecosystem` | Ecosystem navigation tree |
+| GET | `/build` | Build navigation tree (for builders/developers) |
 
 ---
 
@@ -43,7 +44,8 @@ GET /api/developer-portal
   "posts": [ ... ],
   "learn": [ ... ],
   "network": [ ... ],
-  "ecosystem": [ ... ]
+  "ecosystem": [ ... ],
+  "build": [ ... ]
 }
 ```
 
@@ -153,7 +155,7 @@ Use `id` from list or from `previous`/`next` for detail URLs, e.g. `/docs/what-i
 
 ---
 
-## 4. Navigation trees – `GET /learn`, `GET /network`, `GET /ecosystem`
+## 4. Navigation trees – `GET /learn`, `GET /network`, `GET /ecosystem`, `GET /build`
 
 Each endpoint returns an array of **sections**. Each section has `id`, `title`, `type: "section"`, and `children`. Children can be:
 
@@ -201,7 +203,7 @@ Optional section flag:
 
 - `isIndex: true` – section can be used as default/landing for that nav (set via menu item data field).
 
-Use these responses to build sidebars/tabs for Learn, Network, and Ecosystem. Link to articles using `id` (slug) and `GET /posts/{id}` for content.
+Use these responses to build sidebars/tabs for Learn, Network, Ecosystem, and Build. Link to articles using `id` (slug) and `GET /posts/{id}` for content.
 
 ---
 
@@ -242,10 +244,11 @@ const post = await res.json();
 ### 4. Build sidebar from nav endpoints
 
 ```ts
-const [learn, network, ecosystem] = await Promise.all([
+const [learn, network, ecosystem, build] = await Promise.all([
   fetch(`${API_BASE}/learn`).then(r => r.json()),
   fetch(`${API_BASE}/network`).then(r => r.json()),
   fetch(`${API_BASE}/ecosystem`).then(r => r.json()),
+  fetch(`${API_BASE}/build`).then(r => r.json()),
 ]);
 ```
 
@@ -325,11 +328,12 @@ Navigation for the new developer portal is managed entirely in **Nova Menu Build
 
 ### Menu structure
 
-Three menus control the API navigation:
+Four menus control the API navigation:
 
 1. **Developer Portal: Learn** (`portal-learn`)
 2. **Developer Portal: Network** (`portal-network`)
 3. **Developer Portal: Ecosystem** (`portal-ecosystem`)
+4. **Developer Portal: Build** (`portal-build`)
 
 ### How to build navigation
 
@@ -390,10 +394,10 @@ To add a new "Getting Started" section with 3 articles to Learn:
 
 ## Migration (one-time)
 
-For the "Show in legacy docs menu" feature, run in the **Docker** environment:
+For the "Show in legacy docs menu" feature, run on the server:
 
 ```bash
-docker compose exec app php artisan migrate
+php artisan migrate
 ```
 
 This adds the `legacy_menu` column to `documentations` (default `true` so existing behaviour is unchanged).
@@ -401,5 +405,5 @@ This adds the `legacy_menu` column to `documentations` (default `true` so existi
 After migration, clear config cache if used:
 
 ```bash
-docker compose exec app php artisan config:clear
+php artisan config:clear
 ```

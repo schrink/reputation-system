@@ -22,7 +22,7 @@ class DeveloperPortalService
     private ?MarkdownConverter $markdownConverter = null;
 
     /**
-     * Build full API response in db.json shape: posts, learn, network, ecosystem.
+     * Build full API response in db.json shape: posts, learn, network, ecosystem, build.
      */
     public function getFullPayload(): array
     {
@@ -31,6 +31,7 @@ class DeveloperPortalService
             'ecosystem' => $this->getEcosystem(),
             'network' => $this->getNetwork(),
             'learn' => $this->getLearn(),
+            'build' => $this->getBuild(),
         ];
     }
 
@@ -85,6 +86,11 @@ class DeveloperPortalService
         return $this->buildNavTreeFromPortalMenu('portal-ecosystem');
     }
 
+    public function getBuild(): array
+    {
+        return $this->buildNavTreeFromPortalMenu('portal-build');
+    }
+
     /**
      * Ordered slugs for posts: portal menus + legacy docs menu + remaining public docs.
      */
@@ -93,7 +99,7 @@ class DeveloperPortalService
         $slugs = [];
 
         // Collect from all portal menus
-        foreach (['portal-learn', 'portal-network', 'portal-ecosystem'] as $menuSlug) {
+        foreach (['portal-learn', 'portal-network', 'portal-ecosystem', 'portal-build'] as $menuSlug) {
             $menuTree = $this->getMenuTree($menuSlug);
             if ($menuTree) {
                 $slugs = array_merge($slugs, $this->flattenMenuToOrderedSlugs($menuTree));
@@ -216,7 +222,7 @@ class DeveloperPortalService
         $groups = [];
         $seen = [];
 
-        foreach (['portal-learn', 'portal-network', 'portal-ecosystem'] as $menuSlug) {
+        foreach (['portal-learn', 'portal-network', 'portal-ecosystem', 'portal-build'] as $menuSlug) {
             $menuTree = $this->getMenuTree($menuSlug);
             if ($menuTree === null) {
                 continue;

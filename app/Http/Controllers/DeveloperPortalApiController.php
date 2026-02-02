@@ -68,4 +68,12 @@ class DeveloperPortalApiController extends Controller
     {
         return response()->json($this->developerPortalService->getEcosystem());
     }
+
+    /**
+     * Build navigation tree (for builders/developers). Matches GET /build from json-server.
+     */
+    public function build(): JsonResponse
+    {
+        return response()->json($this->developerPortalService->getBuild());
+    }
 }

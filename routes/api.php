@@ -123,6 +123,7 @@ Route::get('documentation/search', [DocumentationController::class, 'search']);
 // Developer portal API (db.json-compatible shape for new frontend)
 Route::prefix('developer-portal')->group(function () {
     Route::get('/', [DeveloperPortalApiController::class, 'index']);
+    Route::get('/build', [DeveloperPortalApiController::class, 'build']);
     Route::get('/posts', [DeveloperPortalApiController::class, 'posts']);
     Route::get('/posts/{id}', [DeveloperPortalApiController::class, 'showPost']);
     Route::get('/learn', [DeveloperPortalApiController::class, 'learn']);
