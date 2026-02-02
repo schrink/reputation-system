@@ -52,11 +52,30 @@ return [
             'menu_item_types' => []
         ],
         'docs' => [
-            'name' => 'Docs Sidebar',
+            'name' => 'Docs Sidebar (Legacy)',
             'unique' => true,
             'max_depth' => 10,
             'menu_item_types' => []
-        ]
+        ],
+        // New Developer Portal navigation menus
+        'portal-learn' => [
+            'name' => 'Developer Portal: Learn',
+            'unique' => true,
+            'max_depth' => 10,
+            'menu_item_types' => []
+        ],
+        'portal-network' => [
+            'name' => 'Developer Portal: Network',
+            'unique' => true,
+            'max_depth' => 10,
+            'menu_item_types' => []
+        ],
+        'portal-ecosystem' => [
+            'name' => 'Developer Portal: Ecosystem',
+            'unique' => true,
+            'max_depth' => 10,
+            'menu_item_types' => []
+        ],
     ],
 
     /*

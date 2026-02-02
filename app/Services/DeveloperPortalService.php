@@ -13,6 +13,10 @@ use League\CommonMark\MarkdownConverter;
 use Outl1ne\MenuBuilder\Models\Menu;
 use Outl1ne\MenuBuilder\Models\MenuItem;
 
+/**
+ * Service for the new developer portal API.
+ * Navigation (learn, network, ecosystem) is managed via Nova Menu Builder.
+ */
 class DeveloperPortalService
 {
     private ?MarkdownConverter $markdownConverter = null;
@@ -32,15 +36,14 @@ class DeveloperPortalService
 
     /**
      * Get posts array: full post items (with content) and post-group items (with children).
-     * Order: config post_order if set, else legacy menu order + new-portal-only docs.
-     * Post-groups: from config when present, else from legacy menu.
+     * Order: all portal menus slugs first, then legacy docs menu, then remaining public docs.
      */
     public function getPosts(): array
     {
         $docs = $this->getPublicDocsKeyedBySlug();
         $orderedSlugs = $this->getOrderedSlugsForPosts();
         $postsWithContent = $this->buildPostsWithContent($docs, $orderedSlugs);
-        $postGroups = $this->hasConfigNav() ? $this->buildPostGroupsFromConfig($docs) : $this->buildPostGroupsFromMenu($this->getDocsMenuTree() ?? [], $docs);
+        $postGroups = $this->buildPostGroupsFromPortalMenus($docs);
 
         return array_merge($postsWithContent, $postGroups);
     }
@@ -65,168 +68,230 @@ class DeveloperPortalService
     }
 
     /**
-     * Navigation trees. Uses config/developer-portal.php when defined (new portal);
-     * otherwise falls back to legacy docs menu (old frontend structure).
+     * Navigation trees from Nova Menu Builder menus.
      */
     public function getLearn(): array
     {
-        $config = config('developer-portal.learn', []);
-        return $this->hasConfigNav() && !empty($config) ? $this->buildNavTreeFromConfig($config) : $this->buildNavTreeFromMenu();
+        return $this->buildNavTreeFromPortalMenu('portal-learn');
     }
 
     public function getNetwork(): array
     {
-        $config = config('developer-portal.network', []);
-        return $this->hasConfigNav() && !empty($config) ? $this->buildNavTreeFromConfig($config) : $this->buildNavTreeFromMenu();
+        return $this->buildNavTreeFromPortalMenu('portal-network');
     }
 
     public function getEcosystem(): array
     {
-        $config = config('developer-portal.ecosystem', []);
-        return $this->hasConfigNav() && !empty($config) ? $this->buildNavTreeFromConfig($config) : $this->buildNavTreeFromMenu();
-    }
-
-    private function hasConfigNav(): bool
-    {
-        $learn = config('developer-portal.learn', []);
-        $network = config('developer-portal.network', []);
-        $ecosystem = config('developer-portal.ecosystem', []);
-        return !empty($learn) || !empty($network) || !empty($ecosystem);
+        return $this->buildNavTreeFromPortalMenu('portal-ecosystem');
     }
 
     /**
-     * Ordered slugs for posts: config post_order, or legacy menu order + docs not in menu.
+     * Ordered slugs for posts: portal menus + legacy docs menu + remaining public docs.
      */
     private function getOrderedSlugsForPosts(): array
     {
-        $configOrder = config('developer-portal.post_order', []);
-        if (!empty($configOrder)) {
-            return $configOrder;
+        $slugs = [];
+
+        // Collect from all portal menus
+        foreach (['portal-learn', 'portal-network', 'portal-ecosystem'] as $menuSlug) {
+            $menuTree = $this->getMenuTree($menuSlug);
+            if ($menuTree) {
+                $slugs = array_merge($slugs, $this->flattenMenuToOrderedSlugs($menuTree));
+            }
         }
-        $docs = $this->getPublicDocsKeyedBySlug();
-        $menu = $this->getDocsMenuTree();
-        $menuSlugs = $menu ? $this->flattenMenuToOrderedSlugs($menu) : [];
-        $allSlugs = array_keys($docs);
-        $ordered = array_values(array_unique(array_merge($menuSlugs, $allSlugs)));
-        return $ordered;
+
+        // Legacy docs menu
+        $legacyTree = $this->getMenuTree('docs');
+        if ($legacyTree) {
+            $slugs = array_merge($slugs, $this->flattenMenuToOrderedSlugs($legacyTree));
+        }
+
+        // All public docs (for any not yet in menus)
+        $allSlugs = array_keys($this->getPublicDocsKeyedBySlug());
+        $slugs = array_merge($slugs, $allSlugs);
+
+        return array_values(array_unique($slugs));
     }
 
     /**
-     * Build nav tree from config (learn/network/ecosystem). Resolves slugs to doc refs.
+     * Build nav tree from a portal menu (portal-learn, portal-network, portal-ecosystem).
+     * Structure: root items = sections, items with children = post-groups, leaf items = posts.
+     * Metadata (color, subtitle, image, isIndex) can be set in MenuItem data field.
      */
-    private function buildNavTreeFromConfig(array $sections): array
+    private function buildNavTreeFromPortalMenu(string $menuSlug): array
     {
+        $menuTree = $this->getMenuTree($menuSlug);
+        if ($menuTree === null || empty($menuTree)) {
+            return [];
+        }
+
         $docs = $this->getPublicDocsKeyedBySlug();
-        $out = [];
-        foreach ($sections as $section) {
-            $id = $section['id'] ?? Str::slug($section['title'] ?? '');
-            $item = [
-                'id' => $id,
-                'title' => $section['title'] ?? '',
-                'type' => $section['type'] ?? 'section',
-                'children' => $this->resolveConfigNavChildren($section['children'] ?? [], $docs),
+        $sections = [];
+
+        foreach ($menuTree as $item) {
+            $data = $item['data'] ?? [];
+            $section = [
+                'id' => Str::slug($item['name']),
+                'title' => $item['name'],
+                'type' => 'section',
+                'children' => $this->buildNavChildren($item['children'] ?? [], $docs),
             ];
-            if (!empty($section['isIndex'])) {
-                $item['isIndex'] = true;
+            if (!empty($data['isIndex'])) {
+                $section['isIndex'] = true;
             }
-            $out[] = $item;
+            $sections[] = $section;
         }
-        return $out;
+
+        return $sections;
     }
 
-    private function resolveConfigNavChildren(array $children, array $docsBySlug): array
+    /**
+     * Recursively build nav children. Items with children become post-groups; leaf items become posts.
+     */
+    private function buildNavChildren(array $items, array $docsBySlug): array
     {
         $out = [];
-        foreach ($children as $child) {
-            $type = $child['type'] ?? 'post';
-            if ($type === 'post-group' && !empty($child['slugs'])) {
-                $refs = [];
-                foreach ($child['slugs'] as $slug) {
-                    if (isset($docsBySlug[$slug])) {
-                        $doc = $docsBySlug[$slug];
-                        $refs[] = [
-                            'id' => $doc->slug,
-                            'title' => $doc->title,
-                            'type' => 'post',
-                            'readTime' => $this->estimateReadTime($doc->content),
-                            'createdAt' => $doc->created_at->toIso8601String(),
-                        ];
-                    }
-                }
+        foreach ($items as $item) {
+            $data = $item['data'] ?? [];
+            $hasChildren = !empty($item['children']);
+            $slug = $item['slug'] ?? null;
+
+            if ($hasChildren) {
+                // Post-group
                 $out[] = [
-                    'id' => $child['id'] ?? Str::slug($child['title'] ?? ''),
-                    'title' => $child['title'] ?? '',
+                    'id' => Str::slug($item['name']),
+                    'title' => $item['name'],
                     'type' => 'post-group',
-                    'subtitle' => $child['subtitle'] ?? null,
-                    'color' => $child['color'] ?? '#077368',
-                    'image' => $child['image'] ?? null,
-                    'children' => $refs,
+                    'subtitle' => $data['subtitle'] ?? null,
+                    'color' => $data['color'] ?? '#077368',
+                    'image' => $data['image'] ?? null,
+                    'children' => $this->buildNavChildRefs($item['children'], $docsBySlug),
                 ];
-            } elseif ($type === 'post' && !empty($child['slug'])) {
-                $slug = $child['slug'];
-                if (isset($docsBySlug[$slug])) {
-                    $doc = $docsBySlug[$slug];
-                    $out[] = [
-                        'id' => $doc->slug,
-                        'title' => $child['title'] ?? $doc->title,
-                        'type' => 'post',
-                        'readTime' => $this->estimateReadTime($doc->content),
-                        'createdAt' => $doc->created_at->toIso8601String(),
-                    ];
-                }
+            } elseif ($slug !== null && isset($docsBySlug[$slug])) {
+                // Direct post ref
+                $doc = $docsBySlug[$slug];
+                $out[] = [
+                    'id' => $doc->slug,
+                    'title' => $item['name'] ?: $doc->title,
+                    'type' => 'post',
+                    'readTime' => $this->estimateReadTime($doc->content),
+                    'createdAt' => $doc->created_at->toIso8601String(),
+                ];
             }
         }
         return $out;
     }
 
     /**
-     * Collect post-groups from config (learn, network, ecosystem) for the /posts array.
+     * Build post refs from leaf menu items (children of a post-group).
      */
-    private function buildPostGroupsFromConfig(array $docsBySlug): array
+    private function buildNavChildRefs(array $children, array $docsBySlug): array
+    {
+        $refs = [];
+        foreach ($children as $child) {
+            $slug = $child['slug'] ?? null;
+            if ($slug !== null && isset($docsBySlug[$slug])) {
+                $doc = $docsBySlug[$slug];
+                $refs[] = [
+                    'id' => $doc->slug,
+                    'title' => $child['name'] ?: $doc->title,
+                    'type' => 'post',
+                    'readTime' => $this->estimateReadTime($doc->content),
+                    'createdAt' => $doc->created_at->toIso8601String(),
+                ];
+            }
+            // Recurse if there are nested children
+            if (!empty($child['children'])) {
+                $refs = array_merge($refs, $this->buildNavChildRefs($child['children'], $docsBySlug));
+            }
+        }
+        return $refs;
+    }
+
+    /**
+     * Build post-groups from all portal menus for /posts endpoint.
+     */
+    private function buildPostGroupsFromPortalMenus(array $docsBySlug): array
     {
         $groups = [];
         $seen = [];
-        foreach (['learn', 'network', 'ecosystem'] as $key) {
-            $sections = config("developer-portal.{$key}", []);
-            foreach ($sections as $section) {
-                foreach ($section['children'] ?? [] as $child) {
-                    if (($child['type'] ?? '') !== 'post-group' || empty($child['slugs'])) {
-                        continue;
-                    }
-                    $id = $child['id'] ?? Str::slug($child['title'] ?? '');
-                    if (isset($seen[$id])) {
-                        continue;
-                    }
-                    $seen[$id] = true;
-                    $refs = [];
-                    foreach ($child['slugs'] as $slug) {
-                        if (isset($docsBySlug[$slug])) {
-                            $doc = $docsBySlug[$slug];
-                            $refs[] = [
-                                'id' => $doc->slug,
-                                'title' => $doc->title,
-                                'type' => 'post',
-                                'readTime' => $this->estimateReadTime($doc->content),
-                                'createdAt' => $doc->created_at->toIso8601String(),
-                            ];
-                        }
-                    }
-                    if (count($refs) > 0) {
-                        $groups[] = [
-                            'id' => $id,
-                            'title' => $child['title'] ?? '',
-                            'type' => 'post-group',
-                            'subtitle' => $child['subtitle'] ?? null,
-                            'color' => $child['color'] ?? '#077368',
-                            'image' => $child['image'] ?? null,
-                            'children' => $refs,
-                        ];
-                    }
-                }
+
+        foreach (['portal-learn', 'portal-network', 'portal-ecosystem'] as $menuSlug) {
+            $menuTree = $this->getMenuTree($menuSlug);
+            if ($menuTree === null) {
+                continue;
             }
+            $this->collectPostGroupsRecursive($menuTree, $docsBySlug, $groups, $seen);
         }
+
         return $groups;
     }
+
+    /**
+     * Recursively collect post-groups from menu tree.
+     */
+    private function collectPostGroupsRecursive(array $items, array $docsBySlug, array &$groups, array &$seen): void
+    {
+        foreach ($items as $item) {
+            $hasChildren = !empty($item['children']);
+            if (!$hasChildren) {
+                continue;
+            }
+
+            $id = Str::slug($item['name']);
+            if (isset($seen[$id])) {
+                continue;
+            }
+
+            // Check if children are leaf nodes (posts) or nested groups
+            $childRefs = $this->collectChildPostRefs($item['children'], $docsBySlug);
+            if (count($childRefs) > 0) {
+                $seen[$id] = true;
+                $data = $item['data'] ?? [];
+                $groups[] = [
+                    'id' => $id,
+                    'title' => $item['name'],
+                    'type' => 'post-group',
+                    'subtitle' => $data['subtitle'] ?? null,
+                    'color' => $data['color'] ?? '#077368',
+                    'image' => $data['image'] ?? null,
+                    'children' => $childRefs,
+                ];
+            }
+
+            // Recurse into children for nested groups
+            $this->collectPostGroupsRecursive($item['children'], $docsBySlug, $groups, $seen);
+        }
+    }
+
+    /**
+     * Collect post refs from children (for post-group children array).
+     */
+    private function collectChildPostRefs(array $children, array $docsBySlug): array
+    {
+        $refs = [];
+        foreach ($children as $child) {
+            $slug = $child['slug'] ?? null;
+            if ($slug !== null && isset($docsBySlug[$slug])) {
+                $doc = $docsBySlug[$slug];
+                $refs[] = [
+                    'id' => $doc->slug,
+                    'title' => $doc->title,
+                    'type' => 'post',
+                    'readTime' => $this->estimateReadTime($doc->content),
+                    'createdAt' => $doc->created_at->toIso8601String(),
+                ];
+            }
+            if (!empty($child['children'])) {
+                $refs = array_merge($refs, $this->collectChildPostRefs($child['children'], $docsBySlug));
+            }
+        }
+        return $refs;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared helpers
+    // -------------------------------------------------------------------------
 
     private function getPublicDocsKeyedBySlug(): array
     {
@@ -238,11 +303,11 @@ class DeveloperPortalService
     }
 
     /**
-     * Get docs menu as tree of menu items (raw MenuItem with value, data, children).
+     * Get menu tree by slug. Returns array of items or null if menu doesn't exist.
      */
-    private function getDocsMenuTree(): ?array
+    private function getMenuTree(string $menuSlug): ?array
     {
-        $menu = Menu::where('slug', 'docs')->first();
+        $menu = Menu::where('slug', $menuSlug)->first();
         if ($menu === null) {
             return null;
         }
@@ -351,120 +416,6 @@ class DeveloperPortalService
         }
 
         return $post;
-    }
-
-    private function buildPostGroupsFromMenu(array $menuItems, array $docsBySlug): array
-    {
-        $groups = [];
-        foreach ($menuItems as $item) {
-            if (empty($item['children'])) {
-                continue;
-            }
-            $childRefs = $this->collectChildRefs($item['children'], $docsBySlug);
-            if (count($childRefs) === 0) {
-                continue;
-            }
-            $id = Str::slug($item['name']);
-            $groups[] = [
-                'id' => $id,
-                'title' => $item['name'],
-                'type' => 'post-group',
-                'color' => '#077368',
-                'image' => null,
-                'children' => $childRefs,
-            ];
-        }
-        return $groups;
-    }
-
-    private function collectChildRefs(array $children, array $docsBySlug): array
-    {
-        $refs = [];
-        foreach ($children as $child) {
-            if (!empty($child['slug']) && isset($docsBySlug[$child['slug']])) {
-                $doc = $docsBySlug[$child['slug']];
-                $refs[] = [
-                    'id' => $doc->slug,
-                    'title' => $doc->title,
-                    'type' => 'post',
-                    'readTime' => $this->estimateReadTime($doc->content),
-                    'createdAt' => $doc->created_at->toIso8601String(),
-                ];
-            }
-            if (!empty($child['children'])) {
-                $refs = array_merge($refs, $this->collectChildRefs($child['children'], $docsBySlug));
-            }
-        }
-        return $refs;
-    }
-
-
-    /**
-     * Build nav tree in db.json shape: sections with children (post-groups / posts).
-     */
-    private function buildNavTreeFromMenu(): array
-    {
-        $menu = $this->getDocsMenuTree();
-        if ($menu === null || empty($menu)) {
-            return [];
-        }
-
-        $sections = [];
-        foreach ($menu as $item) {
-            $section = [
-                'id' => Str::slug($item['name']),
-                'title' => $item['name'],
-                'type' => 'section',
-                'children' => $this->navChildrenFromMenuItems($item['children'] ?? []),
-            ];
-            $sections[] = $section;
-        }
-        return $sections;
-    }
-
-    private function navChildrenFromMenuItems(array $items): array
-    {
-        $out = [];
-        foreach ($items as $item) {
-            if (!empty($item['children'])) {
-                $out[] = [
-                    'id' => Str::slug($item['name']),
-                    'title' => $item['name'],
-                    'type' => 'post-group',
-                    'color' => '#077368',
-                    'children' => $this->navChildRefs($item['children']),
-                ];
-            } elseif (!empty($item['slug'])) {
-                $out[] = [
-                    'id' => $item['slug'],
-                    'title' => $item['name'],
-                    'type' => 'post',
-                    'readTime' => '5 min',
-                    'createdAt' => now()->toIso8601String(),
-                ];
-            }
-        }
-        return $out;
-    }
-
-    private function navChildRefs(array $children): array
-    {
-        $refs = [];
-        foreach ($children as $child) {
-            if (!empty($child['slug'])) {
-                $refs[] = [
-                    'id' => $child['slug'],
-                    'title' => $child['name'],
-                    'type' => 'post',
-                    'readTime' => '5 min',
-                    'createdAt' => now()->toIso8601String(),
-                ];
-            }
-            if (!empty($child['children'])) {
-                $refs = array_merge($refs, $this->navChildRefs($child['children']));
-            }
-        }
-        return $refs;
     }
 
     private function markdownToHtml(string $markdown): string

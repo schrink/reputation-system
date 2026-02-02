@@ -106,7 +106,7 @@ GET /api/developer-portal/posts
 
 - `id` – unique slug; use for `GET /posts/{id}` and routing.
 - `content` – HTML (markdown is rendered on the server).
-- `previous` / `next` – only on **post** items; use for “Previous / Next article”.
+- `previous` / `next` – only on **post** items; use for "Previous / Next article".
 - `children` – only on **post-group**; each child has `id`, `title`, `type`, `readTime`, `createdAt` (no `content`).
 
 ---
@@ -197,9 +197,9 @@ GET /api/developer-portal/learn
 ]
 ```
 
-Optional section flag (when configured):
+Optional section flag:
 
-- `isIndex: true` – section can be used as default/landing for that nav (e.g. ecosystem).
+- `isIndex: true` – section can be used as default/landing for that nav (set via menu item data field).
 
 Use these responses to build sidebars/tabs for Learn, Network, and Ecosystem. Link to articles using `id` (slug) and `GET /posts/{id}` for content.
 
@@ -249,16 +249,7 @@ const [learn, network, ecosystem] = await Promise.all([
 ]);
 ```
 
-### 5. Query params
-
-The API does **not** use query parameters for filtering. Use:
-
-- `GET /posts` – full list.
-- `GET /posts/{id}` – single post by slug.
-
-There is no `?id=slug` style; always use the path.
-
-### 6. CORS
+### 5. CORS
 
 If the new frontend is on another origin, the backend must allow CORS for these routes. If you get CORS errors, ask the backend team to allow your frontend origin for `GET /api/developer-portal` and subpaths.
 
@@ -317,49 +308,98 @@ If the new frontend is on another origin, the backend must allow CORS for these 
 
 ## Coexistence: old vs new frontend
 
-- **Old frontend** still uses the legacy docs menu and the same documentation records. Nothing in the legacy menu or existing articles is changed by this API.
-- **New frontend** uses this API. Navigation (learn / network / ecosystem) is driven by config (`config/developer-portal.php`), not by the legacy menu.
-- **New content only for the new portal:** in Nova, when creating or editing a Documentation entry, set **“Show in legacy docs menu”** to **No**. That article will:
+- **Old frontend** still uses the legacy docs menu (`Docs Sidebar (Legacy)`) and the same documentation records. Nothing in the legacy menu or existing articles is changed by this API.
+- **New frontend** uses this API. Navigation (learn / network / ecosystem) comes from **Nova Menu Builder** menus:
+  - `Developer Portal: Learn`
+  - `Developer Portal: Network`
+  - `Developer Portal: Ecosystem`
+- **New content only for the new portal:** in Nova → Documentation, set **"Show in legacy docs menu"** to **No**. That article will:
   - **Not** appear in the old frontend sidebar.
-  - **Appear** in this API (in `/posts` and in `/posts/{id}`), and can be linked from the new portal nav (via config).
-- **New navigation:** add or change sections and post-groups in `config/developer-portal.php` (learn, network, ecosystem). Only the new API and new frontend use this; the old frontend is unchanged.
+  - **Appear** in this API and can be added to any portal menu.
 
 ---
 
-## Changelog / compatibility
+## Backend: Managing navigation in Nova (for maintainers)
 
-- Response shape is aligned with the previous `db.json` mock so that existing frontend code can switch with minimal changes (only the base URL and fetch paths as above).
-- If a slug from config does not exist in the database, that entry is skipped in nav and in post-groups; the rest of the response is unchanged.
+Navigation for the new developer portal is managed entirely in **Nova Menu Builder**. No config files needed.
 
-For questions or issues, contact the backend/DevOps team that maintains this API and the `developer-portal` config.
+### Menu structure
 
----
+Three menus control the API navigation:
 
-## Backend: adding new navigation and content (for maintainers)
+1. **Developer Portal: Learn** (`portal-learn`)
+2. **Developer Portal: Network** (`portal-network`)
+3. **Developer Portal: Ecosystem** (`portal-ecosystem`)
 
-### New content only on the new portal
+### How to build navigation
+
+In Nova → Menus, edit the appropriate menu:
+
+1. **Root items = Sections**
+   - Add a menu item at root level (no parent). This becomes a `section` in the API.
+   - Example: "Overview", "Deep Dive", "Tutorials"
+
+2. **Items with children = Post-groups**
+   - Add a menu item and nest other items under it. This becomes a `post-group`.
+   - Example: "Apex Fusion Basics" with children linking to individual docs.
+
+3. **Leaf items = Posts**
+   - Add a menu item that links to a documentation page (URL: `/documentation/your-slug`).
+   - This becomes a `post` ref in the nav.
+
+### Adding metadata to post-groups
+
+In the menu item's **data** field (JSON), you can set:
+
+```json
+{
+  "subtitle": "A transparent, tamper-resistant system...",
+  "color": "#F25041",
+  "image": "https://example.com/image.png"
+}
+```
+
+For sections, you can add:
+
+```json
+{
+  "isIndex": true
+}
+```
+
+### Workflow example
+
+To add a new "Getting Started" section with 3 articles to Learn:
+
+1. In Nova → Menus → **Developer Portal: Learn**
+2. Add root item: **Name** = "Getting Started", **URL** = leave empty or use `#`
+3. Under "Getting Started", add 3 child items:
+   - **Name** = "Installation", **URL** = `/documentation/installation`
+   - **Name** = "Quick Start", **URL** = `/documentation/quick-start`
+   - **Name** = "Configuration", **URL** = `/documentation/configuration`
+4. Save. The API now returns this structure in `GET /learn`.
+
+### New content only for the new portal
 
 1. In **Nova** → Documentation, create or edit an article.
-2. Set **“Show in legacy docs menu”** to **No**.
-3. The article will appear in the API (`/posts`, `/posts/{id}`) but not in the old frontend sidebar.
+2. Set **"Show in legacy docs menu"** to **No**.
+3. Add the article to a portal menu (portal-learn, portal-network, or portal-ecosystem).
+4. The article appears in the new portal API but not in the old frontend sidebar.
 
-### New navigation (learn / network / ecosystem)
+---
 
-Edit **`config/developer-portal.php`**:
+## Migration (one-time)
 
-- **Sections:** Add or change entries under `learn`, `network`, or `ecosystem`. Each section has `id`, `title`, `type: 'section'`, and `children`.
-- **Post-groups:** Under `children`, add an item with `type: 'post-group'`, `id`, `title`, and `slugs: ['doc-slug-1', 'doc-slug-2']`. Optional: `subtitle`, `color`, `image`.
-- **Direct post in nav:** Use `type: 'post'` and `slug: 'documentation-slug'` (and `title` if you want to override).
-- **Post order:** Optionally set `post_order` to an array of slugs to define the order of posts in `GET /posts`. If empty, order is: legacy menu order first, then any other public docs.
-
-Slugs in config must match existing Documentation slugs (role ≠ admin). After changing config, clear config cache if used: `php artisan config:clear`.
-
-### Migration (one-time)
-
-For the “Show in legacy docs menu” feature, run in the **Docker** environment:
+For the "Show in legacy docs menu" feature, run in the **Docker** environment:
 
 ```bash
 docker compose exec app php artisan migrate
 ```
 
 This adds the `legacy_menu` column to `documentations` (default `true` so existing behaviour is unchanged).
+
+After migration, clear config cache if used:
+
+```bash
+docker compose exec app php artisan config:clear
+```
