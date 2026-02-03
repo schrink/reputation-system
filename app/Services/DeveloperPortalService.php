@@ -349,12 +349,27 @@ class DeveloperPortalService
 
     private function slugFromMenuValue(string $value): ?string
     {
+        if (empty($value) || $value === '#') {
+            return null;
+        }
+
         $path = parse_url($value, PHP_URL_PATH) ?? $value;
+        
+        // Try /documentation/slug format first (legacy)
         $prefix = '/documentation/';
         if (str_starts_with($path, $prefix)) {
             return Str::after($path, $prefix) ?: null;
         }
-        return null;
+
+        // Otherwise use the last path segment as slug
+        // e.g. /learn/what-is-apex-fusion -> what-is-apex-fusion
+        // e.g. http://localhost/learn/apex-basics -> apex-basics
+        $segments = array_filter(explode('/', trim($path, '/')));
+        if (empty($segments)) {
+            return null;
+        }
+
+        return end($segments) ?: null;
     }
 
     /**
