@@ -3,6 +3,8 @@ name: Build Vite Assets
 on:
   push:
   workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
 
 jobs:
   build:
